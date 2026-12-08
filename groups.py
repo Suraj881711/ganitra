@@ -531,14 +531,33 @@ def _answer_body(result, max_steps=6):
     "Answer: …" line is reserved FIRST and is never cut;
     steps are added while they fit the remaining budget, each
     word-truncated to _STEP_CHARS (and to the budget itself
-    when nearly out of room) instead of being hard-sliced."""
+    when nearly out of room) instead of being hard-sliced.
+
+    Wave 235: exactly ONE "Answer:" line, always. AI prose
+    answers could carry the label twice — the answer field
+    itself starting "Answer: …", and/or a step restating the
+    final line in answer-phrasing with different formatting
+    ("Answer: x = 2" above a tail "Answer: 2"), which the
+    shaping layer's exact-match dedupe cannot see. The tail
+    below is the one reserved line, so the label is stripped
+    off the answer and any answer-labelled step is dropped."""
     answer = _strip_markup(result.get("answer"))
+    answer = re.sub(
+        r"^(?:the\s+)?(?:final\s+)?(?:answer|ans|jawab|"
+        r"उत्तर|अंतिम\s+उत्तर)\s*[:\-]\s*",
+        "", answer, flags=re.IGNORECASE).strip()
     tail = f"Answer: {answer}" if answer else ""
     budget = MAX_ANSWER_CHARS - (len(tail) + 1 if tail else 0)
     lines = []
     for step in (result.get("steps") or [])[:max_steps]:
         step = _strip_markup(step)
         if not step:
+            continue
+        if re.match(r"(?:the\s+)?(?:final\s+)?(?:answer|ans|"
+                    r"jawab|उत्तर|अंतिम\s+उत्तर)\s*[:\-]",
+                    step, flags=re.IGNORECASE):
+            continue
+        if answer and step == answer:
             continue
         step = _truncate_words(step, _STEP_CHARS)
         if len(step) > budget:

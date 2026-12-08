@@ -623,7 +623,33 @@ def build_doubt_response(question, ref, prev_result, lang=None,
     if prev:
         lines.append(_T["prev_was"][style].format(prev=prev))
     why, why_op = _why_lines(label, body, style)
-    lines.append(why)
+    # Wave 235: step_explain.py (vendored Blackbox deliverable)
+    # genuinely beats the generic why-line for exactly ONE
+    # operation on this app's real step shapes —
+    # "square_expanded" ("(x + 3)^2" -> "x^2 + 6x + 9"), where
+    # _why_lines can only say "one small move further". Its
+    # other detectors misfire on house steps (see the vendoring
+    # note in step_explain.py), so ONLY square_expanded is
+    # accepted, and only in the styles it speaks (en /
+    # hinglish; Devanagari keeps the existing lines). The
+    # first two explanation lines are used; the third merely
+    # restates prev -> curr, already shown above.
+    _se_lines = None
+    if prev and style in ("en", "hinglish"):
+        try:
+            from step_explain import build_step_explanation
+            _se = build_step_explanation(
+                "", steps, index + 1,
+                lang="hi" if style == "hinglish" else "en")
+        except Exception:
+            _se = None
+        if _se and _se.get("operation") == "square_expanded":
+            _se_lines = _se["explanation"][:2]
+    if _se_lines:
+        lines.extend(_se_lines)
+        why_op = None
+    else:
+        lines.append(why)
     # A tiny canonical example for the operation — unless the why
     # line already IS a concrete numeric check (the a÷b=c case).
     tiny_op = why_op or _dominant_op(body)

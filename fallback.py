@@ -4981,6 +4981,22 @@ def _honest_after_ai_miss(question, result_out, hindi, lang,
                 question,
                 "hinglish" if lang_request == "hinglish" else lang,
                 student_class, result_out.get("fallback_kind"))
+        # Wave 235 (J10): the terminal collapse is the ONLY
+        # place the incomplete-question detector runs — every
+        # answer path has already produced nothing real, so it
+        # can never block a solvable question. A provably
+        # incomplete question earns the plain specific-reason
+        # line (Suraj's rule) instead of the generic
+        # clarification; anything the detector cannot prove
+        # incomplete keeps the old terminal line below.
+        try:
+            from incomplete_q import check_incomplete
+            _inc = check_incomplete(question)
+        except Exception:
+            _inc = None
+        if _inc:
+            return _plain_result("wrong_question",
+                                 _inc["ask_line"], hindi)
         return _not_found_result(question, hindi, lang,
                                  lang_request)
     # Wave 226: the Wave 134 seam key is internal — it must
