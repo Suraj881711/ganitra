@@ -883,6 +883,56 @@ def create_app():
         _set_account_session(user)
         return redirect(url_for("index"))
 
+
+    # Wave 247: Forgot password — username + mobile + OTP (6 digit)
+    # -> new password + confirm (Suraj ka sketch).
+    @app.get("/forgot")
+    def forgot_page():
+        return render_template("forgot.html", step="start", error=None)
+
+    @app.post("/forgot")
+    def forgot_send():
+        import groups as _g, otp as _otp
+        username = request.form.get("username", "")
+        phone = _g.normalise_phone(request.form.get("mobile", ""))
+        user = accounts.get_user(username)
+        owner = _g.user_by_phone(phone) if phone else None
+        if not user or not owner or owner["id"] != user["id"]:
+            return render_template("forgot.html", step="start",
+                error="Username or mobile number is wrong.")
+        code = _otp.make_otp(phone)
+        _otp.send_otp(phone, code)
+        session["forgot_phone"] = phone
+        session["forgot_user"] = user["id"]
+        return render_template("forgot.html", step="otp", error=None)
+
+    @app.post("/forgot/otp")
+    def forgot_otp():
+        import otp as _otp
+        phone = session.get("forgot_phone", "")
+        if not _otp.check_otp(phone, request.form.get("otp", "")):
+            return render_template("forgot.html", step="otp",
+                error="OTP is wrong or expired.")
+        session["forgot_ok"] = True
+        return render_template("forgot.html", step="reset", error=None)
+
+    @app.post("/forgot/reset")
+    def forgot_reset():
+        if not session.get("forgot_ok"):
+            return redirect("/forgot")
+        pw = request.form.get("password", "")
+        if pw != request.form.get("confirm", ""):
+            return render_template("forgot.html", step="reset",
+                error="Passwords do not match.")
+        if len(pw) < _PASSWORD_MIN_LENGTH:
+            return render_template("forgot.html", step="reset",
+                error="Password is too short.")
+        accounts.update_password(session["forgot_user"], pw)
+        session.pop("forgot_ok", None)
+        session.pop("forgot_phone", None)
+        session.pop("forgot_user", None)
+        return redirect("/?mode=login")
+
     @app.post("/login")
     def login():
         strings = _t()
