@@ -21,3 +21,20 @@ def send_otp(phone, code):
         return False
     # Provider API yahan lagegi jab key milegi.
     return False
+
+def send_otp_email(email, code):
+    import smtplib
+    from email.message import EmailMessage
+    user = os.environ.get("GANITRA_SMTP_USER", "")
+    pw = os.environ.get("GANITRA_SMTP_PASS", "")
+    if not user or not pw:
+        return False
+    msg = EmailMessage()
+    msg["Subject"] = "Ganitra OTP"
+    msg["From"] = user
+    msg["To"] = email
+    msg.set_content(f"Your Ganitra OTP is {code}. It works for 10 minutes.")
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as s:
+        s.login(user, pw)
+        s.send_message(msg)
+    return True

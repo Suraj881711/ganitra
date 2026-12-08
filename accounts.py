@@ -220,7 +220,7 @@ def get_user(name):
 
 
 def create_user(name, class_text, board_text, class_num,
-                password, goal, hobby, favourite, display_name=None):
+                password, goal, hobby, favourite, display_name=None, email=None):
     """Create an account.
 
     Returns (user_id, None) on success or (None, "exists") when the
@@ -230,18 +230,19 @@ def create_user(name, class_text, board_text, class_num,
     key = normalise_name_key(name)
     conn = _connect()
     try:
-        try:
-            conn.execute("ALTER TABLE users ADD COLUMN display_name TEXT")
-        except Exception:
-            pass
+        for col in ("display_name", "email"):
+            try:
+                conn.execute(f"ALTER TABLE users ADD COLUMN {col} TEXT")
+            except Exception:
+                pass
         if conn.execute("SELECT 1 FROM users WHERE name_key = ?",
                         (key,)).fetchone():
             return None, "exists"
         cur = conn.execute(
             "INSERT INTO users (name_key, name, class_text, board_text,"
             " class_num, board, pw_hash, goal_hash, hobby_hash,"
-            " fav_hash, created_at, display_name)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " fav_hash, created_at, display_name, email)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (key, re.sub(r"\s+", " ", str(name)).strip(),
              str(class_text).strip(), str(board_text).strip(),
              class_num, board_slug_for(board_text),
@@ -249,7 +250,7 @@ def create_user(name, class_text, board_text, class_num,
              _hash_secret(normalise_answer(goal)),
              _hash_secret(normalise_answer(hobby)),
              _hash_secret(normalise_answer(favourite)),
-             int(time.time()), display_name or name))
+             int(time.time()), display_name or name, email))
         conn.commit()
         return cur.lastrowid, None
     finally:
@@ -457,7 +458,7 @@ def set_photo(user_id, data_bytes):
             " ON CONFLICT(user_id) DO UPDATE SET data = excluded.data,"
             " updated_at = excluded.updated_at",
             (user_id, sqlite3.Binary(bytes(data_bytes)),
-             int(time.time()), display_name or name))
+             int(time.time()), display_name or name, email))
         conn.commit()
     finally:
         conn.close()

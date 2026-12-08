@@ -853,7 +853,7 @@ def create_app():
     def signup():
         # Wave 246: name, username, mobile, password, confirm.
         form = {key: request.form.get(key, "") for key in
-                ("name", "username", "mobile", "password", "confirm")}
+                ("name", "username", "mobile", "email", "password", "confirm")}
         if security.auth_ip_throttled():
             return _signin("signup", "Too many tries. Wait a little.", form)
         if any(not str(v).strip() for v in form.values()):
@@ -873,7 +873,7 @@ def create_app():
         _uid, problem = accounts.create_user(
             form["username"], "", "", 0, form["password"],
             form["mobile"], form["mobile"], form["mobile"],
-            display_name=_clean_saathi_name(form["name"]))
+            display_name=_clean_saathi_name(form["name"]), email=form["email"].strip().lower())
         if problem == "exists":
             security.record_auth_ip_failure()
             return _signin("signup",
@@ -894,15 +894,18 @@ def create_app():
     def forgot_send():
         import groups as _g, otp as _otp
         username = request.form.get("username", "")
-        phone = _g.normalise_phone(request.form.get("mobile", ""))
+        email = request.form.get("email", "").strip().lower()
         user = accounts.get_user(username)
-        owner = _g.user_by_phone(phone) if phone else None
-        if not user or not owner or owner["id"] != user["id"]:
+        try:
+            saved = (user["email"] or "") if user else ""
+        except Exception:
+            saved = ""
+        if not user or saved != email:
             return render_template("forgot.html", step="start",
-                error="Username or mobile number is wrong.")
-        code = _otp.make_otp(phone)
-        _otp.send_otp(phone, code)
-        session["forgot_phone"] = phone
+                error="Username or email is wrong.")
+        code = _otp.make_otp(email)
+        _otp.send_otp_email(email, code)
+        session["forgot_phone"] = email
         session["forgot_user"] = user["id"]
         return render_template("forgot.html", step="otp", error=None)
 
