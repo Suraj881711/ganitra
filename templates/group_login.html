@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="acct-wrap">
-  <a class="back" href="/">← Back</a>
   <h2 class="acct-heading">Group Study</h2>
-  <p>You need to log in to create a group.</p>
-  <p><a class="acct-mini-btn" href="/?mode=login">Log in</a></p>
-  <p>New here?</p>
-  <p><a class="acct-mini-btn" href="/">Create new account</a></p>
+  <p>Kaun sa group create karna hai?</p>
+  <p><a class="acct-mini-btn" href="/groups?type=personal">Personal group</a></p>
+  <p><a class="acct-mini-btn" href="/groups?type=ganitra">Ganitra group</a></p>
 </div>
 {% endblock %}

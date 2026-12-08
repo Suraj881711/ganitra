@@ -59,7 +59,7 @@
     <label>Mob. No. <input type="tel" name="admin_mobile" value="{{ my_phone or '' }}" inputmode="numeric" required></label>
     <label>Email ID <input type="email" name="admin_email" value="{{ admin_email or '' }}"></label>
     <label>Group Type
-      <select name="group_type">
+      <select name="group_type" id="gs-type">
         <option value="personal">Personal group — sab ke liye</option>
         <option value="ganitra">Ganitra group — sawal sab member ko dikhega</option>
       </select>
@@ -79,6 +79,8 @@
     var d=document.createElement("div");d.className="gs-member";
     d.innerHTML='<label>Name <input type="text" name="member_name"></label> <label>Mob No. <input type="tel" name="member_mobile" inputmode="numeric"></label>';
     document.getElementById("gs-members").appendChild(d);});
+  var q=new URLSearchParams(location.search).get("type");
+  if(q)document.getElementById("gs-type").value=q;
   </script>
 </div>
 {% endblock %}
