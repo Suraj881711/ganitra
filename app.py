@@ -853,7 +853,7 @@ def create_app():
     def signup():
         # Wave 246: name, username, mobile, password, confirm.
         form = {key: request.form.get(key, "") for key in
-                ("name", "username", "mobile", "email", "password", "confirm")}
+                ("name", "username", "email", "password", "confirm")}
         if security.auth_ip_throttled():
             return _signin("signup", "Too many tries. Wait a little.", form)
         if any(not str(v).strip() for v in form.values()):
@@ -862,24 +862,15 @@ def create_app():
             return _signin("signup", "Passwords do not match.", form)
         if len(form["password"]) < _PASSWORD_MIN_LENGTH:
             return _signin("signup", "Password is too short.", form)
-        import groups as _groups
-        phone = _groups.normalise_phone(form["mobile"])
-        if phone is None:
-            return _signin("signup",
-                "Enter a valid 10-digit mobile number.", form)
-        if _groups.user_by_phone(phone):
-            return _signin("signup",
-                "This number already has an account. Sign in.", form)
         _uid, problem = accounts.create_user(
             form["username"], "", "", 0, form["password"],
-            form["mobile"], form["mobile"], form["mobile"],
+            form["email"], form["email"], form["email"],
             display_name=_clean_saathi_name(form["name"]), email=form["email"].strip().lower())
         if problem == "exists":
             security.record_auth_ip_failure()
             return _signin("signup",
                 "This username is taken. Choose another.", form)
         user = accounts.get_user(form["username"])
-        _groups.set_phone(user["id"], form["mobile"])
         _set_account_session(user)
         return redirect(url_for("index"))
 
