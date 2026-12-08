@@ -713,6 +713,15 @@ body.chat-page .chat-bar .send-btn {
   }
 }
 
+/* Wave 258: sirf chat page scroll, baaki page ek screen me fit */
+body:not(.chat-page) { height: 100dvh; overflow: hidden; }
+body:not(.chat-page) main { height: calc(100dvh - 60px); overflow: hidden;
+  display: flex; flex-direction: column; }
+body:not(.chat-page) .acct-wrap, body:not(.chat-page) .auth-wrap {
+  flex: 1; min-height: 0; overflow: hidden; }
+body:not(.chat-page) input, body:not(.chat-page) select,
+body:not(.chat-page) textarea { padding: 6px 8px; }
+body:not(.chat-page) label { margin: 4px 0; font-size: .92em; }
 .backnav { position: sticky; top: 0; z-index: 999; background: var(--bg, #fdf6e3); }
 .backnav-btn {
   display: inline-flex; align-items: center; justify-content: center;
