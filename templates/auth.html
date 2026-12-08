@@ -62,62 +62,11 @@
           <button type="submit" class="auth-submit">{{ t.auth_login_btn }}</button>
         </form>
         <p class="auth-switch">
-          <a href="/forgot" id="forgot-toggle">{{ t.auth_login_fav_link }}</a>
+          <a href="/forgot">Forgot password?</a>
         </p>
-        {# Wave 10 update (Suraj): the favourite-things login card
-           stays HIDDEN until "Forgot password?" is tapped —
-           "forgot kare jab hi fav things kaa option de, jab tak
-           nhi". The toggle below reveals it in place (no reload);
-           inputs inside a hidden container are not required, so
-           the plain login form is never blocked by them. Server
-           errors from /login-favourite re-open it (fav_error). #}
-        <div class="auth-fav-login" id="fav-login"
-             {% if not fav_error %}hidden{% endif %}>
-          <form method="post" action="/login-favourite" class="auth-form">
-            <div class="auth-fav-card">
-              <h3 class="auth-fav-heading">{{ t.auth_fav_heading }}</h3>
-              <label class="auth-field">{{ t.auth_name_label }}
-                <input type="text" name="name" class="auth-input"
-                       value="{{ form_name }}"
-                       placeholder="{{ t.auth_name_placeholder }}"
-                       autocomplete="username" required />
-              </label>
-              <label class="auth-field">{{ t.auth_fav_field_label }}
-                <input type="text" name="favourite" class="auth-input"
-                       autocomplete="off" required />
-              </label>
-              <label class="auth-field auth-pw-field">{{ t.auth_new_password_label }}
-                <input type="password" name="new_password" class="auth-input"
-                       autocomplete="new-password" required />
-              </label>
-              <p class="auth-forgot-line">{{ t.auth_password_hint }}</p>
-            </div>
-            <button type="submit" class="auth-submit">{{ t.auth_fav_login_btn }}</button>
-          </form>
-        </div>
         <p class="auth-switch">
           <a href="/">{{ t.auth_new_here }}</a>
         </p>
-        <script>
-          /* Wave 10: reveal the favourite-things login card in
-             place when "Forgot password?" is tapped. The link's
-             href stays a normal URL (/?mode=login renders this
-             same page), so without JS nothing breaks — the card
-             is simply already rendered below, one tap away. */
-          (function () {
-            var toggle = document.getElementById("forgot-toggle");
-            var card = document.getElementById("fav-login");
-            if (!toggle || !card) return;
-            toggle.addEventListener("click", function (ev) {
-              ev.preventDefault();
-              card.hidden = !card.hidden;
-              if (!card.hidden) {
-                var input = card.querySelector("input");
-                if (input) input.focus();
-              }
-            });
-          })();
-        </script>
       </section>
     {% else %}
       <section class="auth-card" id="signup-card">
