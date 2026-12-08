@@ -47,185 +47,32 @@
     </div>
   {% endif %}
 
-  {% if not my_phone %}
-    <h3>Create a new group</h3>
-    <p>Add your mobile number first to create a group.</p>
-    <form method="post" action="/groups/phone" class="acct-list">
-      <label>Mobile number
-        <input type="tel" name="phone" inputmode="numeric"
-               autocomplete="tel" placeholder="10 digit number"
-               required>
-      </label>
-      <button type="submit" class="acct-mini-btn">Number add karo</button>
-    </form>
-  {% else %}
-    {% if my_groups %}
-      <h3>Tumhare groups</h3>
-      <ul>
-        {% for g in my_groups %}
-          <li><a href="/groups/{{ g.id }}">{{ g.name }}</a>
-            — {{ g.member_count }} members
-            {% if g.admin_id == user_id %}(admin){% endif %}
-            {% if g.closed_at %} — <em>band hai</em>{% endif %}
-          </li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-
-    <h3>New group</h3>
-    <form method="post" action="/groups/create" class="acct-list"
-          id="gs-create">
-      <div class="gs-step" id="gs-step-members">
-        <p class="gs-step-title">Add members</p>
-        <label>Mobile number
-          <input type="tel" id="gs-num" inputmode="numeric"
-                 autocomplete="off" placeholder="10 digit number">
-        </label>
-        <button type="button" class="acct-mini-btn"
-                id="gs-add-num">Add</button>
-        <p class="gs-num-err" id="gs-num-err" hidden></p>
-        <ul class="gs-chips" id="gs-chips"></ul>
-        <label id="gs-phones-label">Numbers (one in each line)
-          <textarea name="member_phones" id="gs-phones" rows="4"
-            placeholder="98765 43210&#10;98765 43211"></textarea>
-        </label>
-        <p class="muted" id="gs-count">Abhi koi member add nahi
-           hua — kam se kam 1 dost ka number add karo.</p>
-        <button type="button" class="acct-mini-btn"
-                id="gs-to-name" disabled>Next →</button>
-      </div>
-      <div class="gs-step" id="gs-step-name" hidden>
-        <p class="gs-step-title">Group name</p>
-        <label>Group name
-          <input type="text" name="name" id="gs-name" maxlength="60"
-                 placeholder="Jaise: Class 10 Maths" required>
-        </label>
-        <button type="button" class="gs-mini"
-                id="gs-to-members">← Back</button>
-        <button type="submit" class="acct-mini-btn">✓ Create group</button>
-      </div>
-    </form>
-    <p class="muted">Sirf wahi dost add honge jinka number
-       Ganitra par hai. Group me 2 se 30 log ho sakte hain.</p>
-
-    <p class="muted">Tumhara number: <strong>{{ my_phone }}</strong>
-       — doston ko ye number do, wahi tumhe add karenge.</p>
-    <form method="post" action="/groups/phone" class="acct-list">
-      <label>Number badalna hai?
-        <input type="tel" name="phone" inputmode="numeric"
-               autocomplete="tel" placeholder="Naya number">
-      </label>
-      <button type="submit" class="acct-mini-btn">Number badlo</button>
-    </form>
+  {% if my_groups %}
+    <h3>Your groups</h3>
+    <ul>{% for g in my_groups %}<li><a href="/groups/{{ g.id }}">{{ g.name }}</a> — {{ g.member_count }} members</li>{% endfor %}</ul>
   {% endif %}
+  <h3>Group Create</h3>
+  <form method="post" action="/groups/create" class="acct-list" id="gs-create">
+    <p class="gs-step-title"><u>Admin</u></p>
+    <label>Your Name <input type="text" name="admin_name" value="{{ admin_name }}"></label>
+    <label>Username <input type="text" name="admin_username" value="{{ admin_username }}"></label>
+    <label>Mob. No. <input type="tel" name="admin_mobile" value="{{ my_phone or '' }}" inputmode="numeric" required></label>
+    <label>Email ID <input type="email" name="admin_email" value="{{ admin_email or '' }}"></label>
+    <label>Group Name <input type="text" name="name" maxlength="60" required></label>
+    <div id="gs-members">
+      <div class="gs-member">
+        <label>Name <input type="text" name="member_name"></label>
+        <label>Mob No. <input type="tel" name="member_mobile" inputmode="numeric" required></label>
+      </div>
+    </div>
+    <button type="button" class="acct-mini-btn" id="gs-add-member">Done — Add next member</button>
+    <button type="submit" class="acct-mini-btn">DONE — Create group</button>
+  </form>
+  <script>
+  document.getElementById("gs-add-member").addEventListener("click",function(){
+    var d=document.createElement("div");d.className="gs-member";
+    d.innerHTML='<label>Name <input type="text" name="member_name"></label> <label>Mob No. <input type="tel" name="member_mobile" inputmode="numeric"></label>';
+    document.getElementById("gs-members").appendChild(d);});
+  </script>
 </div>
-<script>
-(function () {
-  var form = document.getElementById("gs-create");
-  if (!form) return;
-  var numInput = document.getElementById("gs-num"),
-      addBtn = document.getElementById("gs-add-num"),
-      err = document.getElementById("gs-num-err"),
-      chips = document.getElementById("gs-chips"),
-      phones = document.getElementById("gs-phones"),
-      phonesLabel = document.getElementById("gs-phones-label"),
-      count = document.getElementById("gs-count"),
-      nextBtn = document.getElementById("gs-to-name"),
-      stepMembers = document.getElementById("gs-step-members"),
-      stepName = document.getElementById("gs-step-name"),
-      backBtn = document.getElementById("gs-to-members"),
-      nameInput = document.getElementById("gs-name"),
-      numbers = [];
-
-  // JS hai to numbers chips se bante hain — textarea peeche
-  // backing store ban jata hai (bina JS ke wahi purana form).
-  phonesLabel.hidden = true;
-  phones.hidden = true;
-
-  function normalise(raw) {
-    var d = String(raw || "").replace(/\D/g, "");
-    if (d.length === 12 && d.indexOf("91") === 0) d = d.slice(2);
-    else if (d.length === 11 && d.charAt(0) === "0") d = d.slice(1);
-    return /^[6-9]\d{9}$/.test(d) ? d : null;
-  }
-
-  function sync() {
-    phones.value = numbers.join("\n");
-    chips.innerHTML = "";
-    numbers.forEach(function (n) {
-      var li = document.createElement("li");
-      var span = document.createElement("span");
-      span.textContent = n;
-      var x = document.createElement("button");
-      x.type = "button";
-      x.className = "gs-chip-x";
-      x.textContent = "×";
-      x.setAttribute("aria-label", n + " hatao");
-      x.addEventListener("click", function () {
-        numbers = numbers.filter(function (m) { return m !== n; });
-        sync();
-      });
-      li.appendChild(span);
-      li.appendChild(x);
-      chips.appendChild(li);
-    });
-    count.textContent = numbers.length === 0
-      ? "Abhi koi member add nahi hua — kam se kam 1 dost ka number add karo."
-      : numbers.length + " member add ho gaye"
-        + (numbers.length >= 30 ? " — group full (zyada se zyada 30)." : ".");
-    nextBtn.disabled = numbers.length === 0;
-  }
-
-  function addFromInput() {
-    var raw = numInput.value.trim();
-    if (!raw) return;
-    var bad = [];
-    raw.split(/[\s,;]+/).forEach(function (tok) {
-      if (!tok) return;
-      var n = normalise(tok);
-      if (!n) { bad.push(tok); return; }
-      if (numbers.indexOf(n) === -1 && numbers.length < 30) {
-        numbers.push(n);
-      }
-    });
-    if (bad.length) {
-      err.textContent = "Ye sahi 10-digit mobile number nahi hai: "
-        + bad.join(", ");
-      err.hidden = false;
-    } else {
-      err.hidden = true;
-      numInput.value = "";
-      numInput.focus();
-    }
-    sync();
-  }
-
-  addBtn.addEventListener("click", addFromInput);
-  numInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { e.preventDefault(); addFromInput(); }
-  });
-  nextBtn.addEventListener("click", function () {
-    if (numbers.length === 0) return;
-    stepMembers.hidden = true;
-    stepName.hidden = false;
-    nameInput.focus();
-  });
-  backBtn.addEventListener("click", function () {
-    stepName.hidden = true;
-    stepMembers.hidden = false;
-    numInput.focus();
-  });
-  form.addEventListener("submit", function (e) {
-    if (numbers.length === 0) {
-      e.preventDefault();
-      stepName.hidden = true;
-      stepMembers.hidden = false;
-      err.textContent = "Pehle kam se kam 1 member add karo.";
-      err.hidden = false;
-      numInput.focus();
-    }
-  });
-  sync();
-})();
-</script>
 {% endblock %}
