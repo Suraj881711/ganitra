@@ -107,6 +107,13 @@ CREATE TABLE IF NOT EXISTS group_posts (
 );
 CREATE INDEX IF NOT EXISTS idx_group_posts_group
     ON group_posts (group_id, id);
+CREATE TABLE IF NOT EXISTS group_reactions (
+    post_id    INTEGER NOT NULL,
+    user_id    INTEGER NOT NULL,
+    emoji      TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (post_id, user_id, emoji)
+);
 CREATE TABLE IF NOT EXISTS group_reports (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     group_id    INTEGER NOT NULL,
@@ -473,7 +480,18 @@ def list_posts(group_id, limit=MAX_POSTS_KEPT):
             "LEFT JOIN users u ON u.id = p.author_id "
             "WHERE p.group_id = ? ORDER BY p.id DESC LIMIT ?",
             (group_id, limit)).fetchall()
-        return [dict(r) for r in reversed(rows)]
+        posts = [dict(r) for r in reversed(rows)]
+        # Wave 238: emoji reactions summary per post.
+        try:
+            for p in posts:
+                p["reactions"] = [dict(r) for r in conn.execute(
+                    "SELECT emoji, COUNT(*) AS n FROM "
+                    "group_reactions WHERE post_id = ? "
+                    "GROUP BY emoji", (p["id"],)).fetchall()]
+        except Exception:
+            for p in posts:
+                p["reactions"] = []
+        return posts
     finally:
         conn.close()
 
@@ -1208,5 +1226,38 @@ def owner_overview():
             "JOIN users u ON u.id = r.reporter_id ORDER BY "
             "r.id DESC LIMIT 100")]
         return groups, reports
+    finally:
+        conn.close()
+
+
+ALLOWED_REACTIONS = ("👍", "❤️", "😂", "😮", "👏")
+
+
+def toggle_reaction(group_id, user_id, post_id, emoji):
+    """Wave 238: WhatsApp-style emoji reaction toggle.
+    Same user + same emoji again removes it (no duplicates)."""
+    if emoji not in ALLOWED_REACTIONS:
+        return False, "Ye emoji allowed nahi hai."
+    if not is_member(group_id, user_id):
+        return False, "Tum is group ke member nahi ho."
+    conn = _connect()
+    try:
+        post = conn.execute(
+            "SELECT id FROM group_posts WHERE id = ? "
+            "AND group_id = ?", (post_id, group_id)).fetchone()
+        if post is None:
+            return False, "Message nahi mila."
+        cur = conn.execute(
+            "DELETE FROM group_reactions WHERE post_id = ? "
+            "AND user_id = ? AND emoji = ?",
+            (post_id, user_id, emoji))
+        if cur.rowcount == 0:
+            conn.execute(
+                "INSERT OR IGNORE INTO group_reactions "
+                "(post_id, user_id, emoji, created_at) "
+                "VALUES (?, ?, ?, ?)",
+                (post_id, user_id, emoji, int(time.time())))
+        conn.commit()
+        return True, None
     finally:
         conn.close()

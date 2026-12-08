@@ -1380,6 +1380,18 @@ def create_app():
             return redirect(url_for("groups_view"))
         return _group_page(user, group, error=error)
 
+    @app.post("/groups/<int:group_id>/react")
+    def group_react(group_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        pid = request.form.get("post_id", "")
+        study_groups.toggle_reaction(
+            group_id, user["id"],
+            int(pid) if pid.isdigit() else -1,
+            request.form.get("emoji", ""))
+        return redirect(url_for("group_view", group_id=group_id))
+
     @app.post("/groups/<int:group_id>/add")
     def group_add(group_id):
         user = _account_user()
