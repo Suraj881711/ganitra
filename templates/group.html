@@ -8,6 +8,12 @@
   .gs-post .gs-body { white-space: pre-wrap; word-break: break-word; }
   .gs-post form { display: inline; }
   .gs-mini { font-size: 0.8em; }
+  .gs-react button { border: none; background: transparent;
+    cursor: pointer; font-size: 1em; padding: 2px 4px; }
+  .gs-emoji-panel { display: flex; flex-wrap: wrap; gap: 4px;
+    margin: 6px 0; }
+  .gs-emoji-panel button { border: none; background: transparent;
+    cursor: pointer; font-size: 1.3em; padding: 4px; }
 </style>
 {% endblock %}
 {% block content %}
@@ -63,6 +69,17 @@
           {% if p.kind == 'peer_answer' %} · jawab{% endif %}
         </div>
         <div class="gs-body">{{ p.body }}</div>
+        {% if not group.closed_at %}
+        <div class="gs-react">
+          {% for e in ["👍","❤️","😂","😮","👏"] %}
+          <form method="post" action="/groups/{{ group.id }}/react">
+            <input type="hidden" name="post_id" value="{{ p.id }}">
+            <input type="hidden" name="emoji" value="{{ e }}">
+            <button type="submit" aria-label="React {{ e }}">{{ e }}{% for r in p.reactions %}{% if r.emoji == e %} {{ r.n }}{% endif %}{% endfor %}</button>
+          </form>
+          {% endfor %}
+        </div>
+        {% endif %}
         {% if p.kind == 'question' and not group.closed_at %}
           <form method="post" action="/groups/{{ group.id }}/post">
             <input type="hidden" name="reply_to" value="{{ p.id }}">
@@ -99,8 +116,22 @@
   {% if not group.closed_at %}
     <form method="post" action="/groups/{{ group.id }}/post" class="acct-list">
       <label>Message likho
-        <input type="text" name="text" maxlength="1000" required>
+        <input type="text" name="text" id="gs-msg" maxlength="1000" required>
       </label>
+      <button type="button" class="gs-mini" id="gs-emoji-btn">😀 Emoji</button>
+      <div class="gs-emoji-panel" id="gs-emoji-panel" hidden>
+        {% for e in ["😀","😂","🤣","😊","😍","🥰","😎","🤔","😮","😢","🙏","👏","👍","❤️","🔥","🎉","💯","📚","✏️","🧮"] %}
+        <button type="button" data-emoji="{{ e }}">{{ e }}</button>
+        {% endfor %}
+      </div>
+      <script>
+      (function(){var b=document.getElementById("gs-emoji-btn"),
+      p=document.getElementById("gs-emoji-panel"),
+      m=document.getElementById("gs-msg");
+      if(!b)return;b.addEventListener("click",function(){p.hidden=!p.hidden;});
+      p.addEventListener("click",function(ev){var e=ev.target.getAttribute("data-emoji");
+      if(e){m.value+=e;m.focus();}});})();
+      </script>
       <button type="submit" class="acct-mini-btn">Bhejo</button>
     </form>
     <form method="post" action="/groups/{{ group.id }}/leave">
