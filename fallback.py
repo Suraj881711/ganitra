@@ -5005,7 +5005,20 @@ def _honest_after_ai_miss(question, result_out, hindi, lang,
         except Exception:
             _brain = None
         if isinstance(_brain, dict) and _brain.get("answer"):
+            try:
+                from self_develop import learn_verified
+                learn_verified(question, _brain["answer"],
+                               "ai_terminal")
+            except Exception:
+                pass
             return _brain
+        # Self-develop: record the failure so Ganitra can
+        # analyse it and propose its own fix.
+        try:
+            from self_develop import record_failure
+            record_failure(question, "terminal_miss")
+        except Exception:
+            pass
         return _not_found_result(question, hindi, lang,
                                  lang_request)
     # Wave 226: the Wave 134 seam key is internal — it must
@@ -5084,6 +5097,14 @@ def _with_fallback_chain(question, result, lang=None,
     # Groq + ChatGPT review): practice requests and paper
     # Q-number follow-ups go to the AI brain with context
     # BEFORE the rule chain can canned-refuse them.
+    try:
+        from self_develop import learned_lookup
+        _learned = learned_lookup(question)
+        if _learned:
+            return {"answer": _learned, "op": "self_learned",
+                    "fallback_kind": "self_learned"}
+    except Exception:
+        pass
     try:
         from ai_brain import (brain_answer, extract_qref,
                               find_question_in_paper,
