@@ -278,7 +278,7 @@ def _resolve_numbers(phone_texts):
     return users, failures
 
 
-def create_group(creator_id, name, member_phone_texts):
+def create_group(creator_id, name, member_phone_texts, group_type='personal'):
     """Create a group. Returns (group, failures, error).
 
     The creator is admin and counts as a member. EVERY member
@@ -316,9 +316,15 @@ def create_group(creator_id, name, member_phone_texts):
     conn = _connect()
     try:
         now = int(time.time())
+        try:
+            conn.execute("ALTER TABLE study_groups ADD COLUMN group_type TEXT DEFAULT 'personal'")
+        except Exception:
+            pass
         cur = conn.execute(
-            "INSERT INTO study_groups (name, admin_id, created_at) "
-            "VALUES (?, ?, ?)", (name, creator_id, now))
+            "INSERT INTO study_groups (name, admin_id, created_at, group_type) "
+            "VALUES (?, ?, ?, ?)",
+            (name, creator_id, now,
+             group_type if group_type in ("personal", "ganitra") else "personal"))
         gid = cur.lastrowid
         conn.execute(
             "INSERT INTO group_members (group_id, user_id, "

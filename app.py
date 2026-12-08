@@ -1346,7 +1346,8 @@ def create_app():
         if request.form.get("admin_mobile"):
             study_groups.set_phone(user["id"], request.form["admin_mobile"])
         group, failures, error = study_groups.create_group(
-            user["id"], request.form.get("name", ""), texts)
+            user["id"], request.form.get("name", ""), texts,
+            group_type=request.form.get("group_type", "personal"))
         if error:
             return _groups_page(user, error=error, failures=failures)
         if failures:
