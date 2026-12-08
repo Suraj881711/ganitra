@@ -1293,9 +1293,9 @@ def create_app():
     def groups_view():
         user = _account_user()
         if user is None:
-            # Wave 239: login nahi hai to chat page par mat
-            # bhejo — seedha login page dikhao.
-            return _signin(mode="login")
+            # Wave 241: simple page — login karna hai, neeche
+            # Login button + new account option.
+            return render_template("group_login.html")
         return _groups_page(user)
 
     @app.post("/groups/phone")
