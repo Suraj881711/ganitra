@@ -852,7 +852,7 @@ def create_app():
     @app.post("/signup")
     def signup():
         form = {key: request.form.get(key, "")
-                for key in ("name", "class", "board", "goal",
+                for key in ("name", "mobile", "class", "board", "goal",
                             "hobby", "favourite", "password")}
         strings = _t()
         # Wave 232 (security): the per-IP failed-auth throttle —
@@ -864,7 +864,7 @@ def create_app():
         # The account display name uses the same cleaning as Mera
         # Saathi (tags stripped, whitespace collapsed, 30-char cap).
         name = _clean_saathi_name(form["name"])
-        fields = [name, form["class"], form["board"], form["goal"],
+        fields = [name, form["mobile"], form["class"], form["board"], form["goal"],
                   form["hobby"], form["favourite"], form["password"]]
         if any(not str(v).strip() for v in fields):
             return _signin("signup", strings["auth_err_fill_all"],
@@ -885,6 +885,15 @@ def create_app():
                for key in ("goal", "hobby", "favourite")):
             return _signin("signup",
                            strings["auth_err_fav_short"], form)
+        # Wave 245: account mobile number se — ek number, ek account.
+        import groups as _groups
+        if _groups.normalise_phone(form["mobile"]) is None:
+            return _signin("signup",
+                "Enter a valid 10-digit mobile number.", form)
+        if _groups.user_by_phone(
+                _groups.normalise_phone(form["mobile"])):
+            return _signin("signup",
+                "This number already has an account. Sign in.", form)
         _user_id, problem = accounts.create_user(
             name, form["class"], form["board"], class_num,
             form["password"], form["goal"], form["hobby"],
@@ -894,6 +903,7 @@ def create_app():
             return _signin("signup", strings["auth_err_name_taken"],
                            form)
         user = accounts.get_user(name)
+        _groups.set_phone(user["id"], form["mobile"])
         _set_account_session(user)
         return redirect(url_for("index"))
 
