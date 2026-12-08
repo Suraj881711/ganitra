@@ -48,8 +48,8 @@
   {% endif %}
 
   {% if not my_phone %}
-    <h3>Naya group banao</h3>
-    <p>Group banane ke liye pehle apna mobile number add karo.</p>
+    <h3>Create a new group</h3>
+    <p>Add your mobile number first to create a group.</p>
     <form method="post" action="/groups/phone" class="acct-list">
       <label>Mobile number
         <input type="tel" name="phone" inputmode="numeric"
@@ -72,7 +72,7 @@
       </ul>
     {% endif %}
 
-    {% if my_groups %}<h3>Ek aur group banao</h3>{% else %}<h3>Naya group banao</h3>{% endif %}
+    {% if my_groups %}<h3>Create another group</h3>{% else %}<h3>Create a new group</h3>{% endif %}
     <form method="post" action="/groups/create" class="acct-list"
           id="gs-create">
       <div class="gs-step" id="gs-step-members">
