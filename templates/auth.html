@@ -128,6 +128,11 @@
                    placeholder="{{ t.auth_name_placeholder }}"
                    autocomplete="username" required />
           </label>
+          <label class="auth-field">Mobile number
+            <input type="tel" name="mobile" class="auth-input"
+                   placeholder="10-digit mobile number"
+                   inputmode="numeric" autocomplete="tel" required />
+          </label>
           <label class="auth-field">{{ t.auth_class_label }}
             <input type="text" name="class" class="auth-input"
                    value="{{ form_class }}"
