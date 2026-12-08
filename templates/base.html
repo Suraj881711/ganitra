@@ -722,6 +722,15 @@ body:not(.chat-page) .acct-wrap, body:not(.chat-page) .auth-wrap {
 body:not(.chat-page) input, body:not(.chat-page) select,
 body:not(.chat-page) textarea { padding: 6px 8px; }
 body:not(.chat-page) label { margin: 4px 0; font-size: .92em; }
+/* Wave 260: phone aur laptop design apne hisab se set */
+@media (max-width: 700px) {
+  .acct-wrap, .auth-wrap { width: 100%; padding: 10px; box-sizing: border-box; }
+  input, select, textarea, button { width: 100%; box-sizing: border-box; }
+  h2 { font-size: 1.4em; }
+}
+@media (min-width: 701px) {
+  .acct-wrap, .auth-wrap { max-width: 640px; margin: 0 auto; }
+}
 .back { display: none !important; }
 .backnav { position: sticky; top: 0; z-index: 999; background: var(--bg, #fdf6e3); }
 .backnav-btn {
