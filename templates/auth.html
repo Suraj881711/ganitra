@@ -49,7 +49,7 @@
       <section class="auth-card" id="login-card">
         <h2 class="auth-heading">{{ t.auth_welcome_back }}</h2>
         <form method="post" action="/login" class="auth-form">
-          <label class="auth-field">{{ t.auth_name_label }}
+          <label class="auth-field">Username
             <input type="text" name="name" class="auth-input"
                    value="{{ form_name }}"
                    placeholder="{{ t.auth_name_placeholder }}"
@@ -121,61 +121,26 @@
       </section>
     {% else %}
       <section class="auth-card" id="signup-card">
+        <h2 class="auth-heading">Create account</h2>
         <form method="post" action="/signup" class="auth-form">
-          <label class="auth-field">{{ t.auth_name_label }}
-            <input type="text" name="name" class="auth-input"
-                   value="{{ form_name }}"
-                   placeholder="{{ t.auth_name_placeholder }}"
-                   autocomplete="username" required />
+          <label class="auth-field">Your name
+            <input type="text" name="name" class="auth-input" autocomplete="name" required />
+          </label>
+          <label class="auth-field">Username
+            <input type="text" name="username" class="auth-input" autocomplete="username" required />
           </label>
           <label class="auth-field">Mobile number
-            <input type="tel" name="mobile" class="auth-input"
-                   placeholder="10-digit mobile number"
-                   inputmode="numeric" autocomplete="tel" required />
+            <input type="tel" name="mobile" class="auth-input" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel" required />
           </label>
-          <label class="auth-field">{{ t.auth_class_label }}
-            <input type="text" name="class" class="auth-input"
-                   value="{{ form_class }}"
-                   placeholder="{{ t.auth_class_placeholder }}"
-                   inputmode="numeric" required />
+          <label class="auth-field">Password
+            <input type="password" name="password" class="auth-input" autocomplete="new-password" required />
           </label>
-          <label class="auth-field">{{ t.auth_board_label }}
-            <input type="text" name="board" class="auth-input"
-                   value="{{ form_board }}"
-                   placeholder="{{ t.auth_board_placeholder }}"
-                   required />
+          <label class="auth-field">Confirm password
+            <input type="password" name="confirm" class="auth-input" autocomplete="new-password" required />
           </label>
-
-          <div class="auth-fav-card">
-            <h3 class="auth-fav-heading">{{ t.auth_fav_heading }}</h3>
-            <label class="auth-fav-line">🎯 {{ t.auth_goal_label }}
-              <input type="text" name="goal" class="auth-line-input"
-                     value="{{ form_goal }}" autocomplete="off"
-                     required />
-            </label>
-            <label class="auth-fav-line">🎨 {{ t.auth_hobby_label }}
-              <input type="text" name="hobby" class="auth-line-input"
-                     value="{{ form_hobby }}" autocomplete="off"
-                     required />
-            </label>
-            <label class="auth-fav-line">❤️ {{ t.auth_fav_label }}
-              <input type="text" name="favourite" class="auth-line-input"
-                     value="{{ form_favourite }}" autocomplete="off"
-                     required />
-            </label>
-            <label class="auth-field auth-pw-field">{{ t.auth_password_label }}
-              <input type="password" name="password" class="auth-input"
-                     autocomplete="new-password" required />
-            </label>
-            <p class="auth-forgot-line">{{ t.auth_password_hint }}</p>
-          </div>
-
-          <button type="submit" class="auth-submit">{{ t.auth_signup_btn }}</button>
-          <p class="auth-forgot-line">{{ t.auth_forgot_line }}</p>
+          <button type="submit" class="auth-submit">Create account</button>
         </form>
-        <p class="auth-switch">
-          <a href="/?mode=login">{{ t.auth_have_account }}</a>
-        </p>
+        <p class="auth-switch"><a href="/?mode=login">Already have an account? Sign in</a></p>
       </section>
     {% endif %}
   </div>
