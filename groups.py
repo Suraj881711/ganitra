@@ -177,16 +177,16 @@ def set_phone(user_id, raw):
     by another account is refused."""
     phone = normalise_phone(raw)
     if phone is None:
-        return None, ("Ye sahi mobile number nahi hai — "
-                      "10 digit ka Indian mobile number likho.")
+        return None, ("This is not a valid mobile number — "
+                      "enter a 10-digit Indian mobile number.")
     conn = _connect()
     try:
         holder = conn.execute(
             "SELECT user_id FROM user_phones WHERE phone = ?",
             (phone,)).fetchone()
         if holder and holder["user_id"] != user_id:
-            return None, ("Ye number kisi aur Ganitra account par "
-                          "already hai.")
+            return None, ("This number is already used by another "
+                          "Ganitra account. One number, one account.")
         conn.execute(
             "INSERT INTO user_phones (user_id, phone, updated_at) "
             "VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET "
