@@ -1295,6 +1295,9 @@ def create_app():
             "groups.html", user_id=user["id"],
             my_phone=study_groups.get_phone(user["id"]),
             my_groups=study_groups.list_groups_for(user["id"]),
+            admin_name=(user["display_name"] if "display_name" in user.keys() and user["display_name"] else user["name"]),
+            admin_username=user["name"],
+            admin_email=(user["email"] if "email" in user.keys() else ""),
             error=error, notice=notice, failures=failures or [])
 
     @app.get("/groups")
@@ -1339,6 +1342,9 @@ def create_app():
             return redirect(url_for("index"))
         raw = request.form.get("member_phones", "")
         texts = [p for p in re.split(r"[\s,;]+", raw) if p]
+        texts += [p for p in request.form.getlist("member_mobile") if p.strip()]
+        if request.form.get("admin_mobile"):
+            study_groups.set_phone(user["id"], request.form["admin_mobile"])
         group, failures, error = study_groups.create_group(
             user["id"], request.form.get("name", ""), texts)
         if error:
