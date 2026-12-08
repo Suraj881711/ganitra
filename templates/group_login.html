@@ -1,9 +1,17 @@
 {% extends "base.html" %}
+{% block head_extra %}<style>
+.gs-choice{display:block;max-width:520px;margin:14px auto;padding:22px;border-radius:16px;
+background:#fff;border:2px solid #c9a24b;text-decoration:none;color:#2b2110;
+box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.gs-choice b{font-size:1.25em;display:block;margin-bottom:6px}
+.gs-choice span{opacity:.75}
+.gs-wrap{text-align:center;padding:20px}
+</style>{% endblock %}
 {% block content %}
-<div class="acct-wrap">
+<div class="gs-wrap">
   <h2 class="acct-heading">Group Study</h2>
   <p>Kaun sa group create karna hai?</p>
-  <p><a class="acct-mini-btn" href="/groups?type=personal">Personal group</a></p>
-  <p><a class="acct-mini-btn" href="/groups?type=ganitra">Ganitra group</a></p>
+  <a class="gs-choice" href="/groups?type=personal"><b>👥 Personal group</b><span>Sab ke liye normal group chat</span></a>
+  <a class="gs-choice" href="/groups?type=ganitra"><b>🧮 Ganitra group</b><span>Sawal puche to sab member ko dikhega, Ganitra jawab dega</span></a>
 </div>
 {% endblock %}
