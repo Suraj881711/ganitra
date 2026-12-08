@@ -713,6 +713,7 @@ body.chat-page .chat-bar .send-btn {
   }
 }
 
+.backnav { position: sticky; top: 0; z-index: 999; background: var(--bg, #fdf6e3); }
 .backnav-btn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0;
@@ -800,14 +801,12 @@ body.chat-page .chat-bar .send-btn {
          ARROW — "Back nhi likhana, circle nhi lagana, bs arrow
          lagao". No visible word, no pill; the localised word
          survives only as the aria-label for screen readers. #}
-      {% if backnav %}
       <nav class="backnav">
         <button type="button" class="backnav-btn" data-backnav
-                data-fallback="{{ backnav.fallback }}"
+                data-fallback="{{ backnav.fallback if backnav else '/' }}"
                 {% if backnav.confirm_if %}data-confirm-if="{{ backnav.confirm_if }}" data-confirm-msg="{{ backnav.confirm_msg }}"{% endif %}
                 aria-label="{{ t.nav_back }}"><span aria-hidden="true">←</span></button>
       </nav>
-      {% endif %}
       {% endblock %}
       {% with messages = get_flashed_messages() %}
         {% if messages %}
