@@ -833,11 +833,13 @@ def create_app():
         # the sign-up / Welcome-back page; a signed-in student sees
         # the chat. The gate applies to / (chat home) ONLY — the
         # other pages keep their Wave 1-9 behaviour (see README).
+        mode = request.args.get("mode", "")
+        if mode == "login":
+            # Wave 240: menu se Login — purana atka session ho
+            # tab bhi login page dikhe.
+            return _signin("login")
         if not session.get("user_id"):
-            mode = request.args.get("mode", "")
-            if mode != "login":
-                mode = "signup"
-            return _signin(mode)
+            return _signin("signup")
         # Wave 131: the chat page learns whether the streamed
         # solve endpoint is live (GANITRA_AI_STREAM) — with the
         # flag off (the default) the page renders
