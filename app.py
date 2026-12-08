@@ -862,9 +862,12 @@ def create_app():
             return _signin("signup", "Passwords do not match.", form)
         if len(form["password"]) < _PASSWORD_MIN_LENGTH:
             return _signin("signup", "Password is too short.", form)
+        # Wave 248: never store the email as a "favourite" answer —
+        # that would let anyone who knows username+email reset the
+        # password without the OTP. Legacy favourite fields stay empty.
         _uid, problem = accounts.create_user(
             form["username"], "", "", 0, form["password"],
-            form["email"], form["email"], form["email"],
+            "", "", "",
             display_name=_clean_saathi_name(form["name"]), email=form["email"].strip().lower())
         if problem == "exists":
             security.record_auth_ip_failure()
@@ -895,7 +898,13 @@ def create_app():
             return render_template("forgot.html", step="start",
                 error="Username or email is wrong.")
         code = _otp.make_otp(email)
-        _otp.send_otp_email(email, code)
+        try:
+            sent = _otp.send_otp_email(email, code)
+        except Exception:
+            sent = False
+        if not sent:
+            return render_template("forgot.html", step="start",
+                error="OTP email could not be sent. Try again later.")
         session["forgot_phone"] = email
         session["forgot_user"] = user["id"]
         return render_template("forgot.html", step="otp", error=None)
@@ -958,41 +967,10 @@ def create_app():
 
     @app.post("/login-favourite")
     def login_favourite():
-        """Forgot-password login, Suraj's design: name + ANY ONE
-        of the 3 favourite things (matching sign-up) logs the
-        student in AND sets a new password right there."""
-        strings = _t()
-        name = request.form.get("name", "")
-        typed = request.form.get("favourite", "")
-        new_password = request.form.get("new_password", "")
-        key = accounts.normalise_name_key(name)
-        # Wave 232 (security): the per-IP throttle guards the
-        # favourite door exactly like the password door.
-        if security.auth_ip_throttled():
-            return _signin("login", strings["auth_err_lockout"],
-                           {"name": name}, fav_error=True)
-        if _failed_logins(key) >= _LOGIN_ATTEMPT_LIMIT:
-            return _signin("login", strings["auth_err_lockout"],
-                           {"name": name}, fav_error=True)
-        user = accounts.get_user(name)
-        if user is None or not accounts.verify_favourite(user, typed):
-            _record_failed_login(key)
-            security.record_auth_ip_failure()
-            if _failed_logins(key) >= _LOGIN_ATTEMPT_LIMIT:
-                return _signin("login",
-                               strings["auth_err_lockout"],
-                               {"name": name}, fav_error=True)
-            return _signin("login", strings["auth_err_fav"],
-                           {"name": name}, fav_error=True)
-        if len(new_password) < _PASSWORD_MIN_LENGTH:
-            return _signin("login",
-                           strings["auth_err_password_short"],
-                           {"name": name}, fav_error=True)
-        accounts.update_password(user["id"], new_password)
-        _clear_failed_logins(key)
-        user = accounts.get_user(name)
-        _set_account_session(user)
-        return redirect(url_for("index"))
+        """Wave 248: favourite-things reset removed (Suraj removed
+        goal/hobby/favourite; forgot password is email OTP only).
+        Old bookmarks land on the OTP page; no password changes here."""
+        return redirect("/forgot")
 
     @app.get("/logout")
     def logout():
