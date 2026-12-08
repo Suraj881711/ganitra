@@ -72,7 +72,7 @@
       </ul>
     {% endif %}
 
-    <h3>Naya group banao</h3>
+    {% if my_groups %}<h3>Ek aur group banao</h3>{% else %}<h3>Naya group banao</h3>{% endif %}
     <form method="post" action="/groups/create" class="acct-list"
           id="gs-create">
       <div class="gs-step" id="gs-step-members">
