@@ -1,9 +1,15 @@
 {% extends "base.html" %}
 {% block head_extra %}
 <style>
-  .gs-post { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px;
-             background: var(--hatch-widget-surface, #f4f1ea); }
-  .gs-post.ganitra { background: #eef6ee; }
+  .gs-feed { background: #ece5dd; padding: 12px; border-radius: 12px;
+             display: flex; flex-direction: column; }
+  .gs-post { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px;
+             background: #fff; max-width: 78%; align-self: flex-start;
+             box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+  .gs-post.mine { background: #dcf8c6; align-self: flex-end; }
+  .gs-post.ganitra { background: #fff8e1; }
+  .gs-composer { position: sticky; bottom: 0; background: #f0f0f0;
+                 padding: 8px; border-radius: 12px; }
   .gs-post .gs-meta { font-size: 0.8em; opacity: 0.75; margin-bottom: 2px; }
   .gs-post .gs-body { white-space: pre-wrap; word-break: break-word; }
   .gs-post form { display: inline; }
@@ -62,7 +68,7 @@
   </details>
   <div class="gs-feed">
     {% for p in posts %}
-      <div class="gs-post{% if p.author_id is none %} ganitra{% endif %}">
+      <div class="gs-post{% if p.author_id is none %} ganitra{% elif p.author_id == user_id %} mine{% endif %}">
         <div class="gs-meta">
           {% if p.author_id is none %}Ganitra{% else %}{{ p.author_name }}{% endif %}
           {% if p.kind == 'question' %} · sawal{% endif %}
@@ -114,7 +120,7 @@
   </div>
 
   {% if not group.closed_at %}
-    <form method="post" action="/groups/{{ group.id }}/post" class="acct-list">
+    <form method="post" action="/groups/{{ group.id }}/post" class="acct-list gs-composer">
       <label>Message likho
         <input type="text" name="text" id="gs-msg" maxlength="1000" required>
       </label>
