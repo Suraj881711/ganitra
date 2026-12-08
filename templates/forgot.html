@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="acct-wrap">
+  <a class="back" href="/?mode=login">← Back</a>
+  <h2 class="acct-heading">Forgot password</h2>
+  {% if error %}<p class="auth-error">{{ error }}</p>{% endif %}
+  {% if step == "otp" %}
+  <form method="post" action="/forgot/otp" class="auth-form">
+    <label class="auth-field">OTP (6 digit)
+      <input type="text" name="otp" class="auth-input" inputmode="numeric" maxlength="6" required />
+    </label>
+    <button type="submit" class="auth-submit">Verify OTP</button>
+  </form>
+  {% elif step == "reset" %}
+  <form method="post" action="/forgot/reset" class="auth-form">
+    <label class="auth-field">New password
+      <input type="password" name="password" class="auth-input" required />
+    </label>
+    <label class="auth-field">Confirm password
+      <input type="password" name="confirm" class="auth-input" required />
+    </label>
+    <button type="submit" class="auth-submit">Save new password</button>
+  </form>
+  {% else %}
+  <form method="post" action="/forgot" class="auth-form">
+    <label class="auth-field">Username
+      <input type="text" name="username" class="auth-input" required />
+    </label>
+    <label class="auth-field">Mobile number
+      <input type="tel" name="mobile" class="auth-input" inputmode="numeric" required />
+    </label>
+    <button type="submit" class="auth-submit">Send OTP</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
