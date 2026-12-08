@@ -193,6 +193,23 @@ def set_phone(user_id, raw):
             "phone = excluded.phone, updated_at = excluded.updated_at",
             (user_id, phone, int(time.time())))
         conn.commit()
+        try:
+            rows = conn.execute(
+                "SELECT group_id, added_by FROM group_pending_phones "
+                "WHERE phone = ?", (phone,)).fetchall()
+            for r in rows:
+                conn.execute(
+                    "INSERT OR IGNORE INTO group_members "
+                    "(group_id, user_id, added_by, joined_at) "
+                    "VALUES (?, ?, ?, ?)",
+                    (r["group_id"], user_id, r["added_by"],
+                     int(time.time())))
+            conn.execute(
+                "DELETE FROM group_pending_phones WHERE phone = ?",
+                (phone,))
+            conn.commit()
+        except Exception:
+            pass
         return phone, None
     finally:
         conn.close()
@@ -278,7 +295,16 @@ def create_group(creator_id, name, member_phone_texts):
                           "number add karo (upar wale box me).")
     users, failures = _resolve_numbers(member_phone_texts)
     others = [u for u in users if u["id"] != creator_id]
-    total = 1 + len(others)
+    # Wave 254: dost Ganitra par nahi hai to bhi group bane —
+    # number pending rahega, dost number add karte hi join.
+    pending = []
+    for raw, _msg in failures:
+        p = normalise_phone(raw)
+        if p and p != get_phone(creator_id) and p not in pending:
+            pending.append(p)
+    failures = [(r, m) for r, m in failures
+                if normalise_phone(r) is None]
+    total = 1 + len(others) + len(pending)
     if total < MIN_MEMBERS:
         return None, failures, (
             "Group ke liye kam se kam 2 log chahiye — ek aur "
@@ -303,6 +329,13 @@ def create_group(creator_id, name, member_phone_texts):
                 "INSERT INTO group_members (group_id, user_id, "
                 "added_by, joined_at) VALUES (?, ?, ?, ?)",
                 (gid, u["id"], creator_id, now))
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS group_pending_phones "
+            "(group_id INTEGER, phone TEXT, added_by INTEGER)")
+        for p in pending:
+            conn.execute(
+                "INSERT INTO group_pending_phones VALUES (?, ?, ?)",
+                (gid, p, creator_id))
         conn.commit()
         group = _group_row(conn, gid)
         return dict(group), failures, None
