@@ -58,6 +58,12 @@
     <label>Username <input type="text" name="admin_username" value="{{ admin_username }}"></label>
     <label>Mob. No. <input type="tel" name="admin_mobile" value="{{ my_phone or '' }}" inputmode="numeric" required></label>
     <label>Email ID <input type="email" name="admin_email" value="{{ admin_email or '' }}"></label>
+    <label>Group Type
+      <select name="group_type">
+        <option value="personal">Personal group — sab ke liye</option>
+        <option value="ganitra">Ganitra group — sawal sab member ko dikhega</option>
+      </select>
+    </label>
     <label>Group Name <input type="text" name="name" maxlength="60" required></label>
     <div id="gs-members">
       <div class="gs-member">
