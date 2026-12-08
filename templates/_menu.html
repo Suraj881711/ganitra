@@ -69,5 +69,4 @@
            the entry lives ONLY here in the menu, appended after
            every approved item; the home page is untouched. #}
         <a href="/groups">Group Study</a>
-        <a href="/?mode=login">Login</a>
-        <a href="/logout">Logout</a>
+        {% if user_name %}<a href="/logout">Logout</a>{% else %}<a href="/?mode=login">Login</a>{% endif %}
