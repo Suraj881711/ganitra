@@ -72,37 +72,37 @@
       </ul>
     {% endif %}
 
-    {% if my_groups %}<h3>Create another group</h3>{% else %}<h3>Create a new group</h3>{% endif %}
+    <h3>New group</h3>
     <form method="post" action="/groups/create" class="acct-list"
           id="gs-create">
       <div class="gs-step" id="gs-step-members">
-        <p class="gs-step-title">Step 1 — Members add karo</p>
-        <label>Dost ka mobile number
+        <p class="gs-step-title">Add members</p>
+        <label>Mobile number
           <input type="tel" id="gs-num" inputmode="numeric"
                  autocomplete="off" placeholder="10 digit number">
         </label>
         <button type="button" class="acct-mini-btn"
-                id="gs-add-num">Add karo</button>
+                id="gs-add-num">Add</button>
         <p class="gs-num-err" id="gs-num-err" hidden></p>
         <ul class="gs-chips" id="gs-chips"></ul>
-        <label id="gs-phones-label">Doston ke numbers (har line me ek)
+        <label id="gs-phones-label">Numbers (one in each line)
           <textarea name="member_phones" id="gs-phones" rows="4"
             placeholder="98765 43210&#10;98765 43211"></textarea>
         </label>
         <p class="muted" id="gs-count">Abhi koi member add nahi
            hua — kam se kam 1 dost ka number add karo.</p>
         <button type="button" class="acct-mini-btn"
-                id="gs-to-name" disabled>Next — Group ka naam →</button>
+                id="gs-to-name" disabled>Next →</button>
       </div>
       <div class="gs-step" id="gs-step-name" hidden>
-        <p class="gs-step-title">Step 2 — Group ka naam</p>
-        <label>Group ka naam
+        <p class="gs-step-title">Group name</p>
+        <label>Group name
           <input type="text" name="name" id="gs-name" maxlength="60"
                  placeholder="Jaise: Class 10 Maths" required>
         </label>
         <button type="button" class="gs-mini"
-                id="gs-to-members">← Members badlo</button>
-        <button type="submit" class="acct-mini-btn">Group banao</button>
+                id="gs-to-members">← Back</button>
+        <button type="submit" class="acct-mini-btn">✓ Create group</button>
       </div>
     </form>
     <p class="muted">Sirf wahi dost add honge jinka number
