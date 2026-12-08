@@ -1291,7 +1291,9 @@ def create_app():
     def groups_view():
         user = _account_user()
         if user is None:
-            return redirect(url_for("index"))
+            # Wave 239: login nahi hai to chat page par mat
+            # bhejo — seedha login page dikhao.
+            return _signin(mode="login")
         return _groups_page(user)
 
     @app.post("/groups/phone")
