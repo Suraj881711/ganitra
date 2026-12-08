@@ -851,58 +851,34 @@ def create_app():
     # ------------------------------------------------------ wave 10 auth
     @app.post("/signup")
     def signup():
-        form = {key: request.form.get(key, "")
-                for key in ("name", "mobile", "class", "board", "goal",
-                            "hobby", "favourite", "password")}
-        strings = _t()
-        # Wave 232 (security): the per-IP failed-auth throttle —
-        # this IP has burned its failure budget across the auth
-        # endpoints, so it waits, whatever name it tries next.
+        # Wave 246: name, username, mobile, password, confirm.
+        form = {key: request.form.get(key, "") for key in
+                ("name", "username", "mobile", "password", "confirm")}
         if security.auth_ip_throttled():
-            return _signin("signup", strings["auth_err_lockout"],
-                           form)
-        # The account display name uses the same cleaning as Mera
-        # Saathi (tags stripped, whitespace collapsed, 30-char cap).
-        name = _clean_saathi_name(form["name"])
-        fields = [name, form["mobile"], form["class"], form["board"], form["goal"],
-                  form["hobby"], form["favourite"], form["password"]]
-        if any(not str(v).strip() for v in fields):
-            return _signin("signup", strings["auth_err_fill_all"],
-                           form)
-        class_num = accounts.parse_class(form["class"])
-        if class_num is None:
-            return _signin("signup", strings["auth_err_class"], form)
+            return _signin("signup", "Too many tries. Wait a little.", form)
+        if any(not str(v).strip() for v in form.values()):
+            return _signin("signup", "Fill all fields.", form)
+        if form["password"] != form["confirm"]:
+            return _signin("signup", "Passwords do not match.", form)
         if len(form["password"]) < _PASSWORD_MIN_LENGTH:
-            return _signin("signup",
-                           strings["auth_err_password_short"], form)
-        # Wave 17b (pen-test F1): a favourite thing is a recovery
-        # secret — too-short answers ("om", "ok") are far too easy
-        # to guess, so new favourites need at least 3 letters
-        # (measured after the same normalisation recovery uses).
-        # Existing shorter favourites still WORK at recovery —
-        # the minimum is enforced only when one is set/changed.
-        if any(len(accounts.normalise_answer(form[key])) < 3
-               for key in ("goal", "hobby", "favourite")):
-            return _signin("signup",
-                           strings["auth_err_fav_short"], form)
-        # Wave 245: account mobile number se — ek number, ek account.
+            return _signin("signup", "Password is too short.", form)
         import groups as _groups
-        if _groups.normalise_phone(form["mobile"]) is None:
+        phone = _groups.normalise_phone(form["mobile"])
+        if phone is None:
             return _signin("signup",
                 "Enter a valid 10-digit mobile number.", form)
-        if _groups.user_by_phone(
-                _groups.normalise_phone(form["mobile"])):
+        if _groups.user_by_phone(phone):
             return _signin("signup",
                 "This number already has an account. Sign in.", form)
-        _user_id, problem = accounts.create_user(
-            name, form["class"], form["board"], class_num,
-            form["password"], form["goal"], form["hobby"],
-            form["favourite"])
+        _uid, problem = accounts.create_user(
+            form["username"], "", "", 0, form["password"],
+            form["mobile"], form["mobile"], form["mobile"],
+            display_name=_clean_saathi_name(form["name"]))
         if problem == "exists":
             security.record_auth_ip_failure()
-            return _signin("signup", strings["auth_err_name_taken"],
-                           form)
-        user = accounts.get_user(name)
+            return _signin("signup",
+                "This username is taken. Choose another.", form)
+        user = accounts.get_user(form["username"])
         _groups.set_phone(user["id"], form["mobile"])
         _set_account_session(user)
         return redirect(url_for("index"))
