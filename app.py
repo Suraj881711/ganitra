@@ -1577,7 +1577,11 @@ def create_app():
             result = with_fallback(
                 solve_text, result, lang=_lang(),
                 student_class=session.get("saathi_class"),
-                lang_request=lang_request)
+                lang_request=lang_request,
+                history=session.get("history", []),
+                last_paper_text=(
+                    (session.get("last_result") or {})
+                    .get("answer", "")))
             put_negative(solve_text, result,
                          variant=neg_variant)
         failed = solve_failed(solve_text, result)

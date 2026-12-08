@@ -4997,6 +4997,15 @@ def _honest_after_ai_miss(question, result_out, hindi, lang,
         if _inc:
             return _plain_result("wrong_question",
                                  _inc["ask_line"], hindi)
+        # Wave 236 AI-first terminal: one AI-brain attempt
+        # with context before any canned line.
+        try:
+            from ai_brain import brain_answer
+            _brain = brain_answer(question, lang=lang)
+        except Exception:
+            _brain = None
+        if isinstance(_brain, dict) and _brain.get("answer"):
+            return _brain
         return _not_found_result(question, hindi, lang,
                                  lang_request)
     # Wave 226: the Wave 134 seam key is internal — it must
@@ -5027,7 +5036,8 @@ def log_deferred_not_found(question, deferred, lang=None,
 
 def _with_fallback_chain(question, result, lang=None,
                          student_class=None, lang_request=None,
-                         defer_ai=False, detail=False):
+                         defer_ai=False, detail=False,
+                         history=None, last_paper_text=None):
     """Return `result` unchanged when it is a real solver
     answer; otherwise return an honest fallback result (never
     None, never an error dict). `lang` is the app's UI /
@@ -5070,6 +5080,32 @@ def _with_fallback_chain(question, result, lang=None,
     greeting = _greeting_result(question, hindi, req_flavour)
     if greeting is not None:
         return greeting
+    # Wave 236 AI-first front door (ai_brain.py, built by
+    # Groq + ChatGPT review): practice requests and paper
+    # Q-number follow-ups go to the AI brain with context
+    # BEFORE the rule chain can canned-refuse them.
+    try:
+        from ai_brain import (brain_answer, extract_qref,
+                              find_question_in_paper,
+                              is_practice_request)
+        if is_practice_request(question):
+            _b = brain_answer(question, history=history,
+                              lang=lang)
+            if isinstance(_b, dict) and _b.get("answer"):
+                return _b
+        _qref = extract_qref(question)
+        if _qref and last_paper_text:
+            _qtext = find_question_in_paper(
+                last_paper_text, _qref)
+            if _qtext:
+                _b = brain_answer(
+                    "Solve this question completely with "
+                    "steps: " + _qtext,
+                    history=history, lang=lang)
+                if isinstance(_b, dict) and _b.get("answer"):
+                    return _b
+    except Exception:
+        pass
     # Wave 156: Mathematical Reasoning statements
     # (negations, quantifier conversions) carry no maths
     # keywords, so the non-maths guard below would refuse
@@ -6217,7 +6253,8 @@ def _record_livebank(question, result, lang, lang_request):
 
 def with_fallback(question, result, lang=None, student_class=None,
                   lang_request=None, defer_ai=False,
-                  detail=False):
+                  detail=False, history=None,
+                  last_paper_text=None):
     """The chain above (_with_fallback_chain), plus Wave
     117's record hook: every finished outcome — solver,
     bank, deterministic layer or AI — is offered to the
@@ -6251,7 +6288,9 @@ def with_fallback(question, result, lang=None, student_class=None,
     out = _with_fallback_chain(question, result, lang=lang,
                                student_class=student_class,
                                lang_request=lang_request,
-                               defer_ai=defer_ai, detail=detail)
+                               defer_ai=defer_ai, detail=detail,
+                               history=history,
+                               last_paper_text=last_paper_text)
     # Wave 209: real step-by-step working for differential
     # equations.  The DE producers (depth125's dsolve
     # fallback, calculus's dsolve path) serve verified
