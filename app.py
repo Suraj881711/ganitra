@@ -1303,9 +1303,12 @@ def create_app():
     @app.get("/groups")
     def groups_view():
         user = _account_user()
+        gtype = request.args.get("type", "")
         if user is None:
-            # Wave 241: simple page — login karna hai, neeche
-            # Login button + new account option.
+            if gtype in ("personal", "ganitra"):
+                return _signin("login")
+            return render_template("group_login.html")
+        if gtype not in ("personal", "ganitra"):
             return render_template("group_login.html")
         return _groups_page(user)
 
