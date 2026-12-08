@@ -51,6 +51,8 @@
       {% endif %}
       <div class="menu-items">
         <a href="/chats">{{ t.menu_your_chats }}</a>
+        <a href="/groups?type=personal">Personal group</a>
+        <a href="/groups?type=ganitra">Ganitra group</a>
         <a href="/board">{{ t.nav_board }}</a>
         <a href="/papers">{{ t.menu_papers }}</a>
         <a href="/practice-mode">{{ t.menu_practice_mode }}</a>
@@ -68,8 +70,6 @@
         {# Wave 213: Group Study — Suraj's order (21 Nov 2026):
            the entry lives ONLY here in the menu, appended after
            every approved item; the home page is untouched. #}
-        <a href="/groups?type=personal">Personal group</a>
-        <a href="/groups?type=ganitra">Ganitra group</a>
         {% if user_name %}<a href="/logout">Logout</a>
         <a href="/?mode=signup">Add account</a>{% else %}<a href="/?mode=login">Sign in</a>
         <a href="/?mode=signup">Create account</a>{% endif %}
