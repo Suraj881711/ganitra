@@ -68,7 +68,8 @@
         {# Wave 213: Group Study — Suraj's order (21 Nov 2026):
            the entry lives ONLY here in the menu, appended after
            every approved item; the home page is untouched. #}
-        <a href="/groups">Group Study</a>
+        <a href="/groups?type=personal">Personal group</a>
+        <a href="/groups?type=ganitra">Ganitra group</a>
         {% if user_name %}<a href="/logout">Logout</a>
         <a href="/?mode=signup">Add account</a>{% else %}<a href="/?mode=login">Sign in</a>
         <a href="/?mode=signup">Create account</a>{% endif %}
