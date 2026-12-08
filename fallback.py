@@ -5109,6 +5109,18 @@ def _with_fallback_chain(question, result, lang=None,
         from ai_brain import (brain_answer, extract_qref,
                               find_question_in_paper,
                               is_practice_request)
+        # Wave 251: do ya zyada sawal ek saath — AI sab solve kare,
+        # "didn't understand" kabhi nahi.
+        import re as _re
+        _starts = _re.findall(
+            r"(?im)^\s*(?:check|differentiate|find|solve|prove|"
+            r"evaluate|integrate|simplify|calculate)\b", question)
+        if len(_starts) >= 2:
+            _b = brain_answer(
+                "Solve ALL these questions one by one, numbered: "
+                + question, history=history, lang=lang)
+            if isinstance(_b, dict) and _b.get("answer"):
+                return _b
         if is_practice_request(question):
             _b = brain_answer(question, history=history,
                               lang=lang)
