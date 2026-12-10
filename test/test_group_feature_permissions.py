@@ -1,0 +1,96 @@
+"""Group feature authorization regression tests.
+
+These tests pin membership and group-scoping rules for the auxiliary
+Group Study features. They use the same throwaway SQLite setup as the
+existing Group Study integration suite.
+"""
+import pytest
+
+import groups as study_groups
+
+
+@pytest.fixture()
+def group_app(tmp_path, monkeypatch):
+    monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "groups-auth.db"))
+    monkeypatch.setenv("MPLCONFIGDIR", str(tmp_path / "mplconfig"))
+    monkeypatch.delenv("GANITRA_GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GANITRA_GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("GANITRA_OPENROUTER_API_KEY", raising=False)
+    from app import create_app
+    app = create_app()
+    app.config["TESTING"] = True
+    return app
+
+
+def signup(app, name):
+    client = app.test_client()
+    response = client.post("/signup", data={
+        "name": name, "class": "8", "board": "CBSE",
+        "goal": "Learn", "hobby": "Chess", "favourite": "Maths",
+        "password": "test-password"})
+    assert response.status_code == 302
+    with client.session_transaction() as session:
+        uid = session["user_id"]
+    return client, uid
+
+
+def make_group(app):
+    owner, owner_id = signup(app, "Group Owner")
+    member, member_id = signup(app, "Group Member")
+    outsider, outsider_id = signup(app, "Outside User")
+    owner.post("/groups/phone", data={"phone": "9810000001"})
+    member.post("/groups/phone", data={"phone": "9810000002"})
+    outsider.post("/groups/phone", data={"phone": "9810000003"})
+    group, failures, error = study_groups.create_group(
+        owner_id, "Authorization Test", ["9810000002"])
+    assert error is None and not failures
+    return owner, member, outsider, owner_id, member_id, outsider_id, group["id"]
+
+
+def test_non_member_cannot_create_poll_or_task(group_app):
+    _, _, _, _, _, outsider_id, gid = make_group(group_app)
+    assert study_groups.create_poll(gid, outsider_id, "Choose", ["A", "B"]) is False
+    assert study_groups.add_task(gid, outsider_id, "Solve exercise 1") is False
+    assert study_groups.list_polls(gid) == []
+    assert study_groups.list_tasks(gid) == []
+
+
+def test_member_can_create_poll_and_task(group_app):
+    _, member, _, _, member_id, _, gid = make_group(group_app)
+    assert study_groups.create_poll(gid, member_id, "Choose", ["A", "B"])
+    assert study_groups.add_task(gid, member_id, "Solve exercise 1")
+    polls = study_groups.list_polls(gid)
+    tasks = study_groups.list_tasks(gid)
+    assert len(polls) == 1 and polls[0]["question"] == "Choose"
+    assert len(tasks) == 1 and tasks[0]["title"] == "Solve exercise 1"
+
+
+def test_vote_requires_membership_and_valid_choice(group_app):
+    _, member, _, _, member_id, outsider_id, gid = make_group(group_app)
+    assert study_groups.create_poll(gid, member_id, "Choose", ["A", "B"])
+    poll_id = study_groups.list_polls(gid)[0]["id"]
+    assert study_groups.vote_poll(poll_id, outsider_id, 0) is False
+    assert study_groups.vote_poll(poll_id, member_id, 4) is False
+    assert study_groups.vote_poll(poll_id, member_id, 1) is True
+    assert study_groups.list_polls(gid)[0]["votes"] == [0, 1]
+
+
+def test_pin_requires_admin_and_post_from_same_group(group_app):
+    owner, member, _, owner_id, member_id, _, gid = make_group(group_app)
+    post, _, error = study_groups.post_message(gid, member_id, "Hello group")
+    assert error is None
+    assert study_groups.pin_post(gid, member_id, post["id"]) is False
+    assert study_groups.pin_post(gid, owner_id, post["id"]) is True
+    assert study_groups.pinned_post(gid)["id"] == post["id"]
+    assert study_groups.pin_post(gid, owner_id, post["id"] + 9999) is False
+
+
+def test_closed_group_rejects_poll_task_and_pin(group_app):
+    owner, member, _, owner_id, member_id, _, gid = make_group(group_app)
+    post, _, error = study_groups.post_message(gid, member_id, "Hello")
+    assert error is None
+    assert study_groups.close_group(gid, owner_id)[0] is True
+    assert study_groups.create_poll(gid, member_id, "Choose", ["A", "B"]) is False
+    assert study_groups.add_task(gid, member_id, "Work") is False
+    assert study_groups.pin_post(gid, owner_id, post["id"]) is False
+    assert study_groups.touch_presence(gid, member_id) == 0
