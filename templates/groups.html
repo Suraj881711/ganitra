@@ -21,6 +21,27 @@
   #gs-step-name { display: block !important; }
   #gs-to-name, #gs-add-num, #gs-num, #gs-count { display: none !important; }
 </style></noscript>
+<style>
+body{background:#080b25!important;color:#f4f2ff}
+.acct-wrap{background:#101436;border:1px solid #30266c;border-radius:18px;padding:18px;color:#f4f2ff}
+.acct-heading{color:#fff}.back{color:#c7b7ff}
+.gs-feed{background:#0c1030!important;border:1px solid #6040b4}
+.gs-post{background:#1b2051!important;color:#f4f2ff;border:1px solid #39316e}
+.gs-post.mine{background:#5424d8!important}
+.gs-post.ganitra{background:#21164a!important;border-color:#8b5cf6}
+.gs-composer{background:#0c1030!important;border:1px solid #6040b4}
+input,select{background:#090d2b!important;color:#fff!important;border:1px solid #4b3b83;border-radius:10px;padding:10px}
+button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!important;color:#fff!important;border:0;border-radius:11px;padding:10px 14px;font-weight:700;cursor:pointer}
+.gs-brand{font-size:23px;color:#fff}.gs-brand span{color:#a78bfa}
+.gs-avatar{width:54px;height:54px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#3b16b8);font-size:28px;color:#fff}
+.gs-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #37306d}
+.gs-tabs button{background:#1a1e4b!important}.gs-tabs .selected{background:#642ce3!important}
+.gs-card{display:flex;gap:13px;align-items:center;padding:15px;border:1px solid #39306e;border-radius:15px;background:#171b45;margin:10px 0;color:#fff}
+</style>
+<style>
+@media(max-width:800px){.acct-wrap{padding:10px;border-radius:12px}.gs-post{max-width:95%}.gs-tabs button{flex:1}.gs-card{padding:12px}.gs-avatar{width:42px;height:42px;font-size:22px}input,select{width:100%;box-sizing:border-box}}
+@media(min-width:801px){.acct-wrap{max-width:1100px;margin:auto}.gs-feed{min-height:50vh}}
+</style>
 {% endblock %}
 {% block content %}
 {# Wave 218 (Suraj, 23 Nov 2026): Group Study page made
@@ -35,7 +56,7 @@
    chalta hai. #}
 <div class="acct-wrap">
   <a class="back" href="/">← {{ t.nav_solve }}</a>
-  <h2 class="acct-heading">Group Study</h2>
+  <div class="gs-brand">∑ <b>Ganitra <span>AI</span></b></div><p>Learn • Solve • Grow</p><h2 class="acct-heading">My Learning Circles</h2>
 
   {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
   {% if notice %}<p class="acct-saved" role="status">{{ notice }}</p>{% endif %}
@@ -49,7 +70,7 @@
 
   {% if my_groups %}
     <h3>Your groups</h3>
-    <ul>{% for g in my_groups %}<li><a href="/groups/{{ g.id }}">{{ g.name }}</a> — {{ g.member_count }} members</li>{% endfor %}</ul>
+    {% for g in my_groups %}<a class="gs-card" href="/groups/{{ g.id }}"><span class="gs-avatar">∑</span><span><b>{{ g.name }}</b><br>{{ g.member_count }} members</span></a>{% endfor %}
   {% endif %}
   <h3>Group Create</h3>
   <form method="post" action="/groups/create" class="acct-list" id="gs-create">
