@@ -1383,21 +1383,46 @@ def _ensure_extra(conn):
     """)
 
 def touch_presence(group_id, user_id):
-    conn=_connect()
+    """Update online presence only for an active group member."""
+    conn = _connect()
     try:
         _ensure_extra(conn)
-        conn.execute("INSERT OR REPLACE INTO group_presence VALUES (?,?,?)",(group_id,user_id,int(time.time()))); conn.commit()
-        return conn.execute("SELECT COUNT(*) FROM group_presence WHERE group_id=? AND seen_at>?",(group_id,int(time.time())-300)).fetchone()[0]
-    finally: conn.close()
+        group = _group_row(conn, group_id)
+        member = conn.execute(
+            "SELECT 1 FROM group_members WHERE group_id=? AND user_id=?",
+            (group_id, user_id)).fetchone()
+        if group is None or group["closed_at"] or member is None:
+            return 0
+        now = int(time.time())
+        conn.execute(
+            "INSERT OR REPLACE INTO group_presence VALUES (?,?,?)",
+            (group_id, user_id, now))
+        conn.commit()
+        return conn.execute(
+            "SELECT COUNT(*) FROM group_presence WHERE group_id=? AND seen_at>?",
+            (group_id, now - 300)).fetchone()[0]
+    finally:
+        conn.close()
 
 def pin_post(group_id, actor_id, post_id):
-    conn=_connect()
+    """Only the active group admin may pin a post from this group."""
+    conn = _connect()
     try:
         _ensure_extra(conn)
-        g=_group_row(conn,group_id)
-        if not g or g["admin_id"]!=actor_id: return False
-        conn.execute("INSERT OR REPLACE INTO group_pins VALUES (?,?)",(group_id,post_id)); conn.commit(); return True
-    finally: conn.close()
+        group = _group_row(conn, group_id)
+        post = conn.execute(
+            "SELECT 1 FROM group_posts WHERE id=? AND group_id=?",
+            (post_id, group_id)).fetchone()
+        if (group is None or group["closed_at"]
+                or group["admin_id"] != actor_id or post is None):
+            return False
+        conn.execute(
+            "INSERT OR REPLACE INTO group_pins VALUES (?,?)",
+            (group_id, post_id))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
 
 def pinned_post(group_id):
     conn=_connect()
@@ -1408,14 +1433,29 @@ def pinned_post(group_id):
     finally: conn.close()
 
 def create_poll(group_id, user_id, question, options):
+    """Create a poll only as a member of an open group."""
     import json as _j
-    opts=[o.strip()[:80] for o in options if o.strip()][:4]
-    if not question.strip() or len(opts)<2: return False
-    conn=_connect()
+    opts = [str(o).strip()[:80] for o in options if str(o).strip()][:4]
+    question = str(question or "").strip()
+    if not question or len(opts) < 2 or len(set(x.casefold() for x in opts)) != len(opts):
+        return False
+    conn = _connect()
     try:
         _ensure_extra(conn)
-        conn.execute("INSERT INTO group_polls(group_id,question,options,created_by,created_at) VALUES (?,?,?,?,?)",(group_id,question.strip()[:200],_j.dumps(opts),user_id,int(time.time()))); conn.commit(); return True
-    finally: conn.close()
+        group = _group_row(conn, group_id)
+        member = conn.execute(
+            "SELECT 1 FROM group_members WHERE group_id=? AND user_id=?",
+            (group_id, user_id)).fetchone()
+        if group is None or group["closed_at"] or member is None:
+            return False
+        conn.execute(
+            "INSERT INTO group_polls(group_id,question,options,created_by,created_at) "
+            "VALUES (?,?,?,?,?)",
+            (group_id, question[:200], _j.dumps(opts), user_id, int(time.time())))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
 
 def list_polls(group_id):
     import json as _j
@@ -1430,19 +1470,53 @@ def list_polls(group_id):
     finally: conn.close()
 
 def vote_poll(poll_id, user_id, choice):
-    conn=_connect()
+    """Vote only in a poll belonging to a group the user can access."""
+    import json as _j
+    conn = _connect()
     try:
         _ensure_extra(conn)
-        conn.execute("INSERT OR REPLACE INTO group_poll_votes VALUES (?,?,?)",(poll_id,user_id,choice)); conn.commit(); return True
-    finally: conn.close()
+        poll = conn.execute(
+            "SELECT p.group_id, p.options, g.closed_at "
+            "FROM group_polls p JOIN study_groups g ON g.id=p.group_id "
+            "WHERE p.id=?", (poll_id,)).fetchone()
+        if poll is None or poll["closed_at"]:
+            return False
+        member = conn.execute(
+            "SELECT 1 FROM group_members WHERE group_id=? AND user_id=?",
+            (poll["group_id"], user_id)).fetchone()
+        options = _j.loads(poll["options"])
+        if member is None or not isinstance(choice, int) or not 0 <= choice < len(options):
+            return False
+        conn.execute(
+            "INSERT OR REPLACE INTO group_poll_votes VALUES (?,?,?)",
+            (poll_id, user_id, choice))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
 
 def add_task(group_id, user_id, title):
-    if not title.strip(): return False
-    conn=_connect()
+    """Add a task only when the creator belongs to the open group."""
+    title = str(title or "").strip()
+    if not title:
+        return False
+    conn = _connect()
     try:
         _ensure_extra(conn)
-        conn.execute("INSERT INTO group_tasks(group_id,title,created_by,created_at) VALUES (?,?,?,?)",(group_id,title.strip()[:200],user_id,int(time.time()))); conn.commit(); return True
-    finally: conn.close()
+        group = _group_row(conn, group_id)
+        member = conn.execute(
+            "SELECT 1 FROM group_members WHERE group_id=? AND user_id=?",
+            (group_id, user_id)).fetchone()
+        if group is None or group["closed_at"] or member is None:
+            return False
+        conn.execute(
+            "INSERT INTO group_tasks(group_id,title,created_by,created_at) "
+            "VALUES (?,?,?,?)",
+            (group_id, title[:200], user_id, int(time.time())))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
 
 def list_tasks(group_id):
     conn=_connect()
@@ -1452,8 +1526,25 @@ def list_tasks(group_id):
     finally: conn.close()
 
 def done_task(task_id, user_id):
-    conn=_connect()
+    """Mark a task complete only from a member of its own open group."""
+    conn = _connect()
     try:
         _ensure_extra(conn)
-        conn.execute("UPDATE group_tasks SET done_by=? WHERE id=?",(user_id,task_id)); conn.commit(); return True
-    finally: conn.close()
+        task = conn.execute(
+            "SELECT t.group_id, g.closed_at FROM group_tasks t "
+            "JOIN study_groups g ON g.id=t.group_id WHERE t.id=?",
+            (task_id,)).fetchone()
+        if task is None or task["closed_at"]:
+            return False
+        member = conn.execute(
+            "SELECT 1 FROM group_members WHERE group_id=? AND user_id=?",
+            (task["group_id"], user_id)).fetchone()
+        if member is None:
+            return False
+        conn.execute(
+            "UPDATE group_tasks SET done_by=? WHERE id=?",
+            (user_id, task_id))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
