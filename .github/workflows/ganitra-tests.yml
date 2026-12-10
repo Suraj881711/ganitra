@@ -1,0 +1,38 @@
+name: Ganitra tests
+
+on:
+  push:
+    branches:
+      - main
+      - feature/group-platform-completion
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r test/requirements.txt
+      - name: Run test suite
+        env:
+          GANITRA_SECRET_KEY: ci-only-not-for-production
+          GANITRA_DB_PATH: /tmp/ganitra-ci.db
+          MPLCONFIGDIR: /tmp/mplconfig
+        run: pytest -q
