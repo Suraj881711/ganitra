@@ -88,9 +88,8 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       </form>
     {% endif %}
   </details>
-  <p>🟢 Active {{ online or 1 }} online · {{ members|length }} Members</p>
+  <p style="font-size:.85em;opacity:.8">🟢 {{ online or 1 }} online · {{ members|length }} members</p>
 {% if pinned %}<div class="gs-card">📌 <b>Pinned:</b> {{ pinned.body }}</div>{% endif %}
-<aside class="gs-card"><div>✨ <b>AI Study Companion</b> · Online<br>Quick Hint: maths sawal bhejo, Ganitra step-by-step samjhayega. @Ganitra likhkar bhi bula sakte ho.</div></aside>
 <div id="gs-resources" hidden><h3>Resources</h3><p>📄 Maths Formula Sheet · Important PYQs · Tricks & Shortcuts — group me sawal bhejo, Ganitra resource bana dega.</p></div>
 <div id="gs-polls" hidden><h3>Polls</h3>
 {% for poll in polls %}<p><b>{{ poll.question }}</b></p>{% for opt in poll.options %}<form method="post" action="/groups/{{ group.id }}/vote" style="display:inline"><input type="hidden" name="poll_id" value="{{ poll.id }}"><input type="hidden" name="choice" value="{{ loop.index0 }}"><button>{{ opt }} ({{ poll.votes[loop.index0] }})</button></form>{% endfor %}{% endfor %}
