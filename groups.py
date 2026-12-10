@@ -1624,3 +1624,84 @@ def get_resource(group_id, resource_id, user_id):
         return dict(row) if row else None
     finally:
         conn.close()
+
+
+# --- Group assignments: due dates, submissions and admin review ---
+def _ensure_assignments(conn):
+    conn.executescript("""
+    CREATE TABLE IF NOT EXISTS group_assignments(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, group_id INTEGER NOT NULL,
+      title TEXT NOT NULL, instructions TEXT NOT NULL DEFAULT '',
+      due_at INTEGER, created_by INTEGER NOT NULL, created_at INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS group_submissions(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, assignment_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL, answer TEXT NOT NULL, submitted_at INTEGER NOT NULL,
+      grade TEXT, feedback TEXT, reviewed_by INTEGER, reviewed_at INTEGER,
+      UNIQUE(assignment_id,user_id)
+    );
+    """)
+def create_assignment(group_id, actor_id, title, instructions="", due_at=None):
+    title = str(title or "").strip()[:160]
+    instructions = str(instructions or "").strip()[:3000]
+    if not title:
+        return False
+    conn = _connect()
+    try:
+        _ensure_assignments(conn)
+        group = _group_row(conn, group_id)
+        if group is None or group["closed_at"] or group["admin_id"] != actor_id:
+            return False
+        conn.execute("INSERT INTO group_assignments(group_id,title,instructions,due_at,created_by,created_at) VALUES(?,?,?,?,?,?)",
+                     (group_id,title,instructions,due_at,int(actor_id),int(time.time())))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+def list_assignments(group_id, viewer_id):
+    conn = _connect()
+    try:
+        _ensure_assignments(conn)
+        member = conn.execute("SELECT 1 FROM group_members WHERE group_id=? AND user_id=?", (group_id,viewer_id)).fetchone()
+        if member is None:
+            return []
+        rows=[]
+        for row in conn.execute("SELECT * FROM group_assignments WHERE group_id=? ORDER BY created_at DESC LIMIT 50",(group_id,)):
+            item=dict(row)
+            sub=conn.execute("SELECT answer,submitted_at,grade,feedback,reviewed_at FROM group_submissions WHERE assignment_id=? AND user_id=?",(item["id"],viewer_id)).fetchone()
+            item["my_submission"]=dict(sub) if sub else None
+            item["submission_count"]=conn.execute("SELECT COUNT(*) FROM group_submissions WHERE assignment_id=?",(item["id"],)).fetchone()[0]
+            rows.append(item)
+        return rows
+    finally:
+        conn.close()
+def submit_assignment(assignment_id, user_id, answer):
+    answer=str(answer or "").strip()
+    if not answer or len(answer)>10000:
+        return False
+    conn=_connect()
+    try:
+        _ensure_assignments(conn)
+        row=conn.execute("SELECT a.group_id,a.due_at,g.closed_at FROM group_assignments a JOIN study_groups g ON g.id=a.group_id WHERE a.id=?",(assignment_id,)).fetchone()
+        if row is None or row["closed_at"] or (row["due_at"] is not None and int(time.time())>row["due_at"]):
+            return False
+        member=conn.execute("SELECT 1 FROM group_members WHERE group_id=? AND user_id=?",(row["group_id"],user_id)).fetchone()
+        if member is None:return False
+        conn.execute("""INSERT INTO group_submissions(assignment_id,user_id,answer,submitted_at) VALUES(?,?,?,?)
+          ON CONFLICT(assignment_id,user_id) DO UPDATE SET answer=excluded.answer,submitted_at=excluded.submitted_at,grade=NULL,feedback=NULL,reviewed_by=NULL,reviewed_at=NULL""",
+          (assignment_id,user_id,answer,int(time.time())))
+        conn.commit();return True
+    finally:conn.close()
+def review_submission(assignment_id, actor_id, student_id, grade, feedback=""):
+    grade=str(grade or "").strip()[:40]
+    feedback=str(feedback or "").strip()[:2000]
+    if not grade:return False
+    conn=_connect()
+    try:
+        _ensure_assignments(conn)
+        row=conn.execute("SELECT a.group_id,g.admin_id,g.closed_at FROM group_assignments a JOIN study_groups g ON g.id=a.group_id WHERE a.id=?",(assignment_id,)).fetchone()
+        if row is None or row["closed_at"] or row["admin_id"]!=actor_id:return False
+        cur=conn.execute("UPDATE group_submissions SET grade=?,feedback=?,reviewed_by=?,reviewed_at=? WHERE assignment_id=? AND user_id=?",
+          (grade,feedback,actor_id,int(time.time()),assignment_id,student_id))
+        conn.commit();return cur.rowcount==1
+    finally:conn.close()
