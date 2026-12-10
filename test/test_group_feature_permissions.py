@@ -94,3 +94,20 @@ def test_closed_group_rejects_poll_task_and_pin(group_app):
     assert study_groups.add_task(gid, member_id, "Work") is False
     assert study_groups.pin_post(gid, owner_id, post["id"]) is False
     assert study_groups.touch_presence(gid, member_id) == 0
+
+
+def test_group_page_loads_shared_keyboard_assets(group_app):
+    owner, member, _, _, member_id, _, gid = make_group(group_app)
+    page = member.get(f"/groups/{gid}")
+    assert page.status_code == 200
+    html = page.get_data(as_text=True)
+    assert 'data-ganitra-keyboard' in html
+    assert 'data-gk-target="#gs-msg"' in html
+    assert "ganitra-keyboard.css" in html
+    assert "ganitra-keyboard.js" in html
+    css = member.get("/static/ganitra-keyboard.css")
+    js = member.get("/static/ganitra-keyboard.js")
+    assert css.status_code == 200 and b".gk-panel" in css.data
+    assert js.status_code == 200 and b"Basic Maths" in js.data
+    assert b"Algebra" in js.data and b"Calculus" in js.data
+    assert b"Geometry" in js.data and b"Advanced" in js.data
