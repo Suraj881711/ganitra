@@ -1548,3 +1548,79 @@ def done_task(task_id, user_id):
         return True
     finally:
         conn.close()
+
+
+# --- Group resource sharing (bounded SQLite-backed attachments) ---
+MAX_RESOURCE_BYTES = 5 * 1024 * 1024
+_ALLOWED_RESOURCE_TYPES = {
+    ".pdf": "application/pdf",
+    ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+    ".txt": "text/plain", ".csv": "text/csv",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
+
+def _ensure_resources(conn):
+    conn.execute("""CREATE TABLE IF NOT EXISTS group_resources(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_id INTEGER NOT NULL,
+        uploader_id INTEGER NOT NULL,
+        filename TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        data BLOB NOT NULL,
+        created_at INTEGER NOT NULL
+    )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_group_resources_group ON group_resources(group_id, id)")
+
+def add_resource(group_id, user_id, filename, data):
+    """Store a small allow-listed study file for active group members."""
+    import os as _os
+    name = _os.path.basename(str(filename or "")).replace("\\x00", "").strip()
+    ext = _os.path.splitext(name)[1].lower()
+    if not name or ext not in _ALLOWED_RESOURCE_TYPES:
+        return False, "Unsupported file type. Use PDF, image, text, CSV, DOCX, XLSX or PPTX."
+    if not isinstance(data, (bytes, bytearray)) or not data:
+        return False, "File is empty."
+    if len(data) > MAX_RESOURCE_BYTES:
+        return False, "File is too large. Maximum size is 5 MB."
+    conn = _connect()
+    try:
+        _ensure_resources(conn)
+        group = _group_row(conn, group_id)
+        member = conn.execute("SELECT 1 FROM group_members WHERE group_id=? AND user_id=?", (group_id, user_id)).fetchone()
+        if group is None or group["closed_at"] or member is None:
+            return False, "Only members of an open group can upload resources."
+        count = conn.execute("SELECT COUNT(*) FROM group_resources WHERE group_id=?", (group_id,)).fetchone()[0]
+        used = conn.execute("SELECT COALESCE(SUM(size_bytes),0) FROM group_resources WHERE group_id=?", (group_id,)).fetchone()[0]
+        if count >= 100 or used + len(data) > 50 * 1024 * 1024:
+            return False, "Group storage limit reached (100 files / 50 MB)."
+        conn.execute("INSERT INTO group_resources(group_id,uploader_id,filename,mime_type,size_bytes,data,created_at) VALUES(?,?,?,?,?,?,?)",
+                     (group_id, user_id, name[:180], _ALLOWED_RESOURCE_TYPES[ext], len(data), bytes(data), int(time.time())))
+        conn.commit()
+        return True, None
+    finally:
+        conn.close()
+
+def list_resources(group_id):
+    conn = _connect()
+    try:
+        _ensure_resources(conn)
+        return [dict(r) for r in conn.execute(
+            "SELECT id,group_id,uploader_id,filename,mime_type,size_bytes,created_at FROM group_resources WHERE group_id=? ORDER BY id DESC LIMIT 100",
+            (group_id,))]
+    finally:
+        conn.close()
+
+def get_resource(group_id, resource_id, user_id):
+    conn = _connect()
+    try:
+        _ensure_resources(conn)
+        member = conn.execute("SELECT 1 FROM group_members WHERE group_id=? AND user_id=?", (group_id, user_id)).fetchone()
+        if member is None:
+            return None
+        row = conn.execute("SELECT filename,mime_type,data FROM group_resources WHERE id=? AND group_id=?", (resource_id, group_id)).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
