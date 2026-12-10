@@ -41,6 +41,7 @@
      WhatsApp ki tarah chat page saaf rehta hai. #}
   <details>
     <summary>Members ({{ members|length }})</summary>
+      {% if invite_code %}<p>Invite link: <input readonly value="{{ request.host_url }}groups/join/{{ invite_code }}" onclick="this.select()" style="width:100%"></p>{% endif %}
     <ul>
       {% for m in members %}
         <li>{{ m.name }}{% if m.id == group.admin_id %} (admin){% endif %}
@@ -137,6 +138,20 @@
       if(!b)return;b.addEventListener("click",function(){p.hidden=!p.hidden;});
       p.addEventListener("click",function(ev){var e=ev.target.getAttribute("data-emoji");
       if(e){m.value+=e;m.focus();}});})();
+      </script>
+      <button type="button" class="gs-mini" id="gs-kb-btn">⌨ English + Maths</button>
+      <div id="gs-kb-panel" hidden>
+        {% for s in ["+","−","×","÷","=","≠","≤","≥","π","α","β","θ","∞","∑","∫","∂","∠","△","°","≈","√","x²","xⁿ","a/b","( )"] %}
+        <button type="button" data-sym="{{ s }}">{{ s }}</button>
+        {% endfor %}
+      </div>
+      <script>
+      (function(){var b=document.getElementById("gs-kb-btn"),
+      p=document.getElementById("gs-kb-panel"),
+      m=document.getElementById("gs-msg");
+      if(!b)return;b.addEventListener("click",function(){p.hidden=!p.hidden;});
+      p.addEventListener("click",function(ev){var e=ev.target.getAttribute("data-sym");
+      if(e){var s=m.selectionStart||m.value.length;m.setRangeText(e,s,m.selectionEnd||s,"end");m.focus();}});})();
       </script>
       <button type="submit" class="acct-mini-btn">Bhejo</button>
     </form>
