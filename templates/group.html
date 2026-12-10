@@ -49,7 +49,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
    buttons, and admin tools when the viewer is the admin. #}
 <div class="acct-wrap">
   <a class="back" href="/groups">← Group Study</a>
-  <div class="gs-brand">∑ <b>Ganitra <span>AI</span></b></div><div><span class="gs-avatar">∑</span> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button">MathBoard</button><button type="button">Files</button><button type="button">Polls</button><button type="button">Tasks</button></nav>
+  <div class="gs-brand">∑ <b>Ganitra <span>AI</span></b></div><div><span class="gs-avatar">∑</span> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
 
   {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
   {% if notice %}<p class="acct-saved" role="status">{{ notice }}</p>{% endif %}
@@ -88,7 +88,17 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       </form>
     {% endif %}
   </details>
-  <div class="gs-feed">
+  <p>🟢 Active {{ online or 1 }} online · {{ members|length }} Members</p>
+{% if pinned %}<div class="gs-card">📌 <b>Pinned:</b> {{ pinned.body }}</div>{% endif %}
+<aside class="gs-card"><div>✨ <b>AI Study Companion</b> · Online<br>Quick Hint: maths sawal bhejo, Ganitra step-by-step samjhayega. @Ganitra likhkar bhi bula sakte ho.</div></aside>
+<div id="gs-resources" hidden><h3>Resources</h3><p>📄 Maths Formula Sheet · Important PYQs · Tricks & Shortcuts — group me sawal bhejo, Ganitra resource bana dega.</p></div>
+<div id="gs-polls" hidden><h3>Polls</h3>
+{% for poll in polls %}<p><b>{{ poll.question }}</b></p>{% for opt in poll.options %}<form method="post" action="/groups/{{ group.id }}/vote" style="display:inline"><input type="hidden" name="poll_id" value="{{ poll.id }}"><input type="hidden" name="choice" value="{{ loop.index0 }}"><button>{{ opt }} ({{ poll.votes[loop.index0] }})</button></form>{% endfor %}{% endfor %}
+<form method="post" action="/groups/{{ group.id }}/poll"><input name="question" placeholder="Poll question" required><input name="opt1" placeholder="Option 1" required><input name="opt2" placeholder="Option 2" required><input name="opt3" placeholder="Option 3"><input name="opt4" placeholder="Option 4"><button>Poll banao</button></form></div>
+<div id="gs-tasks" hidden><h3>Tasks</h3>
+{% for t in tasks %}<p>{{ '✅' if t.done_by else '⬜' }} {{ t.title }}{% if not t.done_by %} <form method="post" action="/groups/{{ group.id }}/task_done" style="display:inline"><input type="hidden" name="task_id" value="{{ t.id }}"><button>Done</button></form>{% endif %}</p>{% endfor %}
+<form method="post" action="/groups/{{ group.id }}/task"><input name="title" placeholder="New task" required><button>Task add karo</button></form></div>
+<div class="gs-feed">
     {% for p in posts %}
       <div class="gs-post{% if p.author_id is none %} ganitra{% elif p.author_id == user_id %} mine{% endif %}">
         <div class="gs-meta">
