@@ -1671,6 +1671,11 @@ def list_assignments(group_id, viewer_id):
             sub=conn.execute("SELECT answer,submitted_at,grade,feedback,reviewed_at FROM group_submissions WHERE assignment_id=? AND user_id=?",(item["id"],viewer_id)).fetchone()
             item["my_submission"]=dict(sub) if sub else None
             item["submission_count"]=conn.execute("SELECT COUNT(*) FROM group_submissions WHERE assignment_id=?",(item["id"],)).fetchone()[0]
+            admin = conn.execute("SELECT admin_id FROM study_groups WHERE id=?", (group_id,)).fetchone()
+            if admin and admin["admin_id"] == viewer_id:
+                item["submissions"] = [dict(s) for s in conn.execute(
+                    "SELECT s.user_id,s.answer,s.submitted_at,s.grade,s.feedback,u.name FROM group_submissions s JOIN users u ON u.id=s.user_id WHERE s.assignment_id=? ORDER BY s.submitted_at",
+                    (item["id"],))]
             rows.append(item)
         return rows
     finally:
