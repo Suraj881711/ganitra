@@ -1378,6 +1378,7 @@ def create_app():
             pinned=study_groups.pinned_post(group["id"]),
             polls=study_groups.list_polls(group["id"]),
             tasks=study_groups.list_tasks(group["id"]),
+            resources=study_groups.list_resources(group["id"]),
             my_groups=study_groups.list_groups_for(user["id"]),
             error=error, notice=notice)
 
@@ -1402,6 +1403,38 @@ def create_app():
         if group is None:
             return _groups_page(user, error=error)
         return redirect(url_for("group_view", group_id=group["id"]))
+
+    @app.post("/groups/<int:group_id>/resources")
+    def group_resource_upload(group_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        upload = request.files.get("file")
+        if upload is None:
+            group = study_groups.get_group(group_id)
+            return _groups_page(user, error="Choose a file first.") if group is None else _group_page(user, group, error="Choose a file first.")
+        data = upload.stream.read(study_groups.MAX_RESOURCE_BYTES + 1)
+        ok, error = study_groups.add_resource(group_id, user["id"], upload.filename, data)
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return _groups_page(user, error="Group not found or access denied.")
+        return _group_page(user, group, error=error,
+                           notice="Resource uploaded." if ok else None)
+
+    @app.get("/groups/<int:group_id>/resources/<int:resource_id>")
+    def group_resource_download(group_id, resource_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        resource = study_groups.get_resource(group_id, resource_id, user["id"])
+        if resource is None:
+            return Response("Not found", status=404, mimetype="text/plain")
+        from urllib.parse import quote
+        response = Response(resource["data"], mimetype=resource["mime_type"])
+        response.headers["Content-Disposition"] = "attachment; filename*=UTF-8''" + quote(resource["filename"])
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
 
     @app.post("/groups/<int:group_id>/pin")
     def group_pin(group_id):
