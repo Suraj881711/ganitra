@@ -143,3 +143,27 @@ def test_resource_http_upload_download_and_nonmember_denial(group_app):
     assert downloaded.data == b"Group formula notes"
     denied = outsider.get(f"/groups/{gid}/resources/{resource['id']}")
     assert denied.status_code == 404
+
+
+def test_assignment_submission_deadline_and_admin_review(group_app):
+    _, member, _, owner_id, member_id, _, gid = make_group(group_app)
+    assert study_groups.create_assignment(gid, owner_id, "Algebra worksheet", "Solve Q1-Q5")
+    assignment = study_groups.list_assignments(gid, member_id)[0]
+    assert assignment["title"] == "Algebra worksheet"
+    assert study_groups.submit_assignment(assignment["id"], member_id, "x = 4")
+    assert not study_groups.review_submission(assignment["id"], member_id, member_id, "10/10", "Good")
+    admin_view = study_groups.list_assignments(gid, owner_id)[0]
+    assert admin_view["submissions"][0]["answer"] == "x = 4"
+    assert study_groups.review_submission(assignment["id"], owner_id, member_id, "10/10", "Excellent")
+    member_view = study_groups.list_assignments(gid, member_id)[0]
+    assert member_view["my_submission"]["grade"] == "10/10"
+    assert member_view["my_submission"]["feedback"] == "Excellent"
+
+
+def test_assignment_rejects_nonmember_and_closed_group(group_app):
+    _, _, _, owner_id, _, outsider_id, gid = make_group(group_app)
+    assert study_groups.create_assignment(gid, owner_id, "Practice")
+    assignment = study_groups.list_assignments(gid, owner_id)[0]
+    assert not study_groups.submit_assignment(assignment["id"], outsider_id, "unauthorised")
+    assert study_groups.close_group(gid, owner_id)[0]
+    assert not study_groups.submit_assignment(assignment["id"], owner_id, "late")
