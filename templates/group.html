@@ -49,7 +49,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
    buttons, and admin tools when the viewer is the admin. #}
 <div class="acct-wrap">
   <a class="back" href="/groups">← Group Study</a>
-  <div class="gs-brand">∑ <b>Ganitra <span>AI</span></b></div><div><span class="gs-avatar">∑</span> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
+  <div class="gs-brand"><img src="/static/logo-full-t.png" alt="Ganitra" style="height:44px;vertical-align:middle;background:#fff8ec;border-radius:10px;padding:2px"></div><div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
 
   {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
   {% if notice %}<p class="acct-saved" role="status">{{ notice }}</p>{% endif %}

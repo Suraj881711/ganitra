@@ -56,7 +56,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
    chalta hai. #}
 <div class="acct-wrap">
   <a class="back" href="/">← {{ t.nav_solve }}</a>
-  <div class="gs-brand">∑ <b>Ganitra <span>AI</span></b></div><p>Learn • Solve • Grow</p><h2 class="acct-heading">My Learning Circles</h2>
+  <div class="gs-brand"><img src="/static/logo-full-t.png" alt="Ganitra" style="height:44px;vertical-align:middle;background:#fff8ec;border-radius:10px;padding:2px"></div><p>Learn • Solve • Grow</p><h2 class="acct-heading">My Learning Circles</h2>
 
   {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
   {% if notice %}<p class="acct-saved" role="status">{{ notice }}</p>{% endif %}
@@ -70,7 +70,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 
   {% if my_groups %}
     <h3>Your groups</h3>
-    {% for g in my_groups %}<a class="gs-card" href="/groups/{{ g.id }}"><span class="gs-avatar">∑</span><span><b>{{ g.name }}</b><br>{{ g.member_count }} members</span></a>{% endfor %}
+    {% for g in my_groups %}<a class="gs-card" href="/groups/{{ g.id }}"><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"><span><b>{{ g.name }}</b><br>{{ g.member_count }} members</span></a>{% endfor %}
   {% endif %}
   <h3>Group Create</h3>
   <form method="post" action="/groups/create" class="acct-list" id="gs-create">
