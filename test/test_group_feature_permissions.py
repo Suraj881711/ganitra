@@ -24,10 +24,11 @@ def group_app(tmp_path, monkeypatch):
 
 def signup(app, name):
     client = app.test_client()
+    slug = name.lower().replace(" ", ".")
     response = client.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
-        "goal": "Learn", "hobby": "Chess", "favourite": "Maths",
-        "password": "test-password"})
+        "name": name, "username": slug,
+        "email": slug + "@example.test",
+        "password": "test-password", "confirm": "test-password"})
     assert response.status_code == 302
     with client.session_transaction() as session:
         uid = session["user_id"]
