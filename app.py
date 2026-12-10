@@ -1373,6 +1373,7 @@ def create_app():
             "group.html", user_id=user["id"], group=group,
             members=members, is_admin=viewer_is_admin,
             posts=study_groups.list_posts(group["id"]),
+            invite_code=study_groups.invite_code_for(group["id"]),
             error=error, notice=notice)
 
     @app.get("/groups/<int:group_id>")
@@ -1386,6 +1387,16 @@ def create_app():
             return _groups_page(
                 user, error=_t()["group_err_not_member"])
         return _group_page(user, group)
+
+    @app.get("/groups/join/<code>")
+    def group_join_invite(code):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        group, error = study_groups.join_by_invite(user["id"], code)
+        if group is None:
+            return _groups_page(user, error=error)
+        return redirect(url_for("group_view", group_id=group["id"]))
 
     @app.post("/groups/<int:group_id>/post")
     def group_post(group_id):

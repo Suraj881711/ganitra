@@ -1300,3 +1300,63 @@ def toggle_reaction(group_id, user_id, post_id, emoji):
         return True, None
     finally:
         conn.close()
+
+
+# --- Invite-link join (from group starter, 10 Dec 2026) ---
+import secrets as _secrets
+
+def _ensure_invite_column(conn):
+    try:
+        conn.execute("ALTER TABLE study_groups ADD COLUMN invite_code TEXT")
+    except Exception:
+        pass
+
+def invite_code_for(group_id):
+    """Return (creating if needed) the group's invite code."""
+    conn = _connect()
+    try:
+        _ensure_invite_column(conn)
+        row = conn.execute(
+            "SELECT invite_code FROM study_groups WHERE id=?",
+            (group_id,)).fetchone()
+        if row is None:
+            return None
+        if row[0]:
+            return row[0]
+        code = _secrets.token_urlsafe(9)
+        conn.execute(
+            "UPDATE study_groups SET invite_code=? WHERE id=?",
+            (code, group_id))
+        conn.commit()
+        return code
+    finally:
+        conn.close()
+
+def join_by_invite(user_id, code):
+    """Join a group via invite code. Returns (group, error)."""
+    if get_phone(user_id) is None:
+        return None, "Group join karne ke liye pehle apna mobile number add karo."
+    conn = _connect()
+    try:
+        _ensure_invite_column(conn)
+        row = conn.execute(
+            "SELECT * FROM study_groups WHERE invite_code=? "
+            "AND closed_at IS NULL", (code,)).fetchone()
+        if row is None:
+            return None, "Invite link sahi nahi hai."
+        gid = row["id"]
+        if is_member(gid, user_id):
+            return dict(row), None
+        count = conn.execute(
+            "SELECT COUNT(*) FROM group_members WHERE group_id=?",
+            (gid,)).fetchone()[0]
+        if count >= MAX_MEMBERS:
+            return None, f"Group full hai ({MAX_MEMBERS} log)."
+        conn.execute(
+            "INSERT INTO group_members (group_id, user_id, "
+            "added_by, joined_at) VALUES (?, ?, ?, ?)",
+            (gid, user_id, row["admin_id"], int(time.time())))
+        conn.commit()
+        return dict(row), None
+    finally:
+        conn.close()
