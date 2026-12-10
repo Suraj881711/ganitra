@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='ganitra-keyboard.css') }}">
+<script defer src="{{ url_for('static', filename='ganitra-keyboard.js') }}"></script>
 <style>
   .gs-feed { background: #ece5dd; padding: 12px; border-radius: 12px;
              display: flex; flex-direction: column; }
@@ -178,55 +180,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       p.addEventListener("click",function(ev){var e=ev.target.getAttribute("data-emoji");
       if(e){m.value+=e;m.focus();}});})();
       </script>
-      <button type="button" id="mkb-btn-gs-msg" style="border-radius:999px;padding:6px 12px">∑ Maths</button>
-<div id="mkb-gs-msg" hidden style="background:#e8e6f5;border:1px solid #c9c4e8;border-radius:14px;padding:10px;margin:8px 0;color:#222;max-height:340px;overflow:auto;width:min(760px,96vw)">
- <div style="display:flex;gap:6px;margin-bottom:8px">
-  <button type="button" data-mkb-tab="abc">ABC</button>
-  <button type="button" data-mkb-tab="123">?123</button>
-  <button type="button" data-mkb-tab="sym">=\< ∑</button>
-  <button type="button" data-mkb-key="⌫" style="margin-left:auto">⌫</button>
- </div>
- <div data-mkb-pane="abc"></div><div data-mkb-pane="123" hidden></div><div data-mkb-pane="sym" hidden><p style="margin:4px 0;font-size:.85em;opacity:.85">Basic · Algebra · Calculus · Trigonometry · Geometry · Matrices · Sets & Logic · Greek</p></div>
-</div>
-<script>
-(function(){
- var btn=document.getElementById("mkb-btn-gs-msg"),panel=document.getElementById("mkb-gs-msg"),ta=document.getElementById("gs-msg");
- if(!btn||!ta)return;
- var abc="qwertyuiop asdfghjkl zxcvbnm".split(" ");
- var nums="1 2 3 4 5 6 7 8 9 0 . , ? !".split(" ");
- var syms="+ − × ÷ = ≠ < > ≤ ≥ ± ∓ · / % ‰ : π α β γ δ θ λ μ φ ω ∞ ∑ ∏ ∫ ∬ ∮ ∂ ∇ √ ∛ ∜ ² ³ ⁿ ⁻¹ ₀ ₁ ₂ ₙ ( ) [ ] { } | ‖ ∠ ⊥ ∥ △ ▽ □ ○ ° ′ ″ ≈ ≡ ≅ ∼ ∝ ∈ ∉ ⊂ ⊃ ⊆ ⊇ ∪ ∩ ∅ ∀ ∃ ∴ ∵ → ⇒ ⇔ ↔ ↑ ↓ sin cos tan log ln lim dx dy a/b x² xⁿ ∁ ∂ ∃ ∄ ∅ ∆ ∇ ∈ ∉ ∊ ∋ ∌ ∍ ∎ ∏ ∐ ∑ − ∕ ∖ ∗ ∘ ∙ √ ∛ ∜ ∝ ∞ ∟ ∠ ∡ ∢ ∣ ∤ ∥ ∦ ∧ ∨ ∩ ∪ ∫ ∬ ∭ ∮ ∯ ∰ ∱ ∲ ∳ ∴ ∵ ∶ ∷ ∸ ∹ ∺ ∻ ∼ ∽ ∾ ∿ ≀ ≁ ≂ ≃ ≄ ≅ ≆ ≇ ≈ ≉ ≊ ≋ ≌ ≍ ≎ ≏ ≐ ≑ ≒ ≓ ≔ ≕ ≖ ≗ ≘ ≙ ≚ ≛ ≜ ≝ ≞ ≟ ≠ ≡ ≢ ≣ ≤ ≥ ≦ ≧ ≨ ≩ ≪ ≫ ≬ ≭ ≮ ≯ ≰ ≱ ≲ ≳ ≴ ≵ ≶ ≷ ≸ ≹ ≺ ≻ ≼ ≽ ≾ ≿ ⊀ ⊁ ⊂ ⊃ ⊄ ⊅ ⊆ ⊇ ⊈ ⊉ ⊊ ⊋ ⊌ ⊍ ⊎ ⊏ ⊐ ⊑ ⊒ ⊓ ⊔ ⊕ ⊖ ⊗ ⊘ ⊙ ⊚ ⊛ ⊜ ⊝ ⊞ ⊟ ⊠ ⊡ ⊢ ⊣ ⊤ ⊥ ⊦ ⊧ ⊨ ⊩ ⊪ ⊫ ⊬ ⊭ ⊮ ⊯ ⊰ ⊱ ⊲ ⊳ ⊴ ⊵ ⊶ ⊷ ⊸ ⊹ ⊺ ⊻ ⊼ ⊽ ⊾ ⊿ ⋀ ⋁ ⋂ ⋃ ⋄ ⋅ ⋆ ⋇ ⋈ ⋉ ⋊ ⋋ ⋌ ⋍ ⋎ ⋏ ⋐ ⋑ ⋒ ⋓ ⋔ ⋕ ⋖ ⋗ ⋘ ⋙ ⋚ ⋛ ⋜ ⋝ ⋞ ⋟ ⋠ ⋡ ⋢ ⋣ ⋤ ⋥ ⋦ ⋧ ⋨ ⋩ ⋪ ⋫ ⋬ ⋭ ⋮ ⋯ ⋰ ⋱ ⋲ ⋳ ⋴ ⋵ ⋶ ⋷ ⋸ ⋹ ⋺ ⋻ ⋼ ⋽ ⋾ ⋿ α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω sin cos tan cot sec cosec sinh cosh tanh log ln lim max min sup inf det dim ker gcd lcm mod deg rad".split(" ");
- function fill(pane,rows){
-   rows.forEach(function(row){
-     var d=document.createElement("div");d.style.cssText="display:flex;flex-wrap:wrap;gap:5px;margin:5px 0";
-     row.split("").forEach(function(ch){ if(ch===" ")return;
-       var b=document.createElement("button");b.type="button";b.textContent=ch;b.setAttribute("data-mkb-key",ch);
-       b.style.cssText="flex:1;min-width:30px;padding:10px 4px;border-radius:8px;background:#fff;color:#222;border:0;box-shadow:0 1px 2px #0002";d.appendChild(b);});
-     pane.appendChild(d);});
-   var sp=document.createElement("button");sp.type="button";sp.textContent="Space";sp.setAttribute("data-mkb-key"," ");
-   sp.style.cssText="width:100%;padding:10px;border-radius:8px;background:#fff;color:#222";pane.appendChild(sp);
- }
- function fillSym(pane){
-   var d=document.createElement("div");d.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px";
-   syms.forEach(function(s){var b=document.createElement("button");b.type="button";b.textContent=s;b.setAttribute("data-mkb-key",s);
-     b.style.cssText="padding:10px 2px;border-radius:8px;background:#fff;color:#222;border:0;box-shadow:0 1px 2px #0002";d.appendChild(b);});
-   pane.appendChild(d);
- }
- fill(panel.querySelector('[data-mkb-pane="abc"]'),["1234567890"].concat(abc));
- fill(panel.querySelector('[data-mkb-pane="123"]'),["1234567890",".,?!:;+-*/="]);
- fillSym(panel.querySelector('[data-mkb-pane="sym"]'));
- function show(tab){panel.querySelectorAll("[data-mkb-pane]").forEach(function(p){p.hidden=p.getAttribute("data-mkb-pane")!==tab;});}
- btn.addEventListener("click",function(){panel.hidden=!panel.hidden;
-   show("abc");});
- panel.addEventListener("click",function(ev){
-   var tab=ev.target.getAttribute("data-mkb-tab"); if(tab){show(tab);return;}
-   var k=ev.target.getAttribute("data-mkb-key"); if(k===null)return;
-   var s=ta.selectionStart||ta.value.length,e=ta.selectionEnd||s;
-   if(k==="⌫"){ if(s>0){ta.setRangeText("",s-1,e,"end");} }
-   else ta.setRangeText(k,s,e,"end");
-   ta.focus();ta.dispatchEvent(new Event("input",{bubbles:true}));
- });
-})();
-</script>
+      <div data-ganitra-keyboard data-gk-target="#gs-msg"></div>
       <button type="submit" class="acct-mini-btn">Bhejo</button>
     </form>
     <form method="post" action="/groups/{{ group.id }}/leave">
