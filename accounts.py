@@ -250,7 +250,7 @@ def create_user(name, class_text, board_text, class_num,
              _hash_secret(normalise_answer(goal)),
              _hash_secret(normalise_answer(hobby)),
              _hash_secret(normalise_answer(favourite)),
-             int(time.time()), display_name or name, email))
+             int(time.time())))
         conn.commit()
         return cur.lastrowid, None
     finally:
@@ -458,7 +458,7 @@ def set_photo(user_id, data_bytes):
             " ON CONFLICT(user_id) DO UPDATE SET data = excluded.data,"
             " updated_at = excluded.updated_at",
             (user_id, sqlite3.Binary(bytes(data_bytes)),
-             int(time.time()), display_name or name, email))
+             int(time.time())))
         conn.commit()
     finally:
         conn.close()
