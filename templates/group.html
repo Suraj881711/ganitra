@@ -42,12 +42,16 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 @media(max-width:800px){.acct-wrap{padding:10px;border-radius:12px}.gs-post{max-width:95%}.gs-tabs button{flex:1}.gs-card{padding:12px}.gs-avatar{width:42px;height:42px;font-size:22px}input,select{width:100%;box-sizing:border-box}}
 @media(min-width:801px){.acct-wrap{max-width:1100px;margin:auto}.gs-feed{min-height:50vh}}
 </style>
+<style>
+@media(min-width:1000px){.acct-wrap{max-width:1400px}.gs-layout{display:grid;grid-template-columns:190px 1fr 240px;gap:16px}.gs-sidebar,.gs-tools{background:#0d1032;border:1px solid #30266c;border-radius:16px;padding:14px;height:max-content}.gs-sidebar a{display:block;color:#fff;padding:10px;border-radius:10px}.gs-sidebar a.active{background:#5424d8}}
+@media(max-width:999px){.gs-sidebar,.gs-tools{display:none}}
+</style>
 {% endblock %}
 {% block content %}
 {# Wave 213: one group — simple bubbles, a post box, an
    "answer this" form under each maths question, report
    buttons, and admin tools when the viewer is the admin. #}
-<div class="acct-wrap">
+<div class="acct-wrap"><div class="gs-layout"><aside class="gs-sidebar"><img src="/static/logo-full-t.png" style="width:100%;background:#fff8ec;border-radius:10px"><a href="/">Home</a><a class="active" href="/groups">My Groups</a><a href="/groups">Discover Groups</a><a href="/">AI Assistant</a><a href="/groups">Create Group</a></aside><main>
   <a class="back" href="/groups">← Group Study</a>
   <div class="gs-brand"><img src="/static/logo-full-t.png" alt="Ganitra" style="height:44px;vertical-align:middle;background:#fff8ec;border-radius:10px;padding:2px"></div><div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
 
@@ -172,12 +176,12 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       <button type="button" id="mkb-btn-gs-msg" style="border-radius:999px;padding:6px 12px">∑ Maths</button>
 <div id="mkb-gs-msg" hidden style="background:#101436;border:1px solid #6040b4;border-radius:14px;padding:10px;margin:8px 0;color:#fff">
  <div style="display:flex;gap:6px;margin-bottom:8px">
-  <button type="button" data-mkb-tab="abc">ABC</button>
+  <button type="button" data-mkb-tab="abc">English</button>
   <button type="button" data-mkb-tab="123">123</button>
-  <button type="button" data-mkb-tab="sym">∑ Symbols</button>
+  <button type="button" data-mkb-tab="sym">Maths ∑</button>
   <button type="button" data-mkb-key="⌫" style="margin-left:auto">⌫</button>
  </div>
- <div data-mkb-pane="abc"></div><div data-mkb-pane="123" hidden></div><div data-mkb-pane="sym" hidden></div>
+ <div data-mkb-pane="abc"></div><div data-mkb-pane="123" hidden></div><div data-mkb-pane="sym" hidden><p style="margin:4px 0;font-size:.85em;opacity:.85">Basic · Algebra · Calculus · Trigonometry · Geometry · Matrices · Sets & Logic · Greek</p></div>
 </div>
 <script>
 (function(){
@@ -224,5 +228,5 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       <button type="submit" class="gs-mini">Group chhodo (Leave)</button>
     </form>
   {% endif %}
-</div>
+</main><aside class="gs-tools"><h3>Group Tools</h3><p>📊 Create Poll</p><p>📁 Share Resources</p><p>🏆 Start Quiz</p><p>🔗 Invite Link</p><h3>Quick Actions</h3><p>🤖 Ask AI</p><p>💡 Get Hint</p></aside></div></div>
 {% endblock %}
