@@ -179,11 +179,11 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       if(e){m.value+=e;m.focus();}});})();
       </script>
       <button type="button" id="mkb-btn-gs-msg" style="border-radius:999px;padding:6px 12px">∑ Maths</button>
-<div id="mkb-gs-msg" hidden style="background:#101436;border:1px solid #6040b4;border-radius:14px;padding:10px;margin:8px 0;color:#fff;max-height:340px;overflow:auto;width:min(760px,96vw)">
+<div id="mkb-gs-msg" hidden style="background:#e8e6f5;border:1px solid #c9c4e8;border-radius:14px;padding:10px;margin:8px 0;color:#222;max-height:340px;overflow:auto;width:min(760px,96vw)">
  <div style="display:flex;gap:6px;margin-bottom:8px">
-  <button type="button" data-mkb-tab="abc">ABC English</button>
-  <button type="button" data-mkb-tab="123">123 Numbers</button>
-  <button type="button" data-mkb-tab="sym">∑ Symbols</button>
+  <button type="button" data-mkb-tab="abc">ABC</button>
+  <button type="button" data-mkb-tab="123">?123</button>
+  <button type="button" data-mkb-tab="sym">=\< ∑</button>
   <button type="button" data-mkb-key="⌫" style="margin-left:auto">⌫</button>
  </div>
  <div data-mkb-pane="abc"></div><div data-mkb-pane="123" hidden></div><div data-mkb-pane="sym" hidden><p style="margin:4px 0;font-size:.85em;opacity:.85">Basic · Algebra · Calculus · Trigonometry · Geometry · Matrices · Sets & Logic · Greek</p></div>
@@ -200,18 +200,18 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
      var d=document.createElement("div");d.style.cssText="display:flex;flex-wrap:wrap;gap:5px;margin:5px 0";
      row.split("").forEach(function(ch){ if(ch===" ")return;
        var b=document.createElement("button");b.type="button";b.textContent=ch;b.setAttribute("data-mkb-key",ch);
-       b.style.cssText="flex:1;min-width:30px;padding:10px 4px;border-radius:8px;background:#202653;color:#fff;border:1px solid #3b3974";d.appendChild(b);});
+       b.style.cssText="flex:1;min-width:30px;padding:10px 4px;border-radius:8px;background:#fff;color:#222;border:0;box-shadow:0 1px 2px #0002";d.appendChild(b);});
      pane.appendChild(d);});
    var sp=document.createElement("button");sp.type="button";sp.textContent="Space";sp.setAttribute("data-mkb-key"," ");
-   sp.style.cssText="width:100%;padding:10px;border-radius:8px;background:#202653;color:#fff";pane.appendChild(sp);
+   sp.style.cssText="width:100%;padding:10px;border-radius:8px;background:#fff;color:#222";pane.appendChild(sp);
  }
  function fillSym(pane){
    var d=document.createElement("div");d.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px";
    syms.forEach(function(s){var b=document.createElement("button");b.type="button";b.textContent=s;b.setAttribute("data-mkb-key",s);
-     b.style.cssText="padding:10px 2px;border-radius:8px;background:#202653;color:#fff;border:1px solid #3b3974";d.appendChild(b);});
+     b.style.cssText="padding:10px 2px;border-radius:8px;background:#fff;color:#222;border:0;box-shadow:0 1px 2px #0002";d.appendChild(b);});
    pane.appendChild(d);
  }
- fill(panel.querySelector('[data-mkb-pane="abc"]'),abc);
+ fill(panel.querySelector('[data-mkb-pane="abc"]'),["1234567890"].concat(abc));
  fill(panel.querySelector('[data-mkb-pane="123"]'),["1234567890",".,?!:;+-*/="]);
  fillSym(panel.querySelector('[data-mkb-pane="sym"]'));
  function show(tab){panel.querySelectorAll("[data-mkb-pane]").forEach(function(p){p.hidden=p.getAttribute("data-mkb-pane")!==tab;});}
