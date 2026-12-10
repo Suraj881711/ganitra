@@ -101,7 +101,9 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
   </details>
   <p style="font-size:.85em;opacity:.8">🟢 {{ online or 1 }} online · {{ members|length }} members</p>
 {% if pinned %}<div class="gs-card">📌 <b>Pinned:</b> {{ pinned.body }}</div>{% endif %}
-<div id="gs-resources" hidden><h3>Resources</h3><p>📄 Maths Formula Sheet · Important PYQs · Tricks & Shortcuts — group me sawal bhejo, Ganitra resource bana dega.</p></div>
+<div id="gs-resources" hidden><h3>Resources</h3>
+{% if not group.closed_at %}<form method="post" action="/groups/{{ group.id }}/resources" enctype="multipart/form-data"><label>Study file (PDF, image, text, CSV, DOCX, XLSX, PPTX; max 5 MB)<input type="file" name="file" required></label><button type="submit">Upload resource</button></form>{% endif %}
+{% if resources %}<ul>{% for r in resources %}<li><a href="/groups/{{ group.id }}/resources/{{ r.id }}">{{ r.filename }}</a> — {{ (r.size_bytes / 1024)|round(1) }} KB</li>{% endfor %}</ul>{% else %}<p>Abhi koi resource upload nahi hua.</p>{% endif %}</div>
 <div id="gs-polls" hidden><h3>Polls</h3>
 {% for poll in polls %}<p><b>{{ poll.question }}</b></p>{% for opt in poll.options %}<form method="post" action="/groups/{{ group.id }}/vote" style="display:inline"><input type="hidden" name="poll_id" value="{{ poll.id }}"><input type="hidden" name="choice" value="{{ loop.index0 }}"><button>{{ opt }} ({{ poll.votes[loop.index0] }})</button></form>{% endfor %}{% endfor %}
 <form method="post" action="/groups/{{ group.id }}/poll"><input name="question" placeholder="Poll question" required><input name="opt1" placeholder="Option 1" required><input name="opt2" placeholder="Option 2" required><input name="opt3" placeholder="Option 3"><input name="opt4" placeholder="Option 4"><button>Poll banao</button></form></div>
