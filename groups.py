@@ -878,6 +878,16 @@ def post_message(group_id, author_id, text, reply_to=None):
     # meaning through the real pipeline. Ordinary chat earns
     # silence — the pipeline's plain / not-found outcomes for
     # unaddressed chat are simply not posted.
+    # Wave 277: Personal group me Ganitra sirf naam lene par;
+    # Ganitra group me maths sawal par khud jawab.
+    _conn=_connect()
+    try:
+        _g=_group_row(_conn,group_id)
+        _type=(_g["group_type"] if _g and "group_type" in _g.keys() else "personal") or "personal"
+    finally:
+        _conn.close()
+    if _type=="personal" and not _NAME_RE.search(text) and follow is None:
+        return post, [], None
     result = _solve(text)
     outcome = _classify(result)
     addressed = bool(re.search(r"\bganitra\b", text, re.I)) \
