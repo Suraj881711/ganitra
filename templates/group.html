@@ -60,7 +60,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
  <a href="/groups" style="background:#9333ea;color:#fff;text-align:center">+ Create Circle</a>
  <p><i>Better Together in Maths</i></p></aside><main>
   <a class="back" href="/groups">← Group Study</a>
-  <div class="gs-brand"><img src="/static/logo-full-t.png" alt="Ganitra" style="height:44px;vertical-align:middle;background:#fff8ec;border-radius:10px;padding:2px"></div><div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
+  <div class="gs-brand"><img src="/static/logo-full-t.png" alt="Ganitra" style="height:44px;vertical-align:middle;background:#fff8ec;border-radius:10px;padding:2px"></div><div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-assignments').hidden=false">Assignments</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
 
   {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
   {% if notice %}<p class="acct-saved" role="status">{{ notice }}</p>{% endif %}
@@ -107,6 +107,17 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 <div id="gs-polls" hidden><h3>Polls</h3>
 {% for poll in polls %}<p><b>{{ poll.question }}</b></p>{% for opt in poll.options %}<form method="post" action="/groups/{{ group.id }}/vote" style="display:inline"><input type="hidden" name="poll_id" value="{{ poll.id }}"><input type="hidden" name="choice" value="{{ loop.index0 }}"><button>{{ opt }} ({{ poll.votes[loop.index0] }})</button></form>{% endfor %}{% endfor %}
 <form method="post" action="/groups/{{ group.id }}/poll"><input name="question" placeholder="Poll question" required><input name="opt1" placeholder="Option 1" required><input name="opt2" placeholder="Option 2" required><input name="opt3" placeholder="Option 3"><input name="opt4" placeholder="Option 4"><button>Poll banao</button></form></div>
+<div id="gs-assignments" hidden><h3>Assignments</h3>
+{% if is_admin and not group.closed_at %}<form method="post" action="/groups/{{ group.id }}/assignments">
+<label>Assignment title <input name="title" maxlength="160" required></label>
+<label>Instructions <textarea name="instructions" maxlength="3000"></textarea></label>
+<label>Due date <input type="datetime-local" name="due_at"></label><button type="submit">Create assignment</button></form>{% endif %}
+{% for a in assignments %}<article class="gs-card"><div><b>{{ a.title }}</b><p>{{ a.instructions }}</p>
+{% if a.due_at %}<small>Due timestamp: {{ a.due_at }}</small>{% endif %}<p>{{ a.submission_count }} submissions</p>
+{% if a.my_submission %}<p>Your submission: {{ a.my_submission.answer }}</p><p>Grade: {{ a.my_submission.grade or 'Awaiting review' }}</p>{% if a.my_submission.feedback %}<p>Feedback: {{ a.my_submission.feedback }}</p>{% endif %}{% endif %}
+{% if not group.closed_at and not a.my_submission %}<form method="post" action="/groups/{{ group.id }}/assignments/{{ a.id }}/submit"><textarea name="answer" maxlength="10000" required placeholder="Write your answer"></textarea><button>Submit answer</button></form>{% endif %}
+{% if is_admin %}{% for s in a.submissions %}<details><summary>{{ s.name }} — {{ s.grade or 'Needs review' }}</summary><p>{{ s.answer }}</p><form method="post" action="/groups/{{ group.id }}/assignments/{{ a.id }}/review"><input type="hidden" name="student_id" value="{{ s.user_id }}"><input name="grade" placeholder="Grade / marks" value="{{ s.grade or '' }}" required><textarea name="feedback" placeholder="Feedback">{{ s.feedback or '' }}</textarea><button>Save review</button></form></details>{% endfor %}{% endif %}
+</div></article>{% else %}<p>No assignments yet.</p>{% endfor %}</div>
 <div id="gs-tasks" hidden><h3>Tasks</h3>
 {% for t in tasks %}<p>{{ '✅' if t.done_by else '⬜' }} {{ t.title }}{% if not t.done_by %} <form method="post" action="/groups/{{ group.id }}/task_done" style="display:inline"><input type="hidden" name="task_id" value="{{ t.id }}"><button>Done</button></form>{% endif %}</p>{% endfor %}
 <form method="post" action="/groups/{{ group.id }}/task"><input name="title" placeholder="New task" required><button>Task add karo</button></form></div>
