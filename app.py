@@ -10,7 +10,7 @@ import tempfile
 import time
 import zipfile
 import xml.etree.ElementTree as ET
-from datetime import timedelta
+from datetime import datetime, timedelta
 from fractions import Fraction
 
 from flask import (Flask, Response, jsonify, render_template, request,
@@ -1378,6 +1378,7 @@ def create_app():
             pinned=study_groups.pinned_post(group["id"]),
             polls=study_groups.list_polls(group["id"]),
             tasks=study_groups.list_tasks(group["id"]),
+            assignments=study_groups.list_assignments(group["id"], user["id"]),
             resources=study_groups.list_resources(group["id"]),
             my_groups=study_groups.list_groups_for(user["id"]),
             error=error, notice=notice)
@@ -1403,6 +1404,58 @@ def create_app():
         if group is None:
             return _groups_page(user, error=error)
         return redirect(url_for("group_view", group_id=group["id"]))
+
+    @app.post("/groups/<int:group_id>/assignments")
+    def group_assignment_create(group_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        due_text = request.form.get("due_at", "").strip()
+        try:
+            due_at = int(datetime.fromisoformat(due_text).timestamp()) if due_text else None
+        except ValueError:
+            due_at = -1
+        if due_at == -1:
+            due_at = None
+            ok = False
+        else:
+            ok = study_groups.create_assignment(
+                group_id, user["id"], request.form.get("title", ""),
+                request.form.get("instructions", ""), due_at)
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return _groups_page(user, error="Group not found or access denied.")
+        return _group_page(user, group, error=None if ok else "Only the group admin can create an assignment; check the title and deadline.",
+                           notice="Assignment created." if ok else None)
+
+    @app.post("/groups/<int:group_id>/assignments/<int:assignment_id>/submit")
+    def group_assignment_submit(group_id, assignment_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        ok = study_groups.submit_assignment(
+            assignment_id, user["id"], request.form.get("answer", ""))
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return _groups_page(user, error="Group not found or access denied.")
+        return _group_page(user, group, error=None if ok else "Submission not accepted. Check deadline and answer.",
+                           notice="Assignment submitted." if ok else None)
+
+    @app.post("/groups/<int:group_id>/assignments/<int:assignment_id>/review")
+    def group_assignment_review(group_id, assignment_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        student_raw = request.form.get("student_id", "")
+        student_id = int(student_raw) if student_raw.isdigit() else -1
+        ok = study_groups.review_submission(
+            assignment_id, user["id"], student_id,
+            request.form.get("grade", ""), request.form.get("feedback", ""))
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return _groups_page(user, error="Group not found or access denied.")
+        return _group_page(user, group, error=None if ok else "Only the admin can review a submitted answer.",
+                           notice="Submission reviewed." if ok else None)
 
     @app.post("/groups/<int:group_id>/resources")
     def group_resource_upload(group_id):
