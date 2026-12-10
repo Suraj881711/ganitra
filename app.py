@@ -1378,6 +1378,7 @@ def create_app():
             pinned=study_groups.pinned_post(group["id"]),
             polls=study_groups.list_polls(group["id"]),
             tasks=study_groups.list_tasks(group["id"]),
+            my_groups=study_groups.list_groups_for(user["id"]),
             error=error, notice=notice)
 
     @app.get("/groups/<int:group_id>")
