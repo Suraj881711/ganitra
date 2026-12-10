@@ -1374,6 +1374,10 @@ def create_app():
             members=members, is_admin=viewer_is_admin,
             posts=study_groups.list_posts(group["id"]),
             invite_code=study_groups.invite_code_for(group["id"]),
+            online=study_groups.touch_presence(group["id"], user["id"]),
+            pinned=study_groups.pinned_post(group["id"]),
+            polls=study_groups.list_polls(group["id"]),
+            tasks=study_groups.list_tasks(group["id"]),
             error=error, notice=notice)
 
     @app.get("/groups/<int:group_id>")
@@ -1397,6 +1401,37 @@ def create_app():
         if group is None:
             return _groups_page(user, error=error)
         return redirect(url_for("group_view", group_id=group["id"]))
+
+    @app.post("/groups/<int:group_id>/pin")
+    def group_pin(group_id):
+        user=_account_user()
+        if user is None: return redirect(url_for("index"))
+        study_groups.pin_post(group_id,user["id"],int(request.form.get("post_id",0) or 0))
+        return redirect(url_for("group_view",group_id=group_id))
+    @app.post("/groups/<int:group_id>/poll")
+    def group_poll(group_id):
+        user=_account_user()
+        if user is None: return redirect(url_for("index"))
+        study_groups.create_poll(group_id,user["id"],request.form.get("question",""),[request.form.get("opt1",""),request.form.get("opt2",""),request.form.get("opt3",""),request.form.get("opt4","")])
+        return redirect(url_for("group_view",group_id=group_id))
+    @app.post("/groups/<int:group_id>/vote")
+    def group_vote(group_id):
+        user=_account_user()
+        if user is None: return redirect(url_for("index"))
+        study_groups.vote_poll(int(request.form.get("poll_id",0) or 0),user["id"],int(request.form.get("choice",0) or 0))
+        return redirect(url_for("group_view",group_id=group_id))
+    @app.post("/groups/<int:group_id>/task")
+    def group_task(group_id):
+        user=_account_user()
+        if user is None: return redirect(url_for("index"))
+        study_groups.add_task(group_id,user["id"],request.form.get("title",""))
+        return redirect(url_for("group_view",group_id=group_id))
+    @app.post("/groups/<int:group_id>/task_done")
+    def group_task_done(group_id):
+        user=_account_user()
+        if user is None: return redirect(url_for("index"))
+        study_groups.done_task(int(request.form.get("task_id",0) or 0),user["id"])
+        return redirect(url_for("group_view",group_id=group_id))
 
     @app.post("/groups/<int:group_id>/post")
     def group_post(group_id):
