@@ -43,7 +43,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 @media(min-width:801px){.acct-wrap{max-width:1100px;margin:auto}.gs-feed{min-height:50vh}}
 </style>
 <style>
-@media(min-width:1000px){.acct-wrap{max-width:1400px}.gs-layout{display:grid;grid-template-columns:190px 1fr 240px;gap:16px}.gs-sidebar,.gs-tools{background:#0d1032;border:1px solid #30266c;border-radius:16px;padding:14px;height:max-content}.gs-sidebar a{display:block;color:#fff;padding:10px;border-radius:10px}.gs-sidebar a.active{background:#5424d8}}
+@media(min-width:1000px){.acct-wrap{max-width:1400px}.gs-layout{display:grid;grid-template-columns:300px 1fr 260px;gap:16px}.gs-sidebar,.gs-tools{background:#0d1032;border:1px solid #30266c;border-radius:16px;padding:14px;height:max-content}.gs-sidebar a{display:block;color:#fff;padding:10px;border-radius:10px}.gs-sidebar a.active{background:#5424d8}}
 @media(max-width:999px){.gs-sidebar,.gs-tools{display:none}}
 </style>
 {% endblock %}
@@ -51,7 +51,12 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 {# Wave 213: one group — simple bubbles, a post box, an
    "answer this" form under each maths question, report
    buttons, and admin tools when the viewer is the admin. #}
-<div class="acct-wrap"><div class="gs-layout"><aside class="gs-sidebar"><img src="/static/logo-full-t.png" style="width:100%;background:#fff8ec;border-radius:10px"><a href="/">Home</a><a class="active" href="/groups">My Groups</a><a href="/groups">Discover Groups</a><a href="/">AI Assistant</a><a href="/groups">Create Group</a></aside><main>
+<div class="acct-wrap"><div class="gs-layout"><aside class="gs-sidebar"><img src="/static/logo-full-t.png" style="width:100%;background:#fff8ec;border-radius:10px">
+ <a href="/">🏠 Home</a><a class="active" href="/groups">👥 My Circles</a><a href="/groups">🧭 Discover</a><a href="/groups">🔖 Saved</a>
+ <h3>👥 My Learning Circles</h3>
+ {% for g in my_groups %}<a class="gs-card" href="/groups/{{ g.id }}"><img src="/static/logo-mark-t.png" style="width:42px;height:42px;border-radius:50%;background:#fff8ec"><span><b>{{ g.name }}</b><br>{{ g.member_count }} Members</span></a>{% endfor %}
+ <a href="/groups" style="background:#9333ea;color:#fff;text-align:center">+ Create Circle</a>
+ <p><i>Better Together in Maths</i></p></aside><main>
   <a class="back" href="/groups">← Group Study</a>
   <div class="gs-brand"><img src="/static/logo-full-t.png" alt="Ganitra" style="height:44px;vertical-align:middle;background:#fff8ec;border-radius:10px;padding:2px"></div><div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
 
@@ -228,5 +233,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       <button type="submit" class="gs-mini">Group chhodo (Leave)</button>
     </form>
   {% endif %}
-</main><aside class="gs-tools"><h3>Group Tools</h3><p>📊 Create Poll</p><p>📁 Share Resources</p><p>🏆 Start Quiz</p><p>🔗 Invite Link</p><h3>Quick Actions</h3><p>🤖 Ask AI</p><p>💡 Get Hint</p></aside></div></div>
+</main><aside class="gs-tools"><h3>✨ AI Study Companion</h3><p>🟢 Online</p>
+ <div style="background:#efe9ff;color:#22114d;border-radius:14px;padding:14px"><b>💡 Quick Hint</b><p>Maths sawal bhejo, Ganitra hint aur step-by-step solution dega.</p><button type="button" onclick="document.getElementById('gs-msg').focus()">See Detailed Solution →</button></div>
+ <h4>📚 Popular Resources</h4><p>📄 Maths Formula Sheet</p><p>📄 Important PYQs</p><p>▶ Tricks & Shortcuts</p></aside></div></div>
 {% endblock %}
