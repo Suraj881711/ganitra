@@ -1705,3 +1705,15 @@ def review_submission(assignment_id, actor_id, student_id, grade, feedback=""):
           (grade,feedback,actor_id,int(time.time()),assignment_id,student_id))
         conn.commit();return cur.rowcount==1
     finally:conn.close()
+
+
+def list_assignment_submissions(assignment_id, actor_id):
+    conn=_connect()
+    try:
+        _ensure_assignments(conn)
+        row=conn.execute("SELECT a.group_id,g.admin_id FROM group_assignments a JOIN study_groups g ON g.id=a.group_id WHERE a.id=?",(assignment_id,)).fetchone()
+        if row is None or row["admin_id"]!=actor_id:return []
+        return [dict(r) for r in conn.execute(
+            "SELECT s.user_id,s.answer,s.submitted_at,s.grade,s.feedback,u.name FROM group_submissions s JOIN users u ON u.id=s.user_id WHERE s.assignment_id=? ORDER BY s.submitted_at",
+            (assignment_id,))]
+    finally:conn.close()
