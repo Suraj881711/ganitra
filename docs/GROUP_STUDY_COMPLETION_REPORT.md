@@ -60,7 +60,8 @@ The repository already contains:
 
 - Repository tree and relevant implementation files were inspected through GitHub.
 - A GitHub Actions pytest workflow was added at .github/workflows/ganitra-tests.yml.
-- At the time of this report update, the first workflow run is still in progress; no passing result is claimed.
+- The first full-suite run exposed an existing Python 3.11 syntax error in solver/router.py that blocked test collection; that f-string expression was corrected in this branch.
+- A fresh run for the syntax-fix commit must complete before a passing result can be claimed.
 - The changes are not yet merged into main or deployed to the live site.
 - Before merge/deployment, review the workflow result and repair any failures. Also verify deployment database persistence and storage configuration for the target host.
 
