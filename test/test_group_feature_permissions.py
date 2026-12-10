@@ -112,3 +112,34 @@ def test_group_page_loads_shared_keyboard_assets(group_app):
     assert js.status_code == 200 and b"Basic Maths" in js.data
     assert b"Algebra" in js.data and b"Calculus" in js.data
     assert b"Geometry" in js.data and b"Advanced" in js.data
+
+
+
+def test_group_resources_are_member_scoped_and_bounded(group_app):
+    from io import BytesIO
+    owner, member, outsider, owner_id, member_id, outsider_id, gid = make_group(group_app)
+    ok, error = study_groups.add_resource(gid, member_id, "notes.txt", b"Algebra notes")
+    assert ok and error is None
+    resources = study_groups.list_resources(gid)
+    assert len(resources) == 1 and resources[0]["filename"] == "notes.txt"
+    assert study_groups.get_resource(gid, resources[0]["id"], outsider_id) is None
+    assert study_groups.get_resource(gid, resources[0]["id"], member_id)["data"] == b"Algebra notes"
+    ok, error = study_groups.add_resource(gid, member_id, "payload.exe", b"bad")
+    assert not ok and "Unsupported" in error
+    ok, error = study_groups.add_resource(gid, member_id, "huge.txt", b"x" * (study_groups.MAX_RESOURCE_BYTES + 1))
+    assert not ok and "5 MB" in error
+
+
+def test_resource_http_upload_download_and_nonmember_denial(group_app):
+    from io import BytesIO
+    owner, member, outsider, _, _, _, gid = make_group(group_app)
+    uploaded = member.post(f"/groups/{gid}/resources", data={
+        "file": (BytesIO(b"Group formula notes"), "formula.txt")
+    }, content_type="multipart/form-data")
+    assert uploaded.status_code == 200
+    resource = study_groups.list_resources(gid)[0]
+    downloaded = member.get(f"/groups/{gid}/resources/{resource['id']}")
+    assert downloaded.status_code == 200
+    assert downloaded.data == b"Group formula notes"
+    denied = outsider.get(f"/groups/{gid}/resources/{resource['id']}")
+    assert denied.status_code == 404
