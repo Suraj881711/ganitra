@@ -58,7 +58,19 @@ Use this checklist after running the feature branch locally or on a staging depl
 - [ ] Send a message containing both normal text and maths symbols; verify the received message.
 - [ ] Check formula rendering. LaTeX source snippets need a compatible math renderer in the receiving message view.
 
-## 5. Maths + Emoji keyboard — mobile
+## 5. Resources and assignments
+
+- [ ] Upload a PDF/image/text/CSV/DOCX/XLSX/PPTX resource as a group member.
+- [ ] Confirm unsupported file extensions and files over 5 MB are rejected.
+- [ ] Confirm non-members cannot upload or download group resources.
+- [ ] Download an uploaded resource as a member and verify its contents.
+- [ ] Create an assignment as the group admin with instructions and a due date.
+- [ ] Submit an answer as a member and confirm a second submission updates the first.
+- [ ] Confirm a non-member cannot submit and an expired deadline rejects a submission.
+- [ ] Review and grade a submission as admin; confirm the member sees grade and feedback.
+- [ ] Confirm non-admin members cannot grade and closed groups reject new submissions.
+
+## 6. Maths + Emoji keyboard — mobile
 
 - [ ] Open the app on a real phone or a narrow mobile browser.
 - [ ] Tap the composer and confirm the normal OS ABC keyboard appears for ordinary typing.
@@ -70,7 +82,7 @@ Use this checklist after running the feature branch locally or on a staging depl
 - [ ] Repeat in Group Study chat.
 - [ ] Check that the bottom sheet is not hidden behind the phone keyboard and that send controls remain reachable.
 
-## 6. Responsive and regression checks
+## 7. Responsive and regression checks
 
 - [ ] Test desktop width and mobile width (at least 360 px).
 - [ ] Check there is no horizontal page overflow.
@@ -80,7 +92,7 @@ Use this checklist after running the feature branch locally or on a staging depl
 - [ ] Refresh after sending a message and verify expected persistence.
 - [ ] Verify the original Ganitra logo is unchanged.
 
-## 7. Report a problem
+## 8. Report a problem
 
 For each failure, record:
 - Device + browser and screen width.
