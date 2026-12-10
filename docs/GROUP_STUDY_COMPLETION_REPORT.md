@@ -1,0 +1,79 @@
+# Ganitra AI Group Study — Completion Report
+
+## Repository and delivery scope
+
+- Repository: `Suraj881711/ganitra`
+- Base branch: `main` (preserved)
+- Development branch: `feature/group-platform-completion`
+- Existing application: Flask + SQLite, with account sign-in, Group Study pages, group service logic, and a substantial existing test suite.
+- This change set is an incremental hardening pass. It does not claim that every feature in the broader product roadmap is newly implemented or production-certified.
+
+## Existing Group Study capabilities found during inspection
+
+The repository already contains:
+- Account-based sign-in and sign-up routes.
+- Group creation and membership keyed to a declared Indian mobile number.
+- Personal and Ganitra group types.
+- Group posts, replies, emoji reactions, reporting, and Ganitra-assisted maths answers.
+- Invite codes and join-by-invite flow.
+- Pinned posts, polls, votes, tasks, and online-presence tracking.
+- An owner-only group overview and moderation routes.
+- Responsive group list and group chat templates.
+- Group-specific and broader application tests.
+
+## Changes in this branch
+
+### Authorization and integrity hardening
+- Presence updates now require an active group membership; non-members and closed groups cannot register as online.
+- Pinning now requires the active group's administrator and verifies that the target post belongs to that exact group.
+- Poll creation now requires membership in the target open group and validates the question/options, including duplicate options.
+- Poll voting now verifies that the poll exists, belongs to an open group, the voter is a member of its group, and the selected option index is valid.
+- Task creation now requires membership in the target open group.
+- Task completion now verifies the task's group is open and the acting user belongs to that group.
+
+### Regression tests added
+`test/test_group_feature_permissions.py` covers:
+- Non-member poll/task creation denial.
+- Member poll/task creation success.
+- Poll vote membership and choice validation.
+- Admin-only pinning and same-group post validation.
+- Closed-group rejection for polls, tasks, and pinning.
+
+## Existing design decisions retained
+
+- The existing Ganitra account sign-in remains the entry point.
+- Group membership's mobile-number rule is retained.
+- Existing group chat and Ganitra answer behaviour is retained.
+- Existing project assets and original Ganitra brand assets are not redesigned or recoloured.
+- Changes are isolated on a feature branch; the default branch is not overwritten.
+
+## Verification status
+
+- Repository tree and relevant implementation files were inspected through GitHub.
+- New tests were added but have not been executed in a local Python runtime in this delivery step.
+- Therefore, this report does not claim a passing test suite or a production deployment.
+- Before merge/deployment, run the project's test suite in CI and review any failures. Also verify the deployment database persistence and storage configuration for the target host.
+
+## Run locally
+
+1. Clone the repository.
+2. Create and activate a Python virtual environment.
+3. Install dependencies from `requirements.txt`.
+4. Configure the environment variables required by the existing Ganitra application (especially secret keys and optional AI provider keys).
+5. Start the Flask application using the project's documented entry point.
+6. Run tests with `pytest`.
+
+## Next completion milestones
+
+1. Execute the full existing test suite and repair regressions.
+2. Review and complete the group creation flow and mobile/laptop responsive UI against the approved Ganitra design.
+3. Finish the complete Maths keyboard integration (mobile five-phase symbol pages; laptop direct Maths panel; separate emoji panel; search, recent and favourites).
+4. Complete file/resource upload lifecycle with storage limits and access controls.
+5. Add assignment submissions, due dates, grading/review, and notification workflows if required by the final product specification.
+6. Add real-time delivery/presence transport if the current deployment still uses request/refresh-based chat.
+7. Verify account recovery, CSRF protection, rate limiting, secure cookies, database backups, and production deployment.
+8. Produce final user-facing PDF and editable DOCX report after feature verification.
+
+## Honest completion statement
+
+This branch contains targeted authorization fixes and regression tests for existing Group Study features. It is a safe incremental step toward the complete Ganitra AI Group product, not a declaration that the entire roadmap is finished.
