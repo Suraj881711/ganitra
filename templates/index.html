@@ -380,11 +380,11 @@
             aria-label="{{ t.enter_question }}"
             required></textarea>
 <button type="button" id="mkb-btn-q" style="border-radius:999px;padding:6px 12px">∑ Maths</button>
-<div id="mkb-q" hidden style="background:#101436;border:1px solid #6040b4;border-radius:14px;padding:10px;margin:8px 0;color:#fff">
+<div id="mkb-q" hidden style="background:#101436;border:1px solid #6040b4;border-radius:14px;padding:10px;margin:8px 0;color:#fff;max-height:340px;overflow:auto;width:min(760px,96vw)">
  <div style="display:flex;gap:6px;margin-bottom:8px">
-  <button type="button" data-mkb-tab="abc">English</button>
-  <button type="button" data-mkb-tab="123">123</button>
-  <button type="button" data-mkb-tab="sym">Maths ∑</button>
+  <button type="button" data-mkb-tab="abc">ABC English</button>
+  <button type="button" data-mkb-tab="123">123 Numbers</button>
+  <button type="button" data-mkb-tab="sym">∑ Symbols</button>
   <button type="button" data-mkb-key="⌫" style="margin-left:auto">⌫</button>
  </div>
  <div data-mkb-pane="abc"></div><div data-mkb-pane="123" hidden></div><div data-mkb-pane="sym" hidden><p style="margin:4px 0;font-size:.85em;opacity:.85">Basic · Algebra · Calculus · Trigonometry · Geometry · Matrices · Sets & Logic · Greek</p></div>
@@ -417,7 +417,7 @@
  fillSym(panel.querySelector('[data-mkb-pane="sym"]'));
  function show(tab){panel.querySelectorAll("[data-mkb-pane]").forEach(function(p){p.hidden=p.getAttribute("data-mkb-pane")!==tab;});}
  btn.addEventListener("click",function(){panel.hidden=!panel.hidden;
-   show(window.innerWidth>800?"sym":"abc");});
+   show("abc");});
  panel.addEventListener("click",function(ev){
    var tab=ev.target.getAttribute("data-mkb-tab"); if(tab){show(tab);return;}
    var k=ev.target.getAttribute("data-mkb-key"); if(k===null)return;
