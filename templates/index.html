@@ -395,7 +395,7 @@
  if(!btn||!ta)return;
  var abc="qwertyuiop asdfghjkl zxcvbnm".split(" ");
  var nums="1 2 3 4 5 6 7 8 9 0 . , ? !".split(" ");
- var syms="+ − × ÷ = ≠ < > ≤ ≥ ± ∓ · / % ‰ : π α β γ δ θ λ μ φ ω ∞ ∑ ∏ ∫ ∬ ∮ ∂ ∇ √ ∛ ∜ ² ³ ⁿ ⁻¹ ₀ ₁ ₂ ₙ ( ) [ ] { } | ‖ ∠ ⊥ ∥ △ ▽ □ ○ ° ′ ″ ≈ ≡ ≅ ∼ ∝ ∈ ∉ ⊂ ⊃ ⊆ ⊇ ∪ ∩ ∅ ∀ ∃ ∴ ∵ → ⇒ ⇔ ↔ ↑ ↓ sin cos tan log ln lim dx dy a/b x² xⁿ".split(" ");
+ var syms="+ − × ÷ = ≠ < > ≤ ≥ ± ∓ · / % ‰ : π α β γ δ θ λ μ φ ω ∞ ∑ ∏ ∫ ∬ ∮ ∂ ∇ √ ∛ ∜ ² ³ ⁿ ⁻¹ ₀ ₁ ₂ ₙ ( ) [ ] { } | ‖ ∠ ⊥ ∥ △ ▽ □ ○ ° ′ ″ ≈ ≡ ≅ ∼ ∝ ∈ ∉ ⊂ ⊃ ⊆ ⊇ ∪ ∩ ∅ ∀ ∃ ∴ ∵ → ⇒ ⇔ ↔ ↑ ↓ sin cos tan log ln lim dx dy a/b x² xⁿ ∁ ∂ ∃ ∄ ∅ ∆ ∇ ∈ ∉ ∊ ∋ ∌ ∍ ∎ ∏ ∐ ∑ − ∕ ∖ ∗ ∘ ∙ √ ∛ ∜ ∝ ∞ ∟ ∠ ∡ ∢ ∣ ∤ ∥ ∦ ∧ ∨ ∩ ∪ ∫ ∬ ∭ ∮ ∯ ∰ ∱ ∲ ∳ ∴ ∵ ∶ ∷ ∸ ∹ ∺ ∻ ∼ ∽ ∾ ∿ ≀ ≁ ≂ ≃ ≄ ≅ ≆ ≇ ≈ ≉ ≊ ≋ ≌ ≍ ≎ ≏ ≐ ≑ ≒ ≓ ≔ ≕ ≖ ≗ ≘ ≙ ≚ ≛ ≜ ≝ ≞ ≟ ≠ ≡ ≢ ≣ ≤ ≥ ≦ ≧ ≨ ≩ ≪ ≫ ≬ ≭ ≮ ≯ ≰ ≱ ≲ ≳ ≴ ≵ ≶ ≷ ≸ ≹ ≺ ≻ ≼ ≽ ≾ ≿ ⊀ ⊁ ⊂ ⊃ ⊄ ⊅ ⊆ ⊇ ⊈ ⊉ ⊊ ⊋ ⊌ ⊍ ⊎ ⊏ ⊐ ⊑ ⊒ ⊓ ⊔ ⊕ ⊖ ⊗ ⊘ ⊙ ⊚ ⊛ ⊜ ⊝ ⊞ ⊟ ⊠ ⊡ ⊢ ⊣ ⊤ ⊥ ⊦ ⊧ ⊨ ⊩ ⊪ ⊫ ⊬ ⊭ ⊮ ⊯ ⊰ ⊱ ⊲ ⊳ ⊴ ⊵ ⊶ ⊷ ⊸ ⊹ ⊺ ⊻ ⊼ ⊽ ⊾ ⊿ ⋀ ⋁ ⋂ ⋃ ⋄ ⋅ ⋆ ⋇ ⋈ ⋉ ⋊ ⋋ ⋌ ⋍ ⋎ ⋏ ⋐ ⋑ ⋒ ⋓ ⋔ ⋕ ⋖ ⋗ ⋘ ⋙ ⋚ ⋛ ⋜ ⋝ ⋞ ⋟ ⋠ ⋡ ⋢ ⋣ ⋤ ⋥ ⋦ ⋧ ⋨ ⋩ ⋪ ⋫ ⋬ ⋭ ⋮ ⋯ ⋰ ⋱ ⋲ ⋳ ⋴ ⋵ ⋶ ⋷ ⋸ ⋹ ⋺ ⋻ ⋼ ⋽ ⋾ ⋿ α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω sin cos tan cot sec cosec sinh cosh tanh log ln lim max min sup inf det dim ker gcd lcm mod deg rad".split(" ");
  function fill(pane,rows){
    rows.forEach(function(row){
      var d=document.createElement("div");d.style.cssText="display:flex;flex-wrap:wrap;gap:5px;margin:5px 0";
