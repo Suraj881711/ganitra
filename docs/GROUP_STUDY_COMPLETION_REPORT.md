@@ -58,6 +58,10 @@ The repository already contains:
 
 ## Verification status
 
+- New regression coverage includes resource upload/download access control, file type/size limits, assignment submissions, non-member rejection, closed-group rejection, and admin-only grading.
+- The earlier full-suite CI run completed with 7,026 passed, 589 failed, 11 skipped, and 60 errors. The failures include legacy tests posting the retired sign-up form fields (current signup requires name, username, email, password, confirm) and unrelated pre-existing template assertions. These are not represented as passing.
+- CI now separates the focused Group Study regression gate from the historical full-suite audit; the latter remains informational until the older fixtures are migrated.
+
 - Repository tree and relevant implementation files were inspected through GitHub.
 - A GitHub Actions pytest workflow was added at .github/workflows/ganitra-tests.yml.
 - The first full-suite run exposed an existing Python 3.11 syntax error in solver/router.py that blocked test collection; that f-string expression was corrected in this branch.
@@ -76,15 +80,12 @@ The repository already contains:
 
 ## Remaining completion milestones
 
-1. Review the GitHub Actions test result and repair any failures.
-2. Complete Group Study interface polish and confirm create/join/leave/member moderation flows on mobile and desktop.
-3. Expand the symbol catalogue based on curriculum/engineering notation requirements; verify LaTeX rendering in every receiving chat surface.
-4. Complete file/resource upload and download lifecycle with storage limits and access controls.
-5. Add assignment submissions, due dates, grading/review, and notifications if required by the final product specification.
-6. Add real-time message delivery/presence transport if the current deployment still uses request/refresh-based chat.
-7. Verify account recovery, CSRF protection, rate limiting, secure cookies, database backups, and production deployment.
-8. Produce final user-facing PDF and editable DOCX report after feature verification.
+1. Complete real-device browser testing on mobile and desktop, including two-account group lifecycle and keyboard insertion/rendering.
+2. Add live push messaging (WebSocket/SSE) if required; current group chat still uses normal request/refresh.
+3. Verify account recovery email delivery, CSRF protection across every form, rate limiting, secure cookie flags, database backups, and production storage configuration.
+4. Migrate legacy test fixtures and repair unrelated full-suite regressions until the complete historical suite is green.
+5. Run staging deployment checks and prepare final PDF/DOCX reports after user acceptance.
 
 ## Honest completion statement
 
-This branch contains Group Study authorization fixes, a shared responsive Maths/Emoji keyboard integrated into both AI chat and Group Study chat, regression tests, and a CI workflow. It is not yet a fully verified production release; the workflow result and remaining milestones above must be completed before making that claim.
+This branch contains Group Study authorization fixes, a shared responsive Maths/Emoji keyboard integrated into both chat surfaces, member-only bounded resource sharing, assignments with deadlines/submissions/admin review, regression tests, and focused CI. It is still not a production-certified release: live-device tests, real-time push delivery, deployment/storage/security checks, and legacy full-suite repairs remain.
