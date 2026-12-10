@@ -6,7 +6,7 @@
 - Base branch: `main` (preserved)
 - Development branch: `feature/group-platform-completion`
 - Existing application: Flask + SQLite, with account sign-in, Group Study pages, group service logic, and a substantial existing test suite.
-- This change set is an incremental hardening pass. It does not claim that every feature in the broader product roadmap is newly implemented or production-certified.
+- This change set hardens existing Group Study permissions and integrates a shared responsive Maths/Emoji keyboard into the main AI chat and Group Study chat. It does not claim that every feature in the broader product roadmap is newly implemented or production-certified.
 
 ## Existing Group Study capabilities found during inspection
 
@@ -31,13 +31,22 @@ The repository already contains:
 - Task creation now requires membership in the target open group.
 - Task completion now verifies the task's group is open and the acting user belongs to that group.
 
+### Shared Maths keyboard integration
+- Added static/ganitra-keyboard.js and static/ganitra-keyboard.css as a shared keyboard component.
+- Integrated it into the main AI chat composer and Group Study composer.
+- Added five Maths phases: Basic Maths, Algebra, Calculus, Geometry, and Advanced.
+- Added category browsing, symbol search across the available catalogue, recent symbols, favourites, formula snippets (fraction, root, integral, summation, limit, matrix, powers, derivatives), backspace, space, newline, and a separate emoji panel.
+- On mobile the browser/OS ABC keyboard remains the normal text keyboard and the Maths panel opens as a bottom sheet. On desktop the Maths button opens the symbol panel inline; normal laptop typing remains native.
+- The catalogue is a broad practical set, not a claim that every mathematical notation used worldwide is covered. Some formula snippets are inserted as LaTeX source; rendering depends on the receiving app's math renderer.
+
 ### Regression tests added
-`test/test_group_feature_permissions.py` covers:
+ test/test_group_feature_permissions.py covers:
 - Non-member poll/task creation denial.
 - Member poll/task creation success.
 - Poll vote membership and choice validation.
 - Admin-only pinning and same-group post validation.
 - Closed-group rejection for polls, tasks, and pinning.
+- Group page loads the shared keyboard CSS/JS and the five phase names are present.
 
 ## Existing design decisions retained
 
@@ -50,9 +59,10 @@ The repository already contains:
 ## Verification status
 
 - Repository tree and relevant implementation files were inspected through GitHub.
-- New tests were added but have not been executed in a local Python runtime in this delivery step.
-- Therefore, this report does not claim a passing test suite or a production deployment.
-- Before merge/deployment, run the project's test suite in CI and review any failures. Also verify the deployment database persistence and storage configuration for the target host.
+- A GitHub Actions pytest workflow was added at .github/workflows/ganitra-tests.yml.
+- At the time of this report update, the first workflow run is still in progress; no passing result is claimed.
+- The changes are not yet merged into main or deployed to the live site.
+- Before merge/deployment, review the workflow result and repair any failures. Also verify deployment database persistence and storage configuration for the target host.
 
 ## Run locally
 
@@ -63,17 +73,17 @@ The repository already contains:
 5. Start the Flask application using the project's documented entry point.
 6. Run tests with `pytest`.
 
-## Next completion milestones
+## Remaining completion milestones
 
-1. Execute the full existing test suite and repair regressions.
-2. Review and complete the group creation flow and mobile/laptop responsive UI against the approved Ganitra design.
-3. Finish the complete Maths keyboard integration (mobile five-phase symbol pages; laptop direct Maths panel; separate emoji panel; search, recent and favourites).
-4. Complete file/resource upload lifecycle with storage limits and access controls.
-5. Add assignment submissions, due dates, grading/review, and notification workflows if required by the final product specification.
-6. Add real-time delivery/presence transport if the current deployment still uses request/refresh-based chat.
+1. Review the GitHub Actions test result and repair any failures.
+2. Complete Group Study interface polish and confirm create/join/leave/member moderation flows on mobile and desktop.
+3. Expand the symbol catalogue based on curriculum/engineering notation requirements; verify LaTeX rendering in every receiving chat surface.
+4. Complete file/resource upload and download lifecycle with storage limits and access controls.
+5. Add assignment submissions, due dates, grading/review, and notifications if required by the final product specification.
+6. Add real-time message delivery/presence transport if the current deployment still uses request/refresh-based chat.
 7. Verify account recovery, CSRF protection, rate limiting, secure cookies, database backups, and production deployment.
 8. Produce final user-facing PDF and editable DOCX report after feature verification.
 
 ## Honest completion statement
 
-This branch contains targeted authorization fixes and regression tests for existing Group Study features. It is a safe incremental step toward the complete Ganitra AI Group product, not a declaration that the entire roadmap is finished.
+This branch contains Group Study authorization fixes, a shared responsive Maths/Emoji keyboard integrated into both AI chat and Group Study chat, regression tests, and a CI workflow. It is not yet a fully verified production release; the workflow result and remaining milestones above must be completed before making that claim.
