@@ -21,6 +21,38 @@ def solve_exponents_logs(question: str):
     q = question.strip()
     qlow = q.lower()
 
+    # Same-base division of powers: a^m / a^n = a^(m-n).
+    # Keep the exponent exact; the generic arithmetic evaluator
+    # used to turn 11^(1/4) into a decimal approximation.
+    _same_base = re.search(
+        r"\\(?\\s*(\\d+)\\s*\\^\\s*\\(\\s*([^()]+?)\\s*\\)"
+        r"\\s*\\)?\\s*/\\s*\\(?\\s*\\1\\s*\\^\\s*"
+        r"\\(\\s*([^()]+?)\\s*\\)\\s*\\)?", qlow)
+    if _same_base:
+        _base_text, _left_text, _right_text = _same_base.groups()
+        _base = sp.Integer(_base_text)
+        _left = sp.sympify(_left_text)
+        _right = sp.sympify(_right_text)
+        _exponent = sp.simplify(_left - _right)
+        if _exponent == 0:
+            _answer = "1"
+        elif _exponent == 1:
+            _answer = _base_text
+        else:
+            _answer = f"{_base_text}^({fmt(_exponent)})"
+        return {
+            "type": "exponents_logs",
+            "op": "same_base_power_division",
+            "answer": _answer,
+            "value": sp.simplify(_base ** _exponent),
+            "steps": [
+                f"Both powers have the same base {_base_text}.",
+                f"Subtract the exponents: {fmt(_left)} - "
+                f"{fmt(_right)} = {fmt(_exponent)}.",
+                f"Final answer: {_answer}",
+            ],
+        }
+
     # Log SOLVE / inverse (Waves 56 + 58, unified at
     # merge-3): "If log x = 2.5 (base 10), find x",
     # "log_2 x = 5", "log2 x = 5", "ln x = 3" — the unknown
