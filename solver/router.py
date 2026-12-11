@@ -3035,8 +3035,8 @@ def route_intent(question: str) -> str:
     # Same-base fractional powers are an exponent-law problem,
     # not a decimal evaluation. Route before generic algebra.
     if re.search(
-            r"\\(?\\s*(\\d+)\\s*\\^\\s*\\([^)]*\\)\\s*\\)?"
-            r"\\s*/\\s*\\(?\\s*\\1\\s*\\^\\s*\\(",
+            r"\(?\s*(\d+)\s*\^\s*\([^)]*\)\s*\)?"
+            r"\s*/\s*\(?\s*\1\s*\^\s*\(",
             q):
         return "exponents_logs"
 
