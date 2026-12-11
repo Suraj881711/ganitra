@@ -118,6 +118,7 @@
       <a href="/saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>Saved Questions</a>
       <a href="/progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M10 20V9M15 20v-9M20 20V5"/></svg>My Progress</a>
       <a href="/chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Recents</a>
+      {% if user_name %}<div class="menu-recents-list" id="menu-recents-list"></div>{% endif %}
       <div class="menu-divider"></div>
       <div class="menu-section">WORKSPACE</div>
       <a href="/" id="menu-my-tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>My Tabs <span class="menu-tabs-count" id="menu-tabs-count">0</span></a>
@@ -159,6 +160,11 @@
 .left-sidebar .menu-divider{border-top:1px solid #222;margin:10px 0 0}
 .left-sidebar .menu-tabs-count{display:none}
 .left-sidebar .menu-logout{color:#fff!important}
+.left-sidebar .menu-recents-list{padding:2px 0 4px}
+.left-sidebar .menu-items a.menu-recent{font-size:13px;font-weight:500;color:#d9d9d9!important;padding:6px 8px 6px 33px!important;margin:0!important;border-radius:8px;line-height:1.3}
+.left-sidebar .menu-recent:hover{background:#1c1c1c!important;color:#fff!important}
+.left-sidebar .menu-recent.active{background:#242424!important;color:#fff!important}
+.left-sidebar .menu-recents-empty{font-size:12px;color:#9a9a9a;padding:4px 8px 4px 33px}
 @media(max-width:900px){.left-sidebar{width:min(84vw,272px)}.left-sidebar .menu-photo,.left-sidebar .menu-photo-icon{width:44px;height:44px;max-width:44px}.left-sidebar .menu-items>a{font-size:13px;min-height:31px}}
 </style>
 <script>
@@ -323,6 +329,9 @@
       var q = search ? search.value.trim().toLowerCase() : "";
       recents.innerHTML = "";
       var list = allChats.filter(function (c) {
+        /* Khali chat (koi search nahi) Recents me nahi —
+           sirf jo search kiya wahi dikhe. */
+        if (!(c.last_question || c.first_question)) return false;
         if (!q) return true;
         return ((c.title || "") + " " + (c.last_question || "")
           + " " + (c.first_question || "")).toLowerCase()
@@ -335,14 +344,15 @@
         recents.appendChild(empty);
         return;
       }
-      list.slice(0, 12).forEach(function (c) {
+      list.slice(0, 8).forEach(function (c) {
         var a = document.createElement("a");
         a.className = "menu-recent"
           + (String(c.id) === String(current) ? " active" : "");
         a.href = "/?chat=" + c.id;
         var title = document.createElement("span");
         title.className = "menu-recent-title";
-        title.textContent = c.title || c.first_question || "New chat";
+        title.textContent = c.last_question || c.title
+          || c.first_question || "New chat";
         a.appendChild(title);
         a.title = title.textContent;
         a.addEventListener("click", function () { setOpen(false); });
