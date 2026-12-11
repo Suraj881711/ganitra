@@ -28,9 +28,7 @@
 {% block content %}
   {# Wave 12: My Account — Suraj's approved SIMPLE LIST design.
      Photo row on top, then one settings list where every row can
-     be edited in place. The 3 favourite things are write-only
-     secrets: their current values are NEVER shown (only a box to
-     type a new one). Password change asks for the current
+     be edited in place. Password change asks for the current
      password. Log out sits at the very bottom, nowhere else. #}
   <div class="acct-wrap" id="settings">
     <a class="back" href="/">← {{ t.nav_solve }}</a>
@@ -132,20 +130,6 @@
     </form>
 
     <div class="acct-list">
-      {% for field, label in (("goal", t.field_goal),
-                              ("hobby", t.field_hobby),
-                              ("favourite", t.field_favourite)) %}
-      <form method="post" action="/account/favourite/{{ field }}"
-            class="acct-row acct-fav-row">
-        <span class="acct-row-label">{{ label }}</span>
-        <span class="acct-row-edit">
-          <input type="text" name="value" class="acct-input"
-                 autocomplete="off" required />
-          <button type="submit" class="acct-edit-btn">{{ t.acct_edit_btn }}</button>
-        </span>
-      </form>
-      {% endfor %}
-
       <form method="post" action="/account/password"
             class="acct-row acct-pw-row">
         <span class="acct-row-label">{{ t.field_password }}</span>
