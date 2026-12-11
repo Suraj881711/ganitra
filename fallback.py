@@ -1951,7 +1951,7 @@ def _w156_veto_inner(question, result):
     # verbatim from the question (audit book-033: the
     # grouped-data class limits served as the "mode").
     _lst = re.findall(r"-?\d+(?:\.\d+)?", ans)
-    if len(_lst) >= 5 and "," in ans:
+    if len(_lst) >= 5 and "," in ans and op not in ("union","intersection","difference") and not ans.strip().startswith("{"):
         _vals = [float(x) for x in _lst]
         if all(_vals[i] < _vals[i + 1]
                for i in range(len(_vals) - 1)) and all(
@@ -3961,6 +3961,9 @@ def _result_value(result):
         if isinstance(v, (int, float)):
             return float(v)
     ans = _answer_text(result)
+    mp = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*\^\s*\(?\s*(-?\d+)\s*/\s*(\d+)\s*\)?\s*", ans)
+    if mp and int(mp.group(3)):
+        return float(mp.group(1)) ** (int(mp.group(2)) / int(mp.group(3)))
     m = re.search(r"(-?\d+)\s*/\s*(\d+)", ans)
     if m and int(m.group(2)):
         return int(m.group(1)) / int(m.group(2))
