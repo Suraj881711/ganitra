@@ -112,14 +112,17 @@
     <div class="menu-scroll">
     <nav class="menu-items">
       <div class="menu-section">LEARNING</div>
-      {# Suraj (11 Dec 2026): My Chats par click = nayi chat start.
+      {# Suraj (11 Dec 2026): New chat par click = nayi chat start.
          Baaki purani chats Recents (neeche list + /chats) me rahengi. #}
-      <a href="/?new=1" id="menu-my-chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>My Chats</a>
+      <a href="/?new=1" id="menu-my-chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>New chat</a>
       <a href="/groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.7-3.4 3-5.1 6.2-5.1s5.5 1.7 6.2 5.1M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.2c1.9.6 3.1 2.1 3.6 4.8"/></svg>My Study Group</a>
       <a href="/practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5 4 4L8 20H4v-4L14.5 5.5ZM13 7l4 4"/></svg>My Practice</a>
       <a href="/saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>Saved Questions</a>
       <a href="/progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M10 20V9M15 20v-9M20 20V5"/></svg>My Progress</a>
-      <a href="/chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Recents</a>
+      {# Recents ChatGPT jaisa (Suraj, 11 Dec 2026): plain muted
+         heading + chevron, click par list khulti/band hoti hai.
+         Guest (list nahi) ke liye click /chats kholta hai. #}
+      <a href="/chats" id="menu-recents-head" aria-expanded="true">Recents<svg class="menu-recents-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
       {% if user_name %}<div class="menu-recents-list" id="menu-recents-list"></div>{% endif %}
       <div class="menu-divider"></div>
       <div class="menu-section">WORKSPACE</div>
@@ -163,10 +166,17 @@
 .left-sidebar .menu-tabs-count{display:none}
 .left-sidebar .menu-logout{color:#fff!important}
 .left-sidebar .menu-recents-list{padding:2px 0 4px}
-.left-sidebar .menu-items a.menu-recent{font-size:13px;font-weight:500;color:#d9d9d9!important;padding:6px 8px 6px 33px!important;margin:0!important;border-radius:8px;line-height:1.3}
+.left-sidebar .menu-recents-list.closed{display:none}
+/* Recents ChatGPT jaisa: muted heading + chevron, title-only
+   full-width rows, active par dark grey pill. Text menu jitna. */
+.left-sidebar .menu-items>a#menu-recents-head{font-size:13.5px;font-weight:500;color:#b4b4b4!important;padding:12px 10px 4px!important;min-height:0;gap:5px}
+.left-sidebar .menu-items>a#menu-recents-head:hover,.left-sidebar .menu-items>a#menu-recents-head.active{background:transparent!important;color:#fff!important}
+.left-sidebar .menu-items>a#menu-recents-head .menu-recents-chev{width:13px;height:13px;color:#b4b4b4;transition:transform .18s ease}
+.left-sidebar .menu-items>a#menu-recents-head.closed .menu-recents-chev{transform:rotate(-90deg)}
+.left-sidebar .menu-items a.menu-recent{font-size:13.5px;font-weight:500;color:#ececec!important;padding:8px 10px!important;margin:1px 0!important;border-radius:10px;line-height:1.3}
 .left-sidebar .menu-recent:hover{background:#1c1c1c!important;color:#fff!important}
-.left-sidebar .menu-recent.active{background:#242424!important;color:#fff!important}
-.left-sidebar .menu-recents-empty{font-size:12px;color:#9a9a9a;padding:4px 8px 4px 33px}
+.left-sidebar .menu-recent.active{background:#2a2a2a!important;color:#fff!important}
+.left-sidebar .menu-recents-empty{font-size:12px;color:#9a9a9a;padding:4px 10px}
 @media(max-width:900px){.left-sidebar{width:min(84vw,272px)}.left-sidebar .menu-photo,.left-sidebar .menu-photo-icon{width:44px;height:44px;max-width:44px}.left-sidebar .menu-items>a{font-size:13px;min-height:31px}}
 </style>
 <script>
@@ -217,6 +227,10 @@
     }
     if (href === here) exact = a;
     else if (href === window.location.pathname) byPath = a;
+    /* Recents heading list ko kholta/band karta hai (neeche) —
+       us click par drawer band nahi hona chahiye. */
+    if (a.id === "menu-recents-head"
+        && document.getElementById("menu-recents-list")) return;
     a.addEventListener("click", function () { setOpen(false); });
   });
   var active = exact || byPath;
@@ -306,6 +320,18 @@
      Closed tab ki chat bhi yahan milti hai. */
   var recents = document.getElementById("menu-recents-list");
   var search = document.getElementById("menu-recents-search");
+  /* Recents heading (ChatGPT jaisa chevron): click par puri
+     history list khulti/band hoti hai, page nahi badalta. */
+  var recentsHead = document.getElementById("menu-recents-head");
+  if (recentsHead && recents) {
+    recentsHead.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      var closed = recents.classList.toggle("closed");
+      recentsHead.classList.toggle("closed", closed);
+      recentsHead.setAttribute("aria-expanded",
+        closed ? "false" : "true");
+    });
+  }
   if (recents && window.fetch) {
     var current = null;
     try {
