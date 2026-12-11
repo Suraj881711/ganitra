@@ -127,8 +127,7 @@ def test_timeout_keeps_old_fallback(monkeypatch):
     monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(gemini_fallback, "_post_json", boom)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide")
+    assert result.get("fallback_kind") == "not_found"
 
 
 def test_api_error_keeps_old_fallback(monkeypatch):
@@ -140,16 +139,14 @@ def test_api_error_keeps_old_fallback(monkeypatch):
 
     monkeypatch.setattr(gemini_fallback, "_post_json", error_payload)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide")
+    assert result.get("fallback_kind") == "not_found"
 
     def http_error(url, payload, api_key, timeout):
         raise urllib.error.HTTPError(url, 429, "quota", None, None)
 
     monkeypatch.setattr(gemini_fallback, "_post_json", http_error)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide")
+    assert result.get("fallback_kind") == "not_found"
 
 
 def test_not_maths_sentinel_keeps_old_fallback(monkeypatch):
@@ -159,8 +156,7 @@ def test_not_maths_sentinel_keeps_old_fallback(monkeypatch):
     monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(gemini_fallback, "_post_json", sentinel)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide")
+    assert result.get("fallback_kind") == "not_found"
 
 
 def test_science_question_stays_refused(gemini_spy):
