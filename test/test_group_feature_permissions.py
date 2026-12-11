@@ -207,3 +207,24 @@ def test_live_group_updates_are_member_scoped(group_app):
                for item in payload["posts"])
     assert outsider.get(f"/groups/{gid}/updates").status_code == 404
     assert group_app.test_client().get(f"/groups/{gid}/updates").status_code == 401
+
+
+
+def test_assignment_http_routes_reject_nonmembers_before_mutation(group_app, monkeypatch):
+    _, _, outsider, _, _, _, gid = make_group(group_app)
+    calls = []
+
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("assignment mutation must not run for a non-member")
+
+    monkeypatch.setattr(study_groups, "create_assignment", forbidden)
+    monkeypatch.setattr(study_groups, "submit_assignment", forbidden)
+    monkeypatch.setattr(study_groups, "review_submission", forbidden)
+
+    outsider.post(f"/groups/{gid}/assignments", data={"title": "unauthorised"})
+    outsider.post(f"/groups/{gid}/assignments/123/submit", data={"answer": "x=2"})
+    outsider.post(f"/groups/{gid}/assignments/123/review", data={
+        "student_id": "2", "grade": "10/10"
+    })
+    assert calls == []
