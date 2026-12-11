@@ -95,6 +95,17 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     page.get_by_role("button", name="∫", exact=True).click()
     assert composer.input_value() == "a∫b"
 
+    # Configurable matrix editor builds a visual grid and inserts editable LaTeX.
+    composer.fill("")
+    page.get_by_role("button", name="Matrix Builder").click()
+    page.get_by_label("Matrix rows").select_option("2")
+    page.get_by_label("Matrix columns").select_option("3")
+    matrix_cells = page.locator(".gk-matrix-cell")
+    for index, value in enumerate(("1", "2", "3", "4", "5", "6")):
+        matrix_cells.nth(index).fill(value)
+    page.get_by_role("button", name="Insert matrix").click()
+    assert composer.input_value() == r"\begin{bmatrix}1 & 2 & 3\\4 & 5 & 6\end{bmatrix}"
+
     # English QWERTY mode shares the same composer.
     composer.fill("")
     page.get_by_role("button", name="ABC English").click()
