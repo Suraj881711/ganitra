@@ -83,11 +83,20 @@ body.chat-page main.chat-main,.chat-shell{min-height:0!important}
 .chat-shell .composer-wrap{flex:none!important}
 body.chat-page:not(.chat-active) .chat-scroll{overflow:hidden!important;min-height:0!important}
 body.chat-page.chat-active .chat-scroll{overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important}
-/* Send icon (Suraj, 11 Dec 2026): Solve text nahi, sirf
-   send wala icon — baaki composer icons jaisa plain gol. */
-body.chat-page .chat-bar .send-btn{flex:none!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;box-shadow:none!important}
-body.chat-page .chat-bar .send-btn svg{width:19px!important;height:19px!important;display:block}
-.mkb-open-wrap .send-btn{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important}
+/* Composer icons ek line me (Suraj, 11 Dec 2026): paperclip,
+   ∑, mic, call aur send — sab ek hi size, ek hi baseline.
+   Send par Solve text nahi, sirf paper-plane icon, baaki
+   icons jaisa plain (koi alag bada gol/pill nahi). */
+body.chat-page .chat-bar{align-items:flex-end!important;flex-wrap:nowrap!important}
+body.chat-page .chat-bar .chat-bar-tools{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:0!important;margin:0!important;padding:0!important}
+body.chat-page .chat-bar .composer-btn,
+body.chat-page .chat-bar .send-btn{flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-end!important;background:transparent!important;color:#0f766e!important;font-size:20px!important;line-height:1!important;opacity:1!important;visibility:visible!important;box-shadow:none!important;position:relative!important;transform:none!important;vertical-align:middle!important}
+body.chat-page .chat-bar .composer-btn svg,
+body.chat-page .chat-bar .send-btn svg{flex:none!important;width:20px!important;height:20px!important;display:block!important;margin:0!important;opacity:1!important;visibility:visible!important;color:#0f766e!important;stroke:#0f766e!important;fill:none!important}
+body.chat-page .chat-bar textarea{align-self:center!important;box-sizing:border-box!important;min-height:38px!important;margin:0!important}
+body.chat-page .mkb-open-wrap .chat-bar .composer-btn,
+body.chat-page .mkb-open-wrap .chat-bar .send-btn{flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important}
+body.chat-page .mkb-open-wrap .chat-bar textarea{min-height:34px!important}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
@@ -541,8 +550,9 @@ body.chat-page .chat-bar .send-btn svg{width:19px!important;height:19px!importan
               <button type="button" class="attach-opt" id="attach-camera"><span class="attach-ico attach-ico-camera" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span class="attach-lbl">{{ t.photo_btn|replace('📷 ','') }}</span></button>
             </div>
             <button type="submit" class="send-btn icon-btn"
+                    style="color:#0f766e;opacity:1;visibility:visible"
                     aria-label="{{ t.solve_btn }}"
-                    title="{{ t.solve_btn }}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                    title="{{ t.solve_btn }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;opacity:1;visibility:visible"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
           </div>
         </div>
         <span id="input-note" class="tool-note" role="status"></span>
