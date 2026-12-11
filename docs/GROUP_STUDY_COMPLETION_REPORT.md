@@ -63,14 +63,14 @@ The repository already contains:
 ## Verification status
 
 - New regression coverage includes resource upload/download access control, file type/size limits, assignment submissions, non-member rejection, closed-group rejection, and admin-only grading.
-- The last full-suite CI run completed with 7,037 passed, 582 failed, and 60 errors. A number of errors are caused by legacy fixtures posting the retired sign-up form fields (current signup requires name, username, email, password, confirm); the rest need separate diagnosis. These are not represented as passing.
-- CI separates the focused Group Study + Keyboard regression gate from the historical full-suite audit. The focused suite contains 12 tests. On commit `0a502d6`, Python compile, `node --check static/ganitra-keyboard.js`, and all 12 Group + Keyboard regression tests passed (12 passed in 5.98s).
+- The latest full-suite baseline supplied for this audit is 7,061 passed, 589 failed, 60 errors, and 10 skipped. These results are not green. Legacy signup/UI fixture mismatches, solver/AI fallback regressions, and other failures must be categorized from the failing test output before fixes can be claimed. No failure category is treated as resolved without a rerun.
+- CI separates the focused Group Study + Keyboard regression gate from the historical full-suite audit. The earlier focused Group + Keyboard suite passed on commit `0a502d6`. New assignment-route authorization regression coverage and dedicated Hindi/Hinglish tests have since been added; the updated CI run is pending and must pass before this branch is accepted.
 
 - Repository tree and relevant implementation files were inspected through GitHub.
 - A GitHub Actions pytest workflow was added at .github/workflows/ganitra-tests.yml.
 - The first full-suite run exposed an existing Python 3.11 syntax error in solver/router.py that blocked test collection; that f-string expression was corrected in this branch.
-- The focused Group + Keyboard CI gate passed on commit `0a502d6`; this verifies server-side regressions and JavaScript syntax, not real-device browser behaviour.
-- The changes are not yet merged into main or deployed to the live site.
+- The focused Group + Keyboard CI gate passed on commit `0a502d6`; this verifies that earlier test set and JavaScript syntax, not the latest changes or real-device browser behaviour. The latest workflow run must be checked.
+- The changes are not merged into `main`. The project owner reports that the live deployment is PythonAnywhere (not Render); this repository inspection did not verify the live WSGI configuration, environment variables, SQLite file path, persistence, backups, or deployed commit.
 - Before merge/deployment, review the workflow result and repair any failures. Also verify deployment database persistence and storage configuration for the target host.
 
 ## Run locally
@@ -87,9 +87,9 @@ The repository already contains:
 1. Complete real-device browser testing on mobile and desktop, including two-account group lifecycle and keyboard insertion/rendering.
 2. Consider WebSocket/SSE push delivery if sub-second chat latency is required; current chat refreshes member-authorized updates every four seconds.
 3. Verify account recovery email delivery, CSRF protection across every form, rate limiting, secure cookie flags, database backups, and production storage configuration.
-4. Migrate legacy test fixtures and repair unrelated full-suite regressions until the complete historical suite is green.
-5. Run staging deployment checks and prepare final PDF/DOCX reports after user acceptance.
+4. Categorize and repair all 589 failures and 60 errors from the latest reported baseline, including legacy signup/UI fixtures and solver/AI fallback failures, then rerun the complete suite until green.
+5. Verify the PythonAnywhere WSGI target, required environment variables, persistent SQLite path and backups, and deployed commit; run staging/live smoke checks before release.
 
 ## Honest completion statement
 
-This branch contains Group Study authorization fixes, a shared responsive Maths/Emoji keyboard integrated into both chat surfaces, member-only bounded resource sharing, assignments with deadlines/submissions/admin review, regression tests, and focused CI. It is still not a production-certified release: live-device tests, real-time push delivery, deployment/storage/security checks, and legacy full-suite repairs remain.
+This branch contains Group Study authorization fixes, a shared responsive Maths/Emoji keyboard integrated into both chat surfaces, member-only bounded resource sharing, assignments with deadlines/submissions/admin review, regression tests, and Hindi/Hinglish CI coverage. It is still not a production-certified release: the latest CI is pending, the full suite has 589 failures and 60 errors in the reported baseline, live-device tests and PythonAnywhere deployment/storage/security checks remain, and no merge/deployment has been performed.
