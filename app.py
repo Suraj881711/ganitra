@@ -1357,12 +1357,20 @@ def create_app():
             return redirect(url_for("index"))
         raw = request.form.get("member_phones", "")
         texts = [p for p in re.split(r"[\s,;]+", raw) if p]
-        texts += [p for p in request.form.getlist("member_mobile") if p.strip()]
+        member_names = request.form.getlist("member_name")
+        member_phones = request.form.getlist("member_mobile")
+        member_details = [
+            {"name": member_names[i] if i < len(member_names) else "",
+             "phone": phone}
+            for i, phone in enumerate(member_phones) if phone.strip()
+        ]
+        texts += [item["phone"] for item in member_details]
         if request.form.get("admin_mobile"):
             study_groups.set_phone(user["id"], request.form["admin_mobile"])
         group, failures, error = study_groups.create_group(
             user["id"], request.form.get("name", ""), texts,
-            group_type=request.form.get("group_type", "personal"))
+            group_type=request.form.get("group_type", "personal"),
+            member_details=member_details)
         if error:
             return _groups_page(user, error=error, failures=failures)
         if failures:
@@ -1384,6 +1392,8 @@ def create_app():
         return render_template(
             "group.html", user_id=user["id"], group=group,
             members=members, is_admin=viewer_is_admin,
+            pending_members=(study_groups.list_pending_members(group["id"])
+                             if viewer_is_admin else []),
             posts=study_groups.list_posts(group["id"]),
             invite_code=study_groups.invite_code_for(group["id"]),
             online=study_groups.touch_presence(group["id"], user["id"]),
@@ -1478,15 +1488,18 @@ def create_app():
         user = _account_user()
         if user is None:
             return redirect(url_for("index"))
+        phone = request.form.get("phone", "")
         ok, error = study_groups.add_member(
-            group_id, user["id"], request.form.get("phone", ""))
+            group_id, user["id"], phone,
+            request.form.get("member_name", ""))
         group = study_groups.get_group(group_id)
         if group is None:
             return redirect(url_for("groups_view"))
-        return _group_page(
-            user, group, error=error,
-            notice=_t()["group_notice_member_added"]
-            if ok else None)
+        registered = study_groups.user_by_phone(
+            study_groups.normalise_phone(phone)) if ok else None
+        notice = ("Member add ho gaya." if registered else
+                  "Invite save ho gaya. Student is number se Ganitra account banayega to group join ho jayega.") if ok else None
+        return _group_page(user, group, error=error, notice=notice)
 
     @app.post("/groups/<int:group_id>/remove")
     def group_remove(group_id):
@@ -1504,6 +1517,20 @@ def create_app():
             user, group, error=error,
             notice=_t()["group_notice_member_removed"]
             if ok else None)
+
+    @app.post("/groups/<int:group_id>/remove-pending")
+    def group_remove_pending(group_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        ok, error = study_groups.remove_pending_member(
+            group_id, user["id"], request.form.get("phone", ""))
+        group = study_groups.get_group(group_id)
+        if group is None:
+            return redirect(url_for("groups_view"))
+        return _group_page(
+            user, group, error=error,
+            notice="Pending invite hata diya." if ok else None)
 
     @app.post("/groups/<int:group_id>/leave")
     def group_leave(group_id):
