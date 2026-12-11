@@ -40,7 +40,7 @@ jobs:
           GANITRA_SECRET_KEY: ci-only-not-for-production
           GANITRA_DB_PATH: /tmp/ganitra-group-ci.db
           MPLCONFIGDIR: /tmp/mplconfig
-        run: pytest -q test/test_group_feature_permissions.py test/test_wave225_groups_flow.py test/test_wave228_group_saathi.py test/test_wave230_voice.py test/test_wave36_ocr.py test/test_group_keyboard_browser_e2e.py
+        run: pytest -q test/test_group_feature_permissions.py test/test_wave230_voice.py test/test_wave36_ocr.py test/test_group_keyboard_browser_e2e.py
 
   legacy-full-suite:
     runs-on: ubuntu-latest
