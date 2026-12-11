@@ -188,5 +188,18 @@ def test_resource_http_upload_requires_login_and_open_membership(group_app):
     denied_member = outsider.post(f"/groups/{gid}/resources", data={
         "file": (BytesIO(b"private"), "private.txt")
     }, content_type="multipart/form-data")
-    assert denied_member.status_code == 200
+    assert denied_member.status_code == 404
     assert study_groups.list_resources(gid) == []
+
+
+def test_live_group_updates_are_member_scoped(group_app):
+    owner, member, outsider, _, member_id, _, gid = make_group(group_app)
+    post, _, error = study_groups.post_message(gid, member_id, "Live update test")
+    assert error is None
+    response = member.get(f"/groups/{gid}/updates?after=0")
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert any(item["id"] == post["id"] and item["body"] == "Live update test"
+               for item in payload["posts"])
+    assert outsider.get(f"/groups/{gid}/updates").status_code == 404
+    assert group_app.test_client().get(f"/groups/{gid}/updates").status_code == 401
