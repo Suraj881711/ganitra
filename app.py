@@ -861,12 +861,19 @@ def create_app():
         if form["password"] != form["confirm"]:
             return _signin("signup", "Passwords do not match.", form)
         if len(form["password"]) < _PASSWORD_MIN_LENGTH:
-            return _signin("signup", "Password is too short.", form)
+            return _signin("signup", "Password needs at least 6 characters.", form)
         # Wave 248: never store the email as a "favourite" answer —
         # that would let anyone who knows username+email reset the
         # password without the OTP. Legacy favourite fields stay empty.
+        # Class/board are optional at signup now, but when a
+        # client sends them they must be stored — otherwise
+        # board grounding silently dies for every new account.
+        _class_text = request.form.get("class", "").strip()
+        _board_text = request.form.get("board", "").strip()
         _uid, problem = accounts.create_user(
-            form["username"], "", "", 0, form["password"],
+            form["username"], _class_text, _board_text,
+            accounts.parse_class(_class_text) or 0,
+            form["password"],
             "", "", "",
             display_name=_clean_saathi_name(form["name"]), email=form["email"].strip().lower())
         if problem == "exists":
@@ -929,7 +936,7 @@ def create_app():
                 error="Passwords do not match.")
         if len(pw) < _PASSWORD_MIN_LENGTH:
             return render_template("forgot.html", step="reset",
-                error="Password is too short.")
+                error="Password needs at least 6 characters.")
         accounts.update_password(session["forgot_user"], pw)
         session.pop("forgot_ok", None)
         session.pop("forgot_phone", None)

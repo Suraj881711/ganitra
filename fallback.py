@@ -3062,6 +3062,14 @@ def _w159_problem_bearing(question):
     q = str(question or "").lower().translate(_W159_DEV)
     if len(_w159_atoms(q)) < 2:
         return False
+    # A why-question ("probability 0 aur 1 ke beech kyun hoti
+    # hai?") is a concept ask, not a concrete problem, even
+    # though it names two numbers and a schema keyword.
+    if any(w in q for w in ("kyun", "kyon", "why", "क्यों")) \
+            and not any(w in q for w in (
+                "find", "calculate", "compute", "evaluate",
+                "nikalo", "batao", "kitna", "kitne", "kitni")):
+        return False
     if any(w in q for w in _W159_ASK_WORDS):
         return True
     return any(w in q for w in _W159_SCHEMA_WORDS)
