@@ -30,19 +30,25 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
 .chat-header .nav-menu-btn{color:#0B1F3B!important;opacity:1!important;font-weight:700;font-size:26px;line-height:1;text-shadow:none!important}
 .chat-header .chats-plus{color:#0B1F3B!important;font-size:30px!important;font-weight:700!important;text-decoration:none!important}
 @media(max-width:560px){.chat-header{min-height:84px!important}.chat-header .mascot-buddy{width:72px!important;height:72px!important}}
-/* Attach popup (Suraj, 11 Dec 2026): paperclip/camera ke
-   just upar khule — pehle right:0 anchored tha, isliye
-   left paperclip dabane par popup right side khul raha tha.
-   JS clicked button ke hisaab se fixed position set karta hai. */
-.attach-menu{position:fixed!important;right:auto!important;bottom:auto!important;z-index:10050!important;min-width:248px;padding:8px!important;background:#fffdf7!important;border:1px solid #e7d9b8!important;border-radius:18px!important;box-shadow:0 18px 44px rgba(11,31,59,.22),0 4px 12px rgba(11,31,59,.10)!important}
+/* Attach popup — WhatsApp type (Suraj, 11 Dec 2026):
+   paperclip dabane par gol-gol rang-birange icon wala sheet
+   khulta hai — Gallery, File, Camera teenon isi ke andar
+   (composer se alag camera icon hata diya). Popup paperclip
+   ke just upar khule; JS clicked button ke hisaab se fixed
+   position set karta hai. */
+.attach-menu{position:fixed!important;right:auto!important;bottom:auto!important;z-index:10050!important;display:grid!important;grid-template-columns:repeat(3,92px);gap:4px;padding:16px 12px 12px!important;background:#fffdf7!important;border:1px solid #e7d9b8!important;border-radius:22px!important;box-shadow:0 18px 44px rgba(11,31,59,.22),0 4px 12px rgba(11,31,59,.10)!important;transform-origin:bottom left;animation:attachPop .16s ease-out}
 .attach-menu[hidden]{display:none!important}
-.attach-opt{display:flex!important;align-items:center;gap:12px;width:100%;padding:10px 12px!important;border-radius:13px!important;font-size:15.5px;font-weight:600;color:#0B1F3B!important;transition:background .15s,transform .15s}
-.attach-opt:hover,.attach-opt:focus-visible{background:#F7EFDA!important;transform:translateY(-1px);outline:none}
-.attach-opt:active{transform:scale(.985)}
-.attach-ico{flex:0 0 38px;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 12px rgba(11,31,59,.18)}
-.attach-ico svg{width:20px;height:20px}
-.attach-ico-gallery{background:linear-gradient(145deg,#0e7490,#0B1F3B)}
-.attach-ico-file{background:linear-gradient(145deg,#e3b341,#b8860b);color:#231a04}
+@keyframes attachPop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.attach-menu{animation:none}}
+.attach-opt{display:flex!important;flex-direction:column;align-items:center;gap:7px;width:100%;padding:6px 2px!important;border-radius:16px!important;font-size:12px;line-height:1.25;font-weight:600;text-align:center;color:#0B1F3B!important;background:none!important;transition:background .15s,transform .15s}
+.attach-opt:hover,.attach-opt:focus-visible{background:#F7EFDA!important;outline:none}
+.attach-opt:active{transform:scale(.95)}
+.attach-opt .attach-lbl{min-height:30px;display:flex;align-items:flex-start;justify-content:center}
+.attach-ico{flex:0 0 56px;width:56px;height:56px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(11,31,59,.22)}
+.attach-ico svg{width:26px;height:26px}
+.attach-ico-gallery{background:linear-gradient(145deg,#a855f7,#7c3aed)}
+.attach-ico-file{background:linear-gradient(145deg,#0e7490,#0B1F3B)}
+.attach-ico-camera{background:linear-gradient(145deg,#fb7185,#e11d48)}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
@@ -463,9 +469,9 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
             <button type="button" id="call-btn" class="composer-btn icon-btn"
                     aria-label="{{ t.voice_call_btn }}"
                     title="{{ t.voice_call_btn }}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
-            <button type="button" id="attach-btn" class="composer-btn icon-btn"
-                   aria-label="{{ t.photo_btn }}"
-                   title="{{ t.photo_btn }}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+            {# 11 Dec 2026 (Suraj): composer se alag camera icon
+               hata diya — camera ab paperclip wale WhatsApp-type
+               attach popup ke andar hai (Gallery/File/Camera). #}
             {# Wave 27 (Suraj): NO accept restriction — the
                picker must offer EVERY file type ("koi si bhi
                file ho, all file ko select karane kaa option
@@ -487,9 +493,14 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
                buttons open the small chooser below; both inputs
                feed the same change handler. #}
             <input type="file" id="gallery-input" accept="image/*" class="visually-hidden-input" />
-            <div id="attach-menu" class="attach-menu" hidden>
-              <button type="button" class="attach-opt" id="attach-gallery"><span class="attach-ico attach-ico-gallery" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span><span>{{ t.attach_gallery|replace('🖼️ ','')|replace('🖼 ','') }}</span></button>
-              <button type="button" class="attach-opt" id="attach-file"><span class="attach-ico attach-ico-file" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg></span><span>{{ t.attach_file|replace('📎 ','') }}</span></button>
+            {# Camera option: capture=environment se phone par
+               seedha peeche wala camera khulta hai; desktop par
+               normal image picker. Same photo flow. #}
+            <input type="file" id="camera-input" accept="image/*" capture="environment" class="visually-hidden-input" />
+            <div id="attach-menu" class="attach-menu" role="menu" hidden>
+              <button type="button" class="attach-opt" id="attach-gallery"><span class="attach-ico attach-ico-gallery" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span><span class="attach-lbl">{{ t.attach_gallery|replace('🖼️ ','')|replace('🖼 ','') }}</span></button>
+              <button type="button" class="attach-opt" id="attach-file"><span class="attach-ico attach-ico-file" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg></span><span class="attach-lbl">{{ t.attach_file|replace('📎 ','') }}</span></button>
+              <button type="button" class="attach-opt" id="attach-camera"><span class="attach-ico attach-ico-camera" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span class="attach-lbl">{{ t.photo_btn|replace('📷 ','') }}</span></button>
             </div>
             <button type="submit" class="send-btn icon-btn"
                     aria-label="{{ t.solve_btn }}"
@@ -3301,11 +3312,13 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
           }
         }
         if (ui.photo_btn) {
+          /* Camera ab attach popup ke andar hai — language
+             switch par usi option ka label badlo. */
           var photoLabel = document.querySelector(
-            '#attach-btn');
+            '#attach-camera .attach-lbl');
           if (photoLabel) {
-            photoLabel.setAttribute("aria-label", ui.photo_btn);
-            photoLabel.title = ui.photo_btn;
+            photoLabel.textContent =
+              ui.photo_btn.replace(/^📷\s*/, "");
           }
         }
         if (ui.solve_btn) {
@@ -4047,25 +4060,27 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
          dead end and never a made-up solve. */
       var photoInput = document.getElementById("photo-input");
       var galleryInput = document.getElementById("gallery-input");
+      var cameraInput = document.getElementById("camera-input");
       var fileBtn = document.getElementById("file-btn");
-      var attachBtn = document.getElementById("attach-btn");
       var attachMenu = document.getElementById("attach-menu");
       function closeAttachMenu() {
         if (attachMenu) attachMenu.hidden = true;
+        if (fileBtn) fileBtn.setAttribute("aria-expanded", "false");
       }
       function toggleAttachMenu(ev) {
         if (ev) ev.stopPropagation();
         if (!attachMenu) { photoInput.click(); return; }
         if (!attachMenu.hidden) { closeAttachMenu(); return; }
         attachMenu.hidden = false;
-        /* Popup usi button ke just upar khule jis par click
-           hua (paperclip left / camera right) — pehle ye
-           hamesha right side khulta tha. */
+        if (fileBtn) fileBtn.setAttribute("aria-expanded", "true");
+        /* Popup paperclip ke just upar khule, pehle (Gallery)
+           gol icon ka centre paperclip ke centre ke upar —
+           pehle ye hamesha right side khulta tha. */
         var btn = ev && ev.currentTarget;
         if (btn && btn.getBoundingClientRect) {
           var r = btn.getBoundingClientRect();
-          var w = attachMenu.offsetWidth || 248;
-          var left = Math.max(8, Math.min(r.left + r.width / 2 - 28,
+          var w = attachMenu.offsetWidth || 300;
+          var left = Math.max(8, Math.min(r.left + r.width / 2 - 58,
                                           window.innerWidth - w - 8));
           attachMenu.style.left = left + "px";
           attachMenu.style.bottom =
@@ -4074,13 +4089,13 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
       }
       window.addEventListener("resize", closeAttachMenu);
       if (fileBtn) {
+        fileBtn.setAttribute("aria-haspopup", "menu");
+        fileBtn.setAttribute("aria-expanded", "false");
         fileBtn.addEventListener("click", toggleAttachMenu);
-      }
-      if (attachBtn) {
-        attachBtn.addEventListener("click", toggleAttachMenu);
       }
       var attachGallery = document.getElementById("attach-gallery");
       var attachFile = document.getElementById("attach-file");
+      var attachCamera = document.getElementById("attach-camera");
       if (attachGallery && galleryInput) {
         attachGallery.addEventListener("click", function () {
           closeAttachMenu();
@@ -4091,6 +4106,12 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
         attachFile.addEventListener("click", function () {
           closeAttachMenu();
           photoInput.click();
+        });
+      }
+      if (attachCamera && cameraInput) {
+        attachCamera.addEventListener("click", function () {
+          closeAttachMenu();
+          cameraInput.click();
         });
       }
       document.addEventListener("click", function (ev) {
@@ -4796,6 +4817,11 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
       if (galleryInput) {
         galleryInput.addEventListener("change", function () {
           onPickedFile(galleryInput);
+        });
+      }
+      if (cameraInput) {
+        cameraInput.addEventListener("change", function () {
+          onPickedFile(cameraInput);
         });
       }
       /* Wave 212 (Suraj, 21 Nov 2026): pasting a copied
