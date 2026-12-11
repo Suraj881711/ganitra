@@ -4320,6 +4320,53 @@ def _w77_core_result(original, working):
 
 def _solve_question_uncached(question: str):
     original = question
+
+    # Strict, deterministic topic gates run on the original text
+    # before Hinglish spelling normalisation can rewrite math syntax.
+    # Same-base fractional powers must not fall into decimal arithmetic.
+    if re.search(r"\(?\s*\d+\s*\^\s*\([^)]*\)\s*\)?\s*/"
+                 r"\s*\(?\s*\d+\s*\^\s*\(", original):
+        try:
+            _power = solve_exponents_logs(original)
+            if _power and _power.get("op") == "same_base_power_division":
+                return _power
+        except Exception:
+            pass
+
+    # Literal set operations and function composition are unambiguous
+    # when their full schemas are present; solve them before language
+    # folding changes braces, variable labels, or the word "and".
+    if "{" in original and re.search(
+            r"\b(union|intersection|difference|subset)\b", original, re.I):
+        try:
+            _set_result = solve_sets(original)
+            if _set_result and _set_result.get("op") != "unknown":
+                return _set_result
+        except Exception:
+            pass
+    if re.search(r"\bg\s*o\s*f\s*\(\s*x\s*\)", original, re.I):
+        try:
+            from .function_composition import solve_function_composition
+            _composition = solve_function_composition(original)
+            if _composition is not None:
+                return _composition
+        except Exception:
+            pass
+
+    # A line through the intersection of two equations, constrained
+    # to be parallel/perpendicular to a third, is a construction ask.
+    # Solve its strict geometric schema before the generic system solver
+    # can mistake the intersection point for the requested line.
+    if re.search(r"intersection", original, re.I) and re.search(
+            r"parallel|perpendicular", original, re.I):
+        try:
+            from .rekha import solve_rekha
+            _line = solve_rekha(original)
+            if _line and _line.get("op") == "w115_intersection_line":
+                return _line
+        except Exception:
+            pass
+
     # Wave 57: fold typing noise (Hinglish spellings, typos, OCR)
     # to canonical words first; Hinglish translation then works on
     # the folded text. Clean questions pass through unchanged.
