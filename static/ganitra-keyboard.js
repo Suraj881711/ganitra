@@ -57,7 +57,7 @@
     const emojiPanel=make("div","gk-emoji-panel");emojiPanel.hidden=true;
     EMOJI.forEach(x=>{const b=make("button","",x);b.type="button";b.addEventListener("click",()=>insert(target,x));emojiPanel.append(b)});
     toolbar.append(english,maths,emoji);wrap.append(toolbar,panel,emojiPanel);root.append(wrap);
-    let phaseIndex=0,catName=Object.keys(PHASES[0].cats)[0];
+    let phaseIndex=0,catName=Object.keys(PHASES[0].cats)[0],keyboardMode="math";
     const symbols=[];PHASES.forEach(p=>Object.entries(p.cats).forEach(([cat,vals])=>vals.forEach(v=>symbols.push({v,phase:p.name,cat}))));
     function keyButton(v){const b=make("button","gk-key",v);b.type="button";b.title="Insert "+v;b.addEventListener("click",()=>{insert(target,v);const r=read(RECENT_KEY).filter(x=>x!==v);r.unshift(v);write(RECENT_KEY,r)});return b}
     function render(list){grid.replaceChildren();const seen=new Set();list.forEach(x=>{if(!seen.has(x.v)){seen.add(x.v);grid.append(keyButton(x.v))}});if(!seen.size)grid.append(make("p","gk-note","No matching symbols. Try another search."))}
@@ -93,10 +93,10 @@
       const question=make("button","gk-key","?");question.type="button";question.addEventListener("click",()=>insert(target,"?"));
       const spaceKey=make("button","gk-key gk-space-key","Space");spaceKey.type="button";spaceKey.addEventListener("click",()=>insert(target," "));
       const backKey=make("button","gk-key","⌫");backKey.type="button";backKey.addEventListener("click",()=>{const s=target.selectionStart||0,e=target.selectionEnd||s;if(s===e&&s>0)target.setRangeText("",s-1,e,"end");else target.setRangeText("",s,e,"end");target.focus();target.dispatchEvent(new Event("input",{bubbles:true}))});
-      const enterKey=make("button","gk-key","↵");enterKey.type="button";enterKey.addEventListener("click",()=>insert(target,"\\n"));
+      const enterKey=make("button","gk-key","↵");enterKey.type="button";enterKey.addEventListener("click",()=>{if(target.tagName==="TEXTAREA")insert(target,"\\n");else if(target.form&&typeof target.form.requestSubmit==="function")target.form.requestSubmit();});
       controls.append(shift,dash,comma,spaceKey,period,question,backKey,enterKey);grid.append(controls);
     }
-    english.addEventListener("click",()=>{panel.hidden=!panel.hidden;emojiPanel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden){renderEnglish();target.focus({preventScroll:true})}});
+    english.addEventListener("click",()=>{const shouldOpen=panel.hidden||keyboardMode!=="english";panel.hidden=!shouldOpen;emojiPanel.hidden=true;keyboardMode="english";maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded",String(shouldOpen));if(shouldOpen){renderEnglish();target.focus({preventScroll:true})}});
     search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();if(!q){renderPhase();return}phases.replaceChildren();cats.replaceChildren();render(symbols.filter(x=>(x.v+" "+x.phase+" "+x.cat+" "+names(x.v)).toLowerCase().includes(q)))});
     const recent=make("button","gk-util","★ Recent"),favs=make("button","gk-util","☆ Favorites"),back=make("button","gk-util","⌫ Backspace"),space=make("button","gk-util","Space"),enter=make("button","gk-util","↵ New line");
     [recent,favs,back,space,enter].forEach(b=>{b.type="button";bottom.append(b)});
@@ -107,7 +107,7 @@
     space.addEventListener("click",()=>insert(target," "));enter.addEventListener("click",()=>insert(target,"\n"));
     const formulas=[["Fraction","\\frac{a}{b}"],["Square root","\\sqrt{}"],["Integral","\\int_{}^{}"],["Summation","\\sum_{i=1}^{n}"],["Limit","\\lim_{x\\to a}"],["Matrix","\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}"],["Power","x^{n}"],["Subscript","x_{n}"],["Derivative","\\frac{dy}{dx}"]];
     formulas.forEach(([label,value])=>{const b=make("button","",label);b.type="button";b.addEventListener("click",()=>insert(target,value));templates.append(b)});
-    maths.addEventListener("click",()=>{panel.hidden=!panel.hidden;emojiPanel.hidden=true;english.setAttribute("aria-expanded","false");maths.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden){search.value="";renderPhase();search.focus({preventScroll:true})}});
+    maths.addEventListener("click",()=>{const shouldOpen=panel.hidden||keyboardMode!=="math";panel.hidden=!shouldOpen;emojiPanel.hidden=true;keyboardMode="math";english.setAttribute("aria-expanded","false");maths.setAttribute("aria-expanded",String(shouldOpen));if(shouldOpen){search.value="";renderPhase();search.focus({preventScroll:true})}});
     emoji.addEventListener("click",()=>{emojiPanel.hidden=!emojiPanel.hidden;panel.hidden=true;maths.setAttribute("aria-expanded","false")});
     close.addEventListener("click",()=>{panel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")});
     document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){panel.hidden=true;emojiPanel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")}});
