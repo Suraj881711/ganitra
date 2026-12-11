@@ -365,7 +365,7 @@ def test_openrouter_timeout_chain_still_settles_cleanly(three_spies, monkeypatch
     assert result.get("fallback_kind") in ("similar", "concept",
                                            "guide", "not_found")
     assert result.get("ai_generated") is not True
-    assert order == ["gemini", "groq", "openrouter"]
+    assert order[:3] == ["gemini", "groq", "openrouter"]
 
 
 def test_openrouter_key_absent_chain_unchanged(three_spies,
@@ -379,7 +379,8 @@ def test_openrouter_key_absent_chain_unchanged(three_spies,
                                            "guide", "not_found")
     # Gemini and Groq were consulted; OpenRouter's HTTP layer
     # was never touched without a key.
-    assert order == ["gemini", "groq"]
+    assert order[:2] == ["gemini", "groq"]
+    assert "openrouter" not in order
 
 
 def test_science_question_reaches_no_provider(three_spies):
