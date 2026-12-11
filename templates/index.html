@@ -15,8 +15,6 @@
 {% block body_class %}chat-page{% endblock %}
 {% block main_class %}chat-main{% endblock %}
 {% block head_extra %}
-<link rel="stylesheet" href="{{ url_for('static', filename='ganitra-keyboard.css') }}">
-<script defer src="{{ url_for('static', filename='ganitra-keyboard.js') }}"></script>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
      to wait on a download.
