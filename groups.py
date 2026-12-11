@@ -556,6 +556,41 @@ def list_members(group_id):
         conn.close()
 
 
+def list_pending_members(group_id):
+    """Return pending phone invitations for the group admin."""
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT phone, display_name FROM group_pending_phones "
+            "WHERE group_id = ? ORDER BY rowid", (group_id,)).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+def remove_pending_member(group_id, actor_id, phone_raw):
+    """Admin-only cancellation of a pending phone invitation."""
+    phone = normalise_phone(phone_raw)
+    if phone is None:
+        return False, "Invalid mobile number."
+    conn = _connect()
+    try:
+        group = _group_row(conn, group_id)
+        if group is None:
+            return False, "Group nahi mila."
+        if group["admin_id"] != actor_id:
+            return False, "Sirf group admin hi invite hata sakta hai."
+        cur = conn.execute(
+            "DELETE FROM group_pending_phones "
+            "WHERE group_id = ? AND phone = ?", (group_id, phone))
+        conn.commit()
+        if not cur.rowcount:
+            return False, "Pending invite nahi mila."
+        return True, None
+    finally:
+        conn.close()
+
+
 def list_groups_for(user_id):
     conn = _connect()
     try:
