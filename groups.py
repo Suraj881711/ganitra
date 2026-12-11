@@ -1081,11 +1081,17 @@ def _thread_question(group_id, anchor):
             if target["kind"] in ("ganitra", "ganitra_note"):
                 cur = target
                 continue
-            # A member post: the chain continues only when
-            # it was itself a follow-up Ganitra answered —
-            # via the latest Ganitra post before it.
+            # A member post with no follow-up intent is the
+            # original user question (ordinary group chat is
+            # never an anchor because only Ganitra-authored
+            # posts are walked here). The first answer points
+            # directly to that member post, whose persisted kind
+            # is "chat" in the current schema, not the retired
+            # "question" kind used by the early Group prototype.
+            # A member follow-up, by contrast, walks back through
+            # the Ganitra answer immediately before it.
             if _followup_intent(target["body"]) is None:
-                return None
+                return target if target["kind"] in ("chat", "question") else None
             row = conn.execute(
                 "SELECT * FROM group_posts WHERE group_id = ? "
                 "AND id < ? AND kind = 'ganitra' ORDER BY id "
