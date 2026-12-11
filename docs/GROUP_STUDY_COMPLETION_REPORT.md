@@ -64,12 +64,12 @@ The repository already contains:
 
 - New regression coverage includes resource upload/download access control, file type/size limits, assignment submissions, non-member rejection, closed-group rejection, and admin-only grading.
 - The latest full-suite baseline supplied for this audit is 7,061 passed, 589 failed, 60 errors, and 10 skipped. These results are not green. Legacy signup/UI fixture mismatches, solver/AI fallback regressions, and other failures must be categorized from the failing test output before fixes can be claimed. No failure category is treated as resolved without a rerun.
-- CI separates the focused Group Study + Keyboard regression gate from the historical full-suite audit. The earlier focused Group + Keyboard suite passed on commit `0a502d6`. New assignment-route authorization regression coverage and dedicated Hindi/Hinglish tests have since been added; the updated CI run is pending and must pass before this branch is accepted.
+- CI separates the focused Group Study + Keyboard regression gate, a dedicated language-regression job, and the complete suite. The complete suite is now a required, non-ignored job (continue-on-error removed). The earlier focused Group + Keyboard suite passed on commit `0a502d6`. New assignment-route authorization regression coverage and dedicated Hindi/Hinglish tests have since been added; the updated CI run has not produced a completed result in the available GitHub Actions status lookup; a prior run was cancelled. The latest branch has not been locally executed in this environment and must pass CI before acceptance.
 
 - Repository tree and relevant implementation files were inspected through GitHub.
 - A GitHub Actions pytest workflow was added at .github/workflows/ganitra-tests.yml.
 - The first full-suite run exposed an existing Python 3.11 syntax error in solver/router.py that blocked test collection; that f-string expression was corrected in this branch.
-- The focused Group + Keyboard CI gate passed on commit `0a502d6`; this verifies that earlier test set and JavaScript syntax, not the latest changes or real-device browser behaviour. The latest workflow run must be checked.
+- The focused Group + Keyboard CI gate passed on commit `0a502d6`; this verifies that earlier test set and JavaScript syntax, not the latest changes or real-device browser behaviour. No successful latest workflow run is currently available to check; the earlier run was cancelled.
 - The changes are not merged into `main`. The project owner reports that the live deployment is PythonAnywhere (not Render); this repository inspection did not verify the live WSGI configuration, environment variables, SQLite file path, persistence, backups, or deployed commit.
 - Before merge/deployment, review the workflow result and repair any failures. Also verify deployment database persistence and storage configuration for the target host.
 
