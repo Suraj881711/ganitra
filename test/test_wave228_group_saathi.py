@@ -493,3 +493,34 @@ def _route_solve(client, question):
         "question": question, "chat_id": chat_id})
     assert r.status_code == 200, r.status_code
     return r.get_json()
+
+
+# ---------------------------------------------------------------------------
+# Group solver language routing: Roman Hindi, Devanagari, and overrides
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(("question", "expected_question", "expected_lang",
+                          "expected_request"), [
+    ("mujhe 2+2 batao", "mujhe 2+2 batao", "hi", "hinglish"),
+    ("मुझे 2+2 बताओ", "मुझे 2+2 बताओ", "hi", "hi"),
+    ("What is 2+2? answer in Hinglish",
+     "What is 2+2?", None, "hinglish"),
+    ("2+2 का जवाब English में दो", "2+2", None, "en"),
+])
+def test_group_solver_preserves_language_and_explicit_override(
+        monkeypatch, question, expected_question, expected_lang,
+        expected_request):
+    import api
+
+    seen = {}
+
+    def fake_solve(text, **kwargs):
+        seen["question"] = text
+        seen.update(kwargs)
+        return {"answer": "ok"}
+
+    monkeypatch.setattr(api, "_solve_friendly", fake_solve)
+    assert study_groups._solve(question) == {"answer": "ok"}
+    assert seen["question"] == expected_question
+    assert seen["lang"] == expected_lang
+    assert seen["lang_request"] == expected_request
