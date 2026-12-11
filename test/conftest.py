@@ -22,7 +22,12 @@ def _current_contract_post(self, *args, **kwargs):
     if path == "/signup" and isinstance(data, dict):
         payload = dict(data)
         required = ("name", "username", "email", "password", "confirm")
-        if not all(str(payload.get(key, "")).strip() for key in required):
+        legacy_fields = {"class", "board", "goal", "hobby", "favourite"}
+        # Only upgrade a recognisable retired fixture. Never turn an
+        # intentionally incomplete current signup into a valid one.
+        is_legacy = bool(legacy_fields.intersection(payload))
+        if is_legacy and not all(
+                str(payload.get(key, "")).strip() for key in required):
             name = str(payload.get("name", "Legacy Test Student")).strip()
             password = str(payload.get("password", "legacy-test-password"))
             if name and password:
