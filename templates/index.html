@@ -394,9 +394,9 @@
 #mkb-q .mkb-enter{flex:0 0 54px;background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important}
 #mkb-q .mkb-abcbtn{flex:0 0 52px;background:#ddd2ff!important}
 @media(max-width:560px){ #mkb-q{padding:5px 5px 6px}#mkb-q .mkb-key{height:32px;min-height:32px!important;font-size:14px!important}#mkb-q .mkb-tab{font-size:11px!important}}
-#mkb-q .mkb-tab[data-mkb-tab="emoji"]{flex:0 0 46px!important}.mkb-open-wrap{position:fixed!important;left:50%!important;transform:translateX(-50%);width:min(700px,98vw)!important;z-index:10000!important;margin:0!important;padding:4px 6px!important;box-sizing:border-box}.mkb-open-wrap .chat-bar{padding:5px 9px!important;border-radius:20px!important}.mkb-open-wrap textarea{min-height:20px!important;font-size:15px!important;padding:4px 6px!important}.mkb-open-wrap .composer-btn,.mkb-open-wrap .send-btn{width:32px!important;height:32px!important;min-height:32px!important}.mkb-open-wrap input[type="text"]{padding:6px 9px!important;font-size:15px!important}</style>
+#mkb-q .mkb-tab[data-mkb-tab="emoji"]{flex:0 0 46px!important}.mkb-open-wrap{position:fixed!important;left:50%!important;transform:translateX(-50%);width:min(700px,98vw)!important;z-index:10000!important;margin:0!important;padding:4px 6px!important;box-sizing:border-box}.mkb-open-wrap .chat-bar{padding:5px 9px!important;border-radius:20px!important}.mkb-open-wrap textarea{min-height:20px!important;font-size:15px!important;padding:4px 6px!important}.mkb-open-wrap .composer-btn,.mkb-open-wrap .send-btn{width:32px!important;height:32px!important;min-height:32px!important}.mkb-open-wrap input[type="text"]{padding:6px 9px!important;font-size:15px!important}#mkb-q .mkb-close{flex:0 0 38px!important;background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important;font-size:15px!important}</style>
 <div id="mkb-q" hidden>
- <div class="mkb-tabs"><button type="button" class="mkb-tab" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-tab" data-mkb-tab="basic">Basic</button><button type="button" class="mkb-tab" data-mkb-tab="algebra">Algebra</button><button type="button" class="mkb-tab" data-mkb-tab="greek">Greek</button><button type="button" class="mkb-tab" data-mkb-tab="complete">Complete</button><button type="button" class="mkb-tab" data-mkb-tab="emoji" title="Emoji" style="flex:0 0 46px;font-size:17px!important">😀</button></div>
+ <div class="mkb-tabs"><button type="button" class="mkb-tab" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-tab" data-mkb-tab="basic">Basic</button><button type="button" class="mkb-tab" data-mkb-tab="algebra">Algebra</button><button type="button" class="mkb-tab" data-mkb-tab="greek">Greek</button><button type="button" class="mkb-tab" data-mkb-tab="complete">Complete</button><button type="button" class="mkb-tab" data-mkb-tab="emoji" title="Emoji" style="flex:0 0 46px;font-size:17px!important">😀</button><button type="button" class="mkb-tab mkb-close" data-mkb-close="1" title="Keyboard band karo" aria-label="Keyboard band karo">✕</button></div>
  <div class="mkb-body"></div>
  <div class="mkb-bottom"><button type="button" class="mkb-key mkb-abcbtn" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-key mkb-space" data-mkb-key=" ">Space</button><button type="button" class="mkb-key" style="flex:0 0 56px" data-mkb-key="⌫">⌫</button><button type="button" class="mkb-key mkb-enter" data-mkb-enter="1">↵</button></div>
 </div>
@@ -428,14 +428,18 @@
   if(wrap&&wrap.style){wrap.classList.add("mkb-open-wrap");wrap.style.bottom=(panel.offsetHeight+4)+"px";}
  }
  function unplace(){if(wrap&&wrap.style){wrap.classList.remove("mkb-open-wrap");wrap.style.bottom="";wrap.style.marginBottom="";}}
- btn.addEventListener("click",function(){panel.hidden=!panel.hidden;if(!panel.hidden){render();place();}else unplace();});
+ function closeKb(){if(!panel.hidden){panel.hidden=true;unplace();}}
+ btn.addEventListener("click",function(ev){ev.stopPropagation();if(panel.hidden){panel.hidden=false;render();place();}else closeKb();});
+ document.addEventListener("click",function(ev){if(panel.hidden)return;if(panel.contains(ev.target)||btn.contains(ev.target)||ev.target===ta)return;closeKb();});
+ document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeKb();});
  window.addEventListener("resize",function(){if(!panel.hidden)place();});
  panel.addEventListener("click",function(ev){
   var t=ev.target.closest("button");if(!t)return;
+  if(t.getAttribute("data-mkb-close")){closeKb();return;}
   var tab=t.getAttribute("data-mkb-tab");
   if(tab){cur=tab;render();place();return;}
   if(t.getAttribute("data-mkb-shift")){upper=!upper;render();return;}
-  if(t.getAttribute("data-mkb-enter")){panel.hidden=true;unplace();if(ta.form)ta.form.requestSubmit();return;}
+  if(t.getAttribute("data-mkb-enter")){closeKb();if(ta.form)ta.form.requestSubmit();return;}
   var k=t.getAttribute("data-mkb-key");if(k===null)return;
   var s=(ta.selectionStart==null?ta.value.length:ta.selectionStart),e=(ta.selectionEnd==null?s:ta.selectionEnd);
   if(k==="⌫"){if(s>0)ta.setRangeText("",s-1,e,"end");}
