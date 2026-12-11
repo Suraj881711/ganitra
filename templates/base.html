@@ -797,6 +797,8 @@ label{color:#0B1F3B;font-weight:600}
        every future style.css change. #}
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='66') }}" />
     {% block head_extra %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='ganitra-keyboard.css', v='2') }}">
+    <script defer src="{{ url_for('static', filename='ganitra-keyboard.js', v='2') }}"></script>
     <style>
       .lang-switch { display: inline-flex; align-items: center; gap: .45rem;
                      font-size: .95rem; }
