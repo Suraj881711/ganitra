@@ -2146,7 +2146,7 @@ def _fraction_story(q, t):
     _pool = [int(n) if float(n).is_integer() else n
              for n in _nums(t)]
     for _f in fr:
-        for _p in (_f.numerator, _f.denominator):
+        for _p in (abs(_f.numerator), _f.denominator):
             if _p in _pool:
                 _pool.remove(_p)
     extra_nums = _pool

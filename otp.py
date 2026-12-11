@@ -5,15 +5,21 @@ import hashlib, os, secrets, time
 _store = {}
 def make_otp(phone):
     code = f"{secrets.randbelow(1000000):06d}"
-    _store[phone] = (hashlib.sha256(code.encode()).hexdigest(), time.time()+600)
+    _store[phone] = (hashlib.sha256(code.encode()).hexdigest(), time.time()+600, 0)
     return code
 def check_otp(phone, code):
     row = _store.get(phone)
     if not row or time.time() > row[1]:
         return False
+    attempts = row[2] if len(row) > 2 else 0
+    if attempts >= 5:
+        _store.pop(phone, None)
+        return False
     ok = hashlib.sha256(str(code).strip().encode()).hexdigest() == row[0]
     if ok:
         _store.pop(phone, None)
+    else:
+        _store[phone] = (row[0], row[1], attempts + 1)
     return ok
 def send_otp(phone, code):
     key = os.environ.get("GANITRA_SMS_API_KEY", "")

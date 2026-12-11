@@ -251,8 +251,8 @@ def create_user(name, class_text, board_text, class_num,
              _hash_secret(normalise_answer(hobby)),
              _hash_secret(normalise_answer(favourite)),
              int(time.time()),
-             str(display_name or name).strip(),
-             str(email or "").strip()))
+             (str(display_name).strip() if display_name else None),
+             (str(email).strip().lower() if email else None)))
         conn.commit()
         return cur.lastrowid, None
     finally:
