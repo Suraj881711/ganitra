@@ -335,7 +335,7 @@ def test_sheet_header_block_and_look_hooks(client):
     # Version pins moved with the CSS change.
     base = (ROOT / "templates" / "base.html").read_text()
     sw = (ROOT / "static" / "sw.js").read_text()
-    assert "v='65'" in base
+    assert "v='66'" in base
     assert 'GANITRA_CACHE = "ganitra-static-v41"' in sw
     assert '"/static/style.css?v=65"' in sw
 
