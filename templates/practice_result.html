@@ -31,7 +31,7 @@
         {% if copycheck.lost_topics %}
           <p><strong>{{ t.copycheck_lost_label }}</strong>
             {{ copycheck.lost_topics | join(", ") }}</p>
-          <p><a class="back" href="/mistakes">{{ t.copycheck_practice_link }}</a></p>
+          <p><a class="linklike" style="display:inline-block;margin:14px 14px 0 0" href="/mistakes">{{ t.copycheck_practice_link }}</a></p>
         {% else %}
           <p>{{ t.copycheck_all_clear }}</p>
         {% endif %}
@@ -46,8 +46,7 @@
       {% endif %}
     {% endif %}
 
-    <a class="back" href="/practice">{{ t.new_quiz }}</a>
-    <a class="back" href="/mistakes">{{ t.nav_mistakes }}</a>
-    <a class="back" href="/">{{ t.back_to_solver }}</a>
+    <a class="linklike" style="display:inline-block;margin:14px 14px 0 0" href="/practice">{{ t.new_quiz }}</a>
+    <a class="linklike" style="display:inline-block;margin:14px 14px 0 0" href="/mistakes">{{ t.nav_mistakes }}</a>
   </div>
 {% endblock %}

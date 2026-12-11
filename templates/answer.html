@@ -53,7 +53,7 @@
           <button type="submit" class="hero-solve">{{ t.error_retry_btn }}</button>
         </form>
       </div>
-      <a class="back" href="/">{{ t.try_again_link }}</a>
+      <a class="linklike" style="display:inline-block;margin:14px 14px 0 0" href="/">{{ t.try_again_link }}</a>
     {% else %}
     {% if result.interpreted_as %}
       <p class="muted">{{ t.understood_as }} <code>{{ result.interpreted_as }}</code></p>
@@ -526,8 +526,8 @@
         wire("teach-toggle", "teach-block");
       })();
     </script>
-    <a class="back" href="/">{{ t.ask_another }}</a>
-    <a class="back" href="/history">{{ t.nav_history }}</a>
+    <a class="linklike" style="display:inline-block;margin:14px 14px 0 0" href="/">{{ t.ask_another }}</a>
+    <a class="linklike" style="display:inline-block;margin:14px 14px 0 0" href="/history">{{ t.nav_history }}</a>
     {% endif %}
   </div>
 {% endblock %}

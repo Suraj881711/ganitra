@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="acct-wrap">
-  <a class="back" href="/?mode=login">← Back</a>
   <h2 class="acct-heading">Forgot password</h2>
   {% if error %}<p class="auth-error">{{ error }}</p>{% endif %}
   {% if step == "otp" %}

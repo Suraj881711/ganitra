@@ -18,7 +18,6 @@
     {% else %}
       <p class="muted">{{ t.empty_no_questions }}</p>
     {% endif %}
-    <a class="back" href="/board/{{ class_num }}/{{ chapter.slug }}/practice">{{ t.new_set }}</a>
-    <a class="back" href="/board/{{ class_num }}/{{ chapter.slug }}">← {{ chapter.title }}</a>
+    <a class="linklike" style="display:inline-block;margin:14px 14px 0 0" href="/board/{{ class_num }}/{{ chapter.slug }}/practice">{{ t.new_set }}</a>
   </div>
 {% endblock %}

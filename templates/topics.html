@@ -68,6 +68,6 @@
     </div>
   </section>
 
-  <p style="text-align:center"><a class="back" href="/">{{ t.ask_another }}</a></p>
+  <p style="text-align:center"><a class="linklike" style="display:inline-block;margin:14px 14px 0 0" href="/">{{ t.ask_another }}</a></p>
   <script>(function(){var q=document.getElementById("topic-search");if(!q)return;q.addEventListener("input",function(){var v=q.value.trim().toLowerCase(),any=false;document.querySelectorAll(".topic-card").forEach(function(e){var show=!v||e.textContent.toLowerCase().indexOf(v)>=0;e.style.display=show?"":"none";if(show)any=true;});document.getElementById("topic-none").hidden=any;});})();</script>
 {% endblock %}

@@ -50,13 +50,13 @@
         <h2 class="auth-heading">{{ t.auth_welcome_back }}</h2>
         <form method="post" action="/login" class="auth-form">
           <label class="auth-field">Username
-            <input type="text" name="name" class="auth-input" placeholder="Enter your name"
+            <input type="text" name="name" class="auth-input"
                    value="{{ form_name }}"
                    placeholder="Enter your username"
                    autocomplete="username" required />
           </label>
           <label class="auth-field">{{ t.auth_password_label }}
-            <input type="password" name="password" class="auth-input" placeholder="Create a password"
+            <input type="password" name="password" class="auth-input" placeholder="Enter your password"
                    autocomplete="current-password" required />
           </label>
           <button type="submit" class="auth-submit">{{ t.auth_login_btn }}</button>
@@ -73,7 +73,7 @@
         <h2 class="auth-heading">Create account</h2>
         <form method="post" action="/signup" class="auth-form">
           <label class="auth-field">Your name
-            <input type="text" name="name" class="auth-input" autocomplete="name" required />
+            <input type="text" name="name" class="auth-input" placeholder="Enter your name" autocomplete="name" required />
           </label>
           <label class="auth-field">Username
             <input type="text" name="username" class="auth-input" placeholder="Choose a username" autocomplete="username" required />
@@ -82,7 +82,7 @@
             <input type="email" name="email" class="auth-input" placeholder="Enter your email" autocomplete="email" required />
           </label>
           <label class="auth-field">Password
-            <input type="password" name="password" class="auth-input" autocomplete="new-password" minlength="6" required />
+            <input type="password" name="password" class="auth-input" placeholder="Create a password" autocomplete="new-password" minlength="6" required />
             <small>At least 6 characters</small>
           </label>
           <label class="auth-field">Confirm password
