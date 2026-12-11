@@ -855,12 +855,14 @@ label{color:#0B1F3B;font-weight:600}
          ARROW — "Back nhi likhana, circle nhi lagana, bs arrow
          lagao". No visible word, no pill; the localised word
          survives only as the aria-label for screen readers. #}
+      {% if backnav %}
       <nav class="backnav">
         <button type="button" class="backnav-btn" data-backnav
-                data-fallback="{{ backnav.fallback if backnav else '/' }}"
+                data-fallback="{{ backnav.fallback }}"
                 {% if backnav.confirm_if %}data-confirm-if="{{ backnav.confirm_if }}" data-confirm-msg="{{ backnav.confirm_msg }}"{% endif %}
                 aria-label="{{ t.nav_back }}"><span aria-hidden="true">←</span></button>
       </nav>
+      {% endif %}
       {% endblock %}
       {% with messages = get_flashed_messages() %}
         {% if messages %}
