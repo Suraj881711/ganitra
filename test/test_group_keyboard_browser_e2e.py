@@ -109,6 +109,9 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     assert box is not None and abs(box["x"]) <= 1
     assert box["y"] + box["height"] >= 840
 
+    # Close the bottom sheet before using the composer on the narrow viewport.
+    page.keyboard.press("Escape")
+
     # A message created after page load must appear via the 4-second poll.
     composer.fill("Browser live update check")
     page.locator('form.gs-composer button').click()
