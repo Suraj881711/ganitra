@@ -146,7 +146,7 @@ def test_menu_items_and_order_untouched():
     items = re.findall(r'<a href="([^"]+)">', MENU)
     assert items == ["/chats", "/groups", "/groups?type=personal",
                      "/groups?type=ganitra", "/practice-mode",
-                     "/account", "/progress", "/logout",
+                     "/account", "/parent-report", "/progress", "/logout",
                      "/?mode=signup", "/?mode=login", "/?mode=signup"]
 
 
