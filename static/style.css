@@ -3021,3 +3021,45 @@ body.chat-page .answer-actions .act-btn { padding: 13px 8px; }
   display: inline-flex;
 }
 .composer-context-clear:hover { opacity: 1; }
+
+
+/* Ganitra V2: keep the chat viewport fixed; only the conversation scrolls. */
+html:has(body.chat-page) {
+  height: 100%;
+  overflow: hidden;
+}
+body.chat-page {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+body.chat-page header {
+  flex: 0 0 auto;
+}
+body.chat-page main.chat-main {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+body.chat-page .chat-shell {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+body.chat-page .chat-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+body.chat-page .composer-wrap,
+body.chat-page #chat-form {
+  flex: 0 0 auto;
+}
+body.chat-page .chat-tabs {
+  display: none !important;
+}
