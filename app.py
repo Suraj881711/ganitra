@@ -1488,10 +1488,12 @@ def create_app():
         user = _account_user()
         if user is None:
             return redirect(url_for("index"))
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return Response("Not found", status=404, mimetype="text/plain")
         upload = request.files.get("file")
         if upload is None:
-            group = study_groups.get_group(group_id)
-            return _groups_page(user, error="Choose a file first.") if group is None else _group_page(user, group, error="Choose a file first.")
+            return _group_page(user, group, error="Choose a file first.")
         data = upload.stream.read(study_groups.MAX_RESOURCE_BYTES + 1)
         ok, error = study_groups.add_resource(group_id, user["id"], upload.filename, data)
         group = study_groups.get_group(group_id)
