@@ -1,0 +1,90 @@
+name: Ganitra tests
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ganitra-pr-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  group-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r test/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Compile application modules
+        run: python -m compileall -q app.py groups.py accounts.py api.py solver
+      - name: Check keyboard JavaScript syntax
+        run: node --check static/ganitra-keyboard.js
+      - name: Run Group Study and keyboard regression tests
+        env:
+          GANITRA_SECRET_KEY: ci-only-not-for-production
+          GANITRA_DB_PATH: /tmp/ganitra-group-ci.db
+          MPLCONFIGDIR: /tmp/mplconfig
+        run: pytest -q test/test_group_feature_permissions.py test/test_group_language_support.py test/test_wave230_voice.py test/test_wave36_ocr.py test/test_group_keyboard_browser_e2e.py
+
+  language-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r test/requirements.txt
+      - name: Test Hindi, Hinglish, and English language routing
+        env:
+          GANITRA_SECRET_KEY: ci-only-not-for-production
+          GANITRA_DB_PATH: /tmp/ganitra-language-ci.db
+          MPLCONFIGDIR: /tmp/mplconfig
+        run: pytest -q test/test_group_language_support.py
+
+  legacy-full-suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r test/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Run complete test suite (required merge gate)
+        env:
+          GANITRA_SECRET_KEY: ci-only-not-for-production
+          GANITRA_DB_PATH: /tmp/ganitra-full-ci.db
+          MPLCONFIGDIR: /tmp/mplconfig
+        run: pytest -q

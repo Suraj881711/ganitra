@@ -16,9 +16,9 @@ import re
 
 import pytest
 
-SIGNUP = {"name": "W20 User", "class": "8", "board": "CBSE",
-          "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-          "password": "w20-pass"}
+SIGNUP = {"name": "W20 User", "username": "W20 User",
+          "email": "w20.user@example.test",
+          "password": "w20-pass", "confirm": "w20-pass"}
 
 THIRTY_DAYS = 30 * 24 * 3600
 
@@ -76,15 +76,18 @@ def test_login_cookie_is_persistent(client):
     _assert_persistent(_session_cookie(r))
 
 
-def test_favourite_login_cookie_is_persistent(client):
+def test_retired_favourite_login_redirects_to_email_otp(client):
     client.post("/signup", data=SIGNUP)
     client.get("/logout")
     r = client.post("/login-favourite",
                     data={"name": SIGNUP["name"],
-                          "favourite": SIGNUP["favourite"],
-                          "new_password": "w20-new-pass"})
+                          "favourite": "legacy answer"})
     assert r.status_code == 302
-    _assert_persistent(_session_cookie(r))
+    assert r.headers["Location"].endswith("/forgot")
+    # A session cookie may persist harmless Saathi state, but the retired
+    # endpoint must never create an authenticated account session.
+    with client.session_transaction() as sess:
+        assert "user_id" not in sess
 
 
 def test_persistent_session_still_logs_in(client):

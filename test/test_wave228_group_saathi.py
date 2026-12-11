@@ -97,7 +97,7 @@ def trio(app):
 def group_ab(app, trio):
     owner, a, b = trio
     r = owner.post("/groups/create", data={
-        "name": "Maths Dost",
+        "name": "Maths Dost", "group_type": "ganitra",
         "member_phones": "9811111111\n9822222222"})
     assert r.status_code in (200, 302)
     gid = study_groups.list_groups_for(_uid(a))[0]["id"]
@@ -493,3 +493,56 @@ def _route_solve(client, question):
         "question": question, "chat_id": chat_id})
     assert r.status_code == 200, r.status_code
     return r.get_json()
+
+
+# ---------------------------------------------------------------------------
+# Group solver language routing: Roman Hindi, Devanagari, and overrides
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(("question", "expected_question", "expected_lang",
+                          "expected_request"), [
+    ("mujhe 2+2 batao", "mujhe 2+2 batao", "hi", "hinglish"),
+    ("मुझे 2+2 बताओ", "मुझे 2+2 बताओ", "hi", "hi"),
+    ("What is 2+2? answer in Hinglish",
+     "What is 2+2?", None, "hinglish"),
+    ("What is 2+2? answer in Hindi", "What is 2+2?", None, "hi"),
+    ("What is 2+2? answer in English", "What is 2+2?", None, "en"),
+])
+def test_group_solver_preserves_language_and_explicit_override(
+        monkeypatch, question, expected_question, expected_lang,
+        expected_request):
+    import api
+
+    seen = {}
+
+    def fake_solve(text, **kwargs):
+        seen["question"] = text
+        seen.update(kwargs)
+        return {"answer": "ok"}
+
+    monkeypatch.setattr(api, "_solve_friendly", fake_solve)
+    assert study_groups._solve(question) == {"answer": "ok"}
+    assert seen["question"] == expected_question
+    assert seen["lang"] == expected_lang
+    assert seen["lang_request"] == expected_request
+
+
+@pytest.mark.parametrize(("message", "expected_request"), [
+    ("Ganitra, Bharat ki rajdhani kya hai?", "hinglish"),
+    ("Ganitra, भारत की राजधानी क्या है?", "hi"),
+    ("Ganitra, what is India's capital? answer in Hinglish", "hinglish"),
+])
+def test_group_name_call_ai_keeps_requested_script(
+        monkeypatch, message, expected_request):
+    seen = {}
+
+    def fake_verified(question, hindi, lang_request, **kwargs):
+        seen.update(question=question, hindi=hindi,
+                    lang_request=lang_request, **kwargs)
+        return _ai("gemini", "Bharat ki rajdhani New Delhi hai.")
+
+    monkeypatch.setattr(fallback, "_verified_ai_answer", fake_verified)
+    result = study_groups._named_answer(message)
+    assert result is not None
+    assert seen["lang_request"] == expected_request
+    assert seen["general"] is True

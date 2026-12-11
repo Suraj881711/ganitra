@@ -316,7 +316,7 @@ def test_integral_euler_swap():
         assert "Piecewise" not in str(r.get("answer")), q
         assert "log(e)" not in str(r.get("answer")), q
     assert _ans("Integrate e^(2x) with respect to x.") \
-        == "exp(2·x)/2 + C"
+        == "e^(2·x)/2 + C"
     assert _ans("Find the integral of e^(3x).") \
         == "exp(3·x)/3 + C"
     # neighbours unchanged

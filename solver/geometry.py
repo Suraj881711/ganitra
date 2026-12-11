@@ -1076,6 +1076,91 @@ def _coordinate(q: str):
     if "eccentricity" in _seg and "distance" not in _seg:
         return None
 
+    # A line parallel/perpendicular to a given line and passing
+    # through the intersection of two other lines. Solve the
+    # intersection exactly, then reuse the target line's normal
+    # vector (parallel) or its rotated normal (perpendicular).
+    _intersection_line = re.search(
+        r"intersection of the lines\s+(.+?)\s+and\s+(.+?)"
+        r"\s+and\s+(parallel|perpendicular)\s+to\s+"
+        r"(?:the\s+)?line\s+(.+?)(?:[?.]|$)", q, re.I)
+    if _intersection_line:
+        _eq1, _eq2, _relation, _target = _intersection_line.groups()
+        _x, _y = sp.symbols("x y")
+
+        def _line_coefficients(equation):
+            parts = re.split(r"\s*=\s*", equation, maxsplit=1)
+            if len(parts) != 2:
+                return None
+            left, right = parts
+            left = re.sub(r"(\d)([xy])\b", r"\1*\2", left)
+            right = re.sub(r"(\d)([xy])\b", r"\1*\2", right)
+            try:
+                expr = sp.expand(sp.sympify(
+                    left, locals={"x": _x, "y": _y}) -
+                    sp.sympify(right, locals={"x": _x, "y": _y}))
+                poly = sp.Poly(expr, _x, _y)
+                if poly.total_degree() > 1:
+                    return None
+                return (sp.simplify(poly.coeff_monomial(_x)),
+                        sp.simplify(poly.coeff_monomial(_y)),
+                        sp.simplify(-poly.coeff_monomial(1)))
+            except Exception:
+                return None
+
+        _first = _line_coefficients(_eq1)
+        _second = _line_coefficients(_eq2)
+        _given = _line_coefficients(_target)
+        if _first and _second and _given:
+            _solutions = sp.solve([
+                _first[0] * _x + _first[1] * _y - _first[2],
+                _second[0] * _x + _second[1] * _y - _second[2],
+            ], (_x, _y), dict=True)
+            if _solutions and _x in _solutions[0] and _y in _solutions[0]:
+                _ix = sp.simplify(_solutions[0][_x])
+                _iy = sp.simplify(_solutions[0][_y])
+                _a, _b = _given[0], _given[1]
+                if _relation.lower() == "perpendicular":
+                    _a, _b = _b, -_a
+                _c = sp.simplify(_a * _ix + _b * _iy)
+                _values = [sp.Rational(_a), sp.Rational(_b),
+                           sp.Rational(_c)]
+                _lcm = sp.ilcm(*[int(v.q) for v in _values])
+                _ints = [int(v * _lcm) for v in _values]
+                _gcd = math.gcd(*[abs(v) for v in _ints if v])
+                if _gcd:
+                    _ints = [v // _gcd for v in _ints]
+                _first_nonzero = next((v for v in _ints if v), 1)
+                if _first_nonzero < 0:
+                    _ints = [-v for v in _ints]
+                _A, _B, _C = _ints
+                _terms = []
+                for _coef, _var in ((_A, "x"), (_B, "y")):
+                    if not _coef:
+                        continue
+                    _term = ("" if abs(_coef) == 1 else str(abs(_coef))) + _var
+                    if not _terms:
+                        _terms.append(("-" if _coef < 0 else "") + _term)
+                    else:
+                        _terms.append((" - " if _coef < 0 else " + ") + _term)
+                _constant = -_C
+                if _constant:
+                    if not _terms:
+                        _terms.append(str(_constant))
+                    else:
+                        _terms.append((" - " if _constant < 0 else " + ") +
+                                      str(abs(_constant)))
+                _answer = "".join(_terms) + " = 0"
+                _steps = [
+                    "Solve the two given line equations simultaneously.",
+                    f"Their intersection is ({fmt(_ix)}, {fmt(_iy)}).",
+                    ("A parallel line keeps the same x and y coefficients."
+                     if _relation.lower() == "parallel" else
+                     "A perpendicular line uses the rotated normal vector."),
+                    f"Substitute the intersection point to get {_answer}.",
+                ]
+                return "line equation", _answer, _steps
+
     # Wave 30: section formula — the point dividing the join of
     # two points in a given ratio. This question used to leak to
     # the applied ratio simplifier, which answered "1 : 2" (the

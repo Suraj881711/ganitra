@@ -244,7 +244,9 @@ def test_mascot_animation_css_and_reduced_motion():
     # crossfade) and reduced motion only drops the pop zoom.
     assert ".mascot-circle {" in CSS
     assert "@keyframes mascot-cycle" not in CSS
-    assert "@keyframes mascot-bob" not in CSS
+    assert "@keyframes mascot-bob" in CSS
+    assert "animation: mascot-bob 3.2s ease-in-out infinite" in CSS
+    assert ".mascot-pose-wave { animation: none; }" in CSS
     assert ".empty-hello {" in CSS
     assert ".empty-thought {" in CSS
     assert ".mascot-pose { opacity: 0; }" not in CSS
@@ -284,9 +286,9 @@ def test_scene_flag_untouched():
 
 
 def test_pins_moved_with_the_css():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='66'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v42"' in SW
+    assert '"/static/style.css?v=66"' in SW
 
 
 # --- The page itself -------------------------------------------------------

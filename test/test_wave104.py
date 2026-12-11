@@ -19,9 +19,8 @@ What this wave changed:
   mirrored to the far RIGHT (right: 7px, the bar reserves
   padding-right instead of padding-left).
 - Pins bumped for the CSS change: stylesheet ?v=43,
-  service-worker cache ganitra-static-v38.
-The full-page menu panel, the item list and its order are
-untouched.
+  service-worker cache ganitra-static-v42.
+The full-page menu panel is retained; the current approved menu also exposes Personal and Ganitra groups.
 """
 import re
 from pathlib import Path
@@ -145,14 +144,17 @@ def test_menu_panel_still_full_page_fixed():
 
 def test_menu_items_and_order_untouched():
     items = re.findall(r'<a href="([^"]+)">', MENU)
-    assert items == ["/chats", "/board", "/papers",
-                     "/practice-mode", "/practice", "/test",
-                     "/topics", "/mistakes",
-                     "/solution/print?style=hand",
-                     "/parent-report", "/progress"]
+    # Group Study is one menu entry, with its two explicit group
+    # destinations directly beneath it. Keep exactly one /groups link;
+    # the Chromium menu regression asserts the same user-visible contract.
+    assert items == ["/chats", "/groups", "/groups?type=personal",
+                     "/groups?type=ganitra", "/practice-mode",
+                     "/account", "/parent-report", "/progress",
+                     "/logout", "/?mode=signup", "/?mode=login",
+                     "/?mode=signup"]
 
 
 def test_pins_bumped_for_this_css_change():
-    assert "filename='style.css', v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "filename='style.css', v='66'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v42"' in SW
+    assert '"/static/style.css?v=66"' in SW

@@ -73,7 +73,7 @@ def trio(app):
 def group_ab(app, trio):
     owner, a, b = trio
     r = owner.post("/groups/create", data={
-        "name": "Maths Dost",
+        "name": "Maths Dost", "group_type": "ganitra",
         "member_phones": "9811111111\n9822222222"})
     assert r.status_code in (200, 302)
     gid = study_groups.list_groups_for(_uid(a))[0]["id"]
@@ -86,14 +86,15 @@ def group_ab(app, trio):
 
 def test_create_page_members_step_comes_before_name_step(app, trio):
     owner, _a, _b = trio
-    body = owner.get("/groups").get_data(as_text=True)
+    body = owner.get("/groups?type=personal").get_data(as_text=True)
     members_at = body.index('id="gs-step-members"')
     name_at = body.index('id="gs-step-name"')
     assert members_at < name_at
-    # The backend contract is untouched: one form posting
-    # name + member_phones to /groups/create.
+    # The current creation form posts repeated member_mobile fields
+    # alongside the group name to /groups/create.
     assert 'action="/groups/create"' in body
-    assert 'name="member_phones"' in body
+    assert 'name="member_mobile"' in body
+    assert 'id="gs-add-member"' in body
     assert 'name="name"' in body
 
 

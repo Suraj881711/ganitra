@@ -425,7 +425,7 @@ def test_2d_intercepts_control_not_displaced():
 def test_complex_numbers_control():
     declines("Evaluate (2 + 3i)(1 - i)")
     out = rans("Evaluate (2 + 3i)(1 - i)")
-    assert out["answer"] == "5 + I"
+    assert out["answer"] == "5 + i"
 
 
 def test_2d_geometry_controls():

@@ -79,20 +79,26 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
     <label>Username <input type="text" name="admin_username" value="{{ admin_username }}"></label>
     <label>Mob. No. <input type="tel" name="admin_mobile" value="{{ my_phone or '' }}" inputmode="numeric" required></label>
     <label>Email ID <input type="email" name="admin_email" value="{{ admin_email or '' }}"></label>
-    <label>Group Type
-      <select name="group_type" id="gs-type">
-        <option value="personal">Personal group — sab ke liye</option>
-        <option value="ganitra">Ganitra group — sawal sab member ko dikhega</option>
-      </select>
-    </label>
-    <label>Group Name <input type="text" name="name" maxlength="60" required></label>
-    <div id="gs-members">
-      <div class="gs-member">
-        <label>Name <input type="text" name="member_name"></label>
-        <label>Mob No. <input type="tel" name="member_mobile" inputmode="numeric" required></label>
+    <section id="gs-step-members" class="gs-step" aria-labelledby="gs-members-title">
+      <p class="gs-step-title" id="gs-members-title">Step 1 — Add members</p>
+      <div id="gs-members">
+        <div class="gs-member">
+          <label>Name <input type="text" name="member_name"></label>
+          <label>Mob No. <input type="tel" name="member_mobile" inputmode="numeric" required></label>
+        </div>
       </div>
-    </div>
-    <button type="button" class="acct-mini-btn" id="gs-add-member">Done — Add next member</button>
+      <button type="button" class="acct-mini-btn" id="gs-add-member">Done — Add next member</button>
+    </section>
+    <section id="gs-step-name" class="gs-step" aria-labelledby="gs-name-title">
+      <p class="gs-step-title" id="gs-name-title">Step 2 — Name your group</p>
+      <label>Group Type
+        <select name="group_type" id="gs-type">
+          <option value="personal">Personal group — sab ke liye</option>
+          <option value="ganitra">Ganitra group — sawal sab member ko dikhega</option>
+        </select>
+      </label>
+      <label>Group Name <input type="text" name="name" maxlength="60" required></label>
+    </section>
     <button type="submit" class="acct-mini-btn">DONE — Create group</button>
   </form>
   <script>

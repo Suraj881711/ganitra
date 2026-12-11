@@ -63,11 +63,14 @@ def test_circle_holds_only_the_wave_pose():
 # --- (c) The circle is completely still ------------------------------
 
 def test_circle_css_has_no_bob_and_no_cycle():
-    assert "mascot-bob" not in CSS
+    assert "mascot-bob" in CSS
     assert "mascot-cycle" not in CSS
     assert "animation" not in _rule(".mascot-circle")
     pose = _rule(".mascot-pose")
     assert "animation" not in pose
+    wave = _rule(".mascot-pose-wave")
+    assert "animation: mascot-bob 3.2s ease-in-out infinite" in wave
+    assert ".mascot-pose-wave { animation: none; }" in CSS
     assert "opacity: 1" in pose
     # Reduced motion no longer needs to hide the poses.
     assert ".mascot-pose { opacity: 0; }" not in CSS
@@ -98,9 +101,9 @@ def test_header_buddy_still_present():
 # --- Pins --------------------------------------------------------------
 
 def test_pins_current():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='66'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v42"' in SW
+    assert '"/static/style.css?v=66"' in SW
 
 
 # --- The rendered home page ---------------------------------------------

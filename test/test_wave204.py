@@ -265,16 +265,15 @@ def test_messy_but_real_ai_answered(db, monkeypatch,
 # 3. The last-resort discipline is unchanged (Wave 158), minus not-found
 # ---------------------------------------------------------------------------
 
-def test_last_resort_single_leg(db, no_salvage, monkeypatch):
+def test_unverified_single_leg_is_not_served(db, no_salvage, monkeypatch):
     leg = _ai("gemini", "1/3 square units",
               ["The curves meet at x = 0 and x = 1."])
     _stub_legs(monkeypatch, gemini=leg, groq=None,
                openrouter=None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "single"
-    assert res["answer"] == "1/3 square units"
+    assert res["fallback_kind"] == "unverified"
+    assert res.get("ai_verification") != "last_resort"
+    assert res["answer"] != "1/3 square units"
     assert_not_clarify(res)
     assert_no_retired(res)
 

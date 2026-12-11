@@ -421,7 +421,7 @@
  panel.addEventListener("click",function(ev){
    var tab=ev.target.getAttribute("data-mkb-tab"); if(tab){show(tab);return;}
    var k=ev.target.getAttribute("data-mkb-key"); if(k===null)return;
-   var s=ta.selectionStart||ta.value.length,e=ta.selectionEnd||s;
+   var s=(ta.selectionStart==null?ta.value.length:ta.selectionStart),e=ta.selectionEnd||s;
    if(k==="⌫"){ if(s>0){ta.setRangeText("",s-1,e,"end");} }
    else ta.setRangeText(k,s,e,"end");
    ta.focus();ta.dispatchEvent(new Event("input",{bubbles:true}));

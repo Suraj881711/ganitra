@@ -1579,7 +1579,10 @@ def normalize_hinglish(question: str) -> str:
                 and not re.search(
                 r"(?:average|ausat|mean)\s+(?:of\s+)?\d+\s+"
                 r"(?:numbers|sankhya)", ql):
-            return f"mean of {re.sub(r'\s*,?\s*(?:aur|and)\s*', ', ', _mlist.group(1))}"
+            _mean_values = re.sub(
+                r"\\s*,?\\s*(?:aur|and)\\s*", ", ",
+                _mlist.group(1))
+            return f"mean of {_mean_values}"
     m = re.search(_N + r"\s+match\s+me\s+kul\s+" + _N +
                   r"\s+run", ql)
     if m and "average" in ql:
@@ -3029,6 +3032,14 @@ def has_science_signal(question: str) -> bool:
 def route_intent(question: str) -> str:
     q = question.lower()
 
+    # Same-base fractional powers are an exponent-law problem,
+    # not a decimal evaluation. Route before generic algebra.
+    if re.search(
+            r"\(?\s*(\d+)\s*\^\s*\([^)]*\)\s*\)?"
+            r"\s*/\s*\(?\s*\1\s*\^\s*\(",
+            q):
+        return "exponents_logs"
+
     # Probability distributions (before statistics: "binomial" with
     # n=/p= belongs here, plain probability stories stay statistics).
     if "poisson" in q or "normal distribution" in q \
@@ -4309,6 +4320,89 @@ def _w77_core_result(original, working):
 
 def _solve_question_uncached(question: str):
     original = question
+
+    # Wave 193: strict set identity / complement / Cartesian /
+    # ordered-pair schemas must run before the legacy generic set
+    # parser. That parser can return a plausible but partial
+    # intersection/union answer for a longer expression, preventing
+    # the later failure-only gate from seeing the wrong serve.
+    # sets193 declines ordinary union/intersection controls.
+    try:
+        from .sets193 import solve_sets193
+        _strict_sets193 = solve_sets193(original)
+    except Exception:
+        _strict_sets193 = None
+    if _strict_sets193 is not None:
+        return _strict_sets193
+
+    # Wave 115: the straight-line schemas are strict method
+    # parsers. Run them before broad generic solvers can consume
+    # the same equation as an unrelated algebra/system problem.
+    # The known 3-D intercept overlap is resolved in favour of
+    # the dedicated plane schema before returning a 2-D result.
+    try:
+        _early_rekha = solve_rekha(original)
+    except Exception:
+        _early_rekha = None
+    if _early_rekha is not None:
+        if _early_rekha.get("op") == "w115_eq_intercepts":
+            try:
+                from .threed189 import (solve_threed189,
+                                        threed189_should_displace)
+                _early_3d = solve_threed189(original)
+                if _early_3d is not None and threed189_should_displace(
+                        original, _early_rekha, _early_3d):
+                    return _early_3d
+            except Exception:
+                pass
+        return _early_rekha
+
+    # Strict, deterministic topic gates run on the original text
+    # before Hinglish spelling normalisation can rewrite math syntax.
+    # Same-base fractional powers must not fall into decimal arithmetic.
+    if re.search(r"\(?\s*\d+\s*\^\s*\([^)]*\)\s*\)?\s*/"
+                 r"\s*\(?\s*\d+\s*\^\s*\(", original):
+        try:
+            _power = solve_exponents_logs(original)
+            if _power and _power.get("op") == "same_base_power_division":
+                return _power
+        except Exception:
+            pass
+
+    # Literal set operations and function composition are unambiguous
+    # when their full schemas are present; solve them before language
+    # folding changes braces, variable labels, or the word "and".
+    if "{" in original and re.search(
+            r"\b(union|intersection|difference|subset)\b", original, re.I):
+        try:
+            _set_result = solve_sets(original)
+            if _set_result and _set_result.get("op") != "unknown":
+                return _set_result
+        except Exception:
+            pass
+    if re.search(r"\bg\s*o\s*f\s*\(\s*x\s*\)", original, re.I):
+        try:
+            from .function_composition import solve_function_composition
+            _composition = solve_function_composition(original)
+            if _composition is not None:
+                return _composition
+        except Exception:
+            pass
+
+    # A line through the intersection of two equations, constrained
+    # to be parallel/perpendicular to a third, is a construction ask.
+    # Solve its strict geometric schema before the generic system solver
+    # can mistake the intersection point for the requested line.
+    if re.search(r"intersection", original, re.I) and re.search(
+            r"parallel|perpendicular", original, re.I):
+        try:
+            from .rekha import solve_rekha
+            _line = solve_rekha(original)
+            if _line and _line.get("op") == "w115_intersection_line":
+                return _line
+        except Exception:
+            pass
+
     # Wave 57: fold typing noise (Hinglish spellings, typos, OCR)
     # to canonical words first; Hinglish translation then works on
     # the folded text. Clean questions pass through unchanged.
@@ -4482,6 +4576,8 @@ def _solve_question_uncached(question: str):
             r"|magnitude\s+of\s+(?:the\s+)?vector"
             r"|distance of (?:the )?point .* from the origin"
             r"|ratio does the (?:x|y)-axis divide"
+            r"|intersection of the lines"
+            r"|parallel to the line"
             r"|\(\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?"
             r"\s*,\s*-?\d+(?:\.\d+)?\s*\)", working, re.I):
         try:

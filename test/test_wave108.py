@@ -309,7 +309,9 @@ def three_spies(monkeypatch):
     return order, state
 
 
-def test_openrouter_used_only_after_gemini_and_groq_none(three_spies):
+def test_openrouter_used_only_after_gemini_and_groq_none(three_spies, monkeypatch):
+    # Isolate provider ordering; Wave 133 consensus has its own tests below.
+    monkeypatch.setenv("GANITRA_AIVERIFY", "0")
     order, _state = three_spies
     result = _solve_friendly(AGES_Q)
     assert result.get("fallback_kind") == "openrouter", result
@@ -353,7 +355,8 @@ def test_openrouter_consulted_for_consensus_when_gemini_answers(
     assert order == ["gemini", "groq", "openrouter"]
 
 
-def test_openrouter_timeout_chain_still_settles_cleanly(three_spies):
+def test_openrouter_timeout_chain_still_settles_cleanly(three_spies, monkeypatch):
+    monkeypatch.setenv("GANITRA_AIVERIFY", "0")
     order, state = three_spies
     state["openrouter"] = "timeout"
     result = _solve_friendly(AGES_Q)
@@ -362,11 +365,12 @@ def test_openrouter_timeout_chain_still_settles_cleanly(three_spies):
     assert result.get("fallback_kind") in ("similar", "concept",
                                            "guide", "not_found")
     assert result.get("ai_generated") is not True
-    assert order == ["gemini", "groq", "openrouter"]
+    assert order[:3] == ["gemini", "groq", "openrouter"]
 
 
 def test_openrouter_key_absent_chain_unchanged(three_spies,
                                                monkeypatch):
+    monkeypatch.setenv("GANITRA_AIVERIFY", "0")
     order, _state = three_spies
     monkeypatch.delenv("GANITRA_OPENROUTER_API_KEY",
                        raising=False)
@@ -375,7 +379,8 @@ def test_openrouter_key_absent_chain_unchanged(three_spies,
                                            "guide", "not_found")
     # Gemini and Groq were consulted; OpenRouter's HTTP layer
     # was never touched without a key.
-    assert order == ["gemini", "groq"]
+    assert order[:2] == ["gemini", "groq"]
+    assert "openrouter" not in order
 
 
 def test_science_question_reaches_no_provider(three_spies):

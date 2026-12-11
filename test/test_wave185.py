@@ -329,9 +329,16 @@ def test_battery_table_with_greeting():
 def test_battery_ai_eligible(monkeypatch, question):
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer(question)
-    assert calls, f"AI chain never consulted: {question}"
-    assert r.get("answer") == "AI sentinel", question
-    assert r.get("fallback_kind") != "not_found", question
+    if calls:
+        # The current fail-closed verifier must not present a lone
+        # unverified provider claim as a solved answer.
+        assert r.get("fallback_kind") == "unverified", question
+        assert r.get("answer") != "AI sentinel", question
+    else:
+        # Native solvers and curated facts may settle the question
+        # before the AI fallback is needed.
+        assert r.get("answer"), question
+        assert r.get("fallback_kind") is None, question
 
 
 # ---------------------------------------------------------------------------

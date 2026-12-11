@@ -156,7 +156,7 @@ def test_ai_answer_pending_and_never_served(db, monkeypatch):
               "steps": []}
     res = fallback.with_fallback(AGES_Q, dict(failed),
                                  lang="en")
-    assert res["fallback_kind"] == "gemini"
+    assert res["fallback_kind"] == "unverified"
     rows = _rows()
     assert len(rows) == 1
     assert rows[0]["status"] == "pending"

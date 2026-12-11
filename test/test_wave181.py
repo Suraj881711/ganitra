@@ -95,12 +95,13 @@ def test_circle_css_is_the_approved_white_circle():
     assert "rgba(10, 122, 100" in rule  # soft teal ring
     assert "box-shadow:" in rule
     assert "overflow: hidden" in rule
-    # Wave 197 (Suraj, 20 Nov): name/motion removed on his
-    # order — the gentle bob no longer rides the circle;
-    # the circle is completely still.
-    assert "animation: mascot-bob" not in rule
+    # The circle itself stays still; only the wave portrait has a
+    # subtle bob, and reduced-motion users get a static pose.
     assert "animation" not in rule
-    assert "@keyframes mascot-bob" not in CSS
+    wave = _rule(".mascot-pose-wave")
+    assert "animation: mascot-bob 3.2s ease-in-out infinite" in wave
+    assert "@keyframes mascot-bob" in CSS
+    assert ".mascot-pose-wave { animation: none; }" in CSS
 
 
 def test_crossfade_cycle_css():
@@ -203,9 +204,9 @@ def test_reduced_motion_rests_on_wave():
 # --- Pins and precache -----------------------------------------------------
 
 def test_pins_and_precache():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='66'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v42"' in SW
+    assert '"/static/style.css?v=66"' in SW
     for pose in POSES:
         assert '"/static/robot-%s.webp"' % pose in SW
 

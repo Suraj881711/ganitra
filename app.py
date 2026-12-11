@@ -10,7 +10,7 @@ import tempfile
 import time
 import zipfile
 import xml.etree.ElementTree as ET
-from datetime import timedelta
+from datetime import datetime, timedelta
 from fractions import Fraction
 
 from flask import (Flask, Response, jsonify, render_template, request,
@@ -1385,6 +1385,8 @@ def create_app():
             pinned=study_groups.pinned_post(group["id"]),
             polls=study_groups.list_polls(group["id"]),
             tasks=study_groups.list_tasks(group["id"]),
+            assignments=study_groups.list_assignments(group["id"], user["id"]),
+            resources=study_groups.list_resources(group["id"]),
             my_groups=study_groups.list_groups_for(user["id"]),
             error=error, notice=notice)
 
@@ -1409,6 +1411,130 @@ def create_app():
         if group is None:
             return _groups_page(user, error=error)
         return redirect(url_for("group_view", group_id=group["id"]))
+
+    @app.get("/groups/<int:group_id>/updates")
+    def group_updates(group_id):
+        user = _account_user()
+        if user is None:
+            return jsonify({"error": "authentication_required"}), 401
+        if not study_groups.is_member(group_id, user["id"]):
+            return jsonify({"error": "not_found"}), 404
+        group = study_groups.get_group(group_id)
+        if group is None:
+            return jsonify({"error": "not_found"}), 404
+        raw_after = request.args.get("after", "0")
+        after_id = int(raw_after) if raw_after.isdigit() else 0
+        posts = [p for p in study_groups.list_posts(group_id)
+                 if int(p["id"]) > after_id]
+        online = study_groups.touch_presence(group_id, user["id"])
+        return jsonify({
+            "posts": [{
+                "id": p["id"], "author_id": p["author_id"],
+                "author_name": p.get("author_name") or "Member",
+                "kind": p["kind"], "body": p["body"],
+                "created_at": p["created_at"],
+                "reactions": p.get("reactions", [])
+            } for p in posts],
+            "online": online, "closed": bool(group["closed_at"])
+        }), 200
+
+    @app.post("/groups/<int:group_id>/assignments")
+    def group_assignment_create(group_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return _groups_page(user, error="Group not found or access denied.")
+        if group["closed_at"]:
+            return _group_page(user, group, error="This group is closed.")
+        due_text = request.form.get("due_at", "").strip()
+        try:
+            due_at = int(datetime.fromisoformat(due_text).timestamp()) if due_text else None
+        except ValueError:
+            due_at = -1
+        if due_at == -1:
+            due_at = None
+            ok = False
+        else:
+            ok = study_groups.create_assignment(
+                group_id, user["id"], request.form.get("title", ""),
+                request.form.get("instructions", ""), due_at)
+        return _group_page(user, group, error=None if ok else "Only the group admin can create an assignment; check the title and deadline.",
+                           notice="Assignment created." if ok else None)
+
+    @app.post("/groups/<int:group_id>/assignments/<int:assignment_id>/submit")
+    def group_assignment_submit(group_id, assignment_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return _groups_page(user, error="Group not found or access denied.")
+        if group["closed_at"]:
+            return _group_page(user, group, error="This group is closed.")
+        visible_assignments = study_groups.list_assignments(group_id, user["id"])
+        if not any(int(item["id"]) == assignment_id for item in visible_assignments):
+            return _group_page(user, group, error="Assignment not found.")
+        ok = study_groups.submit_assignment(
+            assignment_id, user["id"], request.form.get("answer", ""))
+        return _group_page(user, group, error=None if ok else "Submission not accepted. Check deadline and answer.",
+                           notice="Assignment submitted." if ok else None)
+
+    @app.post("/groups/<int:group_id>/assignments/<int:assignment_id>/review")
+    def group_assignment_review(group_id, assignment_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return _groups_page(user, error="Group not found or access denied.")
+        if group["closed_at"]:
+            return _group_page(user, group, error="This group is closed.")
+        visible_assignments = study_groups.list_assignments(group_id, user["id"])
+        if not any(int(item["id"]) == assignment_id for item in visible_assignments):
+            return _group_page(user, group, error="Assignment not found.")
+        student_raw = request.form.get("student_id", "")
+        student_id = int(student_raw) if student_raw.isdigit() else -1
+        ok = study_groups.review_submission(
+            assignment_id, user["id"], student_id,
+            request.form.get("grade", ""), request.form.get("feedback", ""))
+        return _group_page(user, group, error=None if ok else "Only the admin can review a submitted answer.",
+                           notice="Submission reviewed." if ok else None)
+
+    @app.post("/groups/<int:group_id>/resources")
+    def group_resource_upload(group_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return Response("Not found", status=404, mimetype="text/plain")
+        upload = request.files.get("file")
+        if upload is None:
+            return _group_page(user, group, error="Choose a file first.")
+        data = upload.stream.read(study_groups.MAX_RESOURCE_BYTES + 1)
+        ok, error = study_groups.add_resource(group_id, user["id"], upload.filename, data)
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return _groups_page(user, error="Group not found or access denied.")
+        return _group_page(user, group, error=error,
+                           notice="Resource uploaded." if ok else None)
+
+    @app.get("/groups/<int:group_id>/resources/<int:resource_id>")
+    def group_resource_download(group_id, resource_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        resource = study_groups.get_resource(group_id, resource_id, user["id"])
+        if resource is None:
+            return Response("Not found", status=404, mimetype="text/plain")
+        from urllib.parse import quote
+        response = Response(resource["data"], mimetype=resource["mime_type"])
+        response.headers["Content-Disposition"] = "attachment; filename*=UTF-8''" + quote(resource["filename"])
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
 
     @app.post("/groups/<int:group_id>/pin")
     def group_pin(group_id):

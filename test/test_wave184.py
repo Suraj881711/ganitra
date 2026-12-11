@@ -121,6 +121,6 @@ def test_served_chat_page_keeps_mic(client):
 # --- Pins --------------------------------------------------------------
 
 def test_wave184_pins():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='66'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v42"' in SW
+    assert '"/static/style.css?v=66"' in SW
