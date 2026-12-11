@@ -108,7 +108,11 @@ def test_group_page_loads_shared_keyboard_assets(group_app):
     assert 'data-gs-tab="assignments"' in html
     assert 'data-gs-tab="resources"' in html
     assert 'id="gs-chat"' in html
+    assert 'id="gs-feed"' in html
     assert 'data-gk-target="#gs-msg"' in html
+    # Inline Group scripts live in head_extra, so handlers must wait for the body DOM.
+    assert "initGroupTabs,{once:true}" in html
+    assert "initGroupLiveUpdates,{once:true}" in html
     assert "ganitra-keyboard.css" in html
     assert "ganitra-keyboard.js" in html
     css = member.get("/static/ganitra-keyboard.css")
