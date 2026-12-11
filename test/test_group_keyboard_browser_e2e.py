@@ -84,8 +84,8 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
 
     # Maths symbols insert at the active cursor in the Group composer.
     page.get_by_role("button", name="∑ Maths").click()
-    page.get_by_role("button", name="1. Basic Maths").click()
-    page.get_by_role("button", name="Arithmetic").click()
+    page.get_by_role("button", name="3. Calculus").click()
+    page.get_by_role("button", name="Calculus", exact=True).click()
     page.get_by_role("button", name="∫", exact=True).click()
     assert "∫" in composer.input_value()
 
