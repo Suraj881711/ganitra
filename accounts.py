@@ -250,7 +250,9 @@ def create_user(name, class_text, board_text, class_num,
              _hash_secret(normalise_answer(goal)),
              _hash_secret(normalise_answer(hobby)),
              _hash_secret(normalise_answer(favourite)),
-             int(time.time())))
+             int(time.time()),
+             str(display_name or name).strip(),
+             str(email or "").strip()))
         conn.commit()
         return cur.lastrowid, None
     finally:
