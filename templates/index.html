@@ -16,7 +16,16 @@
 {% block main_class %}chat-main{% endblock %}
 {% block head_extra %}
   <style>
-.chat-header{background:transparent!important;background-color:transparent!important;box-shadow:none!important;border:0!important;min-height:96px!important;padding:6px 14px!important}
+/* Single-colour page (Suraj, 11 Dec 2026): pura page ek hi
+   cream rang — header/back-strip/main/composer ki alag
+   patti aur shade/gradient sab hataye. Chatbox, bubble aur
+   keyboard apne rang me rahenge taaki dikhai de. */
+:root{--page:#F5F1E6;--bg:#F5F1E6;--cream:#F5F1E6}
+html,body{background:#F5F1E6!important;background-image:none!important}
+header,.chat-header,.backnav,main,.chat-main,.chat-shell,.chat-scroll,.chat-log,.chat-empty,.composer-wrap,footer{background:#F5F1E6!important;background-image:none!important;box-shadow:none!important;border:0!important}
+body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important;box-shadow:none!important}
+.chat-header .nav-menu-btn{filter:brightness(0);opacity:.85!important}
+.chat-header{background:#F5F1E6!important;background-color:#F5F1E6!important;box-shadow:none!important;border:0!important;min-height:96px!important;padding:6px 14px!important}
 .chat-header .mascot-buddy{width:84px!important;height:84px!important;top:6px!important;border-width:3px!important}
 .chat-header .nav-menu-btn{color:#0B1F3B!important;opacity:1!important;font-weight:700;font-size:26px;line-height:1;text-shadow:none!important}
 .chat-header .chats-plus{color:#0B1F3B!important;font-size:30px!important;font-weight:700!important;text-decoration:none!important}
