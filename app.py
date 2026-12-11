@@ -1436,6 +1436,11 @@ def create_app():
         user = _account_user()
         if user is None:
             return redirect(url_for("index"))
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return _groups_page(user, error="Group not found or access denied.")
+        if group["closed_at"]:
+            return _group_page(user, group, error="This group is closed.")
         due_text = request.form.get("due_at", "").strip()
         try:
             due_at = int(datetime.fromisoformat(due_text).timestamp()) if due_text else None
@@ -1448,9 +1453,6 @@ def create_app():
             ok = study_groups.create_assignment(
                 group_id, user["id"], request.form.get("title", ""),
                 request.form.get("instructions", ""), due_at)
-        group = study_groups.get_group(group_id)
-        if group is None or not study_groups.is_member(group_id, user["id"]):
-            return _groups_page(user, error="Group not found or access denied.")
         return _group_page(user, group, error=None if ok else "Only the group admin can create an assignment; check the title and deadline.",
                            notice="Assignment created." if ok else None)
 
@@ -1459,11 +1461,16 @@ def create_app():
         user = _account_user()
         if user is None:
             return redirect(url_for("index"))
-        ok = study_groups.submit_assignment(
-            assignment_id, user["id"], request.form.get("answer", ""))
         group = study_groups.get_group(group_id)
         if group is None or not study_groups.is_member(group_id, user["id"]):
             return _groups_page(user, error="Group not found or access denied.")
+        if group["closed_at"]:
+            return _group_page(user, group, error="This group is closed.")
+        visible_assignments = study_groups.list_assignments(group_id, user["id"])
+        if not any(int(item["id"]) == assignment_id for item in visible_assignments):
+            return _group_page(user, group, error="Assignment not found.")
+        ok = study_groups.submit_assignment(
+            assignment_id, user["id"], request.form.get("answer", ""))
         return _group_page(user, group, error=None if ok else "Submission not accepted. Check deadline and answer.",
                            notice="Assignment submitted." if ok else None)
 
@@ -1472,14 +1479,19 @@ def create_app():
         user = _account_user()
         if user is None:
             return redirect(url_for("index"))
+        group = study_groups.get_group(group_id)
+        if group is None or not study_groups.is_member(group_id, user["id"]):
+            return _groups_page(user, error="Group not found or access denied.")
+        if group["closed_at"]:
+            return _group_page(user, group, error="This group is closed.")
+        visible_assignments = study_groups.list_assignments(group_id, user["id"])
+        if not any(int(item["id"]) == assignment_id for item in visible_assignments):
+            return _group_page(user, group, error="Assignment not found.")
         student_raw = request.form.get("student_id", "")
         student_id = int(student_raw) if student_raw.isdigit() else -1
         ok = study_groups.review_submission(
             assignment_id, user["id"], student_id,
             request.form.get("grade", ""), request.form.get("feedback", ""))
-        group = study_groups.get_group(group_id)
-        if group is None or not study_groups.is_member(group_id, user["id"]):
-            return _groups_page(user, error="Group not found or access denied.")
         return _group_page(user, group, error=None if ok else "Only the admin can review a submitted answer.",
                            notice="Submission reviewed." if ok else None)
 
