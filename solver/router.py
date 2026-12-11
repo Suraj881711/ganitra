@@ -4335,6 +4335,28 @@ def _solve_question_uncached(question: str):
     if _strict_sets193 is not None:
         return _strict_sets193
 
+    # Wave 115: the straight-line schemas are strict method
+    # parsers. Run them before broad generic solvers can consume
+    # the same equation as an unrelated algebra/system problem.
+    # The known 3-D intercept overlap is resolved in favour of
+    # the dedicated plane schema before returning a 2-D result.
+    try:
+        _early_rekha = solve_rekha(original)
+    except Exception:
+        _early_rekha = None
+    if _early_rekha is not None:
+        if _early_rekha.get("op") == "w115_eq_intercepts":
+            try:
+                from .threed189 import (solve_threed189,
+                                        threed189_should_displace)
+                _early_3d = solve_threed189(original)
+                if _early_3d is not None and threed189_should_displace(
+                        original, _early_rekha, _early_3d):
+                    return _early_3d
+            except Exception:
+                pass
+        return _early_rekha
+
     # Strict, deterministic topic gates run on the original text
     # before Hinglish spelling normalisation can rewrite math syntax.
     # Same-base fractional powers must not fall into decimal arithmetic.
