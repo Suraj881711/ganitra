@@ -178,48 +178,69 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       p.addEventListener("click",function(ev){var e=ev.target.getAttribute("data-emoji");
       if(e){m.value+=e;m.focus();}});})();
       </script>
-      <button type="button" id="mkb-btn-gs-msg" style="border-radius:999px;padding:6px 12px">∑ Maths</button>
-<div id="mkb-gs-msg" hidden style="background:#e8e6f5;border:1px solid #c9c4e8;border-radius:14px;padding:10px;margin:8px 0;color:#222;position:fixed;bottom:0;left:0;right:0;z-index:999;width:100%;max-height:none;overflow:visible">
- <div style="display:flex;gap:6px;margin-bottom:8px">
-  <button type="button" data-mkb-tab="abc">ABC</button>
-  <button type="button" data-mkb-tab="123">?123</button>
-  <button type="button" data-mkb-tab="sym">=\< ∑</button>
-  <button type="button" data-mkb-key="⌫" style="margin-left:auto">⌫</button>
- </div>
- <div data-mkb-pane="abc"></div><div data-mkb-pane="123" hidden></div><div data-mkb-pane="sym" hidden></div>
+      <button type="button" id="mkb-btn-gs-msg" class="composer-btn icon-btn" title="Maths keyboard" style="border-radius:999px;padding:6px 12px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:0;font-weight:700">∑ Maths</button>
+<style>
+#mkb-gs-msg{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9999;width:min(820px,100vw);box-sizing:border-box;background:linear-gradient(180deg,#f7f4ff,#e9e1ff);border:1px solid #c4b5fd;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 34px rgba(76,29,149,.28);padding:8px 10px 10px;color:#1e1b4b;overflow:visible}
+#mkb-gs-msg .mkb-tabs{display:flex;gap:5px;margin-bottom:7px}
+#mkb-gs-msg .mkb-tab{flex:1;border:0;border-radius:999px;padding:7px 2px!important;margin:0!important;min-height:34px!important;background:#ddd2ff;color:#2e1065;font-weight:700;font-size:13px!important;cursor:pointer;white-space:nowrap}
+#mkb-gs-msg .mkb-tab.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.4)}
+#mkb-gs-msg .mkb-row{display:flex;gap:5px;margin:5px 0}
+#mkb-gs-msg .mkb-key{flex:1;min-width:0;border:0;border-radius:9px;background:#fff;color:#1e1b4b;padding:0 1px!important;margin:0!important;min-height:40px!important;height:40px;font-size:16px!important;font-weight:600;box-shadow:0 1px 3px rgba(76,29,149,.18);cursor:pointer;white-space:nowrap;overflow:hidden}
+#mkb-gs-msg .mkb-key:active{background:#ddd2ff}
+#mkb-gs-msg .mkb-wide{font-size:12px!important}
+#mkb-gs-msg .mkb-bottom{display:flex;gap:5px;margin-top:7px}
+#mkb-gs-msg .mkb-space{flex:1}
+#mkb-gs-msg .mkb-enter{flex:0 0 64px;background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important}
+#mkb-gs-msg .mkb-abcbtn{flex:0 0 62px;background:#ddd2ff!important}
+@media(max-width:560px){ #mkb-gs-msg{padding:7px 6px 8px}#mkb-gs-msg .mkb-key{height:38px;min-height:38px!important;font-size:15px!important}#mkb-gs-msg .mkb-tab{font-size:12px!important}}
+</style>
+<div id="mkb-gs-msg" hidden>
+ <div class="mkb-tabs"><button type="button" class="mkb-tab" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-tab" data-mkb-tab="basic">Basic</button><button type="button" class="mkb-tab" data-mkb-tab="algebra">Algebra</button><button type="button" class="mkb-tab" data-mkb-tab="greek">Greek</button><button type="button" class="mkb-tab" data-mkb-tab="complete">Complete</button></div>
+ <div class="mkb-body"></div>
+ <div class="mkb-bottom"><button type="button" class="mkb-key mkb-abcbtn" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-key mkb-space" data-mkb-key=" ">Space</button><button type="button" class="mkb-key" style="flex:0 0 56px" data-mkb-key="⌫">⌫</button><button type="button" class="mkb-key mkb-enter" data-mkb-enter="1">↵</button></div>
 </div>
 <script>
 (function(){
  var btn=document.getElementById("mkb-btn-gs-msg"),panel=document.getElementById("mkb-gs-msg"),ta=document.getElementById("gs-msg");
- if(!btn||!ta)return;
- var abc="qwertyuiop asdfghjkl zxcvbnm".split(" ");
- var nums="1 2 3 4 5 6 7 8 9 0 . , ? !".split(" ");
- var cats={Basic:"+ − × ÷ = ≠ < > ≤ ≥ ± % ₹ / ( ) [ ] { } | . , : ; ! ?".split(" "),Algebra:"x y z a b c ² ³ ⁿ √ ∛ x² xⁿ a/b ± ∓ ∝ ∞ ≈ ≡ log ln".split(" "),Calculus:"∫ ∬ ∮ ∂ ∇ ∑ ∏ lim dx dy d/dx ∫ₐᵇ ∞ → Δ".split(" "),Trigonometry:"sin cos tan cot sec cosec sinh cosh tanh ° π θ rad".split(" "),Geometry:"∠ ⊥ ∥ △ ▽ □ ○ ° ′ ″ ≅ ∼ ∟ ⊿".split(" "),Matrices:["[a b; c d]","[a b c; d e f; g h i]","|a b; c d|","det(A)","A⁻¹","Aᵀ","I","O"],Sets:"∈ ∉ ⊂ ⊃ ⊆ ⊇ ∪ ∩ ∅ ∀ ∃ ∴ ∵ ⇒ ⇔ ∧ ∨".split(" "),Greek:"α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω".split(" ")};
- function fill(pane,rows){
-   rows.forEach(function(row){
-     var d=document.createElement("div");d.style.cssText="display:flex;flex-wrap:wrap;gap:5px;margin:5px 0";
-     row.split("").forEach(function(ch){ if(ch===" ")return;
-       var b=document.createElement("button");b.type="button";b.textContent=ch;b.setAttribute("data-mkb-key",ch);
-       b.style.cssText="flex:1;min-width:30px;padding:10px 4px;border-radius:8px;background:#fff;color:#222;border:0;box-shadow:0 1px 2px #0002";d.appendChild(b);});
-     pane.appendChild(d);});
-   var sp=document.createElement("button");sp.type="button";sp.textContent="Space";sp.setAttribute("data-mkb-key"," ");
-   sp.style.cssText="width:100%;padding:10px;border-radius:8px;background:#fff;color:#222";pane.appendChild(sp);
+ if(!btn||!ta||!panel)return;
+ var phases=[["abc", "ABC", [["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"], ["A", "S", "D", "F", "G", "H", "J", "K", "L"], ["⇧", "Z", "X", "C", "V", "B", "N", "M", "⌫"]]], ["basic", "Basic", [["+", "−", "×", "÷", "=", "≠", "≈", "≤", "≥", "₹"], ["%", "‰", "∞", "√", "∛", "π", "e", "i", "°", "±"], ["(", ")", "[", "]", "{", "}", "|", "<", ">", "/"], ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]]], ["algebra", "Algebra", [["x", "y", "z", "a", "b", "c", "d", "f(x)", "g(x)", "h(x)"], ["x²", "x³", "xⁿ", "x⁻¹", "aₙ", "|x|", "∝", "∴", "∵", "Δ"], ["√", "∛", "ⁿ√", "±", "∓", "Σ", "Π", "log", "ln", "eˣ"], ["=", "<", ">", "≤", "≥", "≠", "≈", "∞", "(", ")"]]], ["greek", "Greek", [["α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", "κ"], ["λ", "μ", "ν", "ξ", "ο", "π", "ρ", "σ", "τ", "υ"], ["φ", "χ", "ψ", "ω", "Γ", "Δ", "Θ", "Λ", "Ξ", "Π"], ["Σ", "Φ", "Ψ", "Ω", "sin", "cos", "tan", "lim", "∫", "∞"]]], ["complete", "Complete", [["[ ]", "( )", "‖", "Aᵀ", "A⁻¹", "det", "tr", "rank", "Iₙ", "0"], ["∈", "∉", "⊂", "⊆", "∪", "∩", "∅", "ℕ", "ℤ", "ℚ"], ["P(A)", "E(X)", "Var(X)", "μ", "σ", "σ²", "⇒", "⇔", "∧", "∨"], ["[a b; c d]", "[a b c; d e f; g h i]", "∫", "∑", "∏", "∂", "∇", "d/dx", "∠", "⊥"]]]],cur="abc",upper=true;
+ var body=panel.querySelector(".mkb-body");
+ function render(){
+  panel.querySelectorAll(".mkb-tab").forEach(function(t){t.classList.toggle("on",t.getAttribute("data-mkb-tab")===cur);});
+  body.innerHTML="";
+  var ph=phases.filter(function(p){return p[0]===cur;})[0];
+  ph[2].forEach(function(row){
+   var d=document.createElement("div");d.className="mkb-row";
+   row.forEach(function(k){
+    var b=document.createElement("button");b.type="button";b.className="mkb-key"+(k.length>3?" mkb-wide":"");
+    var label=(cur==="abc"&&k.length===1&&/[A-Z]/.test(k)&&!upper)?k.toLowerCase():k;
+    b.textContent=label;
+    if(k==="⇧")b.setAttribute("data-mkb-shift","1");else b.setAttribute("data-mkb-key",label);
+    d.appendChild(b);
+   });
+   body.appendChild(d);
+  });
  }
- function fillSym(pane){var bar=document.createElement("div");bar.style.cssText="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0";var grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px";function showCat(n){grid.innerHTML="";cats[n].forEach(function(s){var b=document.createElement("button");b.type="button";b.textContent=s;b.setAttribute("data-mkb-key",s);b.style.cssText="padding:7px 2px;border-radius:8px;background:#fff;color:#222;border:0";grid.appendChild(b);});bar.querySelectorAll("button").forEach(function(x){x.style.background=x.textContent===n?"#0f766e":"#fff";x.style.color=x.textContent===n?"#fff":"#222";});}Object.keys(cats).forEach(function(n){var b=document.createElement("button");b.type="button";b.textContent=n;b.style.cssText="padding:6px 10px;border-radius:999px;border:0;background:#fff;color:#222";b.onclick=function(){showCat(n);};bar.appendChild(b);});pane.appendChild(bar);pane.appendChild(grid);showCat("Basic");}
- fill(panel.querySelector('[data-mkb-pane="abc"]'),["1234567890"].concat(abc));
- fill(panel.querySelector('[data-mkb-pane="123"]'),["1234567890",".,?!:;+-*/="]);
- fillSym(panel.querySelector('[data-mkb-pane="sym"]'));
- function show(tab){panel.querySelectorAll("[data-mkb-pane]").forEach(function(p){p.hidden=p.getAttribute("data-mkb-pane")!==tab;});}
- btn.addEventListener("click",function(){panel.hidden=!panel.hidden;
-   show("abc");});
+ function place(){
+  var wrap=ta.closest(".composer-wrap")||ta.closest("form")||ta;
+  var r=wrap.getBoundingClientRect();
+  panel.style.bottom=Math.max(0,window.innerHeight-r.top+4)+"px";
+ }
+ btn.addEventListener("click",function(){panel.hidden=!panel.hidden;if(!panel.hidden){render();place();}});
+ window.addEventListener("resize",function(){if(!panel.hidden)place();});
  panel.addEventListener("click",function(ev){
-   var tab=ev.target.getAttribute("data-mkb-tab"); if(tab){show(tab);return;}
-   var k=ev.target.getAttribute("data-mkb-key"); if(k===null)return;
-   var s=(ta.selectionStart==null?ta.value.length:ta.selectionStart),e=ta.selectionEnd||s;
-   if(k==="⌫"){ if(s>0){ta.setRangeText("",s-1,e,"end");} }
-   else ta.setRangeText(k,s,e,"end");
-   ta.focus();ta.dispatchEvent(new Event("input",{bubbles:true}));
+  var t=ev.target.closest("button");if(!t)return;
+  var tab=t.getAttribute("data-mkb-tab");
+  if(tab){cur=tab;render();place();return;}
+  if(t.getAttribute("data-mkb-shift")){upper=!upper;render();return;}
+  if(t.getAttribute("data-mkb-enter")){panel.hidden=true;if(ta.form)ta.form.requestSubmit();return;}
+  var k=t.getAttribute("data-mkb-key");if(k===null)return;
+  var s=(ta.selectionStart==null?ta.value.length:ta.selectionStart),e=(ta.selectionEnd==null?s:ta.selectionEnd);
+  if(k==="⌫"){if(s>0)ta.setRangeText("",s-1,e,"end");}
+  else ta.setRangeText(k,s,e,"end");
+  ta.focus();ta.dispatchEvent(new Event("input",{bubbles:true}));
  });
+ render();
 })();
 </script>
       <button type="submit" class="acct-mini-btn">Bhejo</button>
