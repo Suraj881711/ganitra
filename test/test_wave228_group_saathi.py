@@ -525,3 +525,24 @@ def test_group_solver_preserves_language_and_explicit_override(
     assert seen["question"] == expected_question
     assert seen["lang"] == expected_lang
     assert seen["lang_request"] == expected_request
+
+
+@pytest.mark.parametrize(("message", "expected_request"), [
+    ("Ganitra, Bharat ki rajdhani kya hai?", "hinglish"),
+    ("Ganitra, भारत की राजधानी क्या है?", "hi"),
+    ("Ganitra, what is India's capital? answer in Hinglish", "hinglish"),
+])
+def test_group_name_call_ai_keeps_requested_script(
+        monkeypatch, message, expected_request):
+    seen = {}
+
+    def fake_verified(question, hindi, lang_request, **kwargs):
+        seen.update(question=question, hindi=hindi,
+                    lang_request=lang_request, **kwargs)
+        return _ai("gemini", "Bharat ki rajdhani New Delhi hai.")
+
+    monkeypatch.setattr(fallback, "_verified_ai_answer", fake_verified)
+    result = study_groups._named_answer(message)
+    assert result is not None
+    assert seen["lang_request"] == expected_request
+    assert seen["general"] is True
