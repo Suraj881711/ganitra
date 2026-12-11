@@ -121,25 +121,19 @@ def _stub_legs(monkeypatch, gemini=None, groq=None,
 
 def test_verification_fail_ai_answer_served_last_resort(
         db, no_salvage, monkeypatch):
-    # Gemini's value fails the deterministic check
-    # (area_between_curves: the true value is 1/6), the
-    # other legs are silent. Pre-Wave-158 this collapsed to
-    # not-found; now the leg's own answer is served as-is.
+    # A single wrong numeric claim must never be served. The
+    # current fail-closed verifier supersedes the old Wave-158
+    # "last resort" behaviour.
     leg = _ai("gemini", "1/3 square units",
               ["The curves meet at x = 0 and x = 1.",
                "Integrate x - x^2 from 0 to 1."])
     _stub_legs(monkeypatch, gemini=leg, groq=None,
                openrouter=None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "single"
-    # Values and steps are the leg's own, byte-identical —
-    # the serve never rewrites numbers (Wave 132's
-    # invariant), and there is no disclaimer or apology.
-    assert res["answer"] == "1/3 square units"
-    assert res["steps"] == leg["steps"]
-    assert "not found" not in res["answer"].lower()
+    assert res["fallback_kind"] == "unverified"
+    assert res.get("ai_verification") != "last_resort"
+    assert res["answer"] != "1/3 square units"
+    assert "pakka-verified" in res["answer"].lower()
 
 
 def test_majority_beats_first_leg(db, no_salvage,
@@ -175,18 +169,17 @@ def test_majority_without_first_leg(db, no_salvage,
 
 def test_no_majority_first_leg_wins(db, no_salvage,
                                     monkeypatch):
-    # Three legs, three different (all wrong) values, no
-    # transferable method in the vague steps: the first
-    # leg's answer is the last resort.
+    # Three legs disagree and none is independently verified;
+    # the first leg must not be served as a guessed answer.
     _stub_legs(monkeypatch,
                gemini=_ai("gemini", "1/4 square units"),
                groq=_ai("groq", "1/5 square units"),
                openrouter=_ai("openrouter",
                               "1/8 square units"))
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["answer"] == "1/4 square units"
-    assert res["ai_last_resort"] == "single"
+    assert res["fallback_kind"] == "unverified"
+    assert res["answer"] != "1/4 square units"
+    assert res.get("ai_last_resort") is None
 
 
 def test_method_transfer_value_beats_ai_values_on_disagreement(
@@ -247,7 +240,8 @@ def test_last_resort_stays_pending_never_store_served(
                gemini=_ai("gemini", "1/3 square units"),
                groq=None, openrouter=None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["ai_verification"] == "last_resort"
+    assert res["fallback_kind"] == "unverified"
+    assert res.get("ai_verification") != "last_resort"
     rows = livebank.all_rows()
     assert len(rows) == 1
     assert rows[0]["status"] == "pending"
@@ -314,21 +308,13 @@ def test_picker_empty_bundle_returns_none(db):
         AREA_Q, [_rec("gemini", "  ")]) is None
 
 
-def test_picker_majority_and_order(db):
+def test_unverified_picker_never_serves_single_or_majority_guesses(db):
     bundle = [_rec("gemini", "1/4 square units"),
               _rec("groq", "1/3 square units"),
               _rec("openrouter", "1/3 square units")]
-    out = fallback._last_resort_ai_answer(AREA_Q, bundle)
-    assert out["fallback_kind"] == "groq"
-    assert out["ai_last_resort"] == "majority"
-    # Bundle order does not matter; chain order does.
-    out = fallback._last_resort_ai_answer(
-        AREA_Q, list(reversed(bundle)))
-    assert out["fallback_kind"] == "groq"
-    out = fallback._last_resort_ai_answer(
-        AREA_Q, [_rec("groq", "7"), _rec("gemini", "9")])
-    assert out["fallback_kind"] == "gemini"
-    assert out["ai_last_resort"] == "single"
-    # The picked candidate is a copy — the bundle's own
-    # dict is never marked.
+    assert fallback._last_resort_ai_answer(AREA_Q, bundle) is None
+    assert fallback._last_resort_ai_answer(
+        AREA_Q, list(reversed(bundle))) is None
+    assert fallback._last_resort_ai_answer(
+        AREA_Q, [_rec("groq", "7"), _rec("gemini", "9")]) is None
     assert "ai_verification" not in bundle[0]["result"]
