@@ -346,7 +346,12 @@
         recents.appendChild(empty);
         return;
       }
-      list.slice(0, 8).forEach(function (c) {
+      /* Suraj (11 Dec 2026): Recents me puri history —
+         koi 8-wali limit nahi. Har purani chat par click
+         usi chat ko kholta hai (/?chat=<id>), nayi nahi.
+         Menu ka apna scroll hai, isliye lambi list bhi
+         page ko nahi rokegi. */
+      list.forEach(function (c) {
         var a = document.createElement("a");
         a.className = "menu-recent"
           + (String(c.id) === String(current) ? " active" : "");
