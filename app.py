@@ -744,6 +744,19 @@ def create_app():
             "user_name": session.get("user_name", ""),
             # Wave 12: menu profile block + My Account links.
             "user_board_text": user_board_text,
+            # Wave 305 (V2 menu profile card): class/board/medium/
+            # email/DOB lines; empty when anonymous or not filled.
+            "user_class_num": (_account["class_num"]
+                               if _account else None),
+            "user_email": ((_account["email"] or "")
+                           if _account and "email" in _account.keys()
+                           else ""),
+            "user_dob": ((_account["dob"] or "")
+                         if _account and "dob" in _account.keys()
+                         else ""),
+            "user_medium": ((_account["medium"] or "")
+                            if _account
+                            and "medium" in _account.keys() else ""),
             "user_has_photo": bool(_uid and accounts.get_photo(_uid)),
             "board_display": BOARD_NAMES.get(
                 session.get("board", "cbse"), "CBSE"),
@@ -1041,6 +1054,28 @@ def create_app():
         idx = data.rfind(b"\xff\xd9")
         return idx + 2 if idx >= 0 else None
 
+    @app.get("/settings")
+    def settings_page():
+        # Wave 305 (V2 menu): Settings lives on the account page
+        # (language, password, profile) — one place, no duplicate.
+        if not _account_user():
+            return redirect("/?mode=login")
+        return redirect("/account#settings")
+
+    @app.get("/help")
+    def help_page():
+        return render_template("help.html")
+
+    @app.get("/about")
+    def about_page():
+        return render_template("about.html")
+
+    @app.get("/saved")
+    def saved_page():
+        # Saved Questions = Mistake Notebook (saved questions +
+        # solutions live there).
+        return redirect("/mistakes")
+
     @app.get("/account")
     def account_page():
         user = _account_user()
@@ -1066,8 +1101,14 @@ def create_app():
             if accounts.rename_user(user["id"], name) == "exists":
                 return _account_page(
                     user, strings["auth_err_name_taken"])
+        dob = request.form.get("dob", "").strip()
+        medium = request.form.get("medium", "").strip()
+        if medium not in ("", "Hindi", "English"):
+            medium = ""
+        if dob and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", dob):
+            dob = ""
         accounts.update_profile(user["id"], class_text, class_num,
-                                board_text)
+                                board_text, dob=dob, medium=medium)
         fresh = accounts.get_user_by_id(user["id"])
         _set_account_session(fresh)
         return redirect(url_for("account_page", saved=1))

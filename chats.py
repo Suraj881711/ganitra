@@ -207,6 +207,14 @@ def _row_to_chat(row, with_messages=False):
                 if first_a:
                     break
         chat["first_question"] = first_q
+        # Wave 305 (V2 Recents): last question preview, so the
+        # menu shows the latest activity, not the first.
+        last_q = ""
+        for msg in reversed(messages):
+            if msg.get("role") == "user" and msg.get("text"):
+                last_q = str(msg.get("text", ""))
+                break
+        chat["last_question"] = last_q
         chat["first_answer"] = first_a
     return chat
 

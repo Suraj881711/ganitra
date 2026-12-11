@@ -128,6 +128,14 @@ def _connect():
         pass
     conn.execute(_SCHEMA)
     conn.execute(_LOGIN_SCHEMA)
+    # Wave 305 (V2 menu): profile card fields — date of birth
+    # and medium (Hindi/English). Added lazily so old DB files
+    # gain them automatically; NULL until the student fills them.
+    for _col in ("dob", "medium"):
+        try:
+            conn.execute(f"ALTER TABLE users ADD COLUMN {_col} TEXT")
+        except Exception:
+            pass
     conn.execute(_PHOTO_SCHEMA)
     for statement in _INDEXES:
         conn.execute(statement)
@@ -417,16 +425,22 @@ def rename_user(user_id, new_name):
         conn.close()
 
 
-def update_profile(user_id, class_text, class_num, board_text):
+def update_profile(user_id, class_text, class_num, board_text,
+                   dob=None, medium=None):
     """Update class + board (the typed texts stay for display; the
-    board slug is re-derived exactly like at sign-up)."""
+    board slug is re-derived exactly like at sign-up). Wave 305:
+    dob (YYYY-MM-DD or empty) + medium ride along when given."""
     conn = _connect()
     try:
         conn.execute(
             "UPDATE users SET class_text = ?, class_num = ?,"
-            " board_text = ?, board = ? WHERE id = ?",
+            " board_text = ?, board = ?, dob = ?, medium = ?"
+            " WHERE id = ?",
             (str(class_text).strip(), class_num,
              str(board_text).strip(), board_slug_for(board_text),
+             (str(dob).strip() or None) if dob is not None else None,
+             (str(medium).strip() or None)
+             if medium is not None else None,
              user_id))
         conn.commit()
     finally:
