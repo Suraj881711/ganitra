@@ -75,6 +75,11 @@ MAX_POSTS_KEPT = 200
 MAX_POST_CHARS = 1000
 MAX_ANSWER_CHARS = 1600
 MAX_NAME_CHARS = 60
+# Ek hi group type (Suraj, 11 Dec 2026): Personal aur Ganitra
+# group merge — chat bhi, maths sawal par Ganitra ka jawab bhi,
+# naam lekar puche to kisi bhi topic par jawab bhi. Purane
+# saare group isi ek type me aa jate hai (_connect migration).
+GROUP_TYPE = 'ganitra'
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS user_phones (
@@ -134,6 +139,24 @@ def _connect():
     conn = sqlite3.connect(accounts.db_path())
     conn.row_factory = sqlite3.Row
     conn.executescript(_SCHEMA)
+    # Merge migration: purane Personal/Ganitra dono type ke
+    # group ab ek hi type ke hai — jo bhi purana type pada ho,
+    # use ek canonical type me badal do.
+    try:
+        conn.execute(
+            "ALTER TABLE study_groups ADD COLUMN group_type "
+            "TEXT DEFAULT 'ganitra'")
+    except Exception:
+        pass
+    try:
+        cur = conn.execute(
+            "UPDATE study_groups SET group_type = ? "
+            "WHERE group_type IS NULL OR group_type != ?",
+            (GROUP_TYPE, GROUP_TYPE))
+        if cur.rowcount:
+            conn.commit()
+    except Exception:
+        pass
     return conn
 
 
@@ -278,7 +301,7 @@ def _resolve_numbers(phone_texts):
     return users, failures
 
 
-def create_group(creator_id, name, member_phone_texts, group_type='personal'):
+def create_group(creator_id, name, member_phone_texts, group_type=None):
     """Create a group. Returns (group, failures, error).
 
     The creator is admin and counts as a member. EVERY member
@@ -316,15 +339,12 @@ def create_group(creator_id, name, member_phone_texts, group_type='personal'):
     conn = _connect()
     try:
         now = int(time.time())
-        try:
-            conn.execute("ALTER TABLE study_groups ADD COLUMN group_type TEXT DEFAULT 'personal'")
-        except Exception:
-            pass
+        # group_type argument purani calls ke liye rakha hai,
+        # lekin ab type ek hi hai — jo bhi aaye, ignore.
         cur = conn.execute(
             "INSERT INTO study_groups (name, admin_id, created_at, group_type) "
             "VALUES (?, ?, ?, ?)",
-            (name, creator_id, now,
-             group_type if group_type in ("personal", "ganitra") else "personal"))
+            (name, creator_id, now, GROUP_TYPE))
         gid = cur.lastrowid
         conn.execute(
             "INSERT INTO group_members (group_id, user_id, "
@@ -878,16 +898,10 @@ def post_message(group_id, author_id, text, reply_to=None):
     # meaning through the real pipeline. Ordinary chat earns
     # silence — the pipeline's plain / not-found outcomes for
     # unaddressed chat are simply not posted.
-    # Wave 277: Personal group me Ganitra sirf naam lene par;
-    # Ganitra group me maths sawal par khud jawab.
-    _conn=_connect()
-    try:
-        _g=_group_row(_conn,group_id)
-        _type=(_g["group_type"] if _g and "group_type" in _g.keys() else "personal") or "personal"
-    finally:
-        _conn.close()
-    if _type=="personal" and not _NAME_RE.search(text) and follow is None:
-        return post, [], None
+    # Ek hi merged group (Suraj, 11 Dec 2026): Personal aur
+    # Ganitra type merge — maths sawal par Ganitra khud jawab
+    # dega, naam lekar puche to kisi bhi topic par, aur normal
+    # chat par chup rahega (plain outcome neeche post nahi hota).
     result = _solve(text)
     outcome = _classify(result)
     addressed = bool(re.search(r"\bganitra\b", text, re.I)) \

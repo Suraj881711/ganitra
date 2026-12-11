@@ -1357,7 +1357,6 @@ def create_app():
     @app.get("/groups")
     def groups_view():
         user = _account_user()
-        gtype = request.args.get("type", "")
         if user is None:
             return _signin("login")
         return _groups_page(user)
@@ -1398,9 +1397,9 @@ def create_app():
         texts += [p for p in request.form.getlist("member_mobile") if p.strip()]
         if request.form.get("admin_mobile"):
             study_groups.set_phone(user["id"], request.form["admin_mobile"])
+        # Ek hi group type — Personal/Ganitra merge ho gaye.
         group, failures, error = study_groups.create_group(
-            user["id"], request.form.get("name", ""), texts,
-            group_type=request.form.get("group_type", "personal"))
+            user["id"], request.form.get("name", ""), texts)
         if error:
             return _groups_page(user, error=error, failures=failures)
         if failures:
