@@ -116,7 +116,7 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     page.mouse.move(canvas_box["x"] + 100, canvas_box["y"] + 65, steps=5)
     page.mouse.up()
     page.get_by_role("button", name="Recognize").click()
-    page.get_by_text("Text inserted. Review and correct it before solving.").wait_for()
+    page.locator(".gk-handwriting-panel").wait_for(state="hidden")
     assert "2x + 3 = 7" in composer.input_value()
 
     # Mobile viewport: keyboard panel becomes a bottom sheet within the screen.
