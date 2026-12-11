@@ -73,9 +73,10 @@
  
 .left-sidebar .menu-items{gap:0}
 .left-sidebar .menu-items>a{padding:8px 12px!important;min-height:39px}
+.left-sidebar .menu-items>a:nth-of-type(5){padding-bottom:0!important}
 .left-sidebar .menu-items>a span,.left-sidebar .menu-workspace-link span,.left-sidebar .menu-account>a span{margin-left:3px}
 .left-sidebar .menu-recents{flex:none;min-height:0;display:flex;flex-direction:column;margin:0;padding:0}
-.left-sidebar .menu-recents-title{font-size:15.5px;font-weight:600;color:#eef2fa;padding:8px 12px 5px}
+.left-sidebar .menu-recents-title{font-size:15.5px;font-weight:600;color:#eef2fa;padding:0 12px 5px}
 .left-sidebar .menu-recents-list{max-height:190px;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:1px}
 .left-sidebar .menu-section-title{font-size:11px;font-weight:700;letter-spacing:.09em;color:#8ea3c4;padding:11px 12px 5px;text-transform:uppercase}
 .left-sidebar .menu-workspace,.left-sidebar .menu-account{flex:none;display:flex;flex-direction:column;gap:2px}
@@ -188,7 +189,7 @@
      query wala link (Personal/Ganitra group) exact match,
      baaki sirf path match. */
   var here = window.location.pathname + window.location.search;
-  var links = bar.querySelectorAll(".menu-items > a");
+  var links = bar.querySelectorAll(".menu-items > a, .menu-workspace a, .menu-account a");
   var exact = null, byPath = null;
   links.forEach(function (a) {
     var href = a.getAttribute("href");
