@@ -88,16 +88,16 @@ def group_ab(app, trio):
 # 1. WhatsApp-order creation page
 # ---------------------------------------------------------------------------
 
-def test_create_page_members_step_comes_before_name_step(app, trio):
+def test_create_page_collects_member_names_and_mobile_numbers(app, trio):
     owner, _a, _b = trio
     body = owner.get("/groups").get_data(as_text=True)
-    members_at = body.index('id="gs-step-members"')
-    name_at = body.index('id="gs-step-name"')
-    assert members_at < name_at
-    # The backend contract is untouched: one form posting
-    # name + member_phones to /groups/create.
+    # Each additional member gets a name + a ten-digit number;
+    # the Add another member control creates matching fields.
     assert 'action="/groups/create"' in body
-    assert 'name="member_phones"' in body
+    assert 'name="member_name"' in body
+    assert 'name="member_mobile"' in body
+    assert 'id="gs-add-member"' in body
+    assert 'pattern="[6-9][0-9]{9}"' in body
     assert 'name="name"' in body
 
 
