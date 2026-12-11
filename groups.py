@@ -697,14 +697,20 @@ def _named_answer(text):
         return None
     try:
         from fallback import _looks_hindi, _verified_ai_answer
-        # Wave 228 (Deploy-71 fix): general=True is load-
-        # bearing, not decoration — the legs share ONE maths
-        # prompt that orders a NOT_MATHS reply to any
-        # non-maths question (mapped to None by the shaping),
-        # so without it a healthy leg can never answer a
-        # name-called general question; that, not quota, is
-        # what the Deploy-71 live check hit (see the packet).
-        res = _verified_ai_answer(q, _looks_hindi(q), None,
+        from langdetect_local import detect_language_request
+        # Honour an explicit language request before detecting
+        # the language of the actual question. This is important
+        # for group name-calls too: "Ganitra, answer in Hindi:
+        # what is photosynthesis?" must not inherit English just
+        # because the question body is English.
+        requested = detect_language_request(q)
+        lang_request = requested[0] if requested else None
+        if requested and requested[1].strip():
+            q = requested[1].strip()
+        hindi = _looks_hindi(q) or lang_request in ("hi", "hinglish")
+        # general=True allows the verified AI legs to answer
+        # non-maths questions explicitly addressed to Ganitra.
+        res = _verified_ai_answer(q, hindi, lang_request,
                                   general=True)
     except Exception:
         return None
