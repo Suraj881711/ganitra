@@ -959,6 +959,11 @@ def post_message(group_id, author_id, text, reply_to=None):
     conn = _connect()
     try:
         if named is not None:
+            # A clear question explicitly addressed to Ganitra is a
+            # Group question, not an ordinary chat message. This lets
+            # peers reply to it and keeps the stored post kind honest.
+            conn.execute("UPDATE group_posts SET kind = 'question' "
+                         "WHERE id = ?", (post["id"],))
             pid = _insert_post(conn, group_id, None, "ganitra",
                                _named_body(named),
                                reply_to=post["id"])
