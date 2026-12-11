@@ -20,7 +20,7 @@
     margin: 6px 0; }
   .gs-emoji-panel button { border: none; background: transparent;
     cursor: pointer; font-size: 1.3em; padding: 4px; }
-</style>
+#mkb-q button,#mkb-g button{padding:6px 8px!important;margin:2px!important;font-size:15px!important;min-height:34px!important}</style>
 <style>
 body{background:#080b25!important;color:#f4f2ff}
 .acct-wrap{background:#101436;border:1px solid #30266c;border-radius:18px;padding:18px;color:#f4f2ff}
@@ -220,7 +220,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
  panel.addEventListener("click",function(ev){
    var tab=ev.target.getAttribute("data-mkb-tab"); if(tab){show(tab);return;}
    var k=ev.target.getAttribute("data-mkb-key"); if(k===null)return;
-   var s=ta.selectionStart||ta.value.length,e=ta.selectionEnd||s;
+   var s=(ta.selectionStart==null?ta.value.length:ta.selectionStart),e=ta.selectionEnd||s;
    if(k==="⌫"){ if(s>0){ta.setRangeText("",s-1,e,"end");} }
    else ta.setRangeText(k,s,e,"end");
    ta.focus();ta.dispatchEvent(new Event("input",{bubbles:true}));

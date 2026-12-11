@@ -380,7 +380,7 @@
             aria-label="{{ t.enter_question }}"
             required></textarea>
 <button type="button" id="mkb-btn-q" class="composer-btn icon-btn" title="Maths symbols" style="font-size:20px">∑</button>
-<div id="mkb-q" hidden style="position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:999;box-shadow:0 12px 40px #0003;background:#e8e6f5;border:1px solid #c9c4e8;border-radius:14px;padding:10px;margin:8px 0;color:#222;max-height:340px;overflow:auto;width:min(760px,96vw)">
+<div id="mkb-q" hidden style="position:fixed;bottom:0;left:0;right:0;z-index:999;box-shadow:0 -8px 30px #0003;background:#e8e6f5;border-top:1px solid #c9c4e8;border-radius:16px 16px 0 0;padding:8px;color:#222;max-height:none;overflow:visible;width:100%">
  <div style="display:flex;gap:6px;margin-bottom:8px">
   <button type="button" data-mkb-tab="abc">ABC</button>
   <button type="button" data-mkb-tab="123">?123</button>
@@ -421,7 +421,7 @@
  panel.addEventListener("click",function(ev){
    var tab=ev.target.getAttribute("data-mkb-tab"); if(tab){show(tab);return;}
    var k=ev.target.getAttribute("data-mkb-key"); if(k===null)return;
-   var s=ta.selectionStart||ta.value.length,e=ta.selectionEnd||s;
+   var s=(ta.selectionStart==null?ta.value.length:ta.selectionStart),e=ta.selectionEnd||s;
    if(k==="⌫"){ if(s>0){ta.setRangeText("",s-1,e,"end");} }
    else ta.setRangeText(k,s,e,"end");
    ta.focus();ta.dispatchEvent(new Event("input",{bubbles:true}));
@@ -5263,3 +5263,4 @@
     })();
   </script>
 {% endblock %}
+<style>#mkb-q button,#mkb-g button{padding:6px 8px!important;margin:2px!important;font-size:15px!important;min-height:34px!important}</style>
