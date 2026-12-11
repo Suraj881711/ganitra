@@ -37,7 +37,7 @@ from api import _solve_friendly
 _TRANSFORMS = standard_transformations + (
     implicit_multiplication_application, convert_xor)
 _x, _y, _C1, _C2 = sp.symbols("x y C1 C2")
-_LOCALS = {"x": _x, "y": _y, "C1": _C1, "C2": _C2}
+_LOCALS = {"x": _x, "y": _y, "e": sp.E, "C1": _C1, "C2": _C2}
 
 
 @pytest.fixture(autouse=True)
