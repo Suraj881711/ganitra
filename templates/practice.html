@@ -1,6 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
   <div class="card">
+    {# Suraj (11 Dec 2026): Board Mode, Previous Papers, Chapter
+       Test, Topics, Mistakes, Parent Report — sab My Practice ke
+       andar. Menu me My Practice hai, wahi se ye sab khulta hai. #}
+    <style>
+      .practice-hub{margin:0 0 18px}
+      .practice-hub a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #e7dfca;color:#14213d!important;text-decoration:none!important;font-size:15px;font-weight:600}
+      .practice-hub a:last-child{border-bottom:0}
+      .practice-hub a:hover{color:#0f766e!important}
+      .practice-hub .ph-arrow{color:#0f766e;font-size:18px;line-height:1}
+    </style>
+    <h2>My Practice</h2>
+    <nav class="practice-hub" aria-label="My Practice">
+      <a href="/board"><span>Board Mode</span><span class="ph-arrow" aria-hidden="true">›</span></a>
+      <a href="/papers"><span>Previous Papers</span><span class="ph-arrow" aria-hidden="true">›</span></a>
+      <a href="/test"><span>Chapter Test</span><span class="ph-arrow" aria-hidden="true">›</span></a>
+      <a href="/topics"><span>Topics</span><span class="ph-arrow" aria-hidden="true">›</span></a>
+      <a href="/mistakes"><span>Mistakes</span><span class="ph-arrow" aria-hidden="true">›</span></a>
+      <a href="/parent-report"><span>Parent Report</span><span class="ph-arrow" aria-hidden="true">›</span></a>
+    </nav>
     <h2>{{ t.quiz_heading }}</h2>
     <p class="muted">{{ t.quiz_intro }}</p>
 
