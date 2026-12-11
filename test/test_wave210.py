@@ -296,7 +296,7 @@ def test_regression_dressed_e_implicit_serve():
     res = _solve("Find the general solution of "
                  "dy/dx = e^(x+y)")
     assert res["op"] == "differential_equation"
-    assert res["answer"] == "exp(x) + exp(-y) = C"
+    assert res["answer"] == "e^x + e^-y = C"
 
 
 def test_regression_direct_integration():
