@@ -84,8 +84,10 @@ def test_retired_favourite_login_redirects_to_email_otp(client):
                           "favourite": "legacy answer"})
     assert r.status_code == 302
     assert r.headers["Location"].endswith("/forgot")
-    # The retired favourite-answer endpoint must never authenticate a user.
-    assert not _session_cookie(r)
+    # A session cookie may persist harmless Saathi state, but the retired
+    # endpoint must never create an authenticated account session.
+    with client.session_transaction() as sess:
+        assert "user_id" not in sess
 
 
 def test_persistent_session_still_logs_in(client):

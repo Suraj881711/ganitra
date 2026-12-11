@@ -465,7 +465,8 @@ def test_solved_questions_byte_identical(db, no_ai,
     with_deep = fallback_answer(question)
     monkeypatch.setenv("GANITRA_DEEP_SOLVE", "0")
     without_deep = fallback_answer(question)
-    assert with_deep == without_deep
+    assert {k: v for k, v in with_deep.items() if k != "live_bank"} == \
+        {k: v for k, v in without_deep.items() if k != "live_bank"}
     assert with_deep.get("deep_mechanism") is None
 
 

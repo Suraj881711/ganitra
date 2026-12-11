@@ -75,7 +75,8 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     page, base_url, group_id, member_id = browser_group
     page.goto(f"{base_url}/groups/{group_id}", wait_until="networkidle")
     composer = page.locator("#gs-msg")
-    assert composer.is_visible()
+    keyboard = composer.locator("xpath=following-sibling::div[@data-ganitra-keyboard]")
+    assert composer.is_visible() and keyboard.count() == 1
 
     # Tabs must work even though their inline scripts are authored in head_extra.
     for name in ("assignments", "resources", "polls", "tasks", "chat"):
@@ -83,16 +84,16 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
         assert page.locator(f"#gs-{name}").is_visible()
 
     # Maths symbols insert at the active cursor in the Group composer.
-    page.get_by_role("button", name="∑ Maths").click()
-    page.get_by_role("button", name="3. Calculus").click()
-    page.get_by_role("button", name="Calculus", exact=True).click()
-    page.get_by_role("button", name="∫", exact=True).click()
+    keyboard.get_by_role("button", name="∑ Maths").click()
+    keyboard.get_by_role("button", name="3. Calculus").click()
+    keyboard.get_by_role("button", name="Calculus", exact=True).click()
+    keyboard.get_by_role("button", name="∫", exact=True).click()
     assert "∫" in composer.input_value()
 
     # Insertion respects a selected cursor range rather than appending blindly.
     composer.fill("ab")
     composer.evaluate("(el) => el.setSelectionRange(1, 1)")
-    page.get_by_role("button", name="∫", exact=True).click()
+    keyboard.get_by_role("button", name="∫", exact=True).click()
     assert composer.input_value() == "a∫b"
 
     # Configurable matrix editor builds a visual grid and inserts editable LaTeX.
@@ -103,13 +104,13 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     matrix_cells = page.locator(".gk-matrix-cell")
     for index, value in enumerate(("1", "2", "3", "4", "5", "6")):
         matrix_cells.nth(index).fill(value)
-    page.get_by_role("button", name="Insert matrix").click()
+    keyboard.get_by_role("button", name="Insert matrix").click()
     assert composer.input_value() == r"\begin{bmatrix}1 & 2 & 3\\4 & 5 & 6\end{bmatrix}"
 
     # English QWERTY mode shares the same composer.
     composer.fill("")
-    page.get_by_role("button", name="ABC English").click()
-    page.get_by_role("button", name="Type q", exact=True).click()
+    keyboard.get_by_role("button", name="ABC English").click()
+    keyboard.get_by_role("button", name="Type q", exact=True).click()
     assert composer.input_value() == "q"
 
     # Handwriting recognition returns editable text; it must never auto-submit.
@@ -117,7 +118,7 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
         status=200, content_type="application/json",
         body=json.dumps({"kind": "text", "text": "2x + 3 = 7",
                          "prefill": "2x + 3 = 7", "backend": "test"})))
-    page.get_by_role("button", name="✍ Write").click()
+    keyboard.get_by_role("button", name="✍ Write").click()
     canvas = page.locator(".gk-handwriting-canvas")
     assert canvas.is_visible()
     canvas_box = canvas.bounding_box()
@@ -126,8 +127,8 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     page.mouse.down()
     page.mouse.move(canvas_box["x"] + 100, canvas_box["y"] + 65, steps=5)
     page.mouse.up()
-    page.get_by_role("button", name="Recognize").click()
-    page.locator(".gk-handwriting-panel").wait_for(state="hidden")
+    keyboard.get_by_role("button", name="Recognize").click()
+    keyboard.locator(".gk-handwriting-panel").wait_for(state="hidden")
     assert "2x + 3 = 7" in composer.input_value()
 
     # Mobile viewport: keyboard panel becomes a bottom sheet within the screen.
@@ -200,8 +201,8 @@ def test_group_keyboard_mobile_layout_has_no_horizontal_overflow(browser_group):
     page.goto(f"{base_url}/groups/{group_id}", wait_until="networkidle")
     composer = page.locator("#gs-msg")
     assert composer.is_visible()
-    page.get_by_role("button", name="∑ Maths").click()
-    panel = page.locator(".gk-panel")
+    keyboard.get_by_role("button", name="∑ Maths").click()
+    panel = keyboard.locator(".gk-panel")
     assert panel.is_visible()
     assert panel.evaluate("(el) => el.getBoundingClientRect().width <= window.innerWidth")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
