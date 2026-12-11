@@ -147,7 +147,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       </form>
     {% endif %}
   </details>
-  <p style="font-size:.85em;opacity:.8">🟢 {{ online or 1 }} online · {{ members|length }} members</p>
+  <p style="font-size:.85em;opacity:.8">🟢 {{ online or 1 }} online · {{ members|length + (pending_members|length if is_admin else 0) }} members</p>
 {% if pinned %}<div class="gs-card">📌 <b>Pinned:</b> {{ pinned.body }}</div>{% endif %}
 <div id="gs-resources" hidden><h3>Resources</h3><p>📄 Maths Formula Sheet · Important PYQs · Tricks & Shortcuts — group me sawal bhejo, Ganitra resource bana dega.</p></div>
 <div id="gs-polls" hidden><h3>Polls</h3>
