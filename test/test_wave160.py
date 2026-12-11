@@ -136,7 +136,8 @@ def test_reduced_motion_stills_mascot():
     block = w181[0]
     assert "animation: none" in block
     assert ".mascot-pose { opacity: 0; }" not in CSS
-    assert "mascot-cycle" not in CSS and "mascot-bob" not in CSS
+    assert "mascot-cycle" not in CSS and "mascot-bob" in CSS
+    assert ".mascot-pose-wave { animation: none; }" in block
 
 
 def test_pins_and_scene_flag():
