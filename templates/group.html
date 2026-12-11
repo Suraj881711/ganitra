@@ -167,7 +167,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       <button type="button" class="gs-mini" id="gs-emoji-btn">😀 Emoji</button>
       <button type="button" id="mkb-btn-gs-msg" class="composer-btn icon-btn" title="Maths keyboard" style="border-radius:999px;padding:6px 12px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:0;font-weight:700">∑ Maths</button>
 <style>
-#mkb-gs-msg{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:9999;width:min(700px,100vw);box-sizing:border-box;background:linear-gradient(180deg,#f7f4ff,#e9e1ff);border:1px solid #c4b5fd;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 34px rgba(76,29,149,.28);padding:6px 8px 7px;color:#1e1b4b;overflow:visible}
+#mkb-gs-msg{position:fixed!important;top:auto!important;right:auto!important;left:50%;transform:translateX(-50%);bottom:0;z-index:9999;width:min(700px,100vw);box-sizing:border-box;background:linear-gradient(180deg,#f7f4ff,#e9e1ff);border:1px solid #c4b5fd;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 34px rgba(76,29,149,.28);padding:6px 8px 7px;color:#1e1b4b;overflow:visible}
 #mkb-gs-msg .mkb-tabs{display:flex;gap:4px;margin-bottom:5px}
 #mkb-gs-msg .mkb-tab{flex:1;border:0;border-radius:999px;padding:4px 2px!important;margin:0!important;min-height:28px!important;background:#ddd2ff;color:#2e1065;font-weight:700;font-size:12px!important;cursor:pointer;white-space:nowrap;min-width:0}
 #mkb-gs-msg .mkb-tab.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.4)}
@@ -180,8 +180,8 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 #mkb-gs-msg .mkb-enter{flex:0 0 54px;background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important}
 #mkb-gs-msg .mkb-abcbtn{flex:0 0 52px;background:#ddd2ff!important}
 @media(max-width:560px){ #mkb-gs-msg{padding:5px 5px 6px}#mkb-gs-msg .mkb-key{height:32px;min-height:32px!important;font-size:14px!important}#mkb-gs-msg .mkb-tab{font-size:11px!important}}
-#mkb-gs-msg .mkb-tab[data-mkb-tab="emoji"]{flex:0 0 46px!important}.mkb-open-wrap{position:fixed!important;left:50%!important;transform:translateX(-50%);width:min(700px,98vw)!important;z-index:10000!important;margin:0!important;padding:4px 6px!important;box-sizing:border-box}.mkb-open-wrap .chat-bar{padding:5px 9px!important;border-radius:20px!important}.mkb-open-wrap textarea{min-height:20px!important;font-size:15px!important;padding:4px 6px!important}.mkb-open-wrap .composer-btn,.mkb-open-wrap .send-btn{width:32px!important;height:32px!important;min-height:32px!important}.mkb-open-wrap input[type="text"]{padding:6px 9px!important;font-size:15px!important}</style>
-<style>#mkb-gs-msg .mkb-emoji-scroll{height:152px;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:2px 4px 2px 0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin}#mkb-gs-msg .mkb-emoji-key{font-size:20px!important;line-height:1}@media(max-width:560px){ #mkb-gs-msg .mkb-emoji-scroll{height:144px;grid-template-columns:repeat(8,1fr)}}</style>
+#mkb-gs-msg .mkb-tab[data-mkb-tab="emoji"]{flex:0 0 46px!important}.mkb-open-wrap{position:fixed!important;top:auto!important;display:block!important;visibility:visible!important;opacity:1!important;background:#fff8ec!important;border-radius:22px;left:50%!important;transform:translateX(-50%);width:min(700px,98vw)!important;z-index:10000!important;margin:0!important;padding:4px 6px!important;box-sizing:border-box}.mkb-open-wrap .chat-bar{padding:5px 9px!important;border-radius:20px!important}.mkb-open-wrap textarea{min-height:20px!important;font-size:15px!important;padding:4px 6px!important}.mkb-open-wrap .composer-btn,.mkb-open-wrap .send-btn{width:32px!important;height:32px!important;min-height:32px!important}.mkb-open-wrap input[type="text"]{padding:6px 9px!important;font-size:15px!important}</style>
+<style>#mkb-gs-msg .mkb-emoji-scroll{height:152px;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:2px 4px 2px 0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin}#mkb-gs-msg .mkb-emoji-key{font-size:20px!important;line-height:1}@media(max-width:560px){ #mkb-gs-msg .mkb-emoji-scroll{height:144px;grid-template-columns:repeat(8,1fr)}}.mkb-open-wrap textarea,.mkb-open-wrap input[type="text"]{color:#1e1b4b!important;-webkit-text-fill-color:#1e1b4b!important;background:#fff!important;caret-color:#5b21b6!important;opacity:1!important;visibility:visible!important}</style>
 <div id="mkb-gs-msg" hidden>
  <div class="mkb-tabs"><button type="button" class="mkb-tab" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-tab" data-mkb-tab="basic">Basic</button><button type="button" class="mkb-tab" data-mkb-tab="algebra">Algebra</button><button type="button" class="mkb-tab" data-mkb-tab="greek">Greek</button><button type="button" class="mkb-tab" data-mkb-tab="complete">Complete</button><button type="button" class="mkb-tab" data-mkb-tab="emoji" title="Emoji" style="flex:0 0 46px;font-size:17px!important">😀</button><button type="button" class="mkb-tab mkb-close" data-mkb-close="1" title="Keyboard band karo" aria-label="Keyboard band karo">✕</button></div>
  <div class="mkb-body"></div>
@@ -219,10 +219,11 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
    body.appendChild(d);
   });
  }
- var wrap=ta.closest(".composer-wrap")||ta.closest(".gs-composer")||ta.closest("form")||ta;
+ document.body.appendChild(panel); var wrap=ta.closest(".composer-wrap")||ta.closest(".gs-composer")||ta.closest("form")||ta;
  function place(){
-  panel.style.bottom="0px";
-  if(wrap&&wrap.style){wrap.classList.add("mkb-open-wrap");wrap.style.bottom=(panel.offsetHeight+4)+"px";}
+  panel.style.bottom="0px";panel.style.top="auto";
+  if(wrap&&wrap.style){wrap.classList.add("mkb-open-wrap");wrap.style.bottom=(panel.getBoundingClientRect().height+4)+"px";wrap.style.top="auto";}
+  requestAnimationFrame(function(){if(!panel.hidden&&wrap&&wrap.style)wrap.style.bottom=(panel.getBoundingClientRect().height+4)+"px";});
  }
  function unplace(){if(wrap&&wrap.style){wrap.classList.remove("mkb-open-wrap");wrap.style.bottom="";wrap.style.marginBottom="";}}
  function closeKb(){if(!panel.hidden){panel.hidden=true;unplace();}}
