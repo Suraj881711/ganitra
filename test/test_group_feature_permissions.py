@@ -95,6 +95,8 @@ def test_closed_group_rejects_poll_task_and_pin(group_app):
     assert study_groups.add_task(gid, member_id, "Work") is False
     assert study_groups.pin_post(gid, owner_id, post["id"]) is False
     assert study_groups.touch_presence(gid, member_id) == 0
+    ok, error = study_groups.add_resource(gid, member_id, "closed.txt", b"no")
+    assert not ok and "open group" in error
 
 
 def test_group_page_loads_shared_keyboard_assets(group_app):
@@ -173,3 +175,18 @@ def test_assignment_rejects_nonmember_and_closed_group(group_app):
     assert not study_groups.submit_assignment(assignment["id"], outsider_id, "unauthorised")
     assert study_groups.close_group(gid, owner_id)[0]
     assert not study_groups.submit_assignment(assignment["id"], owner_id, "late")
+
+
+def test_resource_http_upload_requires_login_and_open_membership(group_app):
+    from io import BytesIO
+    owner, member, outsider, owner_id, member_id, outsider_id, gid = make_group(group_app)
+    anonymous = group_app.test_client()
+    denied_login = anonymous.post(f"/groups/{gid}/resources", data={
+        "file": (BytesIO(b"private"), "private.txt")
+    }, content_type="multipart/form-data")
+    assert denied_login.status_code == 302
+    denied_member = outsider.post(f"/groups/{gid}/resources", data={
+        "file": (BytesIO(b"private"), "private.txt")
+    }, content_type="multipart/form-data")
+    assert denied_member.status_code == 200
+    assert study_groups.list_resources(gid) == []
