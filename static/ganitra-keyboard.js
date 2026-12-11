@@ -46,8 +46,8 @@
   function init(root){
     const target=document.querySelector(root.dataset.gkTarget);if(!target)return;
     const wrap=make("div","gk-wrap"),toolbar=make("div","gk-toolbar");
-    const maths=make("button","gk-trigger","∑ Maths"),emoji=make("button","gk-emoji-trigger","☺ Emoji");
-    maths.type=emoji.type="button";maths.setAttribute("aria-expanded","false");
+    const english=make("button","gk-trigger","ABC English"),maths=make("button","gk-trigger","∑ Maths"),emoji=make("button","gk-emoji-trigger","☺ Emoji");
+    english.type=maths.type=emoji.type="button";maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false");
     const panel=make("section","gk-panel");panel.hidden=true;panel.setAttribute("aria-label","Ganitra Maths Keyboard");
     const top=make("div","gk-top"),search=make("input","gk-search"),close=make("button","gk-close","Close ×");
     search.type="search";search.placeholder="Search symbols: integral, alpha, subset…";search.setAttribute("aria-label","Search maths symbols");close.type="button";
@@ -56,17 +56,47 @@
     panel.append(top,phases,cats,grid,templates,tools,bottom,note);
     const emojiPanel=make("div","gk-emoji-panel");emojiPanel.hidden=true;
     EMOJI.forEach(x=>{const b=make("button","",x);b.type="button";b.addEventListener("click",()=>insert(target,x));emojiPanel.append(b)});
-    toolbar.append(maths,emoji);wrap.append(toolbar,panel,emojiPanel);root.append(wrap);
+    toolbar.append(english,maths,emoji);wrap.append(toolbar,panel,emojiPanel);root.append(wrap);
     let phaseIndex=0,catName=Object.keys(PHASES[0].cats)[0];
     const symbols=[];PHASES.forEach(p=>Object.entries(p.cats).forEach(([cat,vals])=>vals.forEach(v=>symbols.push({v,phase:p.name,cat}))));
     function keyButton(v){const b=make("button","gk-key",v);b.type="button";b.title="Insert "+v;b.addEventListener("click",()=>{insert(target,v);const r=read(RECENT_KEY).filter(x=>x!==v);r.unshift(v);write(RECENT_KEY,r)});return b}
     function render(list){grid.replaceChildren();const seen=new Set();list.forEach(x=>{if(!seen.has(x.v)){seen.add(x.v);grid.append(keyButton(x.v))}});if(!seen.size)grid.append(make("p","gk-note","No matching symbols. Try another search."))}
     function renderPhase(){
+      grid.classList.remove("gk-english-grid");grid.style.gridTemplateColumns="";
+      search.hidden=false;phases.hidden=false;cats.hidden=false;templates.hidden=false;tools.hidden=false;note.hidden=false;
       phases.replaceChildren();PHASES.forEach((p,i)=>{const b=make("button","gk-phase",String(i+1)+". "+p.name);b.type="button";b.setAttribute("aria-pressed",String(i===phaseIndex));b.addEventListener("click",()=>{phaseIndex=i;catName=Object.keys(PHASES[i].cats)[0];search.value="";renderPhase()});phases.append(b)});
       cats.replaceChildren();Object.keys(PHASES[phaseIndex].cats).forEach(c=>{const b=make("button","gk-cat",c);b.type="button";b.setAttribute("aria-pressed",String(c===catName));b.addEventListener("click",()=>{catName=c;renderPhase()});cats.append(b)});
       render(PHASES[phaseIndex].cats[catName].map(v=>({v})));
     }
     function names(v){const n={"∫":"integral","∑":"summation sigma","∏":"product pi","√":"square root","∛":"cube root","∞":"infinity","∂":"partial derivative","∇":"nabla gradient","π":"pi","θ":"theta","α":"alpha","β":"beta","γ":"gamma","Δ":"delta","∈":"element of","∉":"not element","⊂":"subset","⊆":"subset equal","∪":"union","∩":"intersection","∀":"for all","∃":"there exists","≤":"less equal","≥":"greater equal","≠":"not equal","≈":"approximately","→":"arrow","∮":"contour integral","σ":"sigma","μ":"mu","λ":"lambda"};return n[v]||""}
+    const letterRows=["1234567890","qwertyuiop","asdfghjkl","zxcvbnm"];
+    let shifted=false;
+    function renderEnglish(){
+      search.hidden=true;phases.hidden=true;cats.hidden=true;templates.hidden=true;tools.hidden=true;note.hidden=true;
+      grid.replaceChildren();grid.classList.add("gk-english-grid");grid.style.gridTemplateColumns="";
+      letterRows.forEach((row,index)=>{
+        const line=make("div","gk-letter-row");
+        if(index===2)line.style.paddingLeft="5%";
+        if(index===3)line.style.paddingLeft="12%";
+        [...row].forEach(ch=>{
+          const val=shifted?ch.toUpperCase():ch;
+          const b=keyButton(val);b.setAttribute("aria-label","Type "+val);line.append(b);
+        });
+        grid.append(line);
+      });
+      const controls=make("div","gk-letter-row gk-letter-controls");
+      const shift=make("button","gk-key","⇧ Shift");shift.type="button";shift.setAttribute("aria-pressed",String(shifted));
+      shift.addEventListener("click",()=>{shifted=!shifted;renderEnglish()});
+      const dash=make("button","gk-key","-");dash.type="button";dash.addEventListener("click",()=>insert(target,"-"));
+      const comma=make("button","gk-key",",");comma.type="button";comma.addEventListener("click",()=>insert(target,","));
+      const period=make("button","gk-key",".");period.type="button";period.addEventListener("click",()=>insert(target,"."));
+      const question=make("button","gk-key","?");question.type="button";question.addEventListener("click",()=>insert(target,"?"));
+      const spaceKey=make("button","gk-key gk-space-key","Space");spaceKey.type="button";spaceKey.addEventListener("click",()=>insert(target," "));
+      const backKey=make("button","gk-key","⌫");backKey.type="button";backKey.addEventListener("click",()=>{const s=target.selectionStart||0,e=target.selectionEnd||s;if(s===e&&s>0)target.setRangeText("",s-1,e,"end");else target.setRangeText("",s,e,"end");target.focus();target.dispatchEvent(new Event("input",{bubbles:true}))});
+      const enterKey=make("button","gk-key","↵");enterKey.type="button";enterKey.addEventListener("click",()=>insert(target,"\\n"));
+      controls.append(shift,dash,comma,spaceKey,period,question,backKey,enterKey);grid.append(controls);
+    }
+    english.addEventListener("click",()=>{panel.hidden=!panel.hidden;emojiPanel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden){renderEnglish();target.focus({preventScroll:true})}});
     search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();if(!q){renderPhase();return}phases.replaceChildren();cats.replaceChildren();render(symbols.filter(x=>(x.v+" "+x.phase+" "+x.cat+" "+names(x.v)).toLowerCase().includes(q)))});
     const recent=make("button","gk-util","★ Recent"),favs=make("button","gk-util","☆ Favorites"),back=make("button","gk-util","⌫ Backspace"),space=make("button","gk-util","Space"),enter=make("button","gk-util","↵ New line");
     [recent,favs,back,space,enter].forEach(b=>{b.type="button";bottom.append(b)});
@@ -77,10 +107,10 @@
     space.addEventListener("click",()=>insert(target," "));enter.addEventListener("click",()=>insert(target,"\n"));
     const formulas=[["Fraction","\\frac{a}{b}"],["Square root","\\sqrt{}"],["Integral","\\int_{}^{}"],["Summation","\\sum_{i=1}^{n}"],["Limit","\\lim_{x\\to a}"],["Matrix","\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}"],["Power","x^{n}"],["Subscript","x_{n}"],["Derivative","\\frac{dy}{dx}"]];
     formulas.forEach(([label,value])=>{const b=make("button","",label);b.type="button";b.addEventListener("click",()=>insert(target,value));templates.append(b)});
-    maths.addEventListener("click",()=>{panel.hidden=!panel.hidden;emojiPanel.hidden=true;maths.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden){search.value="";renderPhase();search.focus({preventScroll:true})}});
+    maths.addEventListener("click",()=>{panel.hidden=!panel.hidden;emojiPanel.hidden=true;english.setAttribute("aria-expanded","false");maths.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden){search.value="";renderPhase();search.focus({preventScroll:true})}});
     emoji.addEventListener("click",()=>{emojiPanel.hidden=!emojiPanel.hidden;panel.hidden=true;maths.setAttribute("aria-expanded","false")});
-    close.addEventListener("click",()=>{panel.hidden=true;maths.setAttribute("aria-expanded","false")});
-    document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){panel.hidden=true;emojiPanel.hidden=true;maths.setAttribute("aria-expanded","false")}});
+    close.addEventListener("click",()=>{panel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")});
+    document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){panel.hidden=true;emojiPanel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")}});
     renderPhase();
   }
   document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-ganitra-keyboard]").forEach(init));
