@@ -53,7 +53,16 @@
     search.type="search";search.placeholder="Search symbols: integral, alpha, subset…";search.setAttribute("aria-label","Search maths symbols");close.type="button";
     top.append(search,close);
     const phases=make("div","gk-phases"),cats=make("div","gk-cats"),grid=make("div","gk-grid"),templates=make("div","gk-templates"),tools=make("div","gk-tools"),bottom=make("div","gk-bottom"),note=make("p","gk-note","Tap a symbol to insert at the cursor. Search covers all five phases.");
-    panel.append(top,phases,cats,grid,templates,tools,bottom,note);
+    const matrixBuilder=make("section","gk-matrix-builder");matrixBuilder.hidden=true;
+    const matrixTitle=make("strong","","Build a matrix");
+    const matrixControls=make("div","gk-matrix-controls");
+    const matrixRows=make("select","gk-matrix-size"),matrixCols=make("select","gk-matrix-size");
+    [2,3,4].forEach(n=>{const ro=make("option","",String(n));ro.value=String(n);matrixRows.append(ro);const co=make("option","",String(n));co.value=String(n);matrixCols.append(co)});
+    matrixRows.setAttribute("aria-label","Matrix rows");matrixCols.setAttribute("aria-label","Matrix columns");
+    const matrixGrid=make("div","gk-matrix-grid"),matrixInsert=make("button","gk-util","Insert matrix");
+    matrixInsert.type="button";matrixControls.append(make("span","","Rows"),matrixRows,make("span","","Columns"),matrixCols,matrixInsert);
+    matrixBuilder.append(matrixTitle,matrixControls,matrixGrid);
+    panel.append(top,phases,cats,grid,templates,matrixBuilder,tools,bottom,note);
     const emojiPanel=make("div","gk-emoji-panel");emojiPanel.hidden=true;
     EMOJI.forEach(x=>{const b=make("button","",x);b.type="button";b.addEventListener("click",()=>insert(target,x));emojiPanel.append(b)});
     const handwritingPanel=make("section","gk-handwriting-panel");handwritingPanel.hidden=true;
@@ -116,7 +125,7 @@
     const letterRows=["1234567890","qwertyuiop","asdfghjkl","zxcvbnm"];
     let shifted=false;
     function renderEnglish(){
-      search.hidden=true;phases.hidden=true;cats.hidden=true;templates.hidden=true;tools.hidden=true;note.hidden=true;
+      search.hidden=true;phases.hidden=true;cats.hidden=true;templates.hidden=true;matrixBuilder.hidden=true;tools.hidden=true;note.hidden=true;
       grid.replaceChildren();grid.classList.add("gk-english-grid");grid.style.gridTemplateColumns="";
       letterRows.forEach((row,index)=>{
         const line=make("div","gk-letter-row");
@@ -149,6 +158,14 @@
     const save=make("button","gk-util","☆ Save last symbol");save.type="button";save.addEventListener("click",()=>{const v=read(RECENT_KEY)[0];if(v){const f=read(FAV_KEY).filter(x=>x!==v);f.unshift(v);write(FAV_KEY,f);save.textContent="★ Saved "+v}});tools.append(save);
     back.addEventListener("click",()=>{const s=target.selectionStart||0,e=target.selectionEnd||s;if(s===e&&s>0)target.setRangeText("",s-1,e,"end");else target.setRangeText("",s,e,"end");target.focus();target.dispatchEvent(new Event("input",{bubbles:true}))});
     space.addEventListener("click",()=>insert(target," "));enter.addEventListener("click",()=>insert(target,"\n"));
+    const matrixToggle=make("button","","Matrix Builder");matrixToggle.type="button";matrixToggle.addEventListener("click",()=>{matrixBuilder.hidden=!matrixBuilder.hidden;if(!matrixBuilder.hidden)renderMatrixGrid()});templates.append(matrixToggle);
+    function renderMatrixGrid(){
+      const rows=Number(matrixRows.value||2),cols=Number(matrixCols.value||2);matrixGrid.replaceChildren();matrixGrid.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+      for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){const cell=make("input","gk-matrix-cell");cell.type="text";cell.value=r===col?"1":"0";cell.setAttribute("aria-label","Matrix row "+(r+1)+" column "+(col+1));matrixGrid.append(cell);}
+    }
+    matrixRows.addEventListener("change",renderMatrixGrid);matrixCols.addEventListener("change",renderMatrixGrid);
+    matrixInsert.addEventListener("click",()=>{const rows=Number(matrixRows.value||2),cols=Number(matrixCols.value||2),cells=[...matrixGrid.querySelectorAll("input")].map(el=>el.value.trim()||"0");const lines=[];for(let r=0;r<rows;r++)lines.push(cells.slice(r*cols,(r+1)*cols).join(" & "));const slash=String.fromCharCode(92);insert(target,slash+"begin{bmatrix}"+lines.join(slash+slash)+slash+"end{bmatrix}");});
+    renderMatrixGrid();
     const formulas=[["Fraction","\\frac{a}{b}"],["Square root","\\sqrt{}"],["Integral","\\int_{}^{}"],["Summation","\\sum_{i=1}^{n}"],["Limit","\\lim_{x\\to a}"],["Matrix","\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}"],["Power","x^{n}"],["Subscript","x_{n}"],["Derivative","\\frac{dy}{dx}"]];
     formulas.forEach(([label,value])=>{const b=make("button","",label);b.type="button";b.addEventListener("click",()=>insert(target,value));templates.append(b)});
     maths.addEventListener("click",()=>{const shouldOpen=panel.hidden||keyboardMode!=="math";panel.hidden=!shouldOpen;emojiPanel.hidden=true;handwritingPanel.hidden=true;handwriting.setAttribute("aria-expanded","false");keyboardMode="math";english.setAttribute("aria-expanded","false");maths.setAttribute("aria-expanded",String(shouldOpen));if(shouldOpen){search.value="";renderPhase();search.focus({preventScroll:true})}});
