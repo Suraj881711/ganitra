@@ -93,7 +93,7 @@
       const question=make("button","gk-key","?");question.type="button";question.addEventListener("click",()=>insert(target,"?"));
       const spaceKey=make("button","gk-key gk-space-key","Space");spaceKey.type="button";spaceKey.addEventListener("click",()=>insert(target," "));
       const backKey=make("button","gk-key","⌫");backKey.type="button";backKey.addEventListener("click",()=>{const s=target.selectionStart||0,e=target.selectionEnd||s;if(s===e&&s>0)target.setRangeText("",s-1,e,"end");else target.setRangeText("",s,e,"end");target.focus();target.dispatchEvent(new Event("input",{bubbles:true}))});
-      const enterKey=make("button","gk-key","↵");enterKey.type="button";enterKey.addEventListener("click",()=>{if(target.tagName==="TEXTAREA")insert(target,"\\n");else if(target.form&&typeof target.form.requestSubmit==="function")target.form.requestSubmit();});
+      const enterKey=make("button","gk-key","↵");enterKey.type="button";enterKey.addEventListener("click",()=>{if(target.tagName==="TEXTAREA")insert(target,"\n");else if(target.form&&typeof target.form.requestSubmit==="function")target.form.requestSubmit();});
       controls.append(shift,dash,comma,spaceKey,period,question,backKey,enterKey);grid.append(controls);
     }
     english.addEventListener("click",()=>{const shouldOpen=panel.hidden||keyboardMode!=="english";panel.hidden=!shouldOpen;emojiPanel.hidden=true;keyboardMode="english";maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded",String(shouldOpen));if(shouldOpen){renderEnglish();target.focus({preventScroll:true})}});
