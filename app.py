@@ -1045,7 +1045,7 @@ def create_app():
     def account_page():
         user = _account_user()
         if not user:
-            return redirect(url_for("index"))
+            return redirect("/?mode=login")
         return _account_page(user)
 
     @app.post("/account/profile")
@@ -1312,11 +1312,7 @@ def create_app():
         user = _account_user()
         gtype = request.args.get("type", "")
         if user is None:
-            if gtype in ("personal", "ganitra"):
-                return _signin("login")
-            return render_template("group_login.html")
-        if gtype not in ("personal", "ganitra"):
-            return render_template("group_login.html")
+            return _signin("login")
         return _groups_page(user)
 
     @app.post("/groups/phone")
