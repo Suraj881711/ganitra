@@ -7,24 +7,24 @@
   {% if step == "otp" %}
   <form method="post" action="/forgot/otp" class="auth-form">
     <label class="auth-field">OTP (6 digit)
-      <input type="text" name="otp" class="auth-input" inputmode="numeric" maxlength="6" required />
+      <input type="text" name="otp" class="auth-input" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required />
     </label>
     <button type="submit" class="auth-submit">Verify OTP</button>
   </form>
   {% elif step == "reset" %}
   <form method="post" action="/forgot/reset" class="auth-form">
     <label class="auth-field">New password
-      <input type="password" name="password" class="auth-input" required />
+      <input type="password" name="password" class="auth-input" minlength="6" autocomplete="new-password" required />
     </label>
     <label class="auth-field">Confirm password
-      <input type="password" name="confirm" class="auth-input" required />
+      <input type="password" name="confirm" class="auth-input" minlength="6" autocomplete="new-password" required />
     </label>
     <button type="submit" class="auth-submit">Save new password</button>
   </form>
   {% else %}
   <form method="post" action="/forgot" class="auth-form">
     <label class="auth-field">Username
-      <input type="text" name="username" class="auth-input" required />
+      <input type="text" name="username" class="auth-input" autocomplete="username" required />
     </label>
     <label class="auth-field">Email
       <input type="email" name="email" class="auth-input" inputmode="email" autocomplete="email" required />
