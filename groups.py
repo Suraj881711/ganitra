@@ -676,7 +676,7 @@ def _solve(text):
         # an explicit language suffix. Keep punctuation that belongs
         # to the actual question ("What is 2+2? answer in Hindi").
         marker = re.search(
-            r"([?!।])\\s*(?:answer|reply|respond|jawab|उत्तर)\\b",
+            r"([?!।])\s*(?:answer|reply|respond|jawab|उत्तर)\\b",
             original, flags=re.IGNORECASE)
         if marker and not question.endswith(marker.group(1)):
             question += marker.group(1)
