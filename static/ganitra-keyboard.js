@@ -175,5 +175,43 @@
     document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){panel.hidden=true;emojiPanel.hidden=true;handwritingPanel.hidden=true;handwriting.setAttribute("aria-expanded","false");maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")}});
     renderPhase();
   }
-  document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-ganitra-keyboard]").forEach(init));
+  function attachPageKeyboards(){
+    // Explicit composers (chat + Group) keep their authored placement.
+    const explicit=new Set();
+    document.querySelectorAll("[data-ganitra-keyboard]").forEach(root=>{
+      const selector=root.dataset.gkTarget;
+      if(selector) {
+        try { const target=document.querySelector(selector); if(target) explicit.add(target); }
+        catch(_error) {}
+      }
+      init(root);
+    });
+    // Ganitra's maths/English keyboard is a site-wide tool, not a
+    // Group-only widget. Attach it to ordinary answer, search, and
+    // composition fields while leaving credentials/contact fields alone.
+    const candidates=document.querySelectorAll("textarea, input:not([type]), input[type='text'], input[type='search']");
+    let generated=0;
+    candidates.forEach(target=>{
+      if(explicit.has(target)||target.disabled||target.readOnly||
+         target.dataset.noMathKeyboard!==undefined||
+         target.closest("[data-ganitra-keyboard]")) return;
+      const name=(target.name||"").toLowerCase();
+      const autocomplete=(target.autocomplete||"").toLowerCase();
+      if(/password|username|email|phone|mobile|otp|verification|student_name/.test(name)||
+         /username|current-password|new-password|email|tel|one-time-code|name/.test(autocomplete)) return;
+      if(target.type==="search" || target.tagName==="TEXTAREA" ||
+         /question|answer|query|prompt|message|reply|content|expression|math|formula|title|description|feedback|search|topic/.test(name) ||
+         target.hasAttribute("data-math-input")) {
+        if(!target.id) target.id="ganitra-keyboard-target-"+(++generated);
+        const root=make("div","");
+        root.setAttribute("data-ganitra-keyboard","");
+        root.dataset.gkTarget="#"+target.id;
+        target.insertAdjacentElement("afterend",root);
+        init(root);
+      }
+    });
+  }
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",attachPageKeyboards,{once:true});
+  else attachPageKeyboards();
 })();
