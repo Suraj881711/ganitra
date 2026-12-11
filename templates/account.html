@@ -2,27 +2,19 @@
 {% block body_class %}account-page{% endblock %}
 {% block main_class %}account-main{% endblock %}
 {% block header %}
-  {# Wave 12: My Account keeps the chat pages' slim bar — brand,
-     language switch, and the same full-page menu as the chat
-     page (which itself has NO Log out: logging out lives at the
-     bottom of THIS page, Suraj's rule). #}
-  <header class="chat-header">
-    <a class="chat-brand" href="/"><img class="brand-mark"
-      src="{{ url_for('static', filename='logo-mark-t.png') }}"
-      alt="" aria-hidden="true" /> Ganitra</a>
-    <div class="header-tools">
-      {% include "_menu.html" %}
-    </div>
-    {# Suraj (11 Dec 2026): profile edit par pura menu open
-       nahi hona chahiye. _menu.html desktop par sidebar hamesha
-       open rakhta hai (chat page ke liye sahi hai); is page par
-       menu band rahega, sirf ☰ dabane par drawer khulega. #}
+  <header class="chat-header profile-header">
+    {% include "_menu.html" %}
     <style>
-      body.account-page{padding-left:0!important}
-      body.account-page .chat-header{padding-left:56px!important}
+      /* Suraj (11 Dec 2026): Profile edit par pura menu open
+         nahi hoga; menu sirf ☰ dabane par drawer khulega.
+         Design model menu jaisa hi: black, white text,
+         13.5px, outline icons, #222 divider. */
+      body.account-page{background:#000!important;padding-left:0!important;color:#fff}
+      body.account-page main.account-main{background:#000!important}
+      body.account-page .chat-header{background:#000!important;border:0!important;box-shadow:none!important;min-height:52px;padding-left:56px!important}
       body.account-page .left-sidebar{transform:translateX(-105%)!important}
       body.account-page .left-sidebar.open{transform:none!important}
-      body.account-page .left-sidebar-toggle{display:inline-flex!important}
+      body.account-page .left-sidebar-toggle{display:inline-flex!important;background:#242424!important;box-shadow:none!important}
       body.account-page .left-sidebar .menu-close{display:inline-flex!important}
       body.account-page .left-sidebar-backdrop.open{display:block!important}
     </style>
@@ -30,144 +22,203 @@
 {% endblock %}
 {% block footer %}{% endblock %}
 {% block content %}
-  {# Wave 12: My Account — Suraj's approved SIMPLE LIST design.
-     Photo row on top, then one settings list where every row can
-     be edited in place. Password change asks for the current
-     password. Log out sits at the very bottom, nowhere else. #}
-  <div class="acct-wrap" id="settings">
-    <a class="back" href="/">← {{ t.nav_solve }}</a>
-    <h2 class="acct-heading">{{ t.acct_heading }}</h2>
+  {# Profile aur Settings alag-alag:
+     - /account          = sirf Profile edit
+     - /account#settings = sirf Settings (password + language)
+     Extra account wala system yahan nahi hai. #}
+  <style>
+    .profile-wrap{max-width:560px;margin:0 auto;padding:8px 14px 36px;background:#000!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff;font-size:13.5px}
+    .profile-heading{font-size:14px;font-weight:700;color:#fff!important;margin:4px 6px 12px}
+    .profile-section[hidden]{display:none!important}
+    .profile-section-title{font-size:11px;font-weight:800;color:#fff;padding:14px 6px 6px}
+    .profile-card{border-top:1px solid #222}
+    .profile-person{display:flex;align-items:center;gap:12px;padding:10px 6px 14px;border-bottom:1px solid #222}
+    .profile-photo{width:48px;height:48px;max-width:48px;flex:none;border-radius:13px;object-fit:cover;background:#e8f3ef}
+    .profile-person-text{min-width:0;flex:1}
+    .profile-person-label{font-size:14px;font-weight:700;color:#fff;line-height:1.3}
+    .profile-person-line{font-size:11px;color:#d6d6d6;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+    .profile-photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+    .profile-photo-label{font-size:13px;font-weight:650;color:#fff;cursor:pointer}
+    .profile-photo-input{max-width:190px;font-size:12px;color:#d6d6d6}
+    .profile-hint{font-size:11px;color:#9a9a9a}
+    .profile-row{display:flex;align-items:center;gap:10px;min-height:32px;padding:7px 6px;border-bottom:1px solid #222;box-sizing:border-box}
+    .profile-row svg{flex:none;width:17px;height:17px;color:#fff;stroke-width:1.7}
+    .profile-label{flex:0 0 118px;font-size:13.5px;font-weight:650;color:#fff}
+    .profile-input{flex:1;min-width:0;box-sizing:border-box;background:#111!important;border:1px solid #333!important;border-radius:8px!important;color:#fff!important;font-size:13.5px;padding:7px 9px;outline:none;color-scheme:dark}
+    .profile-input:focus{border-color:#777!important}
+    .profile-input::placeholder{color:#9a9a9a}
+    .profile-action{justify-content:flex-end;border-bottom:0;padding-top:12px}
+    .profile-btn{background:#242424!important;color:#fff!important;border:1px solid #444!important;border-radius:8px!important;box-shadow:none!important;font-size:13.5px;font-weight:650;min-height:32px;padding:6px 14px;cursor:pointer}
+    .profile-btn:hover{background:#1c1c1c!important}
+    .profile-link-row{display:flex;align-items:center;gap:10px;min-height:32px;padding:5px 6px;border-bottom:1px solid #222;color:#fff!important;text-decoration:none;font-size:13.5px;font-weight:650;border-radius:8px;box-sizing:border-box}
+    .profile-link-row:hover{background:#1c1c1c!important}
+    .profile-link-row svg{flex:none;width:17px;height:17px;color:#fff;stroke-width:1.7}
+    .profile-link-row .profile-arrow{margin-left:auto;color:#d6d6d6}
+    .profile-lang{display:flex;gap:8px;margin-left:auto}
+    .profile-lang a{color:#fff!important;text-decoration:none;background:#242424;border:1px solid #444;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:650}
+    .profile-lang a:hover{background:#1c1c1c}
+    .profile-note{font-size:11px;color:#9a9a9a;margin:8px 6px 0;line-height:1.4}
+    .profile-error{background:#2a1512;border:1px solid #6b2d24;color:#ffd9d2;border-radius:8px;padding:8px 10px;margin:0 6px 10px;font-size:13px}
+    .profile-saved{background:#12261c;border:1px solid #24543c;color:#c9f2dc;border-radius:8px;padding:8px 10px;margin:0 6px 10px;font-size:13px}
+    @media(max-width:620px){
+      .profile-wrap{padding:6px 10px 30px;font-size:13px}
+      .profile-row{align-items:stretch;flex-direction:column;gap:5px;padding:9px 6px}
+      .profile-row svg{display:none}
+      .profile-label{flex:none;font-size:13px}
+      .profile-input{width:100%;font-size:13px}
+      .profile-link-row{font-size:13px;min-height:31px}
+      .profile-photo{width:44px;height:44px;max-width:44px}
+    }
+  </style>
+
+  <div class="profile-wrap">
+    <h2 class="profile-heading" id="profile-heading">My Profile</h2>
 
     {% if error %}
-      <p class="auth-error" role="alert">{{ error }}</p>
+      <p class="profile-error" role="alert">{{ error }}</p>
     {% endif %}
     {% if saved %}
-      <p class="acct-saved" role="status">{{ t.acct_saved_note }}</p>
+      <p class="profile-saved" role="status">{{ t.acct_saved_note }}</p>
     {% endif %}
 
-    <div class="acct-list" aria-label="Settings">
-      <a class="acct-row" href="/saved"><span class="acct-row-label">🔖 Saved Questions</span></a>
-      <a class="acct-row" href="/progress"><span class="acct-row-label">📈 My Progress</span></a>
-      <a class="acct-row" href="/help"><span class="acct-row-label">🛟 Help &amp; Support</span></a>
-      <a class="acct-row" href="/about"><span class="acct-row-label">ℹ️ About Ganitra</span></a>
-      <a class="acct-row" href="/?mode=signup"><span class="acct-row-label">＋ Add account</span></a>
-    </div>
-
-    <div class="acct-photo-row">
-      {% if has_photo %}
-        <img class="acct-photo" src="/account/photo/file"
-             alt="" aria-hidden="true" />
-      {% else %}
-        <img class="acct-photo"
-             src="{{ url_for('static', filename='logo-mark-t.png') }}"
-             alt="" aria-hidden="true" />
-      {% endif %}
-      <div class="acct-photo-text">
-        <p class="acct-photo-name">{{ account.name }}</p>
-        <p class="acct-photo-line">{{ t.acct_student_line }} – {{ account.board_text }}</p>
-        <form method="post" action="/account/photo"
-              enctype="multipart/form-data" class="acct-photo-form">
-          <label class="acct-photo-label">{{ t.acct_change_photo }}
-            <input type="file" name="photo" accept="image/png,image/jpeg"
-                   class="acct-photo-input" />
-          </label>
-          <span class="acct-photo-hint">{{ t.acct_photo_hint }}</span>
-          <button type="submit" class="acct-mini-btn">{{ t.acct_upload_photo }}</button>
-        </form>
+    {# ---------- PROFILE: sirf profile edit ---------- #}
+    <section class="profile-section" id="profile-view" aria-label="My Profile">
+      <div class="profile-person">
         {% if has_photo %}
-          <form method="post" action="/account/photo/delete"
-                class="acct-photo-form">
-            <button type="submit" class="acct-mini-btn acct-remove-btn">{{ t.acct_remove_photo }}</button>
-          </form>
+          <img class="profile-photo" src="/account/photo/file" alt="" aria-hidden="true" />
+        {% else %}
+          <img class="profile-photo" src="{{ url_for('static', filename='logo-mark-t.png') }}" alt="" aria-hidden="true" />
         {% endif %}
+        <div class="profile-person-text">
+          <div class="profile-person-label">Student Profile</div>
+          <div class="profile-person-line">{{ account.name }}{% if account.class_text %} · Class {{ account.class_text }}{% endif %}{% if account.board_text %} · {{ account.board_text }}{% endif %}{% if 'medium' in account.keys() and account.medium %} · {{ account.medium }}{% endif %}{% if 'dob' in account.keys() and account.dob %} · {{ account.dob }}{% endif %}{% if 'email' in account.keys() and account.email %} · {{ account.email }}{% endif %}</div>
+          <form method="post" action="/account/photo" enctype="multipart/form-data" class="profile-photo-actions" data-view="profile">
+            <label class="profile-photo-label">{{ t.acct_change_photo }}
+              <input type="file" name="photo" accept="image/png,image/jpeg" class="profile-photo-input" />
+            </label>
+            <button type="submit" class="profile-btn">{{ t.acct_upload_photo }}</button>
+          </form>
+          <p class="profile-hint">{{ t.acct_photo_hint }}</p>
+          {% if has_photo %}
+            <form method="post" action="/account/photo/delete" class="profile-photo-actions" data-view="profile">
+              <button type="submit" class="profile-btn">{{ t.acct_remove_photo }}</button>
+            </form>
+          {% endif %}
+        </div>
       </div>
-    </div>
 
-    <form method="post" action="/account/profile" class="acct-list">
-      <div class="acct-row">
-        <span class="acct-row-label">{{ t.field_name }}</span>
-        <span class="acct-row-edit">
-          <input type="text" name="name" class="acct-input"
-                 value="{{ account.name }}" maxlength="30" required />
-        </span>
-      </div>
-      <div class="acct-row">
-        <span class="acct-row-label">{{ t.field_class }}</span>
-        <span class="acct-row-edit">
-          <input type="text" name="class" class="acct-input"
-                 value="{{ account.class_text }}" required />
-        </span>
-      </div>
-      <div class="acct-row">
-        <span class="acct-row-label">{{ t.field_board }}</span>
-        <span class="acct-row-edit">
-          <input type="text" name="board" class="acct-input"
-                 value="{{ account.board_text }}" required />
-        </span>
-      </div>
-      <div class="acct-row">
-        <span class="acct-row-label">Date of Birth</span>
-        <span class="acct-row-edit">
-          <input type="date" name="dob" class="acct-input"
-                 value="{{ account.dob if 'dob' in account.keys() and account.dob else '' }}" />
-        </span>
-      </div>
-      <div class="acct-row">
-        <span class="acct-row-label">Medium</span>
-        <span class="acct-row-edit">
-          <select name="medium" class="acct-input">
+      <div class="profile-section-title">PROFILE</div>
+      <form method="post" action="/account/profile" class="profile-card" data-view="profile">
+        <div class="profile-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.4-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>
+          <label class="profile-label" for="profile-name">{{ t.field_name }}</label>
+          <input id="profile-name" type="text" name="name" class="profile-input" value="{{ account.name }}" maxlength="30" required />
+        </div>
+        <div class="profile-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+          <label class="profile-label" for="profile-class">{{ t.field_class }}</label>
+          <input id="profile-class" type="text" name="class" class="profile-input" value="{{ account.class_text }}" required />
+        </div>
+        <div class="profile-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></svg>
+          <label class="profile-label" for="profile-board">{{ t.field_board }}</label>
+          <input id="profile-board" type="text" name="board" class="profile-input" value="{{ account.board_text }}" required />
+        </div>
+        <div class="profile-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          <label class="profile-label" for="profile-dob">Date of Birth</label>
+          <input id="profile-dob" type="date" name="dob" class="profile-input" value="{{ account.dob if 'dob' in account.keys() and account.dob else '' }}" />
+        </div>
+        <div class="profile-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
+          <label class="profile-label" for="profile-medium">Medium</label>
+          <select id="profile-medium" name="medium" class="profile-input">
             <option value="">Select</option>
             <option value="Hindi" {% if 'medium' in account.keys() and account.medium == 'Hindi' %}selected{% endif %}>Hindi</option>
             <option value="English" {% if 'medium' in account.keys() and account.medium == 'English' %}selected{% endif %}>English</option>
           </select>
-        </span>
-      </div>
-      <div class="acct-row acct-row-action">
-        <button type="submit" class="acct-save-btn">{{ t.acct_save_btn }}</button>
-      </div>
-    </form>
-
-    <div class="acct-list">
-      <form method="post" action="/account/password"
-            class="acct-row acct-pw-row">
-        <span class="acct-row-label">{{ t.field_password }}</span>
-        <span class="acct-row-edit acct-pw-edit">
-          <input type="password" name="old_password" class="acct-input"
-                 placeholder="{{ t.acct_current_password_label }}"
-                 autocomplete="current-password" />
-          <input type="password" name="new_password" class="acct-input"
-                 placeholder="{{ t.field_new_password }}"
-                 autocomplete="new-password" />
-          <button type="submit" class="acct-edit-btn">{{ t.acct_change_btn }}</button>
-        </span>
+        </div>
+        <div class="profile-row profile-action">
+          <button type="submit" class="profile-btn">{{ t.acct_save_btn }}</button>
+        </div>
       </form>
-      <p class="auth-forgot-line">{{ t.auth_password_hint }}</p>
-    </div>
+    </section>
 
-    <p class="acct-logout-row">Language:
-      <a href="/set-lang/en?next=/account">English</a> |
-      <a href="/set-lang/hi?next=/account">Hindi</a>
-    </p>
-    <p class="acct-logout-row">
-      <a class="acct-logout" href="/logout">{{ t.nav_logout }}</a>
-    </p>
+    {# ---------- SETTINGS: password + language yahi se ---------- #}
+    <section class="profile-section" id="settings-view" aria-label="Settings" hidden>
+      <div class="profile-section-title">SETTINGS</div>
+      <form method="post" action="/account/password" class="profile-card" data-view="settings">
+        <div class="profile-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <label class="profile-label" for="settings-old-password">{{ t.acct_current_password_label }}</label>
+          <input id="settings-old-password" type="password" name="old_password" class="profile-input" autocomplete="current-password" />
+        </div>
+        <div class="profile-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 4l3 3M14 7l3 3"/></svg>
+          <label class="profile-label" for="settings-new-password">{{ t.field_new_password }}</label>
+          <input id="settings-new-password" type="password" name="new_password" class="profile-input" autocomplete="new-password" />
+        </div>
+        <div class="profile-row profile-action">
+          <button type="submit" class="profile-btn">{{ t.acct_change_btn }}</button>
+        </div>
+      </form>
+      <p class="profile-note">{{ t.auth_password_hint }}</p>
+
+      <div class="profile-section-title">LANGUAGE</div>
+      <div class="profile-card">
+        <div class="profile-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
+          <span class="profile-label">Language</span>
+          <span class="profile-lang">
+            <a href="/set-lang/en?next=/account%23settings">English</a>
+            <a href="/set-lang/hi?next=/account%23settings">Hindi</a>
+          </span>
+        </div>
+        <a class="profile-link-row" href="/logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          {{ t.nav_logout }}<span class="profile-arrow" aria-hidden="true">›</span>
+        </a>
+      </div>
+    </section>
   </div>
 
   <script>
-    /* Wave 12: menu stats lines, same tiny fetch as the chat
-       page (small duplication is the norm for these headers). */
     (function () {
-      var qEl = document.getElementById("menu-stat-questions");
-      var cEl = document.getElementById("menu-stat-chats");
-      if (!qEl || !cEl || !window.fetch) return;
-      fetch("/account/stats.json").then(function (r) {
-        return r.json();
-      }).then(function (d) {
-        if (d && d.ok) {
-          qEl.textContent = String(d.questions || 0);
-          cEl.textContent = String(d.chats || 0);
-        }
-      }).catch(function () { /* placeholders stay */ });
+      var heading = document.getElementById("profile-heading");
+      var profile = document.getElementById("profile-view");
+      var settings = document.getElementById("settings-view");
+      if (!heading || !profile || !settings) return;
+
+      function show(view) {
+        var isSettings = view === "settings";
+        profile.hidden = isSettings;
+        settings.hidden = !isSettings;
+        heading.textContent = isSettings ? "Settings" : "My Profile";
+        document.title = heading.textContent + " · Ganitra";
+      }
+
+      function fromHash() {
+        if (window.location.hash === "#settings") return "settings";
+        if (window.location.hash === "#profile") return "profile";
+        try {
+          var saved = window.sessionStorage.getItem("ganitra-profile-view");
+          window.sessionStorage.removeItem("ganitra-profile-view");
+          if (saved === "settings" || saved === "profile") return saved;
+        } catch (e) { /* storage band ho toh profile */ }
+        return "profile";
+      }
+
+      document.querySelectorAll("form[data-view]").forEach(function (form) {
+        form.addEventListener("submit", function () {
+          try {
+            window.sessionStorage.setItem(
+              "ganitra-profile-view", form.getAttribute("data-view"));
+          } catch (e) { /* ignore */ }
+        });
+      });
+
+      show(fromHash());
+      window.addEventListener("hashchange", function () { show(fromHash()); });
     })();
   </script>
 {% endblock %}
