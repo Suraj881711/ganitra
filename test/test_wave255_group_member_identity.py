@@ -94,7 +94,9 @@ def test_pending_invite_joins_when_student_adds_the_same_phone(app):
 
 def test_admin_can_add_and_remove_a_named_pending_invite(app):
     _admin, admin_id = _signup(app, "adminmanage255")
+    _member, member_id = _signup(app, "membermanage255")
     assert study_groups.set_phone(admin_id, "9800000257")[1] is None
+    assert study_groups.set_phone(member_id, "9811111257")[1] is None
     group, _failures, error = study_groups.create_group(
         admin_id, "Manage Circle", ["9811111257"]
     )
