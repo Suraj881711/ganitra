@@ -776,6 +776,42 @@ button[type=submit],.acct-mini-btn{border-radius:999px!important}
 h2,h3{color:#0B1F3B;font-family:Poppins,sans-serif}
 label{color:#0B1F3B;font-weight:600}
 .menu-panel{background:linear-gradient(180deg,#0B1F3B,#132E55)!important}
+
+/* Wave 303: login/signup card pura dikhe — Wave 258 ka
+   overflow:hidden auth page par card ka neeche wala hissa
+   (button + links) kaat raha tha aur scroll bhi band tha.
+   Ab card compact hai taaki ek screen me aa jaye, aur choti
+   screen par page scroll ho jata hai, kuch kata nahi rehta. */
+body.auth-page{height:auto!important;min-height:100dvh;
+  overflow-y:auto!important;overflow-x:hidden}
+body.auth-page main.auth-main{height:auto!important;
+  min-height:calc(100dvh - 60px);overflow:visible!important;
+  display:block}
+body.auth-page .auth-wrap{flex:none;overflow:visible;
+  max-width:520px;margin:14px auto;padding:18px 28px 20px}
+body.auth-page .auth-logo{padding:0}
+body.auth-page .auth-logo-img{max-width:190px}
+body.auth-page .auth-heading{font-size:26px;margin:4px 0 12px}
+body.auth-page .auth-card{margin-top:0}
+body.auth-page .auth-field{font-size:15px;margin:0 0 12px}
+body.auth-page .auth-input{min-height:46px;margin-top:6px;
+  padding:10px 14px!important}
+body.auth-page .auth-submit{min-height:50px}
+body.auth-page .auth-switch{margin-top:12px}
+body.auth-page .auth-error{margin:10px 0}
+@media (max-height:760px){
+  body.auth-page .auth-wrap{margin:8px auto;padding:12px 24px 14px}
+  body.auth-page .auth-logo-img{max-width:140px}
+  body.auth-page .auth-heading{font-size:23px;margin:2px 0 8px}
+  body.auth-page .auth-field{margin-bottom:8px}
+  body.auth-page .auth-input{min-height:42px}
+  body.auth-page .auth-submit{min-height:46px}
+  body.auth-page .auth-switch{margin-top:8px}
+}
+@media (max-width:560px){
+  body.auth-page .auth-wrap{margin:10px 12px;padding:16px 18px 18px}
+  body.auth-page .auth-logo-img{max-width:150px}
+}
 </style>
     {# Wave 26: the stylesheet URL carries a version query
        (?v=38 — Wave 43 bumped it to 30, merge-2 to 31, Wave 55 to 32 for
