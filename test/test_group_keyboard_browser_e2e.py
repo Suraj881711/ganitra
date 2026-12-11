@@ -187,5 +187,7 @@ def test_menu_group_entry_and_keyboard_on_non_group_pages(browser_group):
     keyboard = answer.locator("xpath=following-sibling::div[@data-ganitra-keyboard]")
     assert keyboard.count() == 1
     keyboard.locator(".gk-toolbar button", has_text="∑ Maths").click()
+    page.get_by_role("button", name="3. Calculus").click()
+    page.get_by_role("button", name="Calculus", exact=True).click()
     page.get_by_role("button", name="∫", exact=True).click()
     assert "∫" in answer.input_value()
