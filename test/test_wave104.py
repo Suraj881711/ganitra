@@ -144,10 +144,11 @@ def test_menu_panel_still_full_page_fixed():
 
 def test_menu_items_and_order_untouched():
     items = re.findall(r'<a href="([^"]+)">', MENU)
-    assert items == ["/chats", "/groups", "/groups?type=personal",
+    assert items == ["/chats", "/groups?type=personal",
                      "/groups?type=ganitra", "/practice-mode",
-                     "/account", "/parent-report", "/progress", "/logout",
-                     "/?mode=signup", "/?mode=login", "/?mode=signup"]
+                     "/account", "/parent-report", "/progress",
+                     "/groups", "/logout", "/?mode=signup",
+                     "/?mode=login", "/?mode=signup"]
 
 
 def test_pins_bumped_for_this_css_change():
