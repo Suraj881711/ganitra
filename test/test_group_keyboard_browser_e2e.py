@@ -146,18 +146,22 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     composer.fill("Browser live update check")
     # Wait for the browser's navigation response: evaluate() returns
     # before the form POST necessarily reaches the server.
-    with page.expect_response(
-            lambda response: response.url.endswith(
-                f"/groups/{group_id}/post")
-            and response.request.method == "POST",
-            timeout=8000) as posted:
+    # The native form submission navigates back to the group page.
+    # Wait for that navigation itself (not only the POST response), so
+    # the next polling assertion cannot race a still-running navigation.
+    with page.expect_navigation(
+            url=f"**/groups/{group_id}/post",
+            wait_until="networkidle", timeout=8000):
         composer.evaluate("(el) => el.form.requestSubmit()")
-    assert posted.value.status == 200
     assert any(p["body"] == "Browser live update check"
                for p in study_groups.list_posts(group_id))
-    
-    # Return to the live group view, then verify a message written by
-    # another session appears through the four-second polling endpoint.
-    page.goto(f"{base_url}/groups/{group_id}", wait_until="networkidle")
+
+    # The POST route redirects/renders the group page; return to its
+    # canonical URL only after the form navigation has completed.
+    if page.url.endswith(f"/groups/{group_id}/post"):
+        page.goto(f"{base_url}/groups/{group_id}", wait_until="networkidle")
+
+    # Verify a message written by another session appears through
+    # the four-second polling endpoint.
     study_groups.post_message(group_id, member_id, "Server-side polling check")
     page.get_by_text("Server-side polling check").wait_for(timeout=8000)
