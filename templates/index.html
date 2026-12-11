@@ -75,6 +75,19 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
 body.chat-page:not(.chat-active) .chat-scroll{display:flex;flex-direction:column;justify-content:flex-end}
 body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:16vh}
 @media(max-width:700px){body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:10vh}}
+/* Page scroll band (Suraj, 11 Dec 2026): page kabhi scroll
+   nahi hoga — ek screen me fit. Sirf chat shuru hone par
+   messages wala hissa andar scroll hoga, pura page nahi. */
+html,body.chat-page{height:100dvh!important;overflow:hidden!important}
+body.chat-page main.chat-main,.chat-shell{min-height:0!important}
+.chat-shell .composer-wrap{flex:none!important}
+body.chat-page:not(.chat-active) .chat-scroll{overflow:hidden!important;min-height:0!important}
+body.chat-page.chat-active .chat-scroll{overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important}
+/* Send icon (Suraj, 11 Dec 2026): Solve text nahi, sirf
+   send wala icon — baaki composer icons jaisa plain gol. */
+body.chat-page .chat-bar .send-btn{flex:none!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;box-shadow:none!important}
+body.chat-page .chat-bar .send-btn svg{width:19px!important;height:19px!important;display:block}
+.mkb-open-wrap .send-btn{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
@@ -529,7 +542,7 @@ body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:16vh}
             </div>
             <button type="submit" class="send-btn icon-btn"
                     aria-label="{{ t.solve_btn }}"
-                    title="{{ t.solve_btn }}"><span class="send-btn-text">Solve</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                    title="{{ t.solve_btn }}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
           </div>
         </div>
         <span id="input-note" class="tool-note" role="status"></span>
@@ -5487,4 +5500,3 @@ body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:16vh}
     })();
   </script>
 {% endblock %}
-<style>.send-btn{width:auto!important;min-width:92px;height:44px!important;border-radius:999px!important;display:inline-flex!important;align-items:center;gap:6px;padding:0 16px!important;background:linear-gradient(135deg,#f2c14e,#d9a521)!important;color:#231a05!important;font-weight:800}.send-btn-text{font-size:15px;line-height:1}.mkb-open-wrap .send-btn{width:auto!important;min-width:84px;height:36px!important}</style>
