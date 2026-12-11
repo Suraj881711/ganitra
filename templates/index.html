@@ -30,6 +30,19 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
 .chat-header .nav-menu-btn{color:#0B1F3B!important;opacity:1!important;font-weight:700;font-size:26px;line-height:1;text-shadow:none!important}
 .chat-header .chats-plus{color:#0B1F3B!important;font-size:30px!important;font-weight:700!important;text-decoration:none!important}
 @media(max-width:560px){.chat-header{min-height:84px!important}.chat-header .mascot-buddy{width:72px!important;height:72px!important}}
+/* Attach popup (Suraj, 11 Dec 2026): paperclip/camera ke
+   just upar khule — pehle right:0 anchored tha, isliye
+   left paperclip dabane par popup right side khul raha tha.
+   JS clicked button ke hisaab se fixed position set karta hai. */
+.attach-menu{position:fixed!important;right:auto!important;bottom:auto!important;z-index:10050!important;min-width:248px;padding:8px!important;background:#fffdf7!important;border:1px solid #e7d9b8!important;border-radius:18px!important;box-shadow:0 18px 44px rgba(11,31,59,.22),0 4px 12px rgba(11,31,59,.10)!important}
+.attach-menu[hidden]{display:none!important}
+.attach-opt{display:flex!important;align-items:center;gap:12px;width:100%;padding:10px 12px!important;border-radius:13px!important;font-size:15.5px;font-weight:600;color:#0B1F3B!important;transition:background .15s,transform .15s}
+.attach-opt:hover,.attach-opt:focus-visible{background:#F7EFDA!important;transform:translateY(-1px);outline:none}
+.attach-opt:active{transform:scale(.985)}
+.attach-ico{flex:0 0 38px;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 12px rgba(11,31,59,.18)}
+.attach-ico svg{width:20px;height:20px}
+.attach-ico-gallery{background:linear-gradient(145deg,#0e7490,#0B1F3B)}
+.attach-ico-file{background:linear-gradient(145deg,#e3b341,#b8860b);color:#231a04}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
@@ -475,8 +488,8 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
                feed the same change handler. #}
             <input type="file" id="gallery-input" accept="image/*" class="visually-hidden-input" />
             <div id="attach-menu" class="attach-menu" hidden>
-              <button type="button" class="attach-opt" id="attach-gallery">{{ t.attach_gallery }}</button>
-              <button type="button" class="attach-opt" id="attach-file">{{ t.attach_file }}</button>
+              <button type="button" class="attach-opt" id="attach-gallery"><span class="attach-ico attach-ico-gallery" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span><span>{{ t.attach_gallery|replace('🖼️ ','')|replace('🖼 ','') }}</span></button>
+              <button type="button" class="attach-opt" id="attach-file"><span class="attach-ico attach-ico-file" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg></span><span>{{ t.attach_file|replace('📎 ','') }}</span></button>
             </div>
             <button type="submit" class="send-btn icon-btn"
                     aria-label="{{ t.solve_btn }}"
@@ -4043,8 +4056,23 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
       function toggleAttachMenu(ev) {
         if (ev) ev.stopPropagation();
         if (!attachMenu) { photoInput.click(); return; }
-        attachMenu.hidden = !attachMenu.hidden;
+        if (!attachMenu.hidden) { closeAttachMenu(); return; }
+        attachMenu.hidden = false;
+        /* Popup usi button ke just upar khule jis par click
+           hua (paperclip left / camera right) — pehle ye
+           hamesha right side khulta tha. */
+        var btn = ev && ev.currentTarget;
+        if (btn && btn.getBoundingClientRect) {
+          var r = btn.getBoundingClientRect();
+          var w = attachMenu.offsetWidth || 248;
+          var left = Math.max(8, Math.min(r.left + r.width / 2 - 28,
+                                          window.innerWidth - w - 8));
+          attachMenu.style.left = left + "px";
+          attachMenu.style.bottom =
+            (window.innerHeight - r.top + 10) + "px";
+        }
       }
+      window.addEventListener("resize", closeAttachMenu);
       if (fileBtn) {
         fileBtn.addEventListener("click", toggleAttachMenu);
       }
