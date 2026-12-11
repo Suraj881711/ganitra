@@ -25,7 +25,7 @@ def _current_contract_post(self, *args, **kwargs):
         legacy_fields = {"class", "board", "goal", "hobby", "favourite"}
         # Only upgrade a recognisable retired fixture. Never turn an
         # intentionally incomplete current signup into a valid one.
-        is_legacy = bool(legacy_fields.intersection(payload))
+        is_legacy = legacy_fields.issubset(payload)
         if is_legacy and not all(
                 str(payload.get(key, "")).strip() for key in required):
             name = str(payload.get("name", "Legacy Test Student")).strip()
