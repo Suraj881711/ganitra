@@ -646,8 +646,8 @@ def _classify(result):
     if kind == "wrong_question" or op == "wrong_question":
         return "wrong_question"
     if result.get("plain") or kind in ("nonmaths", "greeting",
-                                       "not_found", "science") \
-            or op in ("nonmaths", "science"):
+                                       "not_found", "science", "unverified") \
+            or op in ("nonmaths", "science", "unverified"):
         return "plain"
     answer = result.get("answer")
     if isinstance(answer, str) and answer.strip():
@@ -969,7 +969,7 @@ def post_message(group_id, author_id, text, reply_to=None):
                 outcome == "none" or
                 (outcome == "plain" and isinstance(result, dict)
                  and result.get("fallback_kind")
-                 == "not_found")):
+                 in ("not_found", "unverified"))):
             # Wave 228 (Deploy-71 fix): the question was
             # addressed to Ganitra by name, the legs were
             # tried and genuinely have nothing right now, and
