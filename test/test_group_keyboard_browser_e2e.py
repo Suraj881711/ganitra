@@ -98,10 +98,10 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
 
     # Configurable matrix editor builds a visual grid and inserts editable LaTeX.
     composer.fill("")
-    page.get_by_role("button", name="Matrix Builder").click()
-    page.locator(".gk-panel:visible").get_by_label("Matrix rows").select_option("2")
-    page.locator(".gk-panel:visible").get_by_label("Matrix columns").select_option("3")
-    matrix_cells = page.locator(".gk-matrix-cell")
+    keyboard.get_by_role("button", name="Matrix Builder").click()
+    keyboard.locator(".gk-panel:visible").get_by_label("Matrix rows").select_option("2")
+    keyboard.locator(".gk-panel:visible").get_by_label("Matrix columns").select_option("3")
+    matrix_cells = keyboard.locator(".gk-panel:visible .gk-matrix-cell")
     for index, value in enumerate(("1", "2", "3", "4", "5", "6")):
         matrix_cells.nth(index).fill(value)
     keyboard.get_by_role("button", name="Insert matrix").click()
@@ -119,7 +119,7 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
         body=json.dumps({"kind": "text", "text": "2x + 3 = 7",
                          "prefill": "2x + 3 = 7", "backend": "test"})))
     keyboard.get_by_role("button", name="✍ Write").click()
-    canvas = page.locator(".gk-handwriting-canvas")
+    canvas = keyboard.locator(".gk-handwriting-canvas")
     assert canvas.is_visible()
     canvas_box = canvas.bounding_box()
     assert canvas_box is not None
@@ -200,11 +200,12 @@ def test_group_keyboard_mobile_layout_has_no_horizontal_overflow(browser_group):
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{base_url}/groups/{group_id}", wait_until="networkidle")
     composer = page.locator("#gs-msg")
-    assert composer.is_visible()
+    keyboard = composer.locator("xpath=following-sibling::div[@data-ganitra-keyboard]")
+    assert composer.is_visible() and keyboard.count() == 1
     keyboard.get_by_role("button", name="∑ Maths").click()
     panel = keyboard.locator(".gk-panel")
     assert panel.is_visible()
     assert panel.evaluate("(el) => el.getBoundingClientRect().width <= window.innerWidth")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-    page.get_by_role("button", name="Matrix Builder").click()
-    assert panel.locator(".gk-matrix-cell").count() >= 4
+    keyboard.get_by_role("button", name="Matrix Builder").click()
+    assert keyboard.locator(".gk-panel:visible .gk-matrix-cell").count() >= 4
