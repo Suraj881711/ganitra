@@ -144,7 +144,7 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
 
     # A message created after page load must appear via the 4-second poll.
     composer.fill("Browser live update check")
-    page.locator('form.gs-composer button').click()
+    page.locator('form.gs-composer button[type="submit"]').click()
     assert page.get_by_text("Browser live update check").count() == 1
 
     study_groups.post_message(group_id, member_id, "Server-side polling check")
