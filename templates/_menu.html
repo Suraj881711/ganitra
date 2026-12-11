@@ -30,11 +30,6 @@
 .left-sidebar .menu-verified{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:2px solid #2dd4bf;border-radius:50%;color:#2dd4bf;font-size:11px;font-weight:700;vertical-align:2px;box-sizing:border-box}
 .left-sidebar .menu-line{font-size:14.5px;font-weight:600;line-height:1.4;color:#eef2fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .left-sidebar .menu-line-muted{font-size:14px;font-weight:500;color:#8ea3c4}
-.left-sidebar .menu-divider{border:0;border-top:1px solid rgba(255,255,255,.35);margin:16px 6px 12px}
-.left-sidebar .menu-stats{display:flex;flex-direction:column;gap:12px;padding:0 6px}
-.left-sidebar .menu-stat-line{margin:0;font-size:15px;color:#8ea3c4}
-.left-sidebar .menu-stat-num{color:#2f6fed;font-weight:800;font-size:15px;margin-right:6px}
-.left-sidebar .menu-top .menu-divider:last-child{margin-bottom:16px}
 .left-sidebar .menu-account-row{display:flex;gap:6px;padding:8px 4px 0}
 .left-sidebar .menu-account-row>a{flex:1;text-align:center;color:#dbe4f5!important;text-decoration:none;font-size:13.5px;font-weight:600;padding:8px 6px;border:1px solid rgba(255,255,255,.22);border-radius:999px}
 .left-sidebar .menu-account-row>a:hover{background:rgba(255,255,255,.12);color:#fff!important}
@@ -99,11 +94,6 @@
           <span class="menu-edit">Edit Profile</span>
         </span>
       </a>
-      <hr class="menu-divider" />
-      <div class="menu-stats">
-        <p class="menu-stat-line"><span class="menu-stat-num" id="menu-stat-questions" data-stat-questions>–</span><span class="menu-stat-word">{{ t.acct_questions_word }}</span></p>
-        <p class="menu-stat-line"><span class="menu-stat-num" id="menu-stat-chats" data-stat-chats>–</span><span class="menu-stat-word">{{ t.acct_chats_word }}</span></p>
-      </div>
       {% else %}
       <a class="menu-profile" href="/?mode=login">
         <img class="menu-photo" src="{{ url_for('static', filename='logo-mark-t.png') }}" alt="" aria-hidden="true" />
@@ -364,7 +354,5 @@
         renderRecents();
       }).catch(function () { /* recents na aaye toh khaali rahe */ });
   }
-  var q=document.querySelectorAll("[data-stat-questions]"),c=document.querySelectorAll("[data-stat-chats]");
-  if((q.length||c.length)&&window.fetch){fetch("/account/stats.json").then(function(r){return r.json()}).then(function(d){if(d&&d.ok){q.forEach(function(e){e.textContent=String(d.questions||0)});c.forEach(function(e){e.textContent=String(d.chats||0)})}}).catch(function(){});}
 })();
 </script>
