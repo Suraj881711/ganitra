@@ -362,6 +362,13 @@ def sanity_check(question, result):
     this gate must never accuse a plausible answer."""
     q = str(question or "")
     answer = str((result or {}).get("answer") or "")
+    # Never present provider/test placeholders as prose answers.  The
+    # no-numeric-claim path is intentionally permissive for genuine
+    # knowledge explanations, but a literal placeholder is not an answer.
+    if re.fullmatch(
+            r"\s*(?:ai\s+)?(?:sentinel|placeholder|lorem\s+ipsum|todo|"
+            r"test\s+response)\s*[.!]?\s*", answer, re.I):
+        return False, "sanity_placeholder_answer"
     # Wave 202: on a series next-term ask, an answer stating
     # no value at all is a step sentence wearing the answer
     # field's clothes ("Look at the numbers.") — reject it
