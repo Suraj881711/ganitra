@@ -2,46 +2,79 @@
 {% block body_class %}chats-page{% endblock %}
 {% block main_class %}chats-main{% endblock %}
 {% block header %}
-  {# Wave 11: the all-chats view keeps the chat page's slim bar
-     (brand + tools), minus the "+" (we are already in the view it
-     opens) — its job moves to the big blue button at the bottom. #}
-  <header class="chat-header">
-    <a class="chat-brand" href="/"><img class="brand-mark"
-      src="{{ url_for('static', filename='logo-mark-t.png') }}"
-      alt="" aria-hidden="true" /> Ganitra</a>
-    <div class="header-tools">
-      {% include "_menu.html" %}
-            </div>
-            {% if user_name %}
-            <a class="menu-settings-row" href="/account">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
-              <span>{{ t.menu_settings }}</span>
-            </a>
-            {% endif %}
-            <div class="menu-gold-strip">{{ t.menu_keep_line }}</div>
-          </div>
-        </nav>
-      </details>
-    </div>
+  {# Suraj (11 Dec 2026): Your chats page par purani navy patti,
+     Settings row aur "Keep learning" gold strip bakwas dikh rahe
+     the — sab hataya. Sirf menu (left sidebar / ☰ drawer) rahega,
+     upar koi alag header nahi. #}
+  <header class="chat-header chats-header">
+    {% include "_menu.html" %}
+    <style>
+      body.chats-page{background:#F5F1E6!important}
+      body.chats-page .chats-header{height:0!important;min-height:0!important;
+        padding:0!important;margin:0!important;border:0!important;
+        background:transparent!important;overflow:visible}
+      body.chats-page main.chats-main{max-width:760px!important;width:100%;
+        margin:0 auto;padding:0 20px 40px;box-sizing:border-box}
+      /* Back arrow: safed patti nahi, sirf chota arrow */
+      body.chats-page .backnav{position:static!important;background:transparent!important;
+        padding:14px 0 0;margin:0}
+      body.chats-page .backnav-btn{width:34px;height:34px;min-height:34px;
+        font-size:18px;color:#0B1F3B}
+      .chats-shell{padding:6px 0 0!important}
+      .chats-head-row{display:flex;align-items:center;justify-content:space-between;
+        gap:12px;margin:4px 0 12px}
+      .chats-heading{font-size:20px!important;font-weight:700;text-align:left!important;
+        margin:0!important;color:#0B1F3B}
+      .chats-new-text{border:0!important;background:transparent!important;
+        box-shadow:none!important;color:#0f766e!important;font:inherit;
+        font-size:14.5px;font-weight:700;cursor:pointer;padding:6px 2px;
+        min-height:0!important;white-space:nowrap}
+      .chats-new-text:hover{text-decoration:underline}
+      .chats-search{width:100%;box-sizing:border-box;min-height:44px!important;
+        border:1px solid #ddd3ba!important;border-radius:999px!important;
+        background:#fff!important;padding:10px 18px!important;font:inherit;
+        font-size:15px;color:#0B1F3B;margin:0 0 8px!important}
+      .chats-search:focus{outline:2px solid #0f766e;outline-offset:1px}
+      .chats-empty-note{text-align:left!important;color:#66738d;font-size:14.5px;
+        margin:16px 2px!important}
+      /* Chat list: bada card nahi, normal text wali line */
+      .chats-grid{display:block!important;overflow:visible!important;padding:0!important}
+      .chat-row{display:flex;align-items:center;gap:10px;
+        padding:11px 6px;border-bottom:1px solid #e7dfc9;cursor:pointer;
+        border-radius:8px}
+      .chat-row:hover{background:rgba(255,255,255,.65)}
+      .chat-row.is-current{background:#fff}
+      .chat-row-text{flex:1 1 auto;min-width:0}
+      .chat-row-title{margin:0;font-size:15px;font-weight:600;color:#0B1F3B;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .chat-row-q{margin:2px 0 0;font-size:13px;color:#66738d;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .chat-row-open{margin:2px 0 0;font-size:12.5px;font-weight:700;color:#0f766e}
+      .chat-row-close{flex:none;width:32px;height:32px;min-height:32px;border:0!important;
+        border-radius:50%;background:transparent!important;box-shadow:none!important;
+        color:#98a2b8!important;font-size:14px;cursor:pointer;padding:0}
+      .chat-row-close:hover{color:#0B1F3B!important;background:#f6ead0!important}
+      .chats-close-all{border:0!important;background:transparent!important;
+        box-shadow:none!important;color:#98a2b8!important;font:inherit;
+        font-size:13px;cursor:pointer;padding:14px 2px 0;min-height:0!important}
+      .chats-close-all:hover{color:#b3261e!important;text-decoration:underline}
+      @media(max-width:900px){
+        body.chats-page main.chats-main{padding:0 16px 36px}
+        body.chats-page .backnav{padding-left:44px}
+      }
+    </style>
   </header>
 {% endblock %}
 {% block footer %}{% endblock %}
 {% block content %}
-  {# Wave 11: Brave-mobile-tabs style all-chats view (Suraj's own
-     screenshot): count chip + grid toggle on top, a REAL search
-     bar, the chats as a 2-column grid of preview cards, and the
-     big blue "+" (new chat) bottom-centre with a ⋮ at the right. #}
+  {# Suraj (11 Dec 2026): count chip, bada preview card, bada "+"
+     aur ⋮ sab hataya — chats ab normal text ki list me dikhengi,
+     jaise Recents me dikhti hai. #}
   <div class="chats-shell">
-    <div class="chats-top">
-      <span class="chats-count-chip" id="chats-count-chip"
-            title="{{ t.chats_heading }}"><span class="chats-count-num"
-            id="chats-count">0</span></span>
-      <button type="button" class="chats-view-toggle" id="chats-view-toggle"
-              aria-label="{{ t.chats_view_label }}"
-              title="{{ t.chats_view_label }}"
-              aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+    <div class="chats-head-row">
+      <h2 class="chats-heading">{{ t.chats_heading }}</h2>
+      <button type="button" class="chats-new-text" id="chats-new">+ {{ t.chats_new_label }}</button>
     </div>
-    <h2 class="chats-heading">{{ t.chats_heading }}</h2>
     <label class="sr-only" for="chats-search">{{ t.chats_search_placeholder }}</label>
     <input type="search" id="chats-search" class="chats-search"
            placeholder="{{ t.chats_search_placeholder }}"
@@ -49,40 +82,19 @@
            autocomplete="off" />
     <p class="chats-empty-note" id="chats-empty-note" hidden></p>
     <div class="chats-grid" id="chats-grid" aria-live="polite"></div>
-    <div class="chats-bottom">
-      <button type="button" class="chats-new-big" id="chats-new"
-              aria-label="{{ t.chats_new_label }}"
-              title="{{ t.chats_new_label }}">+</button>
-      <details class="chats-more">
-        <summary class="chats-more-btn"
-                 aria-label="{{ t.chats_menu_label }}"
-                 title="{{ t.chats_menu_label }}">⋮</summary>
-        <div class="chats-more-menu">
-          <button type="button" id="chats-close-all">{{ t.chats_close_all }}</button>
-        </div>
-      </details>
-    </div>
+    <button type="button" class="chats-close-all" id="chats-close-all" hidden>{{ t.chats_close_all }}</button>
   </div>
 
   <template id="chat-card-template">
-    <article class="chat-card">
-      <header class="chat-card-head">
-        <img class="chat-card-mark"
-             src="{{ url_for('static', filename='logo-mark-t.png') }}"
-             alt="" aria-hidden="true" />
-        <h3 class="chat-card-title"></h3>
-        <button type="button" class="chat-card-close"
-                aria-label="{{ t.chats_close_one_label }}"
-                title="{{ t.chats_close_one_label }}">✕</button>
-      </header>
-      <div class="chat-card-body">
-        <img class="chat-card-logo"
-             src="{{ url_for('static', filename='logo-full-t.png') }}"
-             alt="" aria-hidden="true" />
-        <p class="chat-card-q"></p>
-        <p class="chat-card-a"></p>
-        <p class="chat-card-open" hidden>{{ t.chats_open_now }}</p>
+    <article class="chat-row">
+      <div class="chat-row-text">
+        <h3 class="chat-row-title"></h3>
+        <p class="chat-row-q"></p>
+        <p class="chat-row-open" hidden>{{ t.chats_open_now }}</p>
       </div>
+      <button type="button" class="chat-row-close"
+              aria-label="{{ t.chats_close_one_label }}"
+              title="{{ t.chats_close_one_label }}">✕</button>
     </article>
   </template>
 
@@ -90,10 +102,9 @@
     (function () {
       var L = {{ js_t | tojson }};
       var grid = document.getElementById("chats-grid");
-      var countEl = document.getElementById("chats-count");
-      var chipEl = document.getElementById("chats-count-chip");
       var searchEl = document.getElementById("chats-search");
       var noteEl = document.getElementById("chats-empty-note");
+      var closeAllEl = document.getElementById("chats-close-all");
       var tpl = document.getElementById("chat-card-template");
       var chats = [];
       var currentId = null;
@@ -138,28 +149,24 @@
           shown += 1;
           var node = tpl.content.firstElementChild.cloneNode(true);
           if (chat.id === currentId) node.classList.add("is-current");
-          node.querySelector(".chat-card-title").textContent =
-            chat.title || L.chats_new;
-          var qEl = node.querySelector(".chat-card-q");
-          if (chat.first_question) {
-            qEl.textContent = snippet(chat.first_question, 60);
+          node.querySelector(".chat-row-title").textContent =
+            chat.title || chat.first_question || L.chats_new;
+          var qEl = node.querySelector(".chat-row-q");
+          if (chat.first_question
+              && chat.first_question !== chat.title) {
+            qEl.textContent = snippet(chat.first_question, 80);
+          } else if (chat.first_answer) {
+            qEl.textContent = (L.chats_answer_snippet || "Answer")
+              + ": " + snippet(chat.first_answer, 80);
           } else {
-            qEl.textContent = L.chats_new;
+            qEl.remove();
           }
-          var aEl = node.querySelector(".chat-card-a");
-          if (chat.first_answer) {
-            aEl.textContent = (L.chats_answer_snippet || "Answer")
-              + ": " + snippet(chat.first_answer, 60);
-          } else {
-            aEl.textContent = "";
-          }
-          var openEl = node.querySelector(".chat-card-open");
+          var openEl = node.querySelector(".chat-row-open");
           if (chat.id === currentId) openEl.hidden = false;
-          node.querySelector(".chat-card-body").addEventListener(
-            "click", function () { openChat(chat.id); });
-          node.querySelector(".chat-card-title").addEventListener(
-            "click", function () { openChat(chat.id); });
-          node.querySelector(".chat-card-close").addEventListener(
+          node.addEventListener("click", function () {
+            openChat(chat.id);
+          });
+          node.querySelector(".chat-row-close").addEventListener(
             "click", function (ev) {
               ev.stopPropagation();
               if (!window.confirm(L.chats_delete_confirm)) return;
@@ -169,9 +176,7 @@
             });
           grid.appendChild(node);
         });
-        countEl.textContent = String(chats.length);
-        chipEl.title = (L.chats_count_label || "{count}")
-          .replace("{count}", String(chats.length));
+        closeAllEl.hidden = !chats.length;
         if (!chats.length) {
           noteEl.textContent = L.chats_none_yet;
           noteEl.hidden = false;
@@ -206,38 +211,15 @@
           }).catch(function () { /* stay here */ });
         });
 
-      document.getElementById("chats-close-all").addEventListener(
-        "click", function () {
-          if (!chats.length) return;
-          if (!window.confirm(L.chats_close_all_confirm)) return;
-          fetch("/api/chats", { method: "DELETE" })
-            .then(function () { load(); })
-            .catch(function () { load(); });
-        });
-
-      var toggle = document.getElementById("chats-view-toggle");
-      toggle.addEventListener("click", function () {
-        var list = document.body.classList.toggle("chats-list-view");
-        toggle.setAttribute("aria-pressed", list ? "true" : "false");
+      closeAllEl.addEventListener("click", function () {
+        if (!chats.length) return;
+        if (!window.confirm(L.chats_close_all_confirm)) return;
+        fetch("/api/chats", { method: "DELETE" })
+          .then(function () { load(); })
+          .catch(function () { load(); });
       });
 
       load();
-
-      /* Wave 12: menu stats lines (same tiny fetch as the chat
-         page — small duplication is the norm for these headers). */
-      (function () {
-        var qEl = document.getElementById("menu-stat-questions");
-        var cEl = document.getElementById("menu-stat-chats");
-        if (!qEl || !cEl || !window.fetch) return;
-        fetch("/account/stats.json").then(function (r) {
-          return r.json();
-        }).then(function (d) {
-          if (d && d.ok) {
-            qEl.textContent = String(d.questions || 0);
-            cEl.textContent = String(d.chats || 0);
-          }
-        }).catch(function () { /* placeholders stay */ });
-      })();
     })();
   </script>
 {% endblock %}
