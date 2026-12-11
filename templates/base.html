@@ -822,6 +822,19 @@ body.auth-page .auth-error{margin:10px 0}
        every future style.css change. #}
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='67') }}" />
     {% block head_extra %}{% endblock %}
+    <style id="professional-set">
+      /* Professional set (Suraj, 11 Dec 2026): har page set
+         rahe — koi cheej side me na bhage, na kate. */
+      html,body{overflow-x:clip!important;max-width:100%}
+      *,*::before,*::after{box-sizing:border-box}
+      img,video,canvas,svg{max-width:100%}
+      main{min-width:0}
+      main:not(.chat-main){width:100%}
+      h1,h2,h3,p,li,a,button{overflow-wrap:break-word}
+      input,select,textarea{max-width:100%}
+      table{max-width:100%}
+      pre{max-width:100%;overflow-x:auto}
+    </style>
     <style>
       .lang-switch { display: inline-flex; align-items: center; gap: .45rem;
                      font-size: .95rem; }

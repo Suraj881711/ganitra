@@ -59,9 +59,9 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
    (_menu.html); desktop par fixed robot/keyboard/chatbox viewport
    ke centre ki jagah sidebar ke right wale hisse ke centre me rahe. */
 @media(min-width:901px){
-  .chat-header .mascot-buddy{left:calc(50% + 116px)!important}
-  #mkb-q{left:calc(50% + 116px)!important}
-  .mkb-open-wrap{left:calc(50% + 116px)!important}
+  .chat-header .mascot-buddy{left:calc(50% + 130px)!important}
+  #mkb-q{left:calc(50% + 130px)!important}
+  .mkb-open-wrap{left:calc(50% + 130px)!important}
 }
 /* Chat page — ChatGPT photo jaisa beech wala hissa
    (Suraj, 11 Dec 2026): upar beech me robot (header),
@@ -109,33 +109,16 @@ body.chat-page .answer-wrap .method-row-btn:hover,body.chat-page .answer-wrap .m
 body.chat-page .answer-wrap .method-row-btn .method-name{font-weight:500!important}
 body.chat-page .answer-wrap .method-row-btn .method-go{color:#0f766e!important;font-size:14.5px!important;font-weight:500!important;line-height:1!important}
 body.chat-page .answer-wrap .methods-heading{font-size:14.5px!important;font-weight:500!important;letter-spacing:normal!important;text-transform:none!important;margin:6px 0 2px!important}
-/* Page zoom (Suraj, 11 Dec 2026): screenshot wala poora
-   page zoom in/out hoga — back arrow, logo, greeting,
-   saare messages aur chatbox sab. ROBOT zoom se BAHAR
-   rahega: upar wala robot (header) apne normal size par
-   hi rahega, page kitna bhi bada-chota ho. Left
-   menu/sidebar aur - + pill bhi apne size par rahenge.
-   Main ki width/height zoom ke ulta rakhi hai taaki
-   zoom ke baad bhi page screen ke andar hi fit rahe —
-   side se kate nahi, chatbox neeche dikhta rahe. Header
-   ki height fixed (112px) hai, isliye main ki height me
-   woh zoom se guna hue bina ghategi. */
-body.chat-page{--chat-zoom:1}
-body.chat-page main.chat-main{zoom:var(--chat-zoom,1);flex:none!important;width:calc(100% / var(--chat-zoom,1))!important;height:calc((100dvh - 112px) / var(--chat-zoom,1))!important;align-self:flex-start}
+/* Professional set layout (Suraj, 11 Dec 2026): zoom
+   system hataya — page hamesha apne set size par rahega,
+   kuch idhar-udhar nahi bhagega. Robot upar beech me,
+   chat beech me, chatbox neeche chipka hua. */
+body.chat-page main.chat-main{width:100%!important;height:calc(100dvh - 112px)!important;min-width:0!important;overflow:hidden!important}
 body.chat-page .chat-header{min-height:112px!important}
 body.chat-page .chat-header .mascot-buddy{width:100px!important;height:100px!important;top:6px!important}
-/* vh wali jagah zoom se dugni na ho jaye — dikhne me
-   utni hi rahe jitni bina zoom ke thi. */
-body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:calc(16vh / var(--chat-zoom,1))}
-body.chat-page .chat-empty{padding-top:calc(6vh / var(--chat-zoom,1))}
-/* Keyboard khula ho toh chatbox fixed hota hai — uski
-   width screen se bahar na jaye. */
-body.chat-page .mkb-open-wrap{width:min(700px,calc(98vw / var(--chat-zoom,1)))!important}
-/* Pinch browser ka pura-page zoom na kare (menu bhi bada
-   ho jata) — pinch page khud sambhalta hai (neeche wala
-   script); ek ungli se upar-neeche/side scroll pehle
-   jaisa hi chalega. */
-body.chat-page main.chat-main,body.chat-page .chat-header{touch-action:pan-x pan-y}
+body.chat-page .chat-shell{width:100%;max-width:860px;margin:0 auto;min-width:0}
+body.chat-page .chat-log,body.chat-page .chat-scroll{min-width:0;max-width:100%}
+body.chat-page .mkb-open-wrap{width:min(700px,98vw)!important}
 /* User-check fix (11 Dec 2026): hero kabhi robot/logo ke
    peeche na chhupe, logo chatbox se na kate. Empty state
    upar se fit hota hai, composer ke liye jagah chhodkar. */
@@ -147,16 +130,12 @@ body.chat-page .scene-stage .empty-logo{width:min(250px,62vw)!important;bottom:2
 body.chat-page .empty-logo-img{max-width:min(250px,62vw)!important}
 body.chat-page .empty-greeting{margin:6px 0 4px!important}
 body.chat-page .empty-sub{font-size:14.5px!important;line-height:1.45!important}
-body.chat-page:not(.chat-active) .composer-wrap{margin-top:auto!important;margin-bottom:calc(7vh / var(--chat-zoom,1))!important}
+body.chat-page:not(.chat-active) .composer-wrap{margin-top:auto!important;margin-bottom:7vh!important}
 @media(max-height:700px){body.chat-page .scene-stage{height:104px!important}body.chat-page .scene-stage .empty-logo,body.chat-page .empty-logo-img{width:min(190px,54vw)!important;max-width:min(190px,54vw)!important}body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:12px!important}}
 body.chat-page .answer-actions{position:relative;z-index:2;clear:both;margin-top:10px!important}
 body.chat-page .answer-actions .act-btn{min-width:38px;min-height:38px}
-.chat-zoom{position:fixed;right:12px;top:120px;z-index:9000;display:flex;align-items:center;gap:2px;background:rgba(255,253,247,.94);border:1px solid #e7d9b8;border-radius:999px;padding:2px;box-shadow:0 6px 18px rgba(11,31,59,.14)}
-.chat-zoom button{width:30px;height:30px;min-height:30px;margin:0;padding:0;border:0;border-radius:999px!important;background:transparent;color:#0B1F3B;font-size:17px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.chat-zoom button:hover,.chat-zoom button:focus-visible{background:#F7EFDA;outline:none}
-.chat-zoom button:disabled{opacity:.35;cursor:default;background:transparent}
-@media(max-width:560px){body.chat-page main.chat-main{height:calc((100dvh - 96px) / var(--chat-zoom,1))!important}body.chat-page .chat-header{min-height:96px!important}body.chat-page .chat-header .mascot-buddy{width:84px!important;height:84px!important}.chat-zoom{right:8px;top:104px}.chat-zoom button{width:28px;height:28px;min-height:28px}}
-@media(max-width:700px){body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:calc(10vh / var(--chat-zoom,1))}}
+@media(max-width:560px){body.chat-page main.chat-main{height:calc(100dvh - 96px)!important}body.chat-page .chat-header{min-height:96px!important}body.chat-page .chat-header .mascot-buddy{width:84px!important;height:84px!important}}
+@media(max-width:700px){body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:10vh}}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
@@ -442,14 +421,6 @@ body.chat-page .answer-actions .act-btn{min-width:38px;min-height:38px}
     </div>
 
 
-    {# Page zoom (Suraj, 11 Dec 2026): chota sa - + pill
-       page ke upar-right kone me; poora page zoom hota
-       hai, menu nahi. Percent wala text nahi dikhana. #}
-    <div class="chat-zoom" role="group" aria-label="Page zoom">
-      <button type="button" id="chat-zoom-out" aria-label="Zoom out page" title="Zoom out">&minus;</button>
-      <button type="button" id="chat-zoom-in" aria-label="Zoom in page" title="Zoom in">+</button>
-    </div>
-
     <div class="composer-wrap">
       {# Wave 230: the voice-call status bar — hidden until a
          voice call starts; it carries the live state line
@@ -655,110 +626,16 @@ body.chat-page .answer-actions .act-btn{min-width:38px;min-height:38px}
      init never waits on a CDN. #}
 
   <script>
-  /* Page zoom (Suraj, 11 Dec 2026): - / + button, page par
-     do ungli pinch, aur laptop par Ctrl+wheel / trackpad
-     pinch — teeno se poora page (logo, greeting, messages,
-     chatbox) bada-chota hota hai, lekin ROBOT zoom se
-     bahar hai — woh apne normal size par hi rahega. Menu/
-     sidebar bhi nahi badlega. Zoom yaad bhi rehta hai
-     (localStorage). Percent text nahi. */
+  /* Zoom system hataya (Suraj, 11 Dec 2026): purana saved
+     zoom saaf karo taaki page set size par hi khule.
+     Attach popup aur robot-pop body par rahenge taaki
+     unki position hamesha sahi jagah par rahe. */
   (function () {
-    var scroller = document.getElementById("chat-scroll");
-    var log = document.getElementById("chat-log");
-    var minus = document.getElementById("chat-zoom-out");
-    var plus = document.getElementById("chat-zoom-in");
-    if (!scroller || !log || !minus || !plus) return;
-    /* - + pill, attach popup aur robot-pop zoom wale main
-       ke andar hai — inhe body par le aao taaki ye apne
-       normal size/position par rahe, page ke saath bade
-       na ho. Baaki script inhe id se hi dhoondte hai. */
-    ["chat-zoom-out", "attach-menu", "mascot-pop"].forEach(function (id) {
+    try { localStorage.removeItem("ganitra-chat-zoom"); } catch (e) {}
+    ["attach-menu", "mascot-pop"].forEach(function (id) {
       var el = document.getElementById(id);
-      var node = id === "chat-zoom-out" ? el && el.parentNode : el;
-      if (node && node.parentNode !== document.body) document.body.appendChild(node);
+      if (el && el.parentNode !== document.body) document.body.appendChild(el);
     });
-    var page = document.querySelector("main.chat-main");
-    var header = document.querySelector(".chat-header");
-    var areas = [page, header].filter(Boolean);
-    function fromMenu(e) {
-      return !!(e.target && e.target.closest &&
-        e.target.closest(".left-sidebar,.header-tools,.chat-zoom"));
-    }
-    var MIN = 0.7, MAX = 2, STEP = 0.1, KEY = "ganitra-chat-zoom";
-    var z = 1;
-    try {
-      var saved = parseFloat(localStorage.getItem(KEY));
-      if (saved >= MIN && saved <= MAX) z = saved;
-    } catch (e) {}
-    function clamp(v) { return Math.min(MAX, Math.max(MIN, Math.round(v * 100) / 100)); }
-    function paint() {
-      document.body.style.setProperty("--chat-zoom", z);
-      minus.disabled = z <= MIN + 0.001;
-      plus.disabled = z >= MAX - 0.001;
-    }
-    function setZoom(nz) {
-      nz = clamp(nz);
-      if (nz === z) return;
-      /* Zoom badalne par wahi jagah dikhti rahe jaha padh
-         rahe the; neeche the toh neeche hi rahe. */
-      var maxTop = scroller.scrollHeight - scroller.clientHeight;
-      var atBottom = maxTop - scroller.scrollTop < 40;
-      var ratio = maxTop > 0 ? scroller.scrollTop / maxTop : 0;
-      z = nz;
-      paint();
-      try { localStorage.setItem(KEY, String(z)); } catch (e) {}
-      var newMax = scroller.scrollHeight - scroller.clientHeight;
-      scroller.scrollTop = atBottom ? scroller.scrollHeight : ratio * Math.max(0, newMax);
-    }
-    minus.addEventListener("click", function () { setZoom(z - STEP); });
-    plus.addEventListener("click", function () { setZoom(z + STEP); });
-    /* Laptop: Ctrl+wheel aur trackpad pinch (browser use
-       ctrlKey wheel bhejta hai) — browser ka page zoom
-       rok kar apna page zoom karo; menu par nahi. */
-    areas.forEach(function (area) {
-      area.addEventListener("wheel", function (e) {
-        if ((!e.ctrlKey && !e.metaKey) || fromMenu(e)) return;
-        e.preventDefault();
-        setZoom(z * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
-      }, { passive: false });
-    });
-    /* Phone: page par do ungli pinch; menu par nahi. */
-    var pinchDist = 0, pinchZoom = 1;
-    function dist(t) {
-      var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
-      return Math.sqrt(dx * dx + dy * dy);
-    }
-    areas.forEach(function (area) {
-      area.addEventListener("touchstart", function (e) {
-        if (e.touches.length === 2 && !fromMenu(e)) {
-          pinchDist = dist(e.touches); pinchZoom = z;
-        }
-      }, { passive: true });
-      area.addEventListener("touchmove", function (e) {
-        if (e.touches.length === 2 && pinchDist > 0 && !fromMenu(e)) {
-          e.preventDefault();
-          setZoom(pinchZoom * dist(e.touches) / pinchDist);
-        }
-      }, { passive: false });
-    });
-    function pinchEnd(e) { if (e.touches.length < 2) pinchDist = 0; }
-    areas.forEach(function (area) {
-      area.addEventListener("touchend", pinchEnd);
-      area.addEventListener("touchcancel", pinchEnd);
-    });
-    /* iPhone Safari pinch ko gesture event bhejta hai. */
-    var gestureZoom = 1;
-    areas.forEach(function (area) {
-      area.addEventListener("gesturestart", function (e) {
-        if (fromMenu(e)) return;
-        e.preventDefault(); gestureZoom = z;
-      });
-      area.addEventListener("gesturechange", function (e) {
-        if (fromMenu(e)) return;
-        e.preventDefault(); setZoom(gestureZoom * e.scale);
-      });
-    });
-    paint();
   })();
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
