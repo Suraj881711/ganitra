@@ -103,6 +103,9 @@ def test_group_page_loads_shared_keyboard_assets(group_app):
     assert page.status_code == 200
     html = page.get_data(as_text=True)
     assert 'data-ganitra-keyboard' in html
+    assert 'data-gs-tab="assignments"' in html
+    assert 'data-gs-tab="resources"' in html
+    assert 'id="gs-chat"' in html
     assert 'data-gk-target="#gs-msg"' in html
     assert "ganitra-keyboard.css" in html
     assert "ganitra-keyboard.js" in html
@@ -112,6 +115,9 @@ def test_group_page_loads_shared_keyboard_assets(group_app):
     assert js.status_code == 200 and b"Basic Maths" in js.data
     assert b"Algebra" in js.data and b"Calculus" in js.data
     assert b"Geometry" in js.data and b"Advanced" in js.data
+    assert b"ABC English" in js.data
+    assert b"renderEnglish" in js.data
+    assert b"qwertyuiop" in js.data
 
 
 
