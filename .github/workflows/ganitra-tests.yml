@@ -68,7 +68,6 @@ jobs:
   legacy-full-suite:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -83,7 +82,7 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install -r test/requirements.txt
           python -m playwright install --with-deps chromium
-      - name: Run complete legacy suite (informational until historical fixtures are migrated)
+      - name: Run complete test suite (required merge gate)
         env:
           GANITRA_SECRET_KEY: ci-only-not-for-production
           GANITRA_DB_PATH: /tmp/ganitra-full-ci.db
