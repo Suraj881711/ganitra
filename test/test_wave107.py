@@ -289,6 +289,9 @@ def test_gemini_prompt_names_the_requested_language():
 
 
 def test_with_fallback_forwards_request_to_ai_brain(monkeypatch):
+    # This test pins the legacy provider-call contract only; Wave 133+ AI
+    # verification is covered separately with deterministic/consensus tests.
+    monkeypatch.setenv("GANITRA_AIVERIFY", "0")
     seen = {}
 
     def fake_gemini(question, hindi, lang_request=None):
