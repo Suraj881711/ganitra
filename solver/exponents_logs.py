@@ -25,9 +25,9 @@ def solve_exponents_logs(question: str):
     # Keep the exponent exact; the generic arithmetic evaluator
     # used to turn 11^(1/4) into a decimal approximation.
     _same_base = re.search(
-        r"\\(?\\s*(\\d+)\\s*\\^\\s*\\(\\s*([^()]+?)\\s*\\)"
-        r"\\s*\\)?\\s*/\\s*\\(?\\s*\\1\\s*\\^\\s*"
-        r"\\(\\s*([^()]+?)\\s*\\)\\s*\\)?", qlow)
+        r"\(?\s*(\d+)\s*\^\s*\(\s*([^()]+?)\s*\)"
+        r"\s*\)?\s*/\s*\(?\s*\1\s*\^\s*"
+        r"\(\s*([^()]+?)\s*\)\s*\)?", qlow)
     if _same_base:
         _base_text, _left_text, _right_text = _same_base.groups()
         _base = sp.Integer(_base_text)
