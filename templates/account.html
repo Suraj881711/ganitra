@@ -82,6 +82,14 @@
         </span>
       </div>
       <div class="acct-row">
+        <span class="acct-row-label">Date of Birth</span>
+        <span class="acct-row-edit">
+          <input type="date" name="date_of_birth" class="acct-input"
+                 value="{{ account.date_of_birth or '' }}"
+                 autocomplete="bday" />
+        </span>
+      </div>
+      <div class="acct-row">
         <span class="acct-row-label">{{ t.field_class }}</span>
         <span class="acct-row-edit">
           <input type="text" name="class" class="acct-input"
