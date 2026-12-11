@@ -144,7 +144,7 @@ def test_menu_panel_still_full_page_fixed():
 
 def test_menu_items_and_order_untouched():
     items = re.findall(r'<a href="([^"]+)">', MENU)
-    assert items == ["/chats", "/groups?type=personal",
+    assert items == ["/chats", "/groups", "/groups?type=personal",
                      "/groups?type=ganitra", "/practice-mode",
                      "/account", "/parent-report", "/progress",
                      "/groups", "/logout", "/?mode=signup",
