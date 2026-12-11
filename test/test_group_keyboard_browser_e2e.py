@@ -191,3 +191,19 @@ def test_menu_group_entry_and_keyboard_on_non_group_pages(browser_group):
     page.get_by_role("button", name="Calculus", exact=True).click()
     page.get_by_role("button", name="∫", exact=True).click()
     assert "∫" in answer.input_value()
+
+
+
+def test_group_keyboard_mobile_layout_has_no_horizontal_overflow(browser_group):
+    page, base_url, group_id, _member_id = browser_group
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{base_url}/groups/{group_id}", wait_until="networkidle")
+    composer = page.locator("#gs-msg")
+    assert composer.is_visible()
+    page.get_by_role("button", name="∑ Maths").click()
+    panel = page.locator(".gk-panel")
+    assert panel.is_visible()
+    assert panel.evaluate("(el) => el.getBoundingClientRect().width <= window.innerWidth")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.get_by_role("button", name="Matrix Builder").click()
+    assert page.locator(".gk-matrix-cell").count() >= 4
