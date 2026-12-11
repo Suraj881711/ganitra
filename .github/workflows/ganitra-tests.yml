@@ -59,6 +59,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install -r test/requirements.txt
+          python -m playwright install --with-deps chromium
       - name: Run complete legacy suite (informational until historical fixtures are migrated)
         env:
           GANITRA_SECRET_KEY: ci-only-not-for-production
