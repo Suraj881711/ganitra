@@ -75,7 +75,7 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     page, base_url, group_id, member_id = browser_group
     page.goto(f"{base_url}/groups/{group_id}", wait_until="networkidle")
     composer = page.locator("#gs-msg")
-    keyboard = composer.locator("xpath=following-sibling::div[@data-ganitra-keyboard]")
+    keyboard = page.locator('[data-ganitra-keyboard][data-gk-target="#gs-msg"]')
     assert composer.is_visible() and keyboard.count() == 1
 
     # Tabs must work even though their inline scripts are authored in head_extra.
