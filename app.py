@@ -10,7 +10,7 @@ import tempfile
 import time
 import zipfile
 import xml.etree.ElementTree as ET
-from datetime import timedelta
+from datetime import date, timedelta
 from fractions import Fraction
 
 from flask import (Flask, Response, jsonify, render_template, request,
@@ -1057,8 +1057,17 @@ def create_app():
         name = _clean_saathi_name(request.form.get("name", ""))
         class_text = request.form.get("class", "").strip()
         board_text = request.form.get("board", "").strip()
+        date_of_birth = request.form.get("date_of_birth", "").strip()
         if not name or not class_text or not board_text:
             return _account_page(user, strings["acct_err_required"])
+        if date_of_birth:
+            try:
+                parsed_dob = date.fromisoformat(date_of_birth)
+                if parsed_dob > date.today() or parsed_dob.year < 1900:
+                    raise ValueError("DOB out of range")
+            except ValueError:
+                return _account_page(
+                    user, "Please enter a valid date of birth.")
         class_num = accounts.parse_class(class_text)
         if class_num is None:
             return _account_page(user, strings["auth_err_class"])
@@ -1067,7 +1076,7 @@ def create_app():
                 return _account_page(
                     user, strings["auth_err_name_taken"])
         accounts.update_profile(user["id"], class_text, class_num,
-                                board_text)
+                                board_text, date_of_birth)
         fresh = accounts.get_user_by_id(user["id"])
         _set_account_session(fresh)
         return redirect(url_for("account_page", saved=1))
