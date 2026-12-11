@@ -46,8 +46,8 @@
   function init(root){
     const target=document.querySelector(root.dataset.gkTarget);if(!target)return;
     const wrap=make("div","gk-wrap"),toolbar=make("div","gk-toolbar");
-    const english=make("button","gk-trigger","ABC English"),maths=make("button","gk-trigger","∑ Maths"),emoji=make("button","gk-emoji-trigger","☺ Emoji");
-    english.type=maths.type=emoji.type="button";maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false");
+    const english=make("button","gk-trigger","ABC English"),maths=make("button","gk-trigger","∑ Maths"),emoji=make("button","gk-emoji-trigger","☺ Emoji"),handwriting=make("button","gk-emoji-trigger","✍ Write");
+    english.type=maths.type=emoji.type=handwriting.type="button";maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false");handwriting.setAttribute("aria-expanded","false");
     const panel=make("section","gk-panel");panel.hidden=true;panel.setAttribute("aria-label","Ganitra Maths Keyboard");
     const top=make("div","gk-top"),search=make("input","gk-search"),close=make("button","gk-close","Close ×");
     search.type="search";search.placeholder="Search symbols: integral, alpha, subset…";search.setAttribute("aria-label","Search maths symbols");close.type="button";
@@ -56,7 +56,50 @@
     panel.append(top,phases,cats,grid,templates,tools,bottom,note);
     const emojiPanel=make("div","gk-emoji-panel");emojiPanel.hidden=true;
     EMOJI.forEach(x=>{const b=make("button","",x);b.type="button";b.addEventListener("click",()=>insert(target,x));emojiPanel.append(b)});
-    toolbar.append(english,maths,emoji);wrap.append(toolbar,panel,emojiPanel);root.append(wrap);
+    const handwritingPanel=make("section","gk-handwriting-panel");handwritingPanel.hidden=true;
+    handwritingPanel.setAttribute("aria-label","Handwriting maths input");
+    const handwritingHeading=make("div","gk-handwriting-heading","Write a maths question");
+    const handwritingCanvas=make("canvas","gk-handwriting-canvas");
+    handwritingCanvas.width=1000;handwritingCanvas.height=280;handwritingCanvas.tabIndex=0;
+    handwritingCanvas.setAttribute("aria-label","Draw a maths question with your finger or mouse");
+    const handwritingActions=make("div","gk-handwriting-actions");
+    const clearHandwriting=make("button","gk-util","Clear");
+    const recognizeHandwriting=make("button","gk-util","Recognize");
+    const closeHandwriting=make("button","gk-util","Close");
+    const handwritingStatus=make("p","gk-note","Draw clearly, then recognize. The result is inserted for you to review before solving.");
+    [clearHandwriting,recognizeHandwriting,closeHandwriting].forEach(b=>{b.type="button";handwritingActions.append(b)});
+    handwritingPanel.append(handwritingHeading,handwritingCanvas,handwritingActions,handwritingStatus);
+    const handwritingContext=handwritingCanvas.getContext("2d");
+    handwritingContext.fillStyle="#ffffff";handwritingContext.fillRect(0,0,handwritingCanvas.width,handwritingCanvas.height);
+    handwritingContext.strokeStyle="#111827";handwritingContext.lineWidth=7;handwritingContext.lineCap="round";handwritingContext.lineJoin="round";
+    let handwritingDrawing=false;
+    function handwritingPoint(ev){const r=handwritingCanvas.getBoundingClientRect();return {x:(ev.clientX-r.left)*handwritingCanvas.width/r.width,y:(ev.clientY-r.top)*handwritingCanvas.height/r.height};}
+    handwritingCanvas.addEventListener("pointerdown",ev=>{handwritingDrawing=true;handwritingCanvas.setPointerCapture(ev.pointerId);const p=handwritingPoint(ev);handwritingContext.beginPath();handwritingContext.moveTo(p.x,p.y);});
+    handwritingCanvas.addEventListener("pointermove",ev=>{if(!handwritingDrawing)return;const p=handwritingPoint(ev);handwritingContext.lineTo(p.x,p.y);handwritingContext.stroke();});
+    ["pointerup","pointercancel","lostpointercapture"].forEach(name=>handwritingCanvas.addEventListener(name,()=>{handwritingDrawing=false;}));
+    clearHandwriting.addEventListener("click",()=>{handwritingContext.clearRect(0,0,handwritingCanvas.width,handwritingCanvas.height);handwritingContext.fillStyle="#ffffff";handwritingContext.fillRect(0,0,handwritingCanvas.width,handwritingCanvas.height);handwritingContext.strokeStyle="#111827";handwritingStatus.textContent="Canvas cleared. Write your question."});
+    closeHandwriting.addEventListener("click",()=>{handwritingPanel.hidden=true;handwriting.setAttribute("aria-expanded","false")});
+    recognizeHandwriting.addEventListener("click",async()=>{
+      recognizeHandwriting.disabled=true;handwritingStatus.textContent="Recognizing handwriting…";
+      try{
+        const blob=await new Promise(resolve=>handwritingCanvas.toBlob(resolve,"image/png"));
+        if(!blob)throw new Error("Canvas image could not be created");
+        const form=new FormData();form.append("file",blob,"ganitra-handwriting.png");
+        let response=await fetch("/photo-vision",{method:"POST",body:form,credentials:"same-origin"});
+        let data=await response.json();
+        let recognized=(data.prefill||data.text||"").trim();
+        if(!response.ok||data.kind!=="text"||!recognized){
+          response=await fetch("/photo-ocr",{method:"POST",body:form,credentials:"same-origin"});
+          data=await response.json();recognized=(data.prefill||data.text||"").trim();
+        }
+        if(!response.ok||data.kind!=="text"||!recognized)throw new Error(data.message||data.code||"No readable maths found");
+        insert(target,recognized);
+        handwritingStatus.textContent="Text inserted. Review and correct it before solving.";
+        handwritingPanel.hidden=true;handwriting.setAttribute("aria-expanded","false");
+      }catch(error){handwritingStatus.textContent="Could not recognize this writing. Try clearer writing or use the photo input. "+(error&&error.message?error.message:"");}
+      finally{recognizeHandwriting.disabled=false;}
+    });
+    toolbar.append(english,maths,emoji,handwriting);wrap.append(toolbar,panel,emojiPanel,handwritingPanel);root.append(wrap);
     let phaseIndex=0,catName=Object.keys(PHASES[0].cats)[0],keyboardMode="math";
     const symbols=[];PHASES.forEach(p=>Object.entries(p.cats).forEach(([cat,vals])=>vals.forEach(v=>symbols.push({v,phase:p.name,cat}))));
     function keyButton(v){const b=make("button","gk-key",v);b.type="button";b.title="Insert "+v;b.addEventListener("click",()=>{insert(target,v);const r=read(RECENT_KEY).filter(x=>x!==v);r.unshift(v);write(RECENT_KEY,r)});return b}
@@ -96,7 +139,7 @@
       const enterKey=make("button","gk-key","↵");enterKey.type="button";enterKey.addEventListener("click",()=>{if(target.tagName==="TEXTAREA")insert(target,"\n");else if(target.form&&typeof target.form.requestSubmit==="function")target.form.requestSubmit();});
       controls.append(shift,dash,comma,spaceKey,period,question,backKey,enterKey);grid.append(controls);
     }
-    english.addEventListener("click",()=>{const shouldOpen=panel.hidden||keyboardMode!=="english";panel.hidden=!shouldOpen;emojiPanel.hidden=true;keyboardMode="english";maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded",String(shouldOpen));if(shouldOpen){renderEnglish();target.focus({preventScroll:true})}});
+    english.addEventListener("click",()=>{const shouldOpen=panel.hidden||keyboardMode!=="english";panel.hidden=!shouldOpen;emojiPanel.hidden=true;handwritingPanel.hidden=true;handwriting.setAttribute("aria-expanded","false");keyboardMode="english";maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded",String(shouldOpen));if(shouldOpen){renderEnglish();target.focus({preventScroll:true})}});
     search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();if(!q){renderPhase();return}phases.replaceChildren();cats.replaceChildren();render(symbols.filter(x=>(x.v+" "+x.phase+" "+x.cat+" "+names(x.v)).toLowerCase().includes(q)))});
     const recent=make("button","gk-util","★ Recent"),favs=make("button","gk-util","☆ Favorites"),back=make("button","gk-util","⌫ Backspace"),space=make("button","gk-util","Space"),enter=make("button","gk-util","↵ New line");
     [recent,favs,back,space,enter].forEach(b=>{b.type="button";bottom.append(b)});
@@ -107,10 +150,11 @@
     space.addEventListener("click",()=>insert(target," "));enter.addEventListener("click",()=>insert(target,"\n"));
     const formulas=[["Fraction","\\frac{a}{b}"],["Square root","\\sqrt{}"],["Integral","\\int_{}^{}"],["Summation","\\sum_{i=1}^{n}"],["Limit","\\lim_{x\\to a}"],["Matrix","\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}"],["Power","x^{n}"],["Subscript","x_{n}"],["Derivative","\\frac{dy}{dx}"]];
     formulas.forEach(([label,value])=>{const b=make("button","",label);b.type="button";b.addEventListener("click",()=>insert(target,value));templates.append(b)});
-    maths.addEventListener("click",()=>{const shouldOpen=panel.hidden||keyboardMode!=="math";panel.hidden=!shouldOpen;emojiPanel.hidden=true;keyboardMode="math";english.setAttribute("aria-expanded","false");maths.setAttribute("aria-expanded",String(shouldOpen));if(shouldOpen){search.value="";renderPhase();search.focus({preventScroll:true})}});
-    emoji.addEventListener("click",()=>{emojiPanel.hidden=!emojiPanel.hidden;panel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")});
+    maths.addEventListener("click",()=>{const shouldOpen=panel.hidden||keyboardMode!=="math";panel.hidden=!shouldOpen;emojiPanel.hidden=true;handwritingPanel.hidden=true;handwriting.setAttribute("aria-expanded","false");keyboardMode="math";english.setAttribute("aria-expanded","false");maths.setAttribute("aria-expanded",String(shouldOpen));if(shouldOpen){search.value="";renderPhase();search.focus({preventScroll:true})}});
+    emoji.addEventListener("click",()=>{emojiPanel.hidden=!emojiPanel.hidden;panel.hidden=true;handwritingPanel.hidden=true;handwriting.setAttribute("aria-expanded","false");maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")});
+    handwriting.addEventListener("click",()=>{const open=handwritingPanel.hidden;handwritingPanel.hidden=!open;panel.hidden=true;emojiPanel.hidden=true;handwriting.setAttribute("aria-expanded",String(open));maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")});
     close.addEventListener("click",()=>{panel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")});
-    document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){panel.hidden=true;emojiPanel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")}});
+    document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){panel.hidden=true;emojiPanel.hidden=true;handwritingPanel.hidden=true;handwriting.setAttribute("aria-expanded","false");maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")}});
     renderPhase();
   }
   document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-ganitra-keyboard]").forEach(init));
