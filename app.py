@@ -861,7 +861,7 @@ def create_app():
         if form["password"] != form["confirm"]:
             return _signin("signup", "Passwords do not match.", form)
         if len(form["password"]) < _PASSWORD_MIN_LENGTH:
-            return _signin("signup", "Password is too short.", form)
+            return _signin("signup", "Password must be at least 6 characters.", form)
         # Wave 248: never store the email as a "favourite" answer —
         # that would let anyone who knows username+email reset the
         # password without the OTP. Legacy favourite fields stay empty.
@@ -929,7 +929,7 @@ def create_app():
                 error="Passwords do not match.")
         if len(pw) < _PASSWORD_MIN_LENGTH:
             return render_template("forgot.html", step="reset",
-                error="Password is too short.")
+                error="Password must be at least 6 characters.")
         accounts.update_password(session["forgot_user"], pw)
         session.pop("forgot_ok", None)
         session.pop("forgot_phone", None)
