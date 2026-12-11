@@ -722,7 +722,7 @@ def _named_answer(text):
     if not q:
         return None
     try:
-        from fallback import _looks_hindi, _verified_ai_answer
+        from fallback import _flavour, _looks_hindi, _verified_ai_answer
         from langdetect_local import detect_language_request
         # Honour an explicit language request before detecting
         # the language of the actual question. This is important
@@ -733,6 +733,12 @@ def _named_answer(text):
         lang_request = requested[0] if requested else None
         if requested and requested[1].strip():
             q = requested[1].strip()
+        flavour = _flavour(q)
+        if lang_request is None:
+            if flavour == "roman":
+                lang_request = "hinglish"
+            elif flavour == "dev":
+                lang_request = "hi"
         hindi = _looks_hindi(q) or lang_request in ("hi", "hinglish")
         # general=True allows the verified AI legs to answer
         # non-maths questions explicitly addressed to Ganitra.
