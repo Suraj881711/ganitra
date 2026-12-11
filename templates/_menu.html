@@ -70,6 +70,18 @@
   .left-sidebar-backdrop.open{display:block}
 }
 @media(prefers-reduced-motion:reduce){.left-sidebar{transition:none}}
+ 
+.left-sidebar .menu-items{gap:0}
+.left-sidebar .menu-items>a{padding:8px 12px!important;min-height:39px}
+.left-sidebar .menu-items>a span,.left-sidebar .menu-workspace-link span,.left-sidebar .menu-account>a span{margin-left:3px}
+.left-sidebar .menu-recents{flex:none;min-height:0;display:flex;flex-direction:column;margin:0;padding:0}
+.left-sidebar .menu-recents-title{font-size:15.5px;font-weight:600;color:#eef2fa;padding:8px 12px 5px}
+.left-sidebar .menu-recents-list{max-height:190px;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:1px}
+.left-sidebar .menu-section-title{font-size:11px;font-weight:700;letter-spacing:.09em;color:#8ea3c4;padding:11px 12px 5px;text-transform:uppercase}
+.left-sidebar .menu-workspace,.left-sidebar .menu-account{flex:none;display:flex;flex-direction:column;gap:2px}
+.left-sidebar .menu-workspace-link,.left-sidebar .menu-account>a{color:#eef2fa!important;font-weight:600;font-size:15px;text-decoration:none;padding:8px 12px!important;min-height:39px;display:flex;align-items:center;gap:11px;border-radius:10px!important;box-sizing:border-box}
+.left-sidebar .menu-workspace-link:hover,.left-sidebar .menu-account>a:hover{background:rgba(255,255,255,.10)!important;color:#fff!important}
+.left-sidebar .menu-bottom{margin-top:auto}
 </style>
 <button type="button" class="left-sidebar-toggle nav-menu-btn"
         aria-label="{{ t.menu_label }}" title="{{ t.menu_label }}"
@@ -112,22 +124,31 @@
       <hr class="menu-divider" />
       {% endif %}
     </div>
-    <nav class="menu-items">
-      <a href="/?new=1" class="menu-new-chat" id="menu-new-chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>New chat</a>
-      <a href="/chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>{{ t.menu_your_chats }}</a>
-      <a href="/groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Group</a>
-      <a href="/groups?type=personal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Personal group</a>
-      <a href="/groups?type=ganitra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4Z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg>Ganitra group</a>
-      <a href="/account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>Settings</a>
+    <nav class="menu-items" aria-label="Ganitra menu">
+      <a href="/chats">▤ <span>My Chats</span></a>
+      <a href="/groups">♧ <span>My Study Group</span></a>
+      <a href="/practice">▣ <span>My Practice</span></a>
+      <a href="/mistakes">▮ <span>Saved Questions</span></a>
+      <a href="/progress">⌁ <span>My Progress</span></a>
+      {% if user_name %}
+      <div class="menu-recents">
+        <div class="menu-recents-title">Recents</div>
+        <div class="menu-recents-list" id="menu-recents-list" aria-live="polite"></div>
+      </div>
+      {% endif %}
     </nav>
-    {% if user_name %}
-    <div class="menu-recents">
-      <div class="menu-recents-title">Recents</div>
-      <div class="menu-recents-list" id="menu-recents-list"></div>
+    <div class="menu-workspace">
+      <div class="menu-section-title">Workspace</div>
+      <a href="/chats" class="menu-workspace-link">▦ <span>My Tabs</span></a>
+      <a href="/?new=1" class="menu-workspace-link" id="menu-new-chat">＋ <span>New Tab</span></a>
     </div>
-    {% else %}
-    <div class="menu-recents"></div>
-    {% endif %}
+    <div class="menu-account">
+      <div class="menu-section-title">Account</div>
+      <a href="/account">♙ <span>My Profile</span></a>
+      <a href="/account">⚙ <span>Settings</span></a>
+      <a href="mailto:support@ganitra.ai">✉ <span>Help &amp; Support</span></a>
+      <a href="https://suraj881711.pythonanywhere.com">ⓘ <span>About Ganitra</span></a>
+    </div>
     <div class="menu-bottom">
       {% if user_name %}
       <div class="menu-account-row">
@@ -187,36 +208,38 @@
   });
   var active = exact || byPath;
   if (active) active.classList.add("active");
-  /* Recents — ChatGPT photo jaisi list: apne chats ke
-     title, click par wahi chat khulta hai (tab system
-     use tab patti me bhi jod deta hai). */
+  /* Recents sits directly under My Progress and refreshes quietly. */
   var recents = document.getElementById("menu-recents-list");
   if (recents && window.fetch) {
     var current = null;
-    try {
-      current = new URLSearchParams(window.location.search).get("chat");
-    } catch (e) { /* ignore */ }
-    fetch("/api/chats").then(function (r) { return r.json(); })
-      .then(function (d) {
-        var list = (d && d.ok && d.chats) || [];
-        if (!list.length) {
-          var empty = document.createElement("div");
-          empty.className = "menu-recents-empty";
-          empty.textContent = "No chats yet";
-          recents.appendChild(empty);
-          return;
-        }
-        list.slice(0, 40).forEach(function (c) {
-          var a = document.createElement("a");
-          a.className = "menu-recent"
-            + (String(c.id) === String(current) ? " active" : "");
-          a.href = "/?chat=" + c.id;
-          a.textContent = c.title || c.first_question || "New chat";
-          a.title = a.textContent;
-          a.addEventListener("click", function () { setOpen(false); });
-          recents.appendChild(a);
-        });
-      }).catch(function () { /* recents na aaye toh khaali rahe */ });
+    try { current = new URLSearchParams(window.location.search).get("chat"); } catch (e) {}
+    function refreshRecents() {
+      fetch("/api/chats", {credentials:"same-origin"})
+        .then(function(r){return r.json();})
+        .then(function(d){
+          var list=(d&&d.ok&&d.chats)||[];
+          recents.textContent="";
+          if(!list.length){
+            var empty=document.createElement("div");
+            empty.className="menu-recents-empty";
+            empty.textContent="No recent chats";
+            recents.appendChild(empty);
+            return;
+          }
+          list.slice(0,12).forEach(function(c){
+            var link=document.createElement("a");
+            link.className="menu-recent"+(String(c.id)===String(current)?" active":"");
+            link.href="/?chat="+encodeURIComponent(c.id);
+            link.textContent=c.title||c.first_question||"New chat";
+            link.title=link.textContent;
+            link.addEventListener("click",function(){setOpen(false);});
+            recents.appendChild(link);
+          });
+        }).catch(function(){});
+    }
+    refreshRecents();
+    window.setInterval(refreshRecents,8000);
+    document.addEventListener("ganitra:chat-saved",refreshRecents);
   }
   var q=document.querySelectorAll("[data-stat-questions]"),c=document.querySelectorAll("[data-stat-chats]");
   if((q.length||c.length)&&window.fetch){fetch("/account/stats.json").then(function(r){return r.json()}).then(function(d){if(d&&d.ok){q.forEach(function(e){e.textContent=String(d.questions||0)});c.forEach(function(e){e.textContent=String(d.chats||0)})}}).catch(function(){});}
