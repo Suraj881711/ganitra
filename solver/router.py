@@ -4493,6 +4493,8 @@ def _solve_question_uncached(question: str):
             r"|magnitude\s+of\s+(?:the\s+)?vector"
             r"|distance of (?:the )?point .* from the origin"
             r"|ratio does the (?:x|y)-axis divide"
+            r"|intersection of the lines"
+            r"|parallel to the line"
             r"|\(\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?"
             r"\s*,\s*-?\d+(?:\.\d+)?\s*\)", working, re.I):
         try:
