@@ -347,12 +347,15 @@ def test_consensus_same_wrong_answer_is_the_documented_limit(db):
     assert out["ai_verification"] == "consensus"
 
 
-def test_single_available_leg_is_the_degraded_path(db):
+def test_single_unverified_leg_is_not_served(db):
+    # Wave 226 removed the unsafe one-leg "single" serve. A lone
+    # unchecked value claim is rejected rather than presented as correct.
     legs = _legs(gemini=_ai("gemini", AGES_RIGHT),
                  groq=None, openrouter=None)
     out = aiverify.verify_chain(AGES_Q, legs)
-    assert out["answer"] == AGES_RIGHT
-    assert out["ai_verification"] == "single"
+    assert out is None
+    rows = aiverify.all_rejections()
+    assert rows and rows[-1]["check_name"] == "single_unverified"
 
 
 def test_sanity_rejection_then_deterministic_pass(db):
@@ -374,10 +377,10 @@ def test_no_claim_for_a_value_question_is_rejected(db):
         groq=_ai("groq", "216 sq m"),
         openrouter=None)
     out = aiverify.verify_chain(GARDEN_Q, legs)
-    assert out["answer"] == "216 sq m"
-    assert out["ai_verification"] == "single"
+    assert out is None  # one valued claim cannot pass without consensus
     rows = aiverify.all_rejections()
-    assert len(rows) == 1 and rows[0]["check_name"] == "no_claim"
+    checks = [row["check_name"] for row in rows]
+    assert "no_claim" in checks and "single_unverified" in checks
 
 
 def test_prose_answer_to_prose_question_serves_as_before(db):
