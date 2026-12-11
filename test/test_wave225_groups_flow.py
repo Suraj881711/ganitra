@@ -86,7 +86,7 @@ def group_ab(app, trio):
 
 def test_create_page_members_step_comes_before_name_step(app, trio):
     owner, _a, _b = trio
-    body = owner.get("/groups").get_data(as_text=True)
+    body = owner.get("/groups?type=personal").get_data(as_text=True)
     members_at = body.index('id="gs-step-members"')
     name_at = body.index('id="gs-step-name"')
     assert members_at < name_at
