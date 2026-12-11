@@ -381,22 +381,22 @@
             required></textarea>
 <button type="button" id="mkb-btn-q" class="composer-btn icon-btn" title="Maths keyboard" style="font-size:20px">∑</button>
 <style>
-#mkb-q{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:9999;width:min(820px,100vw);box-sizing:border-box;background:linear-gradient(180deg,#f7f4ff,#e9e1ff);border:1px solid #c4b5fd;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 34px rgba(76,29,149,.28);padding:8px 10px 10px;color:#1e1b4b;overflow:visible}
-#mkb-q .mkb-tabs{display:flex;gap:5px;margin-bottom:7px}
-#mkb-q .mkb-tab{flex:1;border:0;border-radius:999px;padding:7px 2px!important;margin:0!important;min-height:34px!important;background:#ddd2ff;color:#2e1065;font-weight:700;font-size:13px!important;cursor:pointer;white-space:nowrap}
+#mkb-q{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:9999;width:min(700px,100vw);box-sizing:border-box;background:linear-gradient(180deg,#f7f4ff,#e9e1ff);border:1px solid #c4b5fd;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 34px rgba(76,29,149,.28);padding:6px 8px 7px;color:#1e1b4b;overflow:visible}
+#mkb-q .mkb-tabs{display:flex;gap:4px;margin-bottom:5px}
+#mkb-q .mkb-tab{flex:1;border:0;border-radius:999px;padding:4px 2px!important;margin:0!important;min-height:28px!important;background:#ddd2ff;color:#2e1065;font-weight:700;font-size:12px!important;cursor:pointer;white-space:nowrap;min-width:0}
 #mkb-q .mkb-tab.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.4)}
-#mkb-q .mkb-row{display:flex;gap:5px;margin:5px 0}
-#mkb-q .mkb-key{flex:1;min-width:0;border:0;border-radius:9px;background:#fff;color:#1e1b4b;padding:0 1px!important;margin:0!important;min-height:40px!important;height:40px;font-size:16px!important;font-weight:600;box-shadow:0 1px 3px rgba(76,29,149,.18);cursor:pointer;white-space:nowrap;overflow:hidden}
+#mkb-q .mkb-row{display:flex;gap:4px;margin:4px 0}
+#mkb-q .mkb-key{flex:1;min-width:0;border:0;border-radius:9px;background:#fff;color:#1e1b4b;padding:0 1px!important;margin:0!important;min-height:34px!important;height:34px;font-size:15px!important;font-weight:600;box-shadow:0 1px 3px rgba(76,29,149,.18);cursor:pointer;white-space:nowrap;overflow:hidden}
 #mkb-q .mkb-key:active{background:#ddd2ff}
 #mkb-q .mkb-wide{font-size:12px!important}
-#mkb-q .mkb-bottom{display:flex;gap:5px;margin-top:7px}
+#mkb-q .mkb-bottom{display:flex;gap:4px;margin-top:5px}
 #mkb-q .mkb-space{flex:1}
-#mkb-q .mkb-enter{flex:0 0 64px;background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important}
-#mkb-q .mkb-abcbtn{flex:0 0 62px;background:#ddd2ff!important}
-@media(max-width:560px){ #mkb-q{padding:7px 6px 8px}#mkb-q .mkb-key{height:38px;min-height:38px!important;font-size:15px!important}#mkb-q .mkb-tab{font-size:12px!important}}
-</style>
+#mkb-q .mkb-enter{flex:0 0 54px;background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important}
+#mkb-q .mkb-abcbtn{flex:0 0 52px;background:#ddd2ff!important}
+@media(max-width:560px){ #mkb-q{padding:5px 5px 6px}#mkb-q .mkb-key{height:32px;min-height:32px!important;font-size:14px!important}#mkb-q .mkb-tab{font-size:11px!important}}
+#mkb-q .mkb-tab[data-mkb-tab="emoji"]{flex:0 0 46px!important}.mkb-open-wrap{position:fixed!important;left:50%!important;transform:translateX(-50%);width:min(700px,98vw)!important;z-index:10000!important;margin:0!important;padding:4px 6px!important;box-sizing:border-box}.mkb-open-wrap .chat-bar{padding:5px 9px!important;border-radius:20px!important}.mkb-open-wrap textarea{min-height:20px!important;font-size:15px!important;padding:4px 6px!important}.mkb-open-wrap .composer-btn,.mkb-open-wrap .send-btn{width:32px!important;height:32px!important;min-height:32px!important}.mkb-open-wrap input[type="text"]{padding:6px 9px!important;font-size:15px!important}</style>
 <div id="mkb-q" hidden>
- <div class="mkb-tabs"><button type="button" class="mkb-tab" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-tab" data-mkb-tab="basic">Basic</button><button type="button" class="mkb-tab" data-mkb-tab="algebra">Algebra</button><button type="button" class="mkb-tab" data-mkb-tab="greek">Greek</button><button type="button" class="mkb-tab" data-mkb-tab="complete">Complete</button><button type="button" class="mkb-tab" data-mkb-tab="emoji" title="Emoji">😀</button></div>
+ <div class="mkb-tabs"><button type="button" class="mkb-tab" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-tab" data-mkb-tab="basic">Basic</button><button type="button" class="mkb-tab" data-mkb-tab="algebra">Algebra</button><button type="button" class="mkb-tab" data-mkb-tab="greek">Greek</button><button type="button" class="mkb-tab" data-mkb-tab="complete">Complete</button><button type="button" class="mkb-tab" data-mkb-tab="emoji" title="Emoji" style="flex:0 0 46px;font-size:17px!important">😀</button></div>
  <div class="mkb-body"></div>
  <div class="mkb-bottom"><button type="button" class="mkb-key mkb-abcbtn" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-key mkb-space" data-mkb-key=" ">Space</button><button type="button" class="mkb-key" style="flex:0 0 56px" data-mkb-key="⌫">⌫</button><button type="button" class="mkb-key mkb-enter" data-mkb-enter="1">↵</button></div>
 </div>
@@ -425,9 +425,9 @@
  var wrap=ta.closest(".composer-wrap")||ta.closest(".gs-composer")||ta.closest("form")||ta;
  function place(){
   panel.style.bottom="0px";
-  if(wrap&&wrap.style)wrap.style.marginBottom=(panel.offsetHeight+6)+"px";
+  if(wrap&&wrap.style){wrap.classList.add("mkb-open-wrap");wrap.style.bottom=(panel.offsetHeight+4)+"px";}
  }
- function unplace(){if(wrap&&wrap.style)wrap.style.marginBottom="";}
+ function unplace(){if(wrap&&wrap.style){wrap.classList.remove("mkb-open-wrap");wrap.style.bottom="";wrap.style.marginBottom="";}}
  btn.addEventListener("click",function(){panel.hidden=!panel.hidden;if(!panel.hidden){render();place();}else unplace();});
  window.addEventListener("resize",function(){if(!panel.hidden)place();});
  panel.addEventListener("click",function(ev){
@@ -5280,4 +5280,3 @@
     })();
   </script>
 {% endblock %}
-<style>#mkb-q button,#mkb-g button{padding:6px 8px!important;margin:2px!important;font-size:15px!important;min-height:34px!important}</style>
