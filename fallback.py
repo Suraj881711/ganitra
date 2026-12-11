@@ -6185,11 +6185,28 @@ def _record_livebank(question, result, lang, lang_request):
     payload)."""
     if isinstance(result, dict) and result.get("live_bank"):
         return
+    # Rejected AI candidates are stored as PENDING only. Remove
+    # the private hand-off field from the student-facing result
+    # before returning it; never store the unverified prose line
+    # as a verified answer.
+    rejected_bundle = (result.pop("_ai_rejected", None)
+                      if isinstance(result, dict) else None)
     try:
         from livebank import record_answer
-        record_answer(
-            question, result,
-            _livebank_lang_key(question, lang, lang_request))
+        _lang_key = _livebank_lang_key(
+            question, lang, lang_request)
+        record_answer(question, result, _lang_key)
+        if isinstance(rejected_bundle, dict):
+            for _candidate in rejected_bundle.get("rejected") or []:
+                _raw = _candidate.get("result")
+                if not isinstance(_raw, dict):
+                    continue
+                _pending = dict(_raw)
+                _pending["ai_generated"] = True
+                _pending["fallback_kind"] = (
+                    _candidate.get("leg") or
+                    _pending.get("fallback_kind") or "gemini")
+                record_answer(question, _pending, _lang_key)
     except Exception:
         pass
     # Wave 133: an AI answer this wave's verification gate
