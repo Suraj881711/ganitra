@@ -101,7 +101,7 @@ def test_header_buddy_still_present():
 # --- Pins --------------------------------------------------------------
 
 def test_pins_current():
-    assert "v='66" in BASE
+    assert "v='66'" in BASE
     assert 'GANITRA_CACHE = "ganitra-static-v42"' in SW
     assert '"/static/style.css?v=66"' in SW
 
