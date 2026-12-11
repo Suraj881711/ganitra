@@ -14,13 +14,13 @@
 .left-sidebar .menu-items>a.menu-new-chat{background:rgba(255,255,255,.14)!important;color:#fff!important;font-weight:700;margin-bottom:4px}
 .left-sidebar .menu-items>a.menu-new-chat svg{color:#e8c766}
 .left-sidebar .menu-items>a.menu-new-chat:hover{background:rgba(255,255,255,.20)!important}
-.left-sidebar .menu-recents{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:8px}
-.left-sidebar .menu-recents-title{font-size:12px;font-weight:700;color:#9fb0cc;padding:0 9px 4px}
-.left-sidebar .menu-recents-list{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
-.left-sidebar .menu-recent{display:block;color:#dbe4f5!important;text-decoration:none;font-size:13px;line-height:1.25;padding:5px 9px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.left-sidebar .menu-recents{flex:none;min-height:0;display:block;margin-top:2px}
+.left-sidebar .menu-recents-title{font-size:13px;font-weight:600;color:#9fb0cc;padding:14px 9px 6px;line-height:1.2}
+.left-sidebar .menu-recents-list{display:block}
+.left-sidebar .menu-items a.menu-recent{display:block;color:#eef2fa!important;text-decoration:none;font-size:14.5px;font-weight:500;line-height:1.35;padding:9px 10px!important;min-height:0!important;margin:1px 0!important;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .left-sidebar .menu-recent:hover{background:rgba(255,255,255,.10);color:#fff!important}
-.left-sidebar .menu-recent.active{background:rgba(255,255,255,.16);color:#fff!important;font-weight:700}
-.left-sidebar .menu-recents-empty{color:#8ea3c4;font-size:12.5px;padding:3px 9px}
+.left-sidebar .menu-recent.active{background:rgba(255,255,255,.18);color:#fff!important;font-weight:600}
+.left-sidebar .menu-recents-empty{color:#8ea3c4;font-size:13px;padding:6px 10px;line-height:1.3}
 .left-sidebar .menu-bottom{flex:none;border-top:1px solid rgba(255,255,255,.18);padding-top:7px;margin-top:7px}
 .left-sidebar .menu-profile{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff!important;padding:8px 4px 10px;min-width:0;border-radius:14px}
 .left-sidebar .menu-profile:hover{background:rgba(255,255,255,.08)}
@@ -60,10 +60,10 @@
 .left-sidebar .menu-section{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#8ea3c4;padding:8px 9px 2px}
 .left-sidebar .menu-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
 .left-sidebar .menu-recents{margin-top:0}
-.left-sidebar .menu-recent-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.left-sidebar .menu-recent-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 .left-sidebar .menu-recent-preview{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:#8ea3c4}
 .left-sidebar .menu-recent-when{float:right;font-size:10.5px;color:#8ea3c4;margin-left:6px}
-.left-sidebar .menu-day{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#8ea3c4;padding:6px 9px 1px}
+.left-sidebar .menu-day{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#8ea3c4;padding:3px 9px 0;line-height:1.2}
 .left-sidebar .menu-search{width:100%;box-sizing:border-box;margin:1px 0 4px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:12.5px;outline:none}
 .left-sidebar .menu-search::placeholder{color:#8ea3c4}
 .left-sidebar .menu-tab-row{display:flex;align-items:center;gap:4px}
@@ -117,7 +117,7 @@
       <a href="/practice">✏️ My Practice</a>
       {% if user_name %}
       <div class="menu-recents">
-        <div class="menu-recents-title" style="padding-top:6px">🕘 Recents</div>
+        <div class="menu-recents-title">Recents</div>
         <div id="menu-recents-list"></div>
       </div>
       {% endif %}
@@ -309,27 +309,14 @@
         recents.appendChild(empty);
         return;
       }
-      var lastDay = "";
-      list.slice(0, 6).forEach(function (c) {
-        var day = dayLabel(c.updated_at || c.created_at || 0);
-        if (day !== lastDay) {
-          lastDay = day;
-          var head = document.createElement("div");
-          head.className = "menu-day";
-          head.textContent = day;
-          recents.appendChild(head);
-        }
+      list.slice(0, 12).forEach(function (c) {
         var a = document.createElement("a");
         a.className = "menu-recent"
           + (String(c.id) === String(current) ? " active" : "");
         a.href = "/?chat=" + c.id;
-        var when = document.createElement("span");
-        when.className = "menu-recent-when";
-        when.textContent = whenLabel(c.updated_at || c.created_at || 0);
         var title = document.createElement("span");
         title.className = "menu-recent-title";
         title.textContent = c.title || c.first_question || "New chat";
-        a.appendChild(when);
         a.appendChild(title);
         a.title = title.textContent;
         a.addEventListener("click", function () { setOpen(false); });
