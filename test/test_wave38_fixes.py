@@ -269,10 +269,10 @@ def test_complex_basics():
     assert _ans("Find the modulus of 1 + i.") \
         == "sqrt(2) ≈ 1.4142"
     assert _ans("Multiply (1 + i) by (1 - i).") == "2"
-    assert _ans("Express 1/i in the form a + ib.") == "-I"
+    assert _ans("Express 1/i in the form a + ib.") == "-i"
     assert _op("Simplify (2 + 3i) + (4 - 5i).") == "evaluate"
-    assert _ans("Simplify (2 + 3i) + (4 - 5i).") == "6 - 2·I"
-    assert _ans("Find the conjugate of 3 - 2i.") == "3 + 2·I"
+    assert _ans("Simplify (2 + 3i) + (4 - 5i).") == "6 - 2·i"
+    assert _ans("Find the conjugate of 3 - 2i.") == "3 + 2·i"
 
 
 # ---------------------------------------------------------- 5. langdetect
