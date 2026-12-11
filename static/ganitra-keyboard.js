@@ -66,7 +66,7 @@
     const clearHandwriting=make("button","gk-util","Clear");
     const recognizeHandwriting=make("button","gk-util","Recognize");
     const closeHandwriting=make("button","gk-util","Close");
-    const handwritingStatus=make("p","gk-note","Draw clearly, then recognize. The result is inserted for you to review before solving.");
+    const handwritingStatus=make("p","gk-note","Draw clearly, then recognize. The result is inserted for you to review before solving.");handwritingStatus.setAttribute("role","status");
     [clearHandwriting,recognizeHandwriting,closeHandwriting].forEach(b=>{b.type="button";handwritingActions.append(b)});
     handwritingPanel.append(handwritingHeading,handwritingCanvas,handwritingActions,handwritingStatus);
     const handwritingContext=handwritingCanvas.getContext("2d");
@@ -95,6 +95,7 @@
         if(!response.ok||data.kind!=="text"||!recognized)throw new Error(data.message||data.code||"No readable maths found");
         insert(target,recognized);
         handwritingStatus.textContent="Text inserted. Review and correct it before solving.";
+        handwritingContext.clearRect(0,0,handwritingCanvas.width,handwritingCanvas.height);handwritingContext.fillStyle="#ffffff";handwritingContext.fillRect(0,0,handwritingCanvas.width,handwritingCanvas.height);handwritingContext.strokeStyle="#111827";
         handwritingPanel.hidden=true;handwriting.setAttribute("aria-expanded","false");
       }catch(error){handwritingStatus.textContent="Could not recognize this writing. Try clearer writing or use the photo input. "+(error&&error.message?error.message:"");}
       finally{recognizeHandwriting.disabled=false;}
