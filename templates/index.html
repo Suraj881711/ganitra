@@ -78,6 +78,18 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
   #mkb-q{left:calc(50% + 136px)!important}
   .mkb-open-wrap{left:calc(50% + 136px)!important}
 }
+/* Chat page — ChatGPT photo jaisa beech wala hissa
+   (Suraj, 11 Dec 2026): upar beech me robot (header),
+   beech me bada greeting, uske neeche gol chatbox pill.
+   Chat shuru hote hi chatbox bilkul neeche chipak jata
+   hai, jaisa pehle tha. */
+.chat-shell .composer-wrap{max-width:860px;margin-left:auto!important;margin-right:auto!important;padding-left:16px;padding-right:16px}
+.chat-shell .chat-bar{border-radius:28px!important;box-shadow:0 10px 30px rgba(11,31,59,.10)!important}
+.chat-empty{text-align:center}
+.empty-greeting{font-size:clamp(26px,4.6vw,36px)!important;font-weight:700}
+body.chat-page:not(.chat-active) .chat-scroll{display:flex;flex-direction:column;justify-content:flex-end}
+body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:16vh}
+@media(max-width:700px){body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:10vh}}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
