@@ -5947,6 +5947,11 @@ def _with_fallback_chain(question, result, lang=None,
         if deep is not None:
             return _with_figure(question, deep)
 
+    # The rejection bundle is consumed by the common honest-collapse
+    # path below even when this question never enters the AI branch.
+    # Initialise it here so concept/gibberish/vague outcomes cannot
+    # raise UnboundLocalError while preserving an empty no-AI bundle.
+    rejected_sink = []
     if result_out.get("fallback_kind") in _GEMINI_KINDS \
             and result_out.get("source") != "topics":
         # Wave 133: the legs now run behind aiverify's
