@@ -7,15 +7,14 @@
    Create button. Form fields/backend bilkul same hain. */
 body{background:#020617!important}
 .lc-page{max-width:1180px;margin:0 auto;padding:14px 16px 34px;box-sizing:border-box}
-.lc-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 2px 14px}
-.lc-top .lc-tag{color:#dbeafe;font-style:italic;font-size:17px;letter-spacing:.02em;white-space:nowrap}
-.lc-top .lc-line{flex:1;height:1px;background:linear-gradient(90deg,#155e75,#1d4ed8,transparent)}
-.lc-user{display:flex;align-items:center;gap:10px;border:1px solid #155e75;border-radius:999px;
-  padding:6px 16px 6px 7px;background:rgba(8,20,50,.75);color:#fff;min-width:0}
-.lc-user .lc-uava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1e3a8a);
-  display:grid;place-items:center;flex:none}
-.lc-user b{display:block;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
-.lc-user small{color:#bfdbfe;font-size:12px}
+/* Upar ka faltu header hataya (Suraj, 11 Dec 2026): navy Ganitra
+   patti, back-arrow safed patti aur Learn•Solve•Grow/profile pill
+   sab gaye — sirf left menu (sidebar / ☰ drawer) bacha hai,
+   uska header height-zero hai taaki jagah na ghere. */
+.lc-header{height:0!important;min-height:0!important;padding:0!important;
+  margin:0!important;border:0!important;background:transparent!important;
+  box-shadow:none!important;overflow:visible}
+@media(max-width:900px){main .lc-page{padding-top:58px}}
 .lc-shell{position:relative;overflow:hidden;border-radius:28px;padding:28px 32px 92px;color:#fff;
   background:
     radial-gradient(620px 420px at 92% 6%,rgba(124,58,237,.55),transparent 65%),
@@ -132,8 +131,6 @@ body{background:#020617!important}
 }
 @media(max-width:620px){
   .lc-page{padding:10px 10px 26px}
-  .lc-top .lc-tag{font-size:14px}
-  .lc-user b{max-width:110px}
   .lc-shell{padding:22px 16px 84px;border-radius:22px}
   .lc-head{gap:14px}
   .lc-head-ico{width:62px;height:62px}
@@ -153,7 +150,6 @@ body{background:#020617!important}
 .lc-shell h2,.lc-shell h3{color:#fff!important}
 .lc-head h2 span{color:#22d3ee!important}
 .lc-page{padding:10px 14px 12px}
-.lc-top{margin-bottom:10px}
 .lc-shell{padding:18px 26px 52px}
 .lc-head{gap:16px}
 .lc-head-ico{width:66px;height:66px}
@@ -189,17 +185,12 @@ body{background:#020617!important}
   html,body{height:100dvh;overflow:hidden!important}
   .lc-page{height:100dvh;overflow:hidden}
 }
-/* Robot + logo PNG (Suraj, 11 Dec 2026): robot transparent PNG
+/* Robot PNG (Suraj, 11 Dec 2026): robot transparent PNG
    (static/robot.png) — chaukor photo/gol crop nahi, poora robot
-   dikhega. Ganitra logo bhi transparent PNG (logo-mark-t.png)
-   upar brand me laga hai. */
-.lc-brand{display:flex;align-items:center;gap:9px;color:#fff;font-size:19px;font-weight:800;white-space:nowrap}
-.lc-brand img{width:40px;height:40px;object-fit:contain;
-  filter:drop-shadow(0 0 10px rgba(34,211,238,.55))}
+   dikhega. Upar wala brand/header hata diya gaya hai. */
 .lc-robot img{width:auto;height:188px;object-fit:contain;border:0;border-radius:0;
   box-shadow:none;filter:drop-shadow(0 14px 26px rgba(34,211,238,.45))}
 @media(max-width:620px){
-  .lc-tag{display:none}
   .lc-robot img{height:160px}
 }
 @media(min-width:901px) and (max-height:840px){
@@ -211,8 +202,61 @@ body{background:#020617!important}
   .lc-submit{min-height:45px;margin-top:13px}
   .lc-shell{padding-bottom:44px}
 }
+
+/* Invite link share system (Suraj, 11 Dec 2026): link sab
+   jagah share ho — Copy, phone ka Share menu, WhatsApp,
+   Telegram, Facebook, X, Email, SMS. */
+.lc-sharepanel{margin:14px 0 0;border:1px solid rgba(34,211,238,.55);border-radius:16px;
+  padding:14px 16px;background:rgba(3,12,42,.9)}
+.lc-sharepanel h4{margin:0 0 4px;color:#fff;font-size:16px}
+.lc-sharepanel p{margin:0 0 10px;color:#bfdbfe;font-size:13.5px}
+.lc-sharerow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.lc-sharerow:last-child{margin-bottom:2px}
+.lc-sharerow .lc-sname{flex:1 1 150px;color:#fff;font-weight:700;font-size:14.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-sbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(96,165,250,.65);
+  border-radius:999px;padding:8px 14px;min-height:38px;box-sizing:border-box;cursor:pointer;
+  color:#fff!important;background:rgba(8,20,56,.9)!important;font-size:13.5px;font-weight:700;
+  text-decoration:none;line-height:1}
+.lc-sbtn:hover{border-color:#22d3ee;filter:brightness(1.15)}
+.lc-sbtn.wa{background:#075e54!important;border-color:#25d366}
+.lc-sbtn.tg{background:#0b4d6e!important;border-color:#229ed9}
+.lc-sbtn.fb{background:#123a7a!important;border-color:#1877f2}
+.lc-sbtn.main{background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;border:0}
+.lc-cardwrap{margin:0 0 10px}
+.lc-cardwrap .lc-card{margin-bottom:0}
+.lc-cardshare{display:flex;flex-wrap:wrap;gap:8px;padding:10px 4px 2px}
+
+/* Text size menu jitna (Suraj, 11 Dec 2026): menu items 13.5px hai,
+   group page ka saara text bhi utna hi chota rakho. Sirf bada
+   title thoda bada rahega taaki heading lage. */
+.lc-shell,.lc-shell p,.lc-shell label,.lc-shell input,.lc-shell select,
+.lc-shell button,.lc-shell a,.lc-shell b,.lc-shell small,
+.lc-tab,.lc-addbox h3,.lc-members h3,.lc-groups h3,.lc-sharepanel h4,
+.lc-head p,.lc-addbtn,.lc-submit,.lc-invite,.lc-alert,.lc-invmsg,
+.lc-chip b,.lc-chip small,.lc-sharerow .lc-sname,.lc-sbtn{
+  font-size:13.5px!important}
+.lc-head h2{font-size:20px!important}
+.lc-shell .lc-badge{font-size:11px!important}
+.lc-submit .lc-chev{font-size:16px!important}
+@media(max-width:900px){
+  .lc-shell,.lc-shell p,.lc-shell label,.lc-shell input,.lc-shell select,
+  .lc-shell button,.lc-shell a,.lc-tab,.lc-addbox h3,.lc-members h3,
+  .lc-groups h3,.lc-head p,.lc-addbtn,.lc-submit,.lc-invite{
+    font-size:13px!important}
+  .lc-head h2{font-size:18px!important}
+}
 </style>
 {% endblock %}
+{% block header %}
+  {# Suraj (11 Dec 2026): upar ki navy Ganitra patti faltu jagah
+     gher rahi thi — hatayi. Sirf menu (left sidebar / ☰ drawer)
+     rahega, header height-zero hai. #}
+  <header class="chat-header lc-header">
+    {% include "_menu.html" %}
+  </header>
+{% endblock %}
+{% block backnav %}{% endblock %}
 {% block content %}
 {# My Learning Circles (Suraj, 11 Dec 2026): photo exact design —
    Admin Details, Group Details, Add Members, Members row, Invite
@@ -220,16 +264,6 @@ body{background:#020617!important}
    group_type, name, member_name, member_mobile) bilkul unchanged;
    baad me bhi member add ho sakta hai. #}
 <div class="lc-page">
-  <div class="lc-top">
-    <span class="lc-brand"><img src="/static/logo-mark-t.png" alt="Ganitra logo"> Ganitra</span>
-    <span class="lc-tag">Learn • Solve • Grow</span>
-    <span class="lc-line"></span>
-    <span class="lc-user">
-      <span class="lc-uava"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
-      <span><b>{{ admin_name or admin_username }}</b><small>{{ admin_username }}</small></span>
-    </span>
-  </div>
-
   <div class="lc-shell">
     <div class="lc-head">
       <span class="lc-head-ico"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg></span>
@@ -329,6 +363,25 @@ body{background:#020617!important}
           </button>
         </div>
         <p class="lc-invmsg" id="gs-invmsg" hidden>Group banne ke baad invite link group page par milega — wahi se baad me bhi member add ho sakenge.</p>
+        <div class="lc-sharepanel" id="gs-share-panel" hidden>
+          <h4>Invite link share karo</h4>
+          <p>Link jisko bhejoge, woh group join kar sakega. Copy karo ya kisi bhi app se bhej do.</p>
+          {% for g in my_groups if g.invite_code %}
+          {% set invite_url = request.host_url ~ "groups/join/" ~ g.invite_code %}
+          {% set share_text = "Mere Ganitra study group '" ~ g.name ~ "' me join karo: " ~ invite_url %}
+          <div class="lc-sharerow">
+            <span class="lc-sname">{{ g.name }}</span>
+            <button type="button" class="lc-sbtn main" data-copy-url="{{ invite_url }}">Copy link</button>
+            <button type="button" class="lc-sbtn" data-native-share data-share-url="{{ invite_url }}" data-share-text="{{ share_text }}">Share…</button>
+            <a class="lc-sbtn wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlencode }}">WhatsApp</a>
+            <a class="lc-sbtn tg" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ invite_url|urlencode }}&text={{ share_text|urlencode }}">Telegram</a>
+            <a class="lc-sbtn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ invite_url|urlencode }}">Facebook</a>
+            <a class="lc-sbtn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={{ share_text|urlencode }}">X</a>
+            <a class="lc-sbtn" href="mailto:?subject={{ ('Ganitra group invite: ' ~ g.name)|urlencode }}&body={{ share_text|urlencode }}">Email</a>
+            <a class="lc-sbtn" href="sms:?&body={{ share_text|urlencode }}">SMS</a>
+          </div>
+          {% endfor %}
+        </div>
         <div id="gs-hidden-members"></div>
       </div>
 
@@ -344,10 +397,22 @@ body{background:#020617!important}
       <div class="lc-groups">
         <h3>Your groups</h3>
         {% for g in my_groups %}
-          <a class="lc-card" href="/groups/{{ g.id }}">
-            <img src="/static/logo-mark-t.png" alt="Ganitra">
-            <span><b>{{ g.name }}</b><br><small>{{ g.member_count }} members</small></span>
-          </a>
+          <div class="lc-cardwrap">
+            <a class="lc-card" href="/groups/{{ g.id }}">
+              <img src="/static/logo-mark-t.png" alt="Ganitra">
+              <span><b>{{ g.name }}</b><br><small>{{ g.member_count }} members</small></span>
+            </a>
+            {% if g.invite_code %}
+            {% set invite_url = request.host_url ~ "groups/join/" ~ g.invite_code %}
+            {% set share_text = "Mere Ganitra study group '" ~ g.name ~ "' me join karo: " ~ invite_url %}
+            <div class="lc-cardshare">
+              <button type="button" class="lc-sbtn main" data-copy-url="{{ invite_url }}">Copy invite link</button>
+              <button type="button" class="lc-sbtn" data-native-share data-share-url="{{ invite_url }}" data-share-text="{{ share_text }}">Share…</button>
+              <a class="lc-sbtn wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlencode }}">WhatsApp</a>
+              <a class="lc-sbtn tg" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ invite_url|urlencode }}&text={{ share_text|urlencode }}">Telegram</a>
+            </div>
+            {% endif %}
+          </div>
         {% endfor %}
       </div>
     {% endif %}
@@ -435,10 +500,58 @@ body{background:#020617!important}
   syncAdmin();
 
   function inviteMsg(){
-    document.getElementById("gs-invmsg").hidden = false;
+    var panel = document.getElementById("gs-share-panel");
+    if (panel && panel.querySelector(".lc-sharerow")) {
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) panel.scrollIntoView({block:"nearest"});
+    } else {
+      document.getElementById("gs-invmsg").hidden = false;
+    }
   }
   invite.addEventListener("click", inviteMsg);
   document.getElementById("gs-share").addEventListener("click", inviteMsg);
+
+  // Invite link share system: Copy (clipboard + fallback) aur
+  // phone ka apna Share menu (sab apps). Share menu na ho toh
+  // link copy ho jayega.
+  function copyText(text, btn){
+    function done(){
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = "Link copy ho gaya ✓";
+      setTimeout(function(){ btn.textContent = old; }, 2200);
+    }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { window.prompt("Invite link copy karo:", text); }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+  document.querySelectorAll("[data-copy-url]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      copyText(btn.getAttribute("data-copy-url"), btn);
+    });
+  });
+  document.querySelectorAll("[data-native-share]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var url = btn.getAttribute("data-share-url");
+      var text = btn.getAttribute("data-share-text") || url;
+      if (navigator.share) {
+        navigator.share({title:"Ganitra group invite", text:text, url:url})
+          .catch(function(){});
+      } else {
+        copyText(url, btn);
+      }
+    });
+  });
 
   var q = new URLSearchParams(location.search).get("type");
   if (q) document.getElementById("gs-type").value = q;

@@ -70,6 +70,28 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 @media(min-width:1000px){.acct-wrap{max-width:1400px}.gs-layout{display:grid;grid-template-columns:240px 1fr 220px;gap:16px}.gs-sidebar,.gs-tools{background:#0d1032;border:1px solid #30266c;border-radius:16px;padding:14px;height:max-content}.gs-sidebar a{display:block;color:#fff;padding:10px;border-radius:10px}.gs-sidebar a.active{background:#5424d8}}
 @media(max-width:999px){.gs-sidebar,.gs-tools{display:none}}
 </style>
+<style>
+/* Invite link share system (Suraj, 11 Dec 2026): link chhupa
+   nahi rahega — Members ke upar saaf box, Copy + Share menu +
+   WhatsApp/Telegram/Facebook/X/Email/SMS sab jagah. */
+.gs-invitebox{border:1px solid #6040b4;border-radius:15px;background:#171b45;
+  padding:14px 16px;margin:12px 0;color:#fff}
+.gs-invitebox h3{margin:0 0 4px;font-size:17px;color:#fff}
+.gs-invitebox p{margin:0 0 11px;color:#c7b7ff;font-size:13.5px}
+.gs-inviterow{display:flex;gap:8px;flex-wrap:wrap}
+.gs-inviterow input{flex:1 1 260px;min-width:0}
+.gs-sharebtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.gs-sbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #4b3b83;
+  border-radius:999px;padding:8px 14px;min-height:38px;box-sizing:border-box;cursor:pointer;
+  color:#fff!important;background:#1a1e4b!important;font-size:13.5px;font-weight:700;
+  text-decoration:none;line-height:1}
+.gs-sbtn:hover{border-color:#22d3ee;filter:brightness(1.15)}
+.gs-sbtn.wa{background:#075e54!important;border-color:#25d366}
+.gs-sbtn.tg{background:#0b4d6e!important;border-color:#229ed9}
+.gs-sbtn.fb{background:#123a7a!important;border-color:#1877f2}
+.gs-sbtn.main{background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;border:0}
+.gs-copymsg{margin:10px 0 0;color:#a5f3fc;font-size:13.5px}
+</style>
 {% endblock %}
 {% block header %}
   <header class="chat-header" style="position:relative;justify-content:flex-end;background:transparent!important;box-shadow:none!important;border:0!important">
@@ -94,6 +116,28 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
  <p><i>Better Together in Maths</i></p></aside><main>
   <a class="back" href="/groups">← Group Study</a>
   <div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
+  {% if invite_code and not group.closed_at %}
+  {% set invite_url = request.host_url ~ "groups/join/" ~ invite_code %}
+  {% set share_text = "Mere Ganitra study group '" ~ group.name ~ "' me join karo: " ~ invite_url %}
+  <div class="gs-invitebox">
+    <h3>🔗 Invite link — doston ko bhejo</h3>
+    <p>Link jisko bhejoge, woh is group me join kar sakega. Copy karo ya kisi bhi app se share kar do.</p>
+    <div class="gs-inviterow">
+      <input readonly id="gs-invite-url" value="{{ invite_url }}" onclick="this.select()" aria-label="Invite link">
+      <button type="button" class="gs-sbtn main" data-copy-url="{{ invite_url }}">Copy link</button>
+      <button type="button" class="gs-sbtn" data-native-share data-share-url="{{ invite_url }}" data-share-text="{{ share_text }}">Share…</button>
+    </div>
+    <div class="gs-sharebtns">
+      <a class="gs-sbtn wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlencode }}">WhatsApp</a>
+      <a class="gs-sbtn tg" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ invite_url|urlencode }}&text={{ share_text|urlencode }}">Telegram</a>
+      <a class="gs-sbtn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ invite_url|urlencode }}">Facebook</a>
+      <a class="gs-sbtn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={{ share_text|urlencode }}">X</a>
+      <a class="gs-sbtn" href="mailto:?subject={{ ('Ganitra group invite: ' ~ group.name)|urlencode }}&body={{ share_text|urlencode }}">Email</a>
+      <a class="gs-sbtn" href="sms:?&body={{ share_text|urlencode }}">SMS</a>
+    </div>
+    <p class="gs-copymsg" id="gs-copymsg" hidden>Link copy ho gaya ✓ — ab jaha chaaho paste karke bhej do.</p>
+  </div>
+  {% endif %}
 
   {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
   {% if notice %}<p class="acct-saved" role="status">{{ notice }}</p>{% endif %}
@@ -106,7 +150,6 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
      WhatsApp ki tarah chat page saaf rehta hai. #}
   <details>
     <summary>Members ({{ members|length }})</summary>
-      {% if invite_code %}<p>Invite link: <input readonly value="{{ request.host_url }}groups/join/{{ invite_code }}" onclick="this.select()" style="width:100%"></p>{% endif %}
     <ul>
       {% for m in members %}
         <li>{{ m.name }}{% if m.id == group.admin_id %} (admin){% endif %}
@@ -292,4 +335,52 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 </main><aside class="gs-tools"><h3>✨ AI Study Companion</h3><p>🟢 Online</p>
  <div style="background:#efe9ff;color:#22114d;border-radius:14px;padding:14px"><b>💡 Quick Hint</b><p>Maths sawal bhejo, Ganitra hint aur step-by-step solution dega.</p><button type="button" onclick="document.getElementById('gs-msg').focus()">See Detailed Solution →</button></div>
  <h4>📚 Popular Resources</h4><p>📄 Maths Formula Sheet</p><p>📄 Important PYQs</p><p>▶ Tricks & Shortcuts</p></aside></div></div>
+
+<script>
+(function(){
+  // Invite link share: Copy (clipboard + fallback) aur phone
+  // ka apna Share menu (sab apps). Share menu na ho toh copy.
+  function copyText(text, btn){
+    function done(){
+      var msg = document.getElementById("gs-copymsg");
+      if (msg) msg.hidden = false;
+      if (btn) {
+        var old = btn.textContent;
+        btn.textContent = "Link copy ho gaya ✓";
+        setTimeout(function(){ btn.textContent = old; }, 2200);
+      }
+    }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { window.prompt("Invite link copy karo:", text); }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+  document.querySelectorAll("[data-copy-url]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      copyText(btn.getAttribute("data-copy-url"), btn);
+    });
+  });
+  document.querySelectorAll("[data-native-share]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var url = btn.getAttribute("data-share-url");
+      var text = btn.getAttribute("data-share-text") || url;
+      if (navigator.share) {
+        navigator.share({title:"Ganitra group invite", text:text, url:url})
+          .catch(function(){});
+      } else {
+        copyText(url, btn);
+      }
+    });
+  });
+})();
+</script>
 {% endblock %}
