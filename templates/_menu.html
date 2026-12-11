@@ -111,6 +111,7 @@
     <div class="menu-top">
       <button type="button" class="menu-close left-sidebar-close"
               aria-label="{{ t.menu_label }}">✕</button>
+      <div class="menu-section-title">Student Profile</div>
       {% if user_name %}
       <a class="menu-profile" href="/account">
         {% if user_has_photo %}
@@ -143,6 +144,7 @@
       {% endif %}
     </div>
     <nav class="menu-items" aria-label="Ganitra menu">
+      <div class="menu-section-title">Learning</div>
       <a href="/chats">▤ <span>My Chats</span></a>
       <a href="/groups">♧ <span>My Study Group</span></a>
       <a href="/practice">▣ <span>My Practice</span></a>
@@ -167,14 +169,13 @@
       <div class="menu-section-title">Account</div>
       <a href="/account">♙ <span>My Profile</span></a>
       <a href="/account#settings">⚙ <span>Settings</span></a>
-      <a href="https://suraj881711.pythonanywhere.com">✉ <span>Help &amp; Support</span></a>
-      <a href="https://suraj881711.pythonanywhere.com">ⓘ <span>About Ganitra</span></a>
+      <a href="https://suraj881711.pythonanywhere.com">✉ <span>Help</span></a>
+      <a href="https://suraj881711.pythonanywhere.com">ⓘ <span>About</span></a>
     </div>
     <div class="menu-bottom">
       {% if user_name %}
       <div class="menu-account-row">
         <a href="/logout">Logout</a>
-        <a href="/?mode=signup">Add account</a>
       </div>
       {% else %}
       <div class="menu-account-row">
