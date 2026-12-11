@@ -656,8 +656,34 @@ def _classify(result):
 
 
 def _solve(text):
+    """Run the shared solver with the language/script used in Group chat.
+
+    Group messages use the same language contract as the main chat:
+    explicit requests win; otherwise Roman Hindi gets Roman Hinglish,
+    Devanagari Hindi gets Hindi, and English remains unchanged.
+    """
     from api import _solve_friendly
-    return _solve_friendly(text)
+    from fallback import _flavour
+    from langdetect_local import detect_language_request
+
+    question = str(text or "").strip()
+    requested = detect_language_request(question)
+    lang_request = requested[0] if requested else None
+    if requested and requested[1].strip():
+        question = requested[1].strip()
+
+    flavour = _flavour(question)
+    if lang_request is None:
+        if flavour == "roman":
+            lang_request = "hinglish"
+        elif flavour == "dev":
+            lang_request = "hi"
+
+    return _solve_friendly(
+        question,
+        lang="hi" if flavour in ("roman", "dev") else None,
+        lang_request=lang_request,
+    )
 
 
 _NAME_RE = re.compile(r"\bganitra\b", re.I)
