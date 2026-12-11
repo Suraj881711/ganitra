@@ -4341,10 +4341,10 @@ def _solve_question_uncached(question: str):
     # The known 3-D intercept overlap is resolved in favour of
     # the dedicated plane schema before returning a 2-D result.
     _rekha_signal = re.search(
-        r"\\b(?:line|slope|inclination|intercept|parallel|"
+        r"\b(?:line|slope|inclination|intercept|parallel|"
         r"perpendicular|distance|angle|foot|image|locus|"
-        r"bisector|normal\\s+form|rekha|dhal|jhukav|"
-        r"samantar|lambvat|doori)\\b|"
+        r"bisector|normal\s+form|rekha|dhal|jhukav|"
+        r"samantar|lambvat|doori)\b|"
         r"प्रवणता|ढाल|झुकाव|अंतःखंड|समांतर|समानांतर|"
         r"लंबवत|लम्बवत|दूरी|कोण|पाद|प्रतिबिंब|बिंदुपथ|"
         r"समद्विभाजक|समीकरण", original, re.I)
