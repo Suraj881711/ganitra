@@ -1,302 +1,143 @@
 {% extends "base.html" %}
 {% block head_extra %}
 <style>
-/* My Learning Circles — Suraj ki photo exact design (11 Dec 2026):
-   dark navy + cyan/purple glow theme, Admin Details (Group Name
-   bhi yahi, ek hi group) left, robot + Add Members right,
-   Members row neeche, gradient Create button. */
-body{background:#020617!important}
-.lc-page{max-width:1180px;margin:0 auto;padding:14px 16px 34px;box-sizing:border-box}
-/* Upar ka faltu header hataya (Suraj, 11 Dec 2026): navy Ganitra
-   patti, back-arrow safed patti aur Learn•Solve•Grow/profile pill
-   sab gaye — sirf left menu (sidebar / ☰ drawer) bacha hai,
-   uska header height-zero hai taaki jagah na ghere. */
+/* Group page — Ganitra ke original page par (Suraj, 11 Dec 2026):
+   cream background, safed card, navy text, gold button — baaki
+   pages jaisa hi professional design. Dark glow wala design
+   hataya. Text menu jitna chota (13.5px), sirf heading badi. */
+body{background:#F5F1E6!important}
+html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden}
 .lc-header{height:0!important;min-height:0!important;padding:0!important;
   margin:0!important;border:0!important;background:transparent!important;
   box-shadow:none!important;overflow:visible}
+.lc-page{max-width:760px;margin:0 auto;padding:18px 20px 40px;box-sizing:border-box}
 @media(max-width:900px){main .lc-page{padding-top:58px}}
-.lc-shell{position:relative;overflow:hidden;border-radius:28px;padding:28px 32px 92px;color:#fff;
-  background:
-    radial-gradient(620px 420px at 92% 6%,rgba(124,58,237,.55),transparent 65%),
-    radial-gradient(520px 340px at 4% 0%,rgba(8,145,178,.35),transparent 60%),
-    radial-gradient(700px 300px at 50% 112%,rgba(37,99,235,.5),transparent 65%),
-    linear-gradient(145deg,#04122e 0%,#061a44 48%,#1e1b6e 100%);
-  border:1px solid rgba(34,211,238,.55);
-  box-shadow:0 0 0 1px rgba(59,130,246,.25),0 24px 60px rgba(2,6,23,.65),inset 0 0 60px rgba(37,99,235,.18)}
-.lc-shell::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-96px;height:175px;pointer-events:none;
-  background:
-    radial-gradient(60% 120% at 16% 0%,rgba(34,211,238,.8),rgba(34,211,238,0) 62%),
-    radial-gradient(55% 130% at 90% 8%,rgba(124,58,237,.9),rgba(124,58,237,0) 65%),
-    linear-gradient(90deg,rgba(8,145,178,.55),rgba(37,99,235,.35),rgba(124,58,237,.65));
-  border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.9}
-.lc-head{display:flex;gap:20px;align-items:center;position:relative;z-index:1}
-.lc-head-ico{width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-items:center;color:#ecfeff;
-  background:radial-gradient(circle at 32% 28%,#67e8f9,#2563eb 55%,#6d28d9);
-  box-shadow:0 0 34px rgba(34,211,238,.65),inset 0 0 18px rgba(255,255,255,.35)}
-.lc-head h2{margin:0;font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:.01em;line-height:1.08}
-.lc-head h2 span{color:#22d3ee}
-.lc-head p{margin:8px 0 0;color:#dbeafe;font-style:italic;font-size:clamp(15px,2vw,19px)}
-.lc-head .lc-rule{width:110px;height:4px;border-radius:99px;margin-top:14px;
-  background:linear-gradient(90deg,#22d3ee,#7c3aed)}
-.lc-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;
-  align-items:start;position:relative;z-index:1;margin-top:24px}
-.lc-cardbox{position:relative;border:1px solid rgba(59,130,246,.55);border-radius:20px;
-  background:rgba(4,18,54,.72);padding:34px 20px 18px;margin:0 0 30px;
-  box-shadow:inset 0 0 34px rgba(37,99,235,.22),0 14px 34px rgba(2,6,23,.45)}
-.lc-tab{position:absolute;top:-19px;left:14px;display:inline-flex;align-items:center;gap:10px;
-  color:#fff;font-weight:800;font-size:19px;padding:9px 52px 9px 20px;
-  background:linear-gradient(100deg,#2563eb,#6d28d9 78%,rgba(109,40,217,.3));
-  clip-path:polygon(0 0,74% 0,100% 100%,0 100%);border-radius:14px 0 0 0}
-.lc-field{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px;margin:0 0 13px}
-.lc-field:last-child{margin-bottom:2px}
-.lc-field label{color:#f8fafc;font-size:15.5px;margin:0}
-.lc-shell input,.lc-shell select{width:100%;box-sizing:border-box;min-height:48px!important;
-  background:rgba(3,10,36,.8)!important;color:#fff!important;
-  border:1px solid rgba(96,165,250,.65)!important;border-radius:13px!important;
-  padding:10px 16px!important;font-size:15.5px;outline:none;
-  box-shadow:inset 0 0 16px rgba(30,64,175,.35)}
-.lc-shell input:focus,.lc-shell select:focus{border-color:#22d3ee!important;
-  box-shadow:0 0 0 3px rgba(34,211,238,.22),inset 0 0 16px rgba(30,64,175,.4)}
-.lc-shell select option{background:#071336;color:#fff}
-.lc-robot{position:relative;text-align:center;margin:-118px 0 -6px;pointer-events:none}
-.lc-robot img{width:min(300px,80%);aspect-ratio:1/1.05;object-fit:cover;object-position:top center;
-  -webkit-mask-image:radial-gradient(78% 80% at 50% 44%,#000 62%,transparent 98%);
-          mask-image:radial-gradient(78% 80% at 50% 44%,#000 62%,transparent 98%);
-  filter:drop-shadow(0 18px 34px rgba(34,211,238,.4))}
-.lc-addbox{border:1px solid rgba(34,211,238,.6);border-radius:20px;padding:20px 22px 22px;
-  background:linear-gradient(150deg,rgba(8,47,120,.9),rgba(30,27,110,.88));
-  box-shadow:inset 0 0 40px rgba(34,211,238,.18),0 18px 40px rgba(2,6,23,.5)}
-.lc-addbox h3{margin:0;font-size:21px;display:flex;align-items:center;gap:11px}
-.lc-addbox h3 svg{color:#22d3ee}
-.lc-addbox p{margin:6px 0 16px 38px;color:#bfdbfe;font-size:14.5px}
-.lc-inwrap{position:relative;margin:0 0 13px}
-.lc-inwrap svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#dbeafe;pointer-events:none}
-.lc-inwrap input{padding-left:48px!important}
-.lc-addbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:min(420px,100%);
-  margin:18px auto 0;min-height:54px;border:0;border-radius:999px;cursor:pointer;color:#fff!important;
-  font-size:18px;font-weight:800;background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;
-  box-shadow:0 12px 32px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.45)}
-.lc-addbtn:hover{filter:brightness(1.1)}
-.lc-members{position:relative;z-index:1;border:1px solid rgba(59,130,246,.55);border-radius:20px;
-  background:rgba(4,18,54,.72);padding:20px 20px 18px;margin-top:2px;
-  box-shadow:inset 0 0 34px rgba(37,99,235,.2)}
-.lc-members h3{margin:0 0 15px;font-size:20px;display:flex;align-items:center;gap:11px}
-.lc-members h3 svg{color:#22d3ee}
-.lc-mrow{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
-.lc-chip{position:relative;display:flex;align-items:center;gap:12px;flex:1 1 240px;max-width:330px;
-  border:1px solid rgba(96,165,250,.55);border-radius:16px;padding:11px 16px 11px 11px;
-  background:rgba(3,12,42,.85)}
-.lc-chip .lc-ava{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;
-  font-weight:800;font-size:19px;color:#fff;
-  background:linear-gradient(135deg,#f59e0b,#2563eb)}
-.lc-chip b{display:block;font-size:15.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.lc-chip small{color:#bfdbfe;font-size:13.5px}
-.lc-badge{display:inline-block;margin-left:7px;padding:1px 9px;border-radius:999px;font-size:11.5px;
-  font-weight:700;vertical-align:2px}
-.lc-badge.admin{background:#065f46;color:#a7f3d0;border:1px solid #34d399}
-.lc-badge.member{background:#1e3a8a;color:#bfdbfe;border:1px solid #60a5fa}
-.lc-x{position:absolute;top:-9px;right:-9px;width:23px;height:23px;border-radius:50%;border:0;cursor:pointer;
-  background:#dc2626;color:#fff;font-size:14px;line-height:1;display:grid;place-items:center;padding:0}
-.lc-invite{display:flex;align-items:center;gap:10px;border:1px solid rgba(167,139,250,.8);cursor:pointer;
-  border-radius:16px;padding:0 22px;min-height:74px;color:#fff!important;font-size:16.5px;font-weight:800;
-  background:linear-gradient(120deg,#1d4ed8,#7c3aed)!important}
-.lc-share{display:grid;place-items:center;width:62px;min-height:74px;border-radius:16px;cursor:pointer;
-  border:1px solid rgba(96,165,250,.7);color:#fff!important;
-  background:linear-gradient(150deg,rgba(37,99,235,.8),rgba(30,27,110,.9))!important}
-.lc-invmsg{margin:12px 0 0;color:#a5f3fc;font-size:14px}
-.lc-submit{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:12px;
-  width:min(560px,92%);margin:28px auto 0;min-height:60px;border:0;border-radius:999px;cursor:pointer;
-  color:#fff!important;font-size:20px;font-weight:800;letter-spacing:.01em;
-  background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;
-  box-shadow:0 14px 38px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.45)}
-.lc-submit:hover{filter:brightness(1.1)}
-.lc-submit .lc-chev{margin-left:auto;padding-right:8px;font-size:24px}
-.lc-submit .lc-sp{margin-left:auto;width:32px}
-.lc-alert{position:relative;z-index:1;border-radius:13px;padding:12px 16px;margin:16px 0 0;font-size:15px}
-.lc-alert.err{background:rgba(127,29,29,.55);border:1px solid rgba(248,113,113,.7);color:#fee2e2}
-.lc-alert.ok{background:rgba(6,78,59,.55);border:1px solid rgba(52,211,153,.7);color:#d1fae5}
+.lc-shell{background:#fff;border:1px solid #E8DCC2;border-radius:24px;
+  padding:24px 26px 26px;box-shadow:0 12px 34px rgba(11,31,59,.08);
+  color:#0B1F3B;font-size:13.5px}
+.lc-head{display:flex;align-items:center;gap:14px;padding-bottom:16px;
+  border-bottom:1px solid #EFE6D2}
+.lc-head img.lc-logo{width:44px;height:44px;object-fit:contain;flex:none}
+.lc-head h2{margin:0;font-size:20px;font-weight:700;color:#0B1F3B;line-height:1.2}
+.lc-head p{margin:3px 0 0;color:#66738d;font-size:13.5px}
+.lc-head img.lc-robot{height:64px;width:auto;margin-left:auto;flex:none;
+  filter:drop-shadow(0 6px 12px rgba(11,31,59,.18))}
+.lc-alert{border-radius:12px;padding:10px 14px;margin:14px 0 0;font-size:13.5px}
+.lc-alert.err{background:#FDECEC;border:1px solid #F3C2C2;color:#8B1E1E}
+.lc-alert.ok{background:#E7F6EE;border:1px solid #BFE3CF;color:#14532D}
 .lc-alert p{margin:3px 0}
-.lc-groups{position:relative;z-index:1;margin-top:28px}
-.lc-groups h3{margin:0 0 12px;font-size:19px}
-.lc-card{display:flex;gap:13px;align-items:center;padding:14px 16px;margin:0 0 10px;color:#fff;text-decoration:none;
-  border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(8,20,56,.72)}
-.lc-card:hover{border-color:#22d3ee}
-.lc-card img{width:46px;height:46px;object-fit:contain;background:#fff8ec;border-radius:50%;flex:none}
-.lc-card small{color:#bfdbfe}
-@media(max-width:900px){
-  .lc-grid{grid-template-columns:1fr}
-  .lc-robot{margin:-8px 0 0}
-  .lc-robot img{width:200px}
-  .lc-chip{max-width:none}
-}
-@media(max-width:620px){
-  .lc-page{padding:10px 10px 26px}
-  .lc-shell{padding:22px 16px 84px;border-radius:22px}
-  .lc-head{gap:14px}
-  .lc-head-ico{width:62px;height:62px}
-  .lc-field{grid-template-columns:84px minmax(0,1fr);gap:10px}
-  .lc-field label{font-size:13.5px}
-  .lc-shell input,.lc-shell select{min-height:44px!important;font-size:14.5px;padding:9px 12px!important}
-  .lc-inwrap input{padding-left:44px!important}
-  .lc-tab{font-size:16px;padding-right:42px}
-  .lc-addbox{padding:17px 15px 19px}
-  .lc-addbox p{margin-left:0}
-  .lc-submit{font-size:17px;min-height:54px}
-}
-/* Proper fix (Suraj, 11 Dec 2026): base.html ka h2/h3 dark rang
-   title/Add Members ko kaala kar raha tha — safed pakka. Robot
-   photo chaukor thi aur title par chadh rahi thi — choti gol
-   crop, title se alag. Compact layout; scroll neeche wale fix se hoga. */
-.lc-shell h2,.lc-shell h3{color:#fff!important}
-.lc-head h2 span{color:#22d3ee!important}
-.lc-page{padding:10px 14px 12px}
-.lc-shell{padding:18px 26px 52px}
-.lc-head{gap:16px}
-.lc-head-ico{width:66px;height:66px}
-.lc-head-ico svg{width:34px;height:34px}
-.lc-head h2{font-size:clamp(27px,3.4vw,37px)}
-.lc-head p{margin-top:5px;font-size:16px}
-.lc-head .lc-rule{margin-top:9px}
-.lc-grid{gap:20px;margin-top:16px}
-.lc-cardbox{padding:27px 17px 12px;margin-bottom:24px}
-.lc-tab{font-size:16.5px;padding:7px 46px 7px 17px;top:-16px}
-.lc-field{margin-bottom:9px;gap:11px}
-.lc-field label{font-size:14.5px}
-.lc-shell input,.lc-shell select{min-height:40px!important;padding:7px 14px!important;font-size:14.5px}
-.lc-robot{margin:0 0 4px}
-.lc-robot img{width:168px;height:148px;aspect-ratio:auto;object-fit:cover;object-position:center 16%;
-  border-radius:50%;border:2px solid rgba(34,211,238,.55);
-  -webkit-mask-image:none;mask-image:none;
-  box-shadow:0 0 34px rgba(34,211,238,.45)}
-.lc-addbox{padding:15px 18px 17px}
-.lc-addbox h3{font-size:19px}
-.lc-addbox p{margin:4px 0 12px 38px;font-size:13.5px}
-.lc-inwrap{margin-bottom:10px}
-.lc-addbtn{min-height:45px;margin-top:13px;font-size:16.5px}
-.lc-members{padding:15px 18px 14px}
-.lc-members h3{margin-bottom:11px;font-size:18px}
-.lc-chip{padding:8px 14px 8px 9px}
-.lc-chip .lc-ava{width:42px;height:42px;font-size:16px}
-.lc-invite{min-height:58px}
-.lc-share{min-height:58px;width:54px}
-.lc-submit{min-height:50px;margin-top:17px;font-size:18px}
-.lc-groups{margin-top:16px}
-/* Scroll + complete fix (Suraj, 11 Dec 2026): pehle desktop par
-   height:100dvh + overflow:hidden tha, isliye page scroll nahi
-   hota tha aur neeche wala hissa (Members / Create / Your groups)
-   kata reh jata tha. Ab page normal scroll hoga aur poora
-   content dikhega — design/theme bilkul same hai. */
-html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden}
-body:not(.chat-page) main{height:auto!important;overflow:visible!important}
-.lc-page{height:auto!important;min-height:0;overflow:visible!important;flex:none;
-  padding-bottom:28px}
-.lc-shell{padding-bottom:64px}
-.lc-groups{max-height:none!important;overflow:visible!important}
-/* Robot PNG (Suraj, 11 Dec 2026): robot transparent PNG
-   (static/robot.png) — chaukor photo/gol crop nahi, poora robot
-   dikhega. Upar wala brand/header hata diya gaya hai. */
-.lc-robot img{width:auto;height:188px;object-fit:contain;border:0;border-radius:0;
-  box-shadow:none;filter:drop-shadow(0 14px 26px rgba(34,211,238,.45))}
-@media(max-width:620px){
-  .lc-robot img{height:160px}
-}
-@media(min-width:901px) and (max-height:840px){
-  .lc-robot img{width:auto;height:140px}
-  .lc-shell input,.lc-shell select{min-height:36px!important}
-  .lc-field{margin-bottom:7px}
-  .lc-cardbox{margin-bottom:20px;padding-top:24px}
-  .lc-head-ico{width:56px;height:56px}
-  .lc-submit{min-height:45px;margin-top:13px}
-  .lc-shell{padding-bottom:44px}
-}
-
-/* Invite link share system (Suraj, 11 Dec 2026): link sab
-   jagah share ho — Copy, phone ka Share menu, WhatsApp,
-   Telegram, Facebook, X, Email, SMS. */
-.lc-sharepanel{margin:14px 0 0;border:1px solid rgba(34,211,238,.55);border-radius:16px;
-  padding:14px 16px;background:rgba(3,12,42,.9)}
-.lc-sharepanel h4{margin:0 0 4px;color:#fff;font-size:16px}
-.lc-sharepanel p{margin:0 0 10px;color:#bfdbfe;font-size:13.5px}
+.lc-section{margin-top:20px}
+.lc-section h3{margin:0 0 12px;font-size:13.5px;font-weight:700;color:#0B1F3B;
+  letter-spacing:.04em;text-transform:uppercase}
+.lc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.lc-field label{display:block;margin:0 0 5px;font-size:13.5px;font-weight:600;color:#0B1F3B}
+.lc-field.wide{grid-column:1/-1}
+.lc-shell input{width:100%;box-sizing:border-box;min-height:42px;
+  border:1.5px solid #E8DCC2!important;border-radius:12px!important;
+  background:#FFFDF7!important;color:#0B1F3B!important;
+  padding:9px 13px!important;font-size:13.5px;outline:none}
+.lc-shell input:focus{border-color:#D4AF37!important;
+  box-shadow:0 0 0 3px rgba(212,175,55,.16)}
+.lc-shell input::placeholder{color:#98A2B8}
+.lc-note{margin:0 0 12px;color:#66738d;font-size:13.5px}
+.lc-inwrap{position:relative}
+.lc-inwrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  color:#98A2B8;pointer-events:none;z-index:1}
+.lc-shell .lc-inwrap input{padding-left:42px!important}
+.lc-addbtn{display:inline-flex;align-items:center;gap:7px;margin-top:12px;
+  min-height:40px;padding:9px 18px;border:1.5px solid #0B1F3B;border-radius:999px;
+  background:#fff!important;color:#0B1F3B!important;font-size:13.5px;
+  font-weight:700;cursor:pointer;box-shadow:none!important}
+.lc-addbtn:hover{background:#0B1F3B!important;color:#fff!important}
+.lc-mrow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.lc-chip{position:relative;display:flex;align-items:center;gap:10px;
+  flex:1 1 210px;max-width:300px;border:1px solid #E8DCC2;border-radius:14px;
+  padding:9px 14px 9px 10px;background:#FFFDF7}
+.lc-chip .lc-ava{width:38px;height:38px;border-radius:50%;flex:none;
+  display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;
+  background:#0B1F3B}
+.lc-chip b{display:block;font-size:13.5px;line-height:1.25;color:#0B1F3B;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.lc-chip small{color:#66738d;font-size:12.5px}
+.lc-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;
+  font-size:11px;font-weight:700;vertical-align:1px}
+.lc-badge.admin{background:#E7F6EE;color:#14532D;border:1px solid #BFE3CF}
+.lc-badge.member{background:#EEF2F8;color:#0B1F3B;border:1px solid #D5DEEC}
+.lc-x{position:absolute;top:-8px;right:-8px;width:21px;height:21px;border-radius:50%;
+  border:0;cursor:pointer;background:#B3261E;color:#fff;font-size:13px;
+  line-height:1;display:grid;place-items:center;padding:0}
+.lc-invite,.lc-share{display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  border:1.5px solid #E8DCC2;border-radius:14px;padding:0 16px;min-height:56px;
+  color:#0B1F3B!important;background:#fff!important;font-size:13.5px;font-weight:700}
+.lc-invite:hover,.lc-share:hover{border-color:#D4AF37}
+.lc-share{padding:0 14px}
+.lc-invmsg{margin:10px 0 0;color:#66738d;font-size:13.5px}
+.lc-sharepanel{margin:14px 0 0;border:1px solid #E8DCC2;border-radius:14px;
+  padding:14px 16px;background:#FFFDF7}
+.lc-sharepanel h4{margin:0 0 3px;color:#0B1F3B;font-size:13.5px}
+.lc-sharepanel p{margin:0 0 10px;color:#66738d;font-size:13px}
 .lc-sharerow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .lc-sharerow:last-child{margin-bottom:2px}
-.lc-sharerow .lc-sname{flex:1 1 150px;color:#fff;font-weight:700;font-size:14.5px;
+.lc-sharerow .lc-sname{flex:1 1 140px;color:#0B1F3B;font-weight:700;font-size:13.5px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lc-sbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(96,165,250,.65);
-  border-radius:999px;padding:8px 14px;min-height:38px;box-sizing:border-box;cursor:pointer;
-  color:#fff!important;background:rgba(8,20,56,.9)!important;font-size:13.5px;font-weight:700;
-  text-decoration:none;line-height:1}
-.lc-sbtn:hover{border-color:#22d3ee;filter:brightness(1.15)}
-.lc-sbtn.wa{background:#075e54!important;border-color:#25d366}
-.lc-sbtn.tg{background:#0b4d6e!important;border-color:#229ed9}
-.lc-sbtn.fb{background:#123a7a!important;border-color:#1877f2}
-.lc-sbtn.main{background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;border:0}
+.lc-sbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #E8DCC2;
+  border-radius:999px;padding:7px 13px;min-height:36px;box-sizing:border-box;
+  cursor:pointer;color:#0B1F3B!important;background:#fff!important;
+  font-size:13px;font-weight:600;text-decoration:none;line-height:1}
+.lc-sbtn:hover{border-color:#D4AF37}
+.lc-sbtn.main{background:#0B1F3B!important;color:#fff!important;border-color:#0B1F3B}
+.lc-submit{display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;margin-top:22px;min-height:48px;border:0;border-radius:999px;
+  cursor:pointer;color:#fff!important;font-size:14.5px;font-weight:700;
+  background:linear-gradient(135deg,#D4AF37,#B8860B)!important;
+  box-shadow:0 8px 20px rgba(212,175,55,.32)}
+.lc-submit:hover{filter:brightness(1.05)}
+.lc-groups{margin-top:24px;padding-top:18px;border-top:1px solid #EFE6D2}
+.lc-groups h3{margin:0 0 10px;font-size:13.5px;font-weight:700;color:#0B1F3B;
+  letter-spacing:.04em;text-transform:uppercase}
 .lc-cardwrap{margin:0 0 10px}
-.lc-cardwrap .lc-card{margin-bottom:0}
-.lc-cardshare{display:flex;flex-wrap:wrap;gap:8px;padding:10px 4px 2px}
-
-/* Text size menu jitna (Suraj, 11 Dec 2026): menu items 13.5px hai,
-   group page ka saara text bhi utna hi chota rakho. Sirf bada
-   title thoda bada rahega taaki heading lage. */
-.lc-shell,.lc-shell p,.lc-shell label,.lc-shell input,.lc-shell select,
-.lc-shell button,.lc-shell a,.lc-shell b,.lc-shell small,
-.lc-tab,.lc-addbox h3,.lc-members h3,.lc-groups h3,.lc-sharepanel h4,
-.lc-head p,.lc-addbtn,.lc-submit,.lc-invite,.lc-alert,.lc-invmsg,
-.lc-chip b,.lc-chip small,.lc-sharerow .lc-sname,.lc-sbtn{
-  font-size:13.5px!important}
-.lc-head h2{font-size:20px!important}
-.lc-shell .lc-badge{font-size:11px!important}
-.lc-submit .lc-chev{font-size:16px!important}
-@media(max-width:900px){
-  .lc-shell,.lc-shell p,.lc-shell label,.lc-shell input,.lc-shell select,
-  .lc-shell button,.lc-shell a,.lc-tab,.lc-addbox h3,.lc-members h3,
-  .lc-groups h3,.lc-head p,.lc-addbtn,.lc-submit,.lc-invite{
-    font-size:13px!important}
-  .lc-head h2{font-size:18px!important}
-}
-/* Scroll final (Suraj, 11 Dec 2026): ye sabse neeche hai taaki
-   koi purani choti-screen setting scroll phir band na kare.
-   Page scroll hoga, poora dikhega — kuch kata nahi rahega. */
-html,body{height:auto!important;overflow-y:auto!important}
-.lc-page{height:auto!important;overflow:visible!important;padding-bottom:28px}
-.lc-shell{padding-bottom:64px}
-.lc-groups{max-height:none!important;overflow:visible!important}
-/* Add Members icon overlap fix (Suraj, 11 Dec 2026): compact
-   input padding ne icon ke liye rakhi left jagah hata di thi,
-   isliye "Member Name"/"Mobile Number" ka pehla hissa icon ke
-   neeche dab raha tha. Ye final override sabse neeche hai —
-   icon left me rahega, text uske baad se shuru hoga. */
-.lc-shell .lc-inwrap input{padding-left:48px!important}
-.lc-shell .lc-inwrap svg{left:16px;z-index:1}
+.lc-card{display:flex;gap:12px;align-items:center;padding:12px 14px;
+  color:#0B1F3B;text-decoration:none;border:1px solid #E8DCC2;
+  border-radius:14px;background:#FFFDF7}
+.lc-card:hover{border-color:#D4AF37}
+.lc-card img{width:40px;height:40px;object-fit:contain;flex:none}
+.lc-card b{font-size:13.5px}
+.lc-card small{color:#66738d;font-size:12.5px}
+.lc-card .lc-go{margin-left:auto;color:#B8860B;font-size:17px}
+.lc-cardshare{display:flex;flex-wrap:wrap;gap:8px;padding:9px 2px 0}
 @media(max-width:620px){
-  .lc-shell .lc-inwrap input{padding-left:46px!important}
-  .lc-shell .lc-inwrap svg{left:14px}
+  .lc-page{padding:12px 12px 32px}
+  .lc-shell{padding:18px 16px 20px;border-radius:20px}
+  .lc-grid{grid-template-columns:1fr}
+  .lc-head img.lc-robot{height:52px}
+  .lc-chip{max-width:none}
+  .lc-shell,.lc-head p,.lc-field label,.lc-shell input,.lc-note,
+  .lc-section h3,.lc-groups h3{font-size:13px}
+  .lc-head h2{font-size:18px}
 }
 </style>
 {% endblock %}
 {% block header %}
-  {# Suraj (11 Dec 2026): upar ki navy Ganitra patti faltu jagah
-     gher rahi thi — hatayi. Sirf menu (left sidebar / ☰ drawer)
-     rahega, header height-zero hai. #}
+  {# Upar ki faltu patti nahi — sirf menu (left sidebar / ☰ drawer). #}
   <header class="chat-header lc-header">
     {% include "_menu.html" %}
   </header>
 {% endblock %}
 {% block backnav %}{% endblock %}
 {% block content %}
-{# My Learning Circles (Suraj, 11 Dec 2026): photo exact design —
-   Admin Details (Group Name yahi), Add Members, Members row,
-   Invite Link, Create / Save Group. Ek hi group hai — alag
-   Group Details card / Group Type choice nahi hai. Baad me bhi
-   member add ho sakta hai. #}
+{# My Study Group — Ganitra original design (cream/navy/gold).
+   Ek hi group: Admin Details (Group Name yahi), Add Members,
+   Members, Invite Link share, Create. Baad me bhi member add
+   ho sakta hai. #}
 <div class="lc-page">
   <div class="lc-shell">
     <div class="lc-head">
-      <span class="lc-head-ico"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg></span>
+      <img class="lc-logo" src="/static/logo-mark-t.png" alt="Ganitra">
       <div>
-        <h2>My Learning <span>Circles</span></h2>
-        <p>Create and manage your study groups</p>
-        <div class="lc-rule"></div>
+        <h2>My Study Group</h2>
+        <p>Create and manage your study group</p>
       </div>
+      <img class="lc-robot" src="/static/robot.png" alt="" aria-hidden="true">
     </div>
 
     {% if error %}<div class="lc-alert err" role="alert">{{ error }}</div>{% endif %}
@@ -308,63 +149,53 @@ html,body{height:auto!important;overflow-y:auto!important}
     {% endif %}
 
     <form method="post" action="/groups/create" id="gs-create">
-      <div class="lc-grid">
-        <div>
-          <div class="lc-cardbox">
-            <span class="lc-tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg> Admin Details</span>
-            <div class="lc-field">
-              <label for="lc-admin-name">Your Name</label>
-              <input id="lc-admin-name" type="text" name="admin_name" value="{{ admin_name }}">
-            </div>
-            <div class="lc-field">
-              <label for="lc-admin-username">Username</label>
-              <input id="lc-admin-username" type="text" name="admin_username" value="{{ admin_username }}">
-            </div>
-            <div class="lc-field">
-              <label for="lc-admin-mobile">Mob. No.</label>
-              <input id="lc-admin-mobile" type="tel" name="admin_mobile" value="{{ my_phone or '' }}" inputmode="numeric" required>
-            </div>
-            <div class="lc-field">
-              <label for="lc-admin-email">Email ID</label>
-              <input id="lc-admin-email" type="email" name="admin_email" value="{{ admin_email or '' }}">
-            </div>
-            {# Ek hi group (Suraj, 11 Dec 2026): alag "Group Details"
-               card aur Personal/Ganitra Group Type choice hatayi —
-               bas ek hi group banta hai. Group Name yahi ek box me
-               hai kyunki bina naam ke group nahi banta; group_type
-               backend default se jata hai. #}
-            <div class="lc-field">
-              <label for="lc-group-name">Group Name</label>
-              <input id="lc-group-name" type="text" name="name" maxlength="60" placeholder="My Maths Circle" required>
-            </div>
+      <div class="lc-section">
+        <h3>Admin Details</h3>
+        <div class="lc-grid">
+          <div class="lc-field">
+            <label for="lc-admin-name">Your Name</label>
+            <input id="lc-admin-name" type="text" name="admin_name" value="{{ admin_name }}">
           </div>
-        </div>
-
-        <div>
-          <div class="lc-robot" aria-hidden="true">
-            <img src="/static/robot.png" alt="Ganitra robot">
+          <div class="lc-field">
+            <label for="lc-admin-username">Username</label>
+            <input id="lc-admin-username" type="text" name="admin_username" value="{{ admin_username }}">
           </div>
-          <div class="lc-addbox">
-            <h3><svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="8" r="3.6"/><path d="M3 20c.7-3.6 3.4-5.5 7-5.5 1.5 0 2.9.3 4 1-1 .8-1.6 2-1.7 3.5H3.9c-.6 0-1-.5-.9-1Z"/><path d="M18.5 14v7M15 17.5h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg> Add Members</h3>
-            <p>Enter member details to add in your group</p>
-            <div class="lc-inwrap">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg>
-              <input type="text" id="gs-member-name" name="member_name" placeholder="Member Name" aria-label="Member Name">
-            </div>
-            <div class="lc-inwrap">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>
-              <input type="tel" id="gs-member-mobile" name="member_mobile" placeholder="Mobile Number" aria-label="Mobile Number" inputmode="numeric">
-            </div>
-            <button type="button" class="lc-addbtn" id="gs-add-member">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              Add Member
-            </button>
+          <div class="lc-field">
+            <label for="lc-admin-mobile">Mob. No.</label>
+            <input id="lc-admin-mobile" type="tel" name="admin_mobile" value="{{ my_phone or '' }}" inputmode="numeric" required>
+          </div>
+          <div class="lc-field">
+            <label for="lc-admin-email">Email ID</label>
+            <input id="lc-admin-email" type="email" name="admin_email" value="{{ admin_email or '' }}">
+          </div>
+          <div class="lc-field wide">
+            <label for="lc-group-name">Group Name</label>
+            <input id="lc-group-name" type="text" name="name" maxlength="60" placeholder="My Maths Circle" required>
           </div>
         </div>
       </div>
 
-      <div class="lc-members">
-        <h3><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg> Members (<span id="gs-member-count">1</span>)</h3>
+      <div class="lc-section">
+        <h3>Add Members</h3>
+        <p class="lc-note">Enter member details to add in your group</p>
+        <div class="lc-grid">
+          <div class="lc-inwrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg>
+            <input type="text" id="gs-member-name" name="member_name" placeholder="Member Name" aria-label="Member Name">
+          </div>
+          <div class="lc-inwrap">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>
+            <input type="tel" id="gs-member-mobile" name="member_mobile" placeholder="Mobile Number" aria-label="Mobile Number" inputmode="numeric">
+          </div>
+        </div>
+        <button type="button" class="lc-addbtn" id="gs-add-member">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add Member
+        </button>
+      </div>
+
+      <div class="lc-section">
+        <h3>Members (<span id="gs-member-count">1</span>)</h3>
         <div class="lc-mrow" id="gs-member-row">
           <div class="lc-chip" id="gs-admin-chip">
             <span class="lc-ava" id="gs-admin-ava">S</span>
@@ -374,11 +205,11 @@ html,body{height:auto!important;overflow-y:auto!important}
             </span>
           </div>
           <button type="button" class="lc-invite" id="gs-invite">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             Invite Link
           </button>
           <button type="button" class="lc-share" id="gs-share" aria-label="Share">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2" fill="none"/></svg>
           </button>
         </div>
         <p class="lc-invmsg" id="gs-invmsg" hidden>Group banne ke baad invite link group page par milega — wahi se baad me bhi member add ho sakenge.</p>
@@ -392,9 +223,9 @@ html,body{height:auto!important;overflow-y:auto!important}
             <span class="lc-sname">{{ g.name }}</span>
             <button type="button" class="lc-sbtn main" data-copy-url="{{ invite_url }}">Copy link</button>
             <button type="button" class="lc-sbtn" data-native-share data-share-url="{{ invite_url }}" data-share-text="{{ share_text }}">Share…</button>
-            <a class="lc-sbtn wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlencode }}">WhatsApp</a>
-            <a class="lc-sbtn tg" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ invite_url|urlencode }}&text={{ share_text|urlencode }}">Telegram</a>
-            <a class="lc-sbtn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ invite_url|urlencode }}">Facebook</a>
+            <a class="lc-sbtn" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlencode }}">WhatsApp</a>
+            <a class="lc-sbtn" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ invite_url|urlencode }}&text={{ share_text|urlencode }}">Telegram</a>
+            <a class="lc-sbtn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ invite_url|urlencode }}">Facebook</a>
             <a class="lc-sbtn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={{ share_text|urlencode }}">X</a>
             <a class="lc-sbtn" href="mailto:?subject={{ ('Ganitra group invite: ' ~ g.name)|urlencode }}&body={{ share_text|urlencode }}">Email</a>
             <a class="lc-sbtn" href="sms:?&body={{ share_text|urlencode }}">SMS</a>
@@ -405,10 +236,8 @@ html,body{height:auto!important;overflow-y:auto!important}
       </div>
 
       <button type="submit" class="lc-submit">
-        <span class="lc-sp"></span>
-        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         Create / Save Group
-        <span class="lc-chev">›</span>
       </button>
     </form>
 
@@ -420,6 +249,7 @@ html,body{height:auto!important;overflow-y:auto!important}
             <a class="lc-card" href="/groups/{{ g.id }}">
               <img src="/static/logo-mark-t.png" alt="Ganitra">
               <span><b>{{ g.name }}</b><br><small>{{ g.member_count }} members</small></span>
+              <span class="lc-go" aria-hidden="true">›</span>
             </a>
             {% if g.invite_code %}
             {% set invite_url = request.host_url ~ "groups/join/" ~ g.invite_code %}
@@ -427,8 +257,8 @@ html,body{height:auto!important;overflow-y:auto!important}
             <div class="lc-cardshare">
               <button type="button" class="lc-sbtn main" data-copy-url="{{ invite_url }}">Copy invite link</button>
               <button type="button" class="lc-sbtn" data-native-share data-share-url="{{ invite_url }}" data-share-text="{{ share_text }}">Share…</button>
-              <a class="lc-sbtn wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlencode }}">WhatsApp</a>
-              <a class="lc-sbtn tg" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ invite_url|urlencode }}&text={{ share_text|urlencode }}">Telegram</a>
+              <a class="lc-sbtn" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlencode }}">WhatsApp</a>
+              <a class="lc-sbtn" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ invite_url|urlencode }}&text={{ share_text|urlencode }}">Telegram</a>
             </div>
             {% endif %}
           </div>
@@ -499,13 +329,10 @@ html,body{height:auto!important;overflow-y:auto!important}
       if (e.key === "Enter") { e.preventDefault(); addMember(); }
     });
   });
-  // Visible box me number bhara ho aur Add Member na dabaya ho,
-  // toh submit par woh member bhi jud jayega.
   document.getElementById("gs-create").addEventListener("submit", function(){
     if (mobIn.value.trim()) addMember();
   });
 
-  // Admin chip naam/number ke saath live update
   var aName = document.getElementById("lc-admin-name");
   var aMob = document.getElementById("lc-admin-mobile");
   function syncAdmin(){
@@ -530,9 +357,6 @@ html,body{height:auto!important;overflow-y:auto!important}
   invite.addEventListener("click", inviteMsg);
   document.getElementById("gs-share").addEventListener("click", inviteMsg);
 
-  // Invite link share system: Copy (clipboard + fallback) aur
-  // phone ka apna Share menu (sab apps). Share menu na ho toh
-  // link copy ho jayega.
   function copyText(text, btn){
     function done(){
       if (!btn) return;
