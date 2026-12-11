@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS users (
     name        TEXT NOT NULL,
     class_text  TEXT NOT NULL,
     board_text  TEXT NOT NULL,
+    date_of_birth TEXT NOT NULL DEFAULT '',
     class_num   INTEGER NOT NULL,
     board       TEXT NOT NULL DEFAULT 'other-state-board',
     pw_hash     TEXT NOT NULL,
@@ -127,6 +128,10 @@ def _connect():
     except sqlite3.Error:
         pass
     conn.execute(_SCHEMA)
+    # Backward-compatible migration for existing student databases.
+    user_columns = {row["name"] for row in conn.execute("PRAGMA table_info(users)")}
+    if "date_of_birth" not in user_columns:
+        conn.execute("ALTER TABLE users ADD COLUMN date_of_birth TEXT NOT NULL DEFAULT ''")
     conn.execute(_LOGIN_SCHEMA)
     conn.execute(_PHOTO_SCHEMA)
     for statement in _INDEXES:
@@ -417,17 +422,17 @@ def rename_user(user_id, new_name):
         conn.close()
 
 
-def update_profile(user_id, class_text, class_num, board_text):
+def update_profile(user_id, class_text, class_num, board_text, date_of_birth=""):
     """Update class + board (the typed texts stay for display; the
     board slug is re-derived exactly like at sign-up)."""
     conn = _connect()
     try:
         conn.execute(
             "UPDATE users SET class_text = ?, class_num = ?,"
-            " board_text = ?, board = ? WHERE id = ?",
+            " board_text = ?, board = ?, date_of_birth = ? WHERE id = ?",
             (str(class_text).strip(), class_num,
              str(board_text).strip(), board_slug_for(board_text),
-             user_id))
+             str(date_of_birth or "").strip(), user_id))
         conn.commit()
     finally:
         conn.close()
