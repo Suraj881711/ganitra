@@ -90,7 +90,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
     <div id="gs-members">
       <div class="gs-member">
         <label>Member Name <input type="text" name="member_name" maxlength="60" autocomplete="off" required></label>
-        <label>Mobile Number <input type="tel" name="member_mobile" inputmode="numeric" autocomplete="tel" pattern="(?:\\+91[ -]?)?[6-9][0-9]{9}" placeholder="10-digit mobile number" required></label>
+        <label>Mobile Number <input type="tel" name="member_mobile" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number" required></label>
       </div>
     </div>
     <button type="button" class="acct-mini-btn" id="gs-add-member">+ Add another member</button>
