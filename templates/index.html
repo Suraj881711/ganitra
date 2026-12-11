@@ -109,6 +109,25 @@ body.chat-page .answer-wrap .method-row-btn:hover,body.chat-page .answer-wrap .m
 body.chat-page .answer-wrap .method-row-btn .method-name{font-weight:500!important}
 body.chat-page .answer-wrap .method-row-btn .method-go{color:#0f766e!important;font-size:14.5px!important;font-weight:500!important;line-height:1!important}
 body.chat-page .answer-wrap .methods-heading{font-size:14.5px!important;font-weight:500!important;letter-spacing:normal!important;text-transform:none!important;margin:6px 0 2px!important}
+/* Chat zoom (Suraj, 11 Dec 2026): sirf chat wala hissa
+   (.chat-log — greeting + saare messages) zoom in/out
+   hoga; left menu/sidebar, robot aur chatbox apne size
+   par rahenge. Width zoom ke ulta rakhi hai taaki bada
+   text bhi screen ke andar hi wrap ho — side se kate
+   nahi, horizontal scroll ki zaroorat na pade. */
+body.chat-page{--chat-zoom:1}
+body.chat-page .chat-log{zoom:var(--chat-zoom,1);width:calc(100% / var(--chat-zoom,1))!important;max-width:calc(768px / var(--chat-zoom,1))!important;min-height:calc(100% / var(--chat-zoom,1))!important}
+/* Pinch browser ka pura-page zoom na kare (menu bhi bada
+   ho jata) — pinch chat area khud sambhalta hai (neeche
+   wala script); ek ungli se upar-neeche/side scroll
+   pehle jaisa hi chalega. */
+body.chat-page .chat-scroll{touch-action:pan-x pan-y}
+.chat-zoom{position:fixed;right:12px;top:104px;z-index:9000;display:flex;align-items:center;gap:2px;background:rgba(255,253,247,.94);border:1px solid #e7d9b8;border-radius:999px;padding:2px;box-shadow:0 6px 18px rgba(11,31,59,.14)}
+.chat-zoom button{width:30px;height:30px;min-height:30px;margin:0;padding:0;border:0;border-radius:999px!important;background:transparent;color:#0B1F3B;font-size:17px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.chat-zoom button:hover,.chat-zoom button:focus-visible{background:#F7EFDA;outline:none}
+.chat-zoom button:disabled{opacity:.35;cursor:default;background:transparent}
+.chat-zoom .chat-zoom-pct{width:auto;min-width:46px;font-size:12.5px;font-weight:600}
+@media(max-width:560px){.chat-zoom{right:8px;top:92px}.chat-zoom button{width:28px;height:28px;min-height:28px}.chat-zoom .chat-zoom-pct{min-width:42px}}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
@@ -393,6 +412,16 @@ body.chat-page .answer-wrap .methods-heading{font-size:14.5px!important;font-wei
       </div>
     </div>
 
+
+    {# Chat zoom (Suraj, 11 Dec 2026): chota sa - % + pill
+       chat ke upar-right kone me; sirf messages zoom hote
+       hai, menu nahi. % dabane par 100% wapas. #}
+    <div class="chat-zoom" role="group" aria-label="Chat zoom">
+      <button type="button" id="chat-zoom-out" aria-label="Zoom out chat" title="Zoom out">&minus;</button>
+      <button type="button" id="chat-zoom-pct" class="chat-zoom-pct" aria-label="Reset chat zoom" title="100%">100%</button>
+      <button type="button" id="chat-zoom-in" aria-label="Zoom in chat" title="Zoom in">+</button>
+    </div>
+
     <div class="composer-wrap">
       {# Wave 230: the voice-call status bar — hidden until a
          voice call starts; it carries the live state line
@@ -596,6 +625,87 @@ body.chat-page .answer-wrap .methods-heading{font-size:14.5px!important;font-wei
      director, everything). OCR is only invoked on a file pick,
      long after parsing; defer keeps the guarantee that page
      init never waits on a CDN. #}
+
+  <script>
+  /* Chat zoom (Suraj, 11 Dec 2026): - / + button, chat par
+     do ungli pinch, aur laptop par Ctrl+wheel / trackpad
+     pinch — teeno se sirf chat messages (.chat-log) bade-
+     chote hote hai, menu/sidebar aur chatbox nahi. Zoom
+     yaad bhi rehta hai (localStorage), % dabane par 100%. */
+  (function () {
+    var scroller = document.getElementById("chat-scroll");
+    var log = document.getElementById("chat-log");
+    var out = document.getElementById("chat-zoom-pct");
+    var minus = document.getElementById("chat-zoom-out");
+    var plus = document.getElementById("chat-zoom-in");
+    if (!scroller || !log || !out || !minus || !plus) return;
+    var MIN = 0.7, MAX = 2, STEP = 0.1, KEY = "ganitra-chat-zoom";
+    var z = 1;
+    try {
+      var saved = parseFloat(localStorage.getItem(KEY));
+      if (saved >= MIN && saved <= MAX) z = saved;
+    } catch (e) {}
+    function clamp(v) { return Math.min(MAX, Math.max(MIN, Math.round(v * 100) / 100)); }
+    function paint() {
+      document.body.style.setProperty("--chat-zoom", z);
+      out.textContent = Math.round(z * 100) + "%";
+      minus.disabled = z <= MIN + 0.001;
+      plus.disabled = z >= MAX - 0.001;
+    }
+    function setZoom(nz) {
+      nz = clamp(nz);
+      if (nz === z) return;
+      /* Zoom badalne par wahi jagah dikhti rahe jaha padh
+         rahe the; neeche the toh neeche hi rahe. */
+      var maxTop = scroller.scrollHeight - scroller.clientHeight;
+      var atBottom = maxTop - scroller.scrollTop < 40;
+      var ratio = maxTop > 0 ? scroller.scrollTop / maxTop : 0;
+      z = nz;
+      paint();
+      try { localStorage.setItem(KEY, String(z)); } catch (e) {}
+      var newMax = scroller.scrollHeight - scroller.clientHeight;
+      scroller.scrollTop = atBottom ? scroller.scrollHeight : ratio * Math.max(0, newMax);
+    }
+    minus.addEventListener("click", function () { setZoom(z - STEP); });
+    plus.addEventListener("click", function () { setZoom(z + STEP); });
+    out.addEventListener("click", function () { setZoom(1); });
+    /* Laptop: Ctrl+wheel aur trackpad pinch (browser use
+       ctrlKey wheel bhejta hai) — pura page zoom rok kar
+       sirf chat zoom karo. */
+    scroller.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      setZoom(z * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+    /* Phone: chat par do ungli pinch. */
+    var pinchDist = 0, pinchZoom = 1;
+    function dist(t) {
+      var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+    scroller.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) { pinchDist = dist(e.touches); pinchZoom = z; }
+    }, { passive: true });
+    scroller.addEventListener("touchmove", function (e) {
+      if (e.touches.length === 2 && pinchDist > 0) {
+        e.preventDefault();
+        setZoom(pinchZoom * dist(e.touches) / pinchDist);
+      }
+    }, { passive: false });
+    function pinchEnd(e) { if (e.touches.length < 2) pinchDist = 0; }
+    scroller.addEventListener("touchend", pinchEnd);
+    scroller.addEventListener("touchcancel", pinchEnd);
+    /* iPhone Safari pinch ko gesture event bhejta hai. */
+    var gestureZoom = 1;
+    scroller.addEventListener("gesturestart", function (e) {
+      e.preventDefault(); gestureZoom = z;
+    });
+    scroller.addEventListener("gesturechange", function (e) {
+      e.preventDefault(); setZoom(gestureZoom * e.scale);
+    });
+    paint();
+  })();
+  </script>
   <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   {# Wave 98: the offline basics evaluator (kam-net mode). A
      plain script tag — NOT defer — so window.GanitraOffline
