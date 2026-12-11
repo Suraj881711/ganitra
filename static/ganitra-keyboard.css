@@ -43,3 +43,15 @@
  .gk-letter-row .gk-key{min-height:42px;padding:5px 1px!important;font-size:16px}
  .gk-letter-controls{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
+
+/* Handwriting pad: touch/mouse drawing with editable OCR transcription */
+.gk-handwriting-panel{margin-top:8px;padding:12px;background:#100d2d;border:1px solid #6550b6;border-radius:14px;box-shadow:0 12px 32px #05031655;color:#f7f4ff}
+.gk-handwriting-heading{font-weight:700;margin-bottom:8px}
+.gk-handwriting-canvas{display:block;width:100%;height:170px;background:#fff;border:2px dashed #8b78d5;border-radius:10px;touch-action:none;cursor:crosshair}
+.gk-handwriting-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.gk-handwriting-actions button{flex:1 1 90px}
+.gk-handwriting-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){
+ .gk-handwriting-panel{position:fixed;left:0;right:0;bottom:0;z-index:10000;max-height:58vh;overflow:auto;margin:0;border-radius:18px 18px 0 0;padding:12px 10px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0008}
+ .gk-handwriting-canvas{height:150px}
+}
