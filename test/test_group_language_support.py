@@ -52,3 +52,17 @@ def test_language_request_parser_keeps_english_override():
         "Ganitra, English me batao, photosynthesis kya hota hai")
     assert parsed is not None
     assert parsed[0] == "en"
+
+
+def test_group_solver_keeps_question_mark_before_language_suffix(monkeypatch):
+    seen = {}
+
+    def fake_solve(question, **kwargs):
+        seen["question"] = question
+        seen.update(kwargs)
+        return {"answer": "ok"}
+
+    monkeypatch.setattr("api._solve_friendly", fake_solve)
+    assert groups._solve("What is 2+2? answer in Hindi") == {"answer": "ok"}
+    assert seen["question"] == "What is 2+2?"
+    assert seen["lang_request"] == "hi"
