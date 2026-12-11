@@ -1405,6 +1405,32 @@ def create_app():
             return _groups_page(user, error=error)
         return redirect(url_for("group_view", group_id=group["id"]))
 
+    @app.get("/groups/<int:group_id>/updates")
+    def group_updates(group_id):
+        user = _account_user()
+        if user is None:
+            return jsonify({"error": "authentication_required"}), 401
+        if not study_groups.is_member(group_id, user["id"]):
+            return jsonify({"error": "not_found"}), 404
+        group = study_groups.get_group(group_id)
+        if group is None:
+            return jsonify({"error": "not_found"}), 404
+        raw_after = request.args.get("after", "0")
+        after_id = int(raw_after) if raw_after.isdigit() else 0
+        posts = [p for p in study_groups.list_posts(group_id)
+                 if int(p["id"]) > after_id]
+        online = study_groups.touch_presence(group_id, user["id"])
+        return jsonify({
+            "posts": [{
+                "id": p["id"], "author_id": p["author_id"],
+                "author_name": p.get("author_name") or "Member",
+                "kind": p["kind"], "body": p["body"],
+                "created_at": p["created_at"],
+                "reactions": p.get("reactions", [])
+            } for p in posts],
+            "online": online, "closed": bool(group["closed_at"])
+        }), 200
+
     @app.post("/groups/<int:group_id>/assignments")
     def group_assignment_create(group_id):
         user = _account_user()
