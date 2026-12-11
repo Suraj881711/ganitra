@@ -42,6 +42,29 @@ jobs:
           MPLCONFIGDIR: /tmp/mplconfig
         run: pytest -q test/test_group_feature_permissions.py test/test_group_language_support.py test/test_wave230_voice.py test/test_wave36_ocr.py test/test_group_keyboard_browser_e2e.py
 
+  language-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r test/requirements.txt
+      - name: Test Hindi, Hinglish, and English language routing
+        env:
+          GANITRA_SECRET_KEY: ci-only-not-for-production
+          GANITRA_DB_PATH: /tmp/ganitra-language-ci.db
+          MPLCONFIGDIR: /tmp/mplconfig
+        run: pytest -q test/test_group_language_support.py
+
   legacy-full-suite:
     runs-on: ubuntu-latest
     timeout-minutes: 30
