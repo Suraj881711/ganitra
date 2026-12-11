@@ -179,14 +179,14 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       if(e){m.value+=e;m.focus();}});})();
       </script>
       <button type="button" id="mkb-btn-gs-msg" style="border-radius:999px;padding:6px 12px">∑ Maths</button>
-<div id="mkb-gs-msg" hidden style="background:#e8e6f5;border:1px solid #c9c4e8;border-radius:14px;padding:10px;margin:8px 0;color:#222;max-height:340px;overflow:auto;width:min(760px,96vw)">
+<div id="mkb-gs-msg" hidden style="background:#e8e6f5;border:1px solid #c9c4e8;border-radius:14px;padding:10px;margin:8px 0;color:#222;position:fixed;bottom:0;left:0;right:0;z-index:999;width:100%;max-height:none;overflow:visible">
  <div style="display:flex;gap:6px;margin-bottom:8px">
   <button type="button" data-mkb-tab="abc">ABC</button>
   <button type="button" data-mkb-tab="123">?123</button>
   <button type="button" data-mkb-tab="sym">=\< ∑</button>
   <button type="button" data-mkb-key="⌫" style="margin-left:auto">⌫</button>
  </div>
- <div data-mkb-pane="abc"></div><div data-mkb-pane="123" hidden></div><div data-mkb-pane="sym" hidden><p style="margin:4px 0;font-size:.85em;opacity:.85">Basic · Algebra · Calculus · Trigonometry · Geometry · Matrices · Sets & Logic · Greek</p></div>
+ <div data-mkb-pane="abc"></div><div data-mkb-pane="123" hidden></div><div data-mkb-pane="sym" hidden></div>
 </div>
 <script>
 (function(){
@@ -194,7 +194,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
  if(!btn||!ta)return;
  var abc="qwertyuiop asdfghjkl zxcvbnm".split(" ");
  var nums="1 2 3 4 5 6 7 8 9 0 . , ? !".split(" ");
- var syms="+ − × ÷ = ≠ < > ≤ ≥ ± ∓ · / % ‰ : π α β γ δ θ λ μ φ ω ∞ ∑ ∏ ∫ ∬ ∮ ∂ ∇ √ ∛ ∜ ² ³ ⁿ ⁻¹ ₀ ₁ ₂ ₙ ( ) [ ] { } | ‖ ∠ ⊥ ∥ △ ▽ □ ○ ° ′ ″ ≈ ≡ ≅ ∼ ∝ ∈ ∉ ⊂ ⊃ ⊆ ⊇ ∪ ∩ ∅ ∀ ∃ ∴ ∵ → ⇒ ⇔ ↔ ↑ ↓ sin cos tan log ln lim dx dy a/b x² xⁿ ∁ ∂ ∃ ∄ ∅ ∆ ∇ ∈ ∉ ∊ ∋ ∌ ∍ ∎ ∏ ∐ ∑ − ∕ ∖ ∗ ∘ ∙ √ ∛ ∜ ∝ ∞ ∟ ∠ ∡ ∢ ∣ ∤ ∥ ∦ ∧ ∨ ∩ ∪ ∫ ∬ ∭ ∮ ∯ ∰ ∱ ∲ ∳ ∴ ∵ ∶ ∷ ∸ ∹ ∺ ∻ ∼ ∽ ∾ ∿ ≀ ≁ ≂ ≃ ≄ ≅ ≆ ≇ ≈ ≉ ≊ ≋ ≌ ≍ ≎ ≏ ≐ ≑ ≒ ≓ ≔ ≕ ≖ ≗ ≘ ≙ ≚ ≛ ≜ ≝ ≞ ≟ ≠ ≡ ≢ ≣ ≤ ≥ ≦ ≧ ≨ ≩ ≪ ≫ ≬ ≭ ≮ ≯ ≰ ≱ ≲ ≳ ≴ ≵ ≶ ≷ ≸ ≹ ≺ ≻ ≼ ≽ ≾ ≿ ⊀ ⊁ ⊂ ⊃ ⊄ ⊅ ⊆ ⊇ ⊈ ⊉ ⊊ ⊋ ⊌ ⊍ ⊎ ⊏ ⊐ ⊑ ⊒ ⊓ ⊔ ⊕ ⊖ ⊗ ⊘ ⊙ ⊚ ⊛ ⊜ ⊝ ⊞ ⊟ ⊠ ⊡ ⊢ ⊣ ⊤ ⊥ ⊦ ⊧ ⊨ ⊩ ⊪ ⊫ ⊬ ⊭ ⊮ ⊯ ⊰ ⊱ ⊲ ⊳ ⊴ ⊵ ⊶ ⊷ ⊸ ⊹ ⊺ ⊻ ⊼ ⊽ ⊾ ⊿ ⋀ ⋁ ⋂ ⋃ ⋄ ⋅ ⋆ ⋇ ⋈ ⋉ ⋊ ⋋ ⋌ ⋍ ⋎ ⋏ ⋐ ⋑ ⋒ ⋓ ⋔ ⋕ ⋖ ⋗ ⋘ ⋙ ⋚ ⋛ ⋜ ⋝ ⋞ ⋟ ⋠ ⋡ ⋢ ⋣ ⋤ ⋥ ⋦ ⋧ ⋨ ⋩ ⋪ ⋫ ⋬ ⋭ ⋮ ⋯ ⋰ ⋱ ⋲ ⋳ ⋴ ⋵ ⋶ ⋷ ⋸ ⋹ ⋺ ⋻ ⋼ ⋽ ⋾ ⋿ α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω sin cos tan cot sec cosec sinh cosh tanh log ln lim max min sup inf det dim ker gcd lcm mod deg rad".split(" ");
+ var cats={Basic:"+ − × ÷ = ≠ < > ≤ ≥ ± % ₹ / ( ) [ ] { } | . , : ; ! ?".split(" "),Algebra:"x y z a b c ² ³ ⁿ √ ∛ x² xⁿ a/b ± ∓ ∝ ∞ ≈ ≡ log ln".split(" "),Calculus:"∫ ∬ ∮ ∂ ∇ ∑ ∏ lim dx dy d/dx ∫ₐᵇ ∞ → Δ".split(" "),Trigonometry:"sin cos tan cot sec cosec sinh cosh tanh ° π θ rad".split(" "),Geometry:"∠ ⊥ ∥ △ ▽ □ ○ ° ′ ″ ≅ ∼ ∟ ⊿".split(" "),Matrices:["[a b; c d]","[a b c; d e f; g h i]","|a b; c d|","det(A)","A⁻¹","Aᵀ","I","O"],Sets:"∈ ∉ ⊂ ⊃ ⊆ ⊇ ∪ ∩ ∅ ∀ ∃ ∴ ∵ ⇒ ⇔ ∧ ∨".split(" "),Greek:"α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω".split(" ")};
  function fill(pane,rows){
    rows.forEach(function(row){
      var d=document.createElement("div");d.style.cssText="display:flex;flex-wrap:wrap;gap:5px;margin:5px 0";
@@ -205,12 +205,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
    var sp=document.createElement("button");sp.type="button";sp.textContent="Space";sp.setAttribute("data-mkb-key"," ");
    sp.style.cssText="width:100%;padding:10px;border-radius:8px;background:#fff;color:#222";pane.appendChild(sp);
  }
- function fillSym(pane){
-   var d=document.createElement("div");d.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px";
-   syms.forEach(function(s){var b=document.createElement("button");b.type="button";b.textContent=s;b.setAttribute("data-mkb-key",s);
-     b.style.cssText="padding:10px 2px;border-radius:8px;background:#fff;color:#222;border:0;box-shadow:0 1px 2px #0002";d.appendChild(b);});
-   pane.appendChild(d);
- }
+ function fillSym(pane){var bar=document.createElement("div");bar.style.cssText="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0";var grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px";function showCat(n){grid.innerHTML="";cats[n].forEach(function(s){var b=document.createElement("button");b.type="button";b.textContent=s;b.setAttribute("data-mkb-key",s);b.style.cssText="padding:7px 2px;border-radius:8px;background:#fff;color:#222;border:0";grid.appendChild(b);});bar.querySelectorAll("button").forEach(function(x){x.style.background=x.textContent===n?"#0f766e":"#fff";x.style.color=x.textContent===n?"#fff":"#222";});}Object.keys(cats).forEach(function(n){var b=document.createElement("button");b.type="button";b.textContent=n;b.style.cssText="padding:6px 10px;border-radius:999px;border:0;background:#fff;color:#222";b.onclick=function(){showCat(n);};bar.appendChild(b);});pane.appendChild(bar);pane.appendChild(grid);showCat("Basic");}
  fill(panel.querySelector('[data-mkb-pane="abc"]'),["1234567890"].concat(abc));
  fill(panel.querySelector('[data-mkb-pane="123"]'),["1234567890",".,?!:;+-*/="]);
  fillSym(panel.querySelector('[data-mkb-pane="sym"]'));
