@@ -4321,6 +4321,20 @@ def _w77_core_result(original, working):
 def _solve_question_uncached(question: str):
     original = question
 
+    # Wave 193: strict set identity / complement / Cartesian /
+    # ordered-pair schemas must run before the legacy generic set
+    # parser. That parser can return a plausible but partial
+    # intersection/union answer for a longer expression, preventing
+    # the later failure-only gate from seeing the wrong serve.
+    # sets193 declines ordinary union/intersection controls.
+    try:
+        from .sets193 import solve_sets193
+        _strict_sets193 = solve_sets193(original)
+    except Exception:
+        _strict_sets193 = None
+    if _strict_sets193 is not None:
+        return _strict_sets193
+
     # Strict, deterministic topic gates run on the original text
     # before Hinglish spelling normalisation can rewrite math syntax.
     # Same-base fractional powers must not fall into decimal arithmetic.
