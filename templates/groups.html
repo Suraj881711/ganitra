@@ -260,6 +260,17 @@ html,body{height:auto!important;overflow-y:auto!important}
 .lc-page{height:auto!important;overflow:visible!important;padding-bottom:28px}
 .lc-shell{padding-bottom:64px}
 .lc-groups{max-height:none!important;overflow:visible!important}
+/* Add Members icon overlap fix (Suraj, 11 Dec 2026): compact
+   input padding ne icon ke liye rakhi left jagah hata di thi,
+   isliye "Member Name"/"Mobile Number" ka pehla hissa icon ke
+   neeche dab raha tha. Ye final override sabse neeche hai —
+   icon left me rahega, text uske baad se shuru hoga. */
+.lc-shell .lc-inwrap input{padding-left:48px!important}
+.lc-shell .lc-inwrap svg{left:16px;z-index:1}
+@media(max-width:620px){
+  .lc-shell .lc-inwrap input{padding-left:46px!important}
+  .lc-shell .lc-inwrap svg{left:14px}
+}
 </style>
 {% endblock %}
 {% block header %}
