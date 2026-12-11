@@ -62,6 +62,41 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
 .chat-tab-title{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
 .chat-tab-close{flex:none;width:22px;height:22px;min-height:22px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:13px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .chat-tab-close:hover{background:rgba(11,31,59,.14)}
+
+/* Complete profile top par (Suraj, 11 Dec 2026): chat page
+   ke sabse upar complete profile hamesha dikhe — photo,
+   naam + tick, class, board, verified line aur stats
+   (questions solved / chats). Sidebar phone par drawer me
+   chhupa rehta hai, isliye profile sirf sidebar me rakhne
+   se top par nahi dikhta tha. Desktop par sidebar me wahi
+   profile dobara nahi dikhaya jata (neeche media query),
+   taaki ek hi complete profile top par saaf dikhe; phone
+   drawer khulne par wahan bhi profile milta hai. */
+.top-profile{flex:none;width:min(880px,calc(100% - 24px));margin:8px auto 6px;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:10px 16px;background:#FFFDF7;border:1px solid #e2d5b3;border-radius:20px;box-shadow:0 8px 24px rgba(11,31,59,.08);color:#0B1F3B;text-decoration:none}
+.top-profile-photo{width:72px;height:72px;flex:none;border-radius:50%;object-fit:cover;background:#fff8ec;border:2px solid #e8c766}
+.top-profile-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+.top-profile-name{font-size:20px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.top-profile-verified{color:#0a7a64;font-size:17px}
+.top-profile-line{font-size:14px;line-height:1.4;color:#33415e}
+.top-profile-line-dim{font-size:13px;color:#7a6a45}
+.top-profile-stats{flex:none;display:flex;flex-direction:column;gap:4px;border-left:1px solid #e2d5b3;padding-left:16px;font-size:14px;color:#5b5340;white-space:nowrap}
+.top-profile-stat-num{color:#0B1F3B;font-weight:800;font-size:17px}
+.top-profile-signin{flex:none;background:linear-gradient(135deg,#e8c766,#c9a227);color:#0B1F3B;font-weight:800;border-radius:999px;padding:9px 16px;font-size:14px}
+@media(min-width:901px){
+  /* Desktop chat page: complete profile top par hai, isliye
+     sidebar me duplicate profile/stats nahi — sidebar seedha
+     New chat se shuru hota hai. */
+  .left-sidebar .menu-profile,.left-sidebar .menu-stats{display:none!important}
+}
+@media(max-width:640px){
+  .top-profile{gap:10px;padding:9px 12px;border-radius:16px;flex-wrap:wrap}
+  .top-profile-photo{width:56px;height:56px}
+  .top-profile-name{font-size:17px}
+  .top-profile-line{font-size:12.5px}
+  .top-profile-line-dim{font-size:12px}
+  .top-profile-stats{flex:1 1 100%;flex-direction:row;gap:18px;border-left:0;border-top:1px solid #e2d5b3;padding:7px 2px 0;font-size:13px}
+  .top-profile-stat-num{font-size:15px}
+}
 /* Left sidebar (Suraj, 11 Dec 2026): menu ab left sidebar me hai
    (_menu.html); desktop par fixed robot/keyboard/chatbox viewport
    ke centre ki jagah sidebar ke right wale hisse ke centre me rahe. */
@@ -123,6 +158,37 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
      at the bottom, no marketing sections anywhere on this page.
      The topic list moved to /topics. #}
   <div class="chat-shell">
+
+    {# Complete profile top par (Suraj, 11 Dec 2026): chat
+       page ke sabse upar, tabs/chat se pehle. #}
+    {% if user_name %}
+    <a class="top-profile" href="/account" aria-label="{{ user_name }}">
+      {% if user_has_photo %}
+        <img class="top-profile-photo" src="/account/photo/file" alt="" aria-hidden="true" />
+      {% else %}
+        <img class="top-profile-photo" src="{{ url_for('static', filename='logo-mark-t.png') }}" alt="" aria-hidden="true" />
+      {% endif %}
+      <span class="top-profile-text">
+        <span class="top-profile-name">{{ user_name }} <span class="top-profile-verified" aria-hidden="true">✓</span></span>
+        <span class="top-profile-line">{{ t.acct_student_line }}</span>
+        <span class="top-profile-line">{{ user_board_text }} {{ t.field_board }}</span>
+        <span class="top-profile-line top-profile-line-dim">{{ t.acct_verified_line }}</span>
+      </span>
+      <span class="top-profile-stats">
+        <span><span class="top-profile-stat-num" id="top-stat-questions" data-stat-questions>–</span> {{ t.acct_questions_word }}</span>
+        <span><span class="top-profile-stat-num" id="top-stat-chats" data-stat-chats>–</span> {{ t.acct_chats_word }}</span>
+      </span>
+    </a>
+    {% else %}
+    <a class="top-profile" href="/?mode=login">
+      <img class="top-profile-photo" src="{{ url_for('static', filename='logo-mark-t.png') }}" alt="" aria-hidden="true" />
+      <span class="top-profile-text">
+        <span class="top-profile-name">Ganitra</span>
+        <span class="top-profile-line">{{ t.acct_verified_line }}</span>
+      </span>
+      <span class="top-profile-signin">Sign in</span>
+    </a>
+    {% endif %}
     {% if saathi_name %}
     {# Wave 181 (Suraj, 19 Nov 2026): the home mascot is
        the NEW rendered robot — a glossy 3D character
@@ -5069,15 +5135,19 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
          all his chats + how many chats). Silent when signed out
          or offline — the lines keep their placeholder dash. */
       (function () {
-        var qEl = document.getElementById("menu-stat-questions");
-        var cEl = document.getElementById("menu-stat-chats");
-        if (!qEl || !cEl || !window.fetch) return;
+        var qEls = document.querySelectorAll("[data-stat-questions]");
+        var cEls = document.querySelectorAll("[data-stat-chats]");
+        if ((!qEls.length && !cEls.length) || !window.fetch) return;
         fetch("/account/stats.json").then(function (r) {
           return r.json();
         }).then(function (d) {
           if (d && d.ok) {
-            qEl.textContent = String(d.questions || 0);
-            cEl.textContent = String(d.chats || 0);
+            qEls.forEach(function (el) {
+              el.textContent = String(d.questions || 0);
+            });
+            cEls.forEach(function (el) {
+              el.textContent = String(d.chats || 0);
+            });
           }
         }).catch(function () { /* placeholders stay */ });
       })();
