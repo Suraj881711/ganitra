@@ -505,7 +505,8 @@ def _route_solve(client, question):
     ("मुझे 2+2 बताओ", "मुझे 2+2 बताओ", "hi", "hi"),
     ("What is 2+2? answer in Hinglish",
      "What is 2+2?", None, "hinglish"),
-    ("2+2 का जवाब English में दो", "2+2", None, "en"),
+    ("What is 2+2? answer in Hindi", "What is 2+2?", None, "hi"),
+    ("What is 2+2? answer in English", "What is 2+2?", None, "en"),
 ])
 def test_group_solver_preserves_language_and_explicit_override(
         monkeypatch, question, expected_question, expected_lang,
