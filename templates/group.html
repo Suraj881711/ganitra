@@ -51,54 +51,63 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 
 <script>
 (function(){
-  var tabs=document.querySelectorAll("[data-gs-tab]");
-  var panels={chat:document.getElementById("gs-chat"),assignments:document.getElementById("gs-assignments"),resources:document.getElementById("gs-resources"),polls:document.getElementById("gs-polls"),tasks:document.getElementById("gs-tasks")};
-  function activate(name){
-    Object.keys(panels).forEach(function(key){if(panels[key])panels[key].hidden=key!==name;});
-    tabs.forEach(function(tab){var active=tab.getAttribute("data-gs-tab")===name;tab.classList.toggle("selected",active);tab.setAttribute("aria-selected",String(active));});
+  function initGroupTabs(){
+    var tabs=document.querySelectorAll("[data-gs-tab]");
+    var panels={chat:document.getElementById("gs-chat"),assignments:document.getElementById("gs-assignments"),resources:document.getElementById("gs-resources"),polls:document.getElementById("gs-polls"),tasks:document.getElementById("gs-tasks")};
+    function activate(name){
+      Object.keys(panels).forEach(function(key){if(panels[key])panels[key].hidden=key!==name;});
+      tabs.forEach(function(tab){var active=tab.getAttribute("data-gs-tab")===name;tab.classList.toggle("selected",active);tab.setAttribute("aria-selected",String(active));});
+    }
+    tabs.forEach(function(tab){tab.addEventListener("click",function(){activate(tab.getAttribute("data-gs-tab"));});});
+    activate("chat");
   }
-  tabs.forEach(function(tab){tab.addEventListener("click",function(){activate(tab.getAttribute("data-gs-tab"));});});
-  activate("chat");
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initGroupTabs,{once:true});
+  else initGroupTabs();
 })();
 </script>
 
 
 <script>
 (function(){
-  var feed=document.getElementById("gs-feed");
-  if(!feed)return;
-  var groupId={{ group.id|tojson }};
-  var lastId=Number(feed.getAttribute("data-last-post-id")||0);
-  var onlineLabel=document.querySelector("[data-gs-online]");
-  var stopped=false;
-  async function refresh(){
-    if(stopped||document.hidden)return;
-    try{
-      var response=await fetch("/groups/"+groupId+"/updates?after="+lastId,{credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}});
-      if(response.status===401||response.status===404){stopped=true;return;}
-      if(!response.ok)return;
-      var data=await response.json();
-      (data.posts||[]).forEach(function(post){
-        if(Number(post.id)<=lastId)return;
-        var nearBottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<100;
-        var bubble=document.createElement("div");
-        bubble.className="gs-post"+(post.author_id===null?" ganitra":"");
-        var meta=document.createElement("div");meta.className="gs-meta";
-        meta.textContent=post.author_id===null?"Ganitra":post.author_name;
-        if(post.kind==="question")meta.textContent+=" · sawal";
-        if(post.kind==="peer_answer")meta.textContent+=" · jawab";
-        var body=document.createElement("div");body.className="gs-body";body.textContent=post.body;
-        bubble.append(meta,body);feed.append(bubble);
-        lastId=Number(post.id);feed.setAttribute("data-last-post-id",String(lastId));
-        if(nearBottom)feed.scrollTop=feed.scrollHeight;
-      });
-      if(onlineLabel&&Number.isFinite(Number(data.online)))onlineLabel.textContent=String(data.online);
-      if(data.closed)stopped=true;
-    }catch(_){}
+  function initGroupLiveUpdates(){
+    var feed=document.getElementById("gs-feed");
+    if(!feed)return;
+    var groupId={{ group.id|tojson }};
+    var lastId=Number(feed.getAttribute("data-last-post-id")||0);
+    var onlineLabel=document.querySelector("[data-gs-online]");
+    var stopped=false;
+    async function refresh(){
+      if(stopped||document.hidden)return;
+      try{
+        var response=await fetch("/groups/"+groupId+"/updates?after="+lastId,{credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}});
+        if(response.status===401||response.status===404){stopped=true;return;}
+        if(!response.ok)return;
+        var data=await response.json();
+        (data.posts||[]).forEach(function(post){
+          if(Number(post.id)<=lastId)return;
+          var nearBottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<100;
+          var bubble=document.createElement("div");
+          bubble.className="gs-post"+(post.author_id===null?" ganitra":"");
+          var meta=document.createElement("div");meta.className="gs-meta";
+          meta.textContent=post.author_id===null?"Ganitra":post.author_name;
+          if(post.kind==="question")meta.textContent+=" · sawal";
+          if(post.kind==="peer_answer")meta.textContent+=" · jawab";
+          var body=document.createElement("div");body.className="gs-body";body.textContent=post.body;
+          bubble.append(meta,body);feed.append(bubble);
+          lastId=Number(post.id);feed.setAttribute("data-last-post-id",String(lastId));
+          if(nearBottom)feed.scrollTop=feed.scrollHeight;
+        });
+        if(onlineLabel&&Number.isFinite(Number(data.online)))onlineLabel.textContent=String(data.online);
+        if(data.closed)stopped=true;
+      }catch(_){}
+    }
+    refresh();
+    var timer=window.setInterval(refresh,4000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh();});
+    window.addEventListener("pagehide",function(){stopped=true;window.clearInterval(timer);},{once:true});
   }
-  var timer=window.setInterval(refresh,4000);
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh();});
-  window.addEventListener("pagehide",function(){stopped=true;window.clearInterval(timer);},{once:true});
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initGroupLiveUpdates,{once:true});
+  else initGroupLiveUpdates();
 })();
 </script>
 
