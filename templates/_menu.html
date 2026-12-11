@@ -271,8 +271,9 @@
       });
       return;
     }
+    var pathOnly = href ? href.split("#")[0] : href;
     if (href === here) exact = a;
-    else if (href === window.location.pathname) byPath = a;
+    else if (pathOnly === window.location.pathname) byPath = a;
     a.addEventListener("click", function () { setOpen(false); });
   });
   var active = exact || byPath;
