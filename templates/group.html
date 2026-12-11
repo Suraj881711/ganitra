@@ -105,7 +105,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
   {# Wave 218: members live in a band (collapsed) section —
      WhatsApp ki tarah chat page saaf rehta hai. #}
   <details>
-    <summary>Members ({{ members|length }})</summary>
+    <summary>Members ({{ members|length + pending_members|length }})</summary>
       {% if invite_code %}<p>Invite link: <input readonly value="{{ request.host_url }}groups/join/{{ invite_code }}" onclick="this.select()" style="width:100%"></p>{% endif %}
     <ul>
       {% for m in members %}
@@ -119,13 +119,28 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
           {% endif %}
         </li>
       {% endfor %}
+      {% if is_admin %}
+        {% for pending in pending_members %}
+          <li>{{ pending.display_name or "Invited member" }} — {{ pending.phone }} <small>(invite pending)</small>
+            {% if not group.closed_at %}
+              <form method="post" action="/groups/{{ group.id }}/remove-pending">
+                <input type="hidden" name="phone" value="{{ pending.phone }}">
+                <button type="submit" class="gs-mini">Invite hatao</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      {% endif %}
     </ul>
     {% if is_admin and not group.closed_at %}
       <form method="post" action="/groups/{{ group.id }}/add" class="acct-list">
-        <label>Number se add karo
-          <input type="tel" name="phone" inputmode="numeric" required>
+        <label>Member Name
+          <input type="text" name="member_name" maxlength="60" autocomplete="off" required>
         </label>
-        <button type="submit" class="acct-mini-btn">Add karo</button>
+        <label>Mobile Number
+          <input type="tel" name="phone" inputmode="numeric" autocomplete="tel" pattern="(?:\\+91[ -]?)?[6-9][0-9]{9}" placeholder="10-digit mobile number" required>
+        </label>
+        <button type="submit" class="acct-mini-btn">Add Member</button>
       </form>
       <form method="post" action="/groups/{{ group.id }}/close">
         <button type="submit" class="gs-mini">Group band karo</button>
