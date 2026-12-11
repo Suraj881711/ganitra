@@ -1072,9 +1072,14 @@ def create_app():
 
     @app.get("/saved")
     def saved_page():
-        # Saved Questions = Mistake Notebook (saved questions +
-        # solutions live there).
-        return redirect("/mistakes")
+        # Saved Questions apna page hai (heading bhi wahi) —
+        # galat/saved sawal yahi notebook me save hote hai.
+        entries = [{"question": e["question"],
+                    "expected": display_answer(e["expected"]),
+                    "source": e.get("source", "")}
+                   for e in session.get("mistakes", [])]
+        return render_template("mistakes.html", entries=entries,
+                               saved_view=True)
 
     @app.get("/account")
     def account_page():
@@ -2313,6 +2318,11 @@ def create_app():
         removed on Suraj's order.)"""
         strings = _t()
         history_count = len(session.get("history", []))
+        # Signed-in student ke liye Parent Report aur My
+        # Progress ka number ek hi ho (account record se).
+        if session.get("user_id"):
+            history_count = accounts.solved_count(
+                session["user_id"])
         mistakes = session.get("mistakes", [])
         topics, seen = [], set()
         for entry in mistakes:

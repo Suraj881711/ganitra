@@ -677,7 +677,19 @@ def chats_count(user_id):
 
     Wave 48: a plain COUNT(*) — the old code parsed every stored
     thread just to count the rows."""
-    fast = _chats_fast_count(user_id, "count")
-    if fast is not None:
-        return fast
-    return len(_chat_rows(user_id))
+    # Khaali (bina sawal wali) chats count me nahi — Recents
+    # me bhi wahi dikhti hai jinme sawal hai, dono match karein.
+    try:
+        conn = sqlite3.connect(db_path())
+        try:
+            row = conn.execute(
+                "SELECT COUNT(*) FROM chats WHERE user_id = ?"
+                " AND user_turns > 0", (user_id,)).fetchone()
+            return int(row[0]) if row else 0
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        pass
+    return sum(1 for thread in _chat_rows(user_id)
+               if any(isinstance(m, dict)
+                      and m.get("role") == "user" for m in thread))

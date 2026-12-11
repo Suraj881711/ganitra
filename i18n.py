@@ -2396,6 +2396,12 @@ def advice_for(result, lang):
     """
     if result_is_plain(result):
         return ""
+    # Simple ek-step arithmetic (2+2 jaisa) par generic
+    # Teacher Advice nahi — woh sawal se match nahi karti thi.
+    _r = result or {}
+    if (_r.get("type") == "arithmetic"
+            and len(_r.get("steps") or []) <= 2):
+        return ""
     table = ADVICE.get(lang) or ADVICE["en"]
     fallback = ADVICE["en"]
     result = result or {}

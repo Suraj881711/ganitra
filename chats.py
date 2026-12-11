@@ -233,6 +233,13 @@ def list_chats(user_id):
 
 
 def create_chat(user_id):
+    # User-check fix: baar-baar New chat/reload se khaali chats
+    # ka dher na lage — pehle se khaali chat hai toh wahi reuse.
+    existing = [c for c in list_chats(user_id)
+                if not (c.get("first_question")
+                        or c.get("last_question"))]
+    if existing:
+        return get_chat(user_id, existing[0]["id"])
     now = _now()
     conn = _connect()
     try:
