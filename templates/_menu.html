@@ -93,7 +93,7 @@
         <span class="menu-profile-text">
           <span class="menu-profile-label">Student Profile</span>
           <span class="menu-name">{{ user_name }}</span>
-          <span class="menu-line">{% if user_class_num %}Class {{ user_class_num }} · {% endif %}Edit Profile</span>
+          <span class="menu-line">{{ user_name }}{% if user_class_num %} · Class {{ user_class_num }}{% endif %}{% if user_board_text %} · {{ user_board_text }}{% endif %}{% if user_medium %} · {{ user_medium }}{% endif %}{% if user_dob %} · {{ user_dob }}{% endif %}{% if user_email %} · {{ user_email }}{% endif %}</span>
         </span>
         <span class="menu-profile-arrow" aria-hidden="true">›</span>
       </a>
@@ -103,7 +103,7 @@
         <span class="menu-profile-text">
           <span class="menu-profile-label">Student Profile</span>
           <span class="menu-name">Student Name</span>
-          <span class="menu-line">Sign in · Edit Profile</span>
+          <span class="menu-line">Photo · Name · Class · Board · Medium · DOB · Email</span>
         </span>
         <span class="menu-profile-arrow" aria-hidden="true">›</span>
       </a>
@@ -112,29 +112,55 @@
     <div class="menu-scroll">
     <nav class="menu-items">
       <div class="menu-section">LEARNING</div>
-      <a href="/chats">💬 My Chats</a>
-      <a href="/groups">👥 My Study Group</a>
-      <a href="/practice">✏️ My Practice</a>
-      {% if user_name %}
-      <div class="menu-recents">
-        <div class="menu-recents-title">Recents</div>
-        <div id="menu-recents-list"></div>
-      </div>
-      {% endif %}
+      <a href="/chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>My Chats</a>
+      <a href="/groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.7-3.4 3-5.1 6.2-5.1s5.5 1.7 6.2 5.1M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.2c1.9.6 3.1 2.1 3.6 4.8"/></svg>My Study Group</a>
+      <a href="/practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5 4 4L8 20H4v-4L14.5 5.5ZM13 7l4 4"/></svg>My Practice</a>
+      <a href="/saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>Saved Questions</a>
+      <a href="/progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M10 20V9M15 20v-9M20 20V5"/></svg>My Progress</a>
+      <a href="/chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Recents</a>
+      <div class="menu-divider"></div>
       <div class="menu-section">WORKSPACE</div>
-      <a href="/" id="menu-my-tabs">🗂️ My Tabs <span class="menu-tabs-count" id="menu-tabs-count">0</span></a>
-      <a href="/?new=1" class="menu-new-chat" id="menu-new-chat">＋ New Tab</a>
-      <a href="/settings">⚙️ Settings</a>
+      <a href="/" id="menu-my-tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>My Tabs <span class="menu-tabs-count" id="menu-tabs-count">0</span></a>
+      <a href="/?new=1" class="menu-new-chat" id="menu-new-chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>New Tab</a>
+      <div class="menu-divider"></div>
+      <div class="menu-section">ACCOUNT</div>
+      <a href="/account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.4-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>My Profile</a>
+      <a href="/settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Settings</a>
+      <a href="/help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.7 2.7 0 1 1 3.8 2.4c-.8.4-1.3 1-1.3 2.1M12 17.5h.01"/></svg>Help &amp; Support</a>
+      <a href="/about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>About Ganitra</a>
       {% if user_name %}
-      <a href="/logout" class="menu-logout">↪ Logout</a>
+      <a href="/logout" class="menu-logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</a>
       {% else %}
-      <a href="/?mode=login">Sign in</a>
-      <a href="/?mode=signup">Create account</a>
+      <a href="/?mode=login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.4-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Sign in</a>
+      <a href="/?mode=signup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>Create account</a>
       {% endif %}
     </nav>
     </div>
   </div>
 </aside>
+<style>
+/* FINAL MENU PHOTO EXACT */
+.left-sidebar{background:#000!important;color:#fff!important;width:300px;padding:18px 14px!important;box-shadow:none!important}
+:root{--left-sidebar-w:300px}
+.left-sidebar .menu-profile{padding:10px 8px 22px;gap:16px;border-bottom:1px solid #222;border-radius:0}
+.left-sidebar .menu-photo,.left-sidebar .menu-photo-icon{width:64px;height:64px;max-width:64px;border-radius:16px;background:#e8f3ef}
+.left-sidebar .menu-photo-icon svg{width:34px;height:34px}
+.left-sidebar .menu-profile-label{font-size:21px;font-weight:700;color:#fff}
+.left-sidebar .menu-name{display:none}
+.left-sidebar .menu-line{font-size:15px;color:#d6d6d6;margin-top:5px}
+.left-sidebar .menu-profile-arrow{display:none}
+.left-sidebar .menu-section{font-size:16px;font-weight:800;letter-spacing:0;color:#fff;padding:28px 8px 16px}
+.left-sidebar .menu-items>a{font-size:19px;font-weight:650;color:#fff!important;padding:11px 8px!important;min-height:48px;gap:16px;border-radius:10px}
+.left-sidebar .menu-items>a svg{width:24px;height:24px;color:#fff;stroke-width:1.7}
+.left-sidebar .menu-items>a:hover{background:#1c1c1c!important}
+.left-sidebar .menu-items>a.active{background:#242424!important;color:#fff!important}
+.left-sidebar .menu-items>a.active svg{color:#fff}
+.left-sidebar .menu-items>a.menu-new-chat{background:transparent!important;font-weight:650}
+.left-sidebar .menu-divider{border-top:1px solid #222;margin:18px 0 0}
+.left-sidebar .menu-tabs-count{display:none}
+.left-sidebar .menu-logout{color:#fff!important}
+@media(max-width:900px){.left-sidebar{width:min(88vw,320px)}.left-sidebar .menu-photo,.left-sidebar .menu-photo-icon{width:58px;height:58px;max-width:58px}.left-sidebar .menu-items>a{font-size:18px;min-height:46px}}
+</style>
 <script>
 (function () {
   var bar = document.getElementById("left-sidebar");
