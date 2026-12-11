@@ -1339,10 +1339,16 @@ def create_app():
     # login is untouched; only these routes ask for a number.
 
     def _groups_page(user, error=None, notice=None, failures=None):
+        my_groups = study_groups.list_groups_for(user["id"])
+        for _g in my_groups:
+            # Invite link sab jagah share ho sake (11 Dec 2026):
+            # har group ka code page ko do, band group ka nahi.
+            _g["invite_code"] = (None if _g.get("closed_at")
+                                 else study_groups.invite_code_for(_g["id"]))
         return render_template(
             "groups.html", user_id=user["id"],
             my_phone=study_groups.get_phone(user["id"]),
-            my_groups=study_groups.list_groups_for(user["id"]),
+            my_groups=my_groups,
             admin_name=(user["display_name"] if "display_name" in user.keys() and user["display_name"] else user["name"]),
             admin_username=user["name"],
             admin_email=(user["email"] if "email" in user.keys() else ""),
