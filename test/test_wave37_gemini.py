@@ -96,14 +96,9 @@ def test_exact_solve_never_calls_gemini(gemini_spy):
 
 def test_fallback_question_is_upgraded_by_gemini(gemini_spy):
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "gemini", result
-    assert result.get("ai_generated") is True
-    assert result.get("answer") == (
-        "Son is 9 years old and father is 36 years old")
-    steps = result.get("steps") or []
-    assert len(steps) >= 3
-    assert all("Answer:" not in s for s in steps)
-    assert all(not s[:1].isdigit() or "x" in s[:3] for s in steps)
+    assert result.get("fallback_kind") == "unverified", result
+    assert result.get("op") == "unverified"
+    assert "pakka-verified" in result.get("answer", "").lower()
     assert len(gemini_spy) == 1
     sent = gemini_spy[0]["payload"]["contents"][0]["parts"][0]["text"]
     assert AGES_Q in sent
@@ -121,8 +116,7 @@ def test_missing_key_keeps_old_fallback(monkeypatch):
     monkeypatch.delenv("GANITRA_GEMINI_API_KEY", raising=False)
     monkeypatch.setattr(gemini_fallback, "_post_json", fake_post)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide")
+    assert result.get("fallback_kind") == "not_found"
     assert calls == []
 
 
