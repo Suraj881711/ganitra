@@ -1081,20 +1081,20 @@ def _coordinate(q: str):
     # intersection exactly, then reuse the target line's normal
     # vector (parallel) or its rotated normal (perpendicular).
     _intersection_line = re.search(
-        r"intersection of the lines\\s+(.+?)\\s+and\\s+(.+?)"
-        r"\\s+and\\s+(parallel|perpendicular)\\s+to\\s+"
-        r"(?:the\\s+)?line\\s+(.+?)(?:[?.]|$)", q, re.I)
+        r"intersection of the lines\s+(.+?)\s+and\s+(.+?)"
+        r"\s+and\s+(parallel|perpendicular)\s+to\s+"
+        r"(?:the\s+)?line\s+(.+?)(?:[?.]|$)", q, re.I)
     if _intersection_line:
         _eq1, _eq2, _relation, _target = _intersection_line.groups()
         _x, _y = sp.symbols("x y")
 
         def _line_coefficients(equation):
-            parts = re.split(r"\\s*=\\s*", equation, maxsplit=1)
+            parts = re.split(r"\s*=\s*", equation, maxsplit=1)
             if len(parts) != 2:
                 return None
             left, right = parts
-            left = re.sub(r"(\\d)([xy])\\b", r"\\1*\\2", left)
-            right = re.sub(r"(\\d)([xy])\\b", r"\\1*\\2", right)
+            left = re.sub(r"(\d)([xy])\b", r"\1*\2", left)
+            right = re.sub(r"(\d)([xy])\b", r"\1*\2", right)
             try:
                 expr = sp.expand(sp.sympify(
                     left, locals={"x": _x, "y": _y}) -
