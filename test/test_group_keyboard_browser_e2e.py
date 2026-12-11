@@ -165,3 +165,27 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     # the four-second polling endpoint.
     study_groups.post_message(group_id, member_id, "Server-side polling check")
     page.get_by_text("Server-side polling check").wait_for(timeout=8000)
+
+
+
+def test_menu_group_entry_and_keyboard_on_non_group_pages(browser_group):
+    page, base_url, _group_id, _member_id = browser_group
+    page.goto(f"{base_url}/", wait_until="networkidle")
+
+    # Group Study is reached from Ganitra's existing hamburger menu.
+    page.locator("details.nav-menu > summary").click()
+    assert page.locator('.nav-dropdown a[href="/groups?type=personal"]').count() == 1
+    assert page.locator('.nav-dropdown a[href="/groups?type=ganitra"]').count() == 1
+    page.locator('.nav-dropdown a[href="/groups?type=personal"]').click()
+    assert page.url.endswith("/groups?type=personal")
+
+    # The shared keyboard must be available beyond the homepage and Group.
+    page.goto(f"{base_url}/practice", wait_until="networkidle")
+    page.locator("form[action='/practice/start'] button").click()
+    answer = page.locator(".practice-q input[type='text']").first
+    answer.wait_for(state="visible")
+    keyboard = answer.locator("xpath=following-sibling::div[@data-ganitra-keyboard]")
+    assert keyboard.count() == 1
+    keyboard.locator(".gk-toolbar button", has_text="∑ Maths").click()
+    page.get_by_role("button", name="∫", exact=True).click()
+    assert "∫" in answer.input_value()
