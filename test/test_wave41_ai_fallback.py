@@ -205,7 +205,9 @@ def both_spies(monkeypatch):
     return order, state
 
 
-def test_groq_used_only_after_gemini_none(both_spies):
+def test_groq_used_only_after_gemini_none(both_spies, monkeypatch):
+    # Pin provider ordering in isolation; consensus is covered below.
+    monkeypatch.setenv("GANITRA_AIVERIFY", "0")
     order, _state = both_spies
     result = _solve_friendly(AGES_Q)
     assert result.get("fallback_kind") == "groq", result
