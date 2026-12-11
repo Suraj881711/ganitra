@@ -82,7 +82,8 @@
             <input type="email" name="email" class="auth-input" autocomplete="email" required />
           </label>
           <label class="auth-field">Password
-            <input type="password" name="password" class="auth-input" autocomplete="new-password" required />
+            <input type="password" name="password" class="auth-input" autocomplete="new-password" minlength="6" required />
+            <small>At least 6 characters</small>
           </label>
           <label class="auth-field">Confirm password
             <input type="password" name="confirm" class="auth-input" autocomplete="new-password" required />
