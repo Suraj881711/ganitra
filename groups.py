@@ -396,8 +396,6 @@ def add_member(group_id, actor_id, phone_raw, display_name=""):
     display_name = re.sub(r"\s+", " ", str(display_name or "")).strip()
     if len(display_name) > MAX_NAME_CHARS:
         display_name = display_name[:MAX_NAME_CHARS].rstrip()
-    if not display_name:
-        return False, "Member ka naam likho."
     conn = _connect()
     try:
         group = _group_row(conn, group_id)
@@ -412,6 +410,10 @@ def add_member(group_id, actor_id, phone_raw, display_name=""):
             "SELECT COUNT(*) FROM group_pending_phones WHERE group_id = ?",
             (group_id,)).fetchone()[0]
         user = user_by_phone(phone)
+        if not display_name and user:
+            display_name = (user["display_name"] or user["name"] or "").strip()
+        if not display_name:
+            return False, "Member ka naam likho."
         if user and user["id"] in ids:
             return False, "Ye member pehle se group me hai."
         existing_pending = conn.execute(
