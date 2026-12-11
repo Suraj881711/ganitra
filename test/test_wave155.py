@@ -244,7 +244,9 @@ def test_mascot_animation_css_and_reduced_motion():
     # crossfade) and reduced motion only drops the pop zoom.
     assert ".mascot-circle {" in CSS
     assert "@keyframes mascot-cycle" not in CSS
-    assert "@keyframes mascot-bob" not in CSS
+    assert "@keyframes mascot-bob" in CSS
+    assert "animation: mascot-bob 3.2s ease-in-out infinite" in CSS
+    assert ".mascot-pose-wave { animation: none; }" in CSS
     assert ".empty-hello {" in CSS
     assert ".empty-thought {" in CSS
     assert ".mascot-pose { opacity: 0; }" not in CSS
