@@ -905,12 +905,7 @@ body.auth-page .auth-error{margin:10px 0}
       {% endwith %}
       {% block content %}{% endblock %}
     </main>
-    {% block footer %}
-    <footer>
-      <p>{{ t.footer_powered }}</p>
-      <p><a href="/parent-report">{{ t.nav_parents }}</a></p>
-    </footer>
-    {% endblock %}
+    {% block footer %}{% endblock %}
     <script>
       /* Wave 20: fill the shared menu's stats lines with the
          signed-in student's real counts — the same tiny fetch
