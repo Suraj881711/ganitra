@@ -88,11 +88,26 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     page.get_by_role("button", name="∫", exact=True).click()
     assert "∫" in composer.input_value()
 
+    # Insertion respects a selected cursor range rather than appending blindly.
+    composer.fill("ab")
+    composer.evaluate("(el) => el.setSelectionRange(1, 1)")
+    page.get_by_role("button", name="∫", exact=True).click()
+    assert composer.input_value() == "a∫b"
+
     # English QWERTY mode shares the same composer.
     composer.fill("")
     page.get_by_role("button", name="ABC English").click()
-    page.get_by_role("button", name="q", exact=True).click()
+    page.get_by_role("button", name="Type q", exact=True).click()
     assert composer.input_value() == "q"
+
+    # Mobile viewport: keyboard panel becomes a bottom sheet within the screen.
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.get_by_role("button", name="∑ Maths").click()
+    panel = page.locator(".gk-panel")
+    assert panel.is_visible()
+    box = panel.bounding_box()
+    assert box is not None and abs(box["x"]) <= 1
+    assert box["y"] + box["height"] >= 840
 
     # A message created after page load must appear via the 4-second poll.
     composer.fill("Browser live update check")
