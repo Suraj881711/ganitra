@@ -127,6 +127,7 @@
       <div class="menu-divider"></div>
       <div class="menu-section">WORKSPACE</div>
       <a href="/" id="menu-my-tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>My Tabs <span class="menu-tabs-count" id="menu-tabs-count">0</span></a>
+      <div class="menu-recents-list" id="menu-tabs-list" hidden></div>
       <a href="/?new=1" class="menu-new-chat" id="menu-new-chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>New Tab</a>
       <div class="menu-divider"></div>
       <div class="menu-section">ACCOUNT</div>
@@ -153,7 +154,7 @@
 .left-sidebar .menu-photo-icon svg{width:26px;height:26px}
 .left-sidebar .menu-profile-label{font-size:14px;font-weight:700;color:#fff}
 .left-sidebar .menu-name{display:none}
-.left-sidebar .menu-line{font-size:11px;color:#d6d6d6;margin-top:2px}
+.left-sidebar .menu-line{font-size:11px;color:#d6d6d6;margin-top:2px;overflow-wrap:anywhere;word-break:break-word}
 .left-sidebar .menu-profile-arrow{display:none}
 .left-sidebar .menu-section{font-size:11px;font-weight:800;letter-spacing:0;color:#fff;padding:14px 6px 6px}
 .left-sidebar .menu-items>a{font-size:13.5px;font-weight:650;color:#fff!important;padding:5px 6px!important;min-height:32px;gap:10px;border-radius:8px}
@@ -229,6 +230,14 @@
     else if (href === window.location.pathname) byPath = a;
     /* Recents heading list ko kholta/band karta hai (neeche) —
        us click par drawer band nahi hona chahiye. */
+    if (a.id === "menu-my-tabs") {
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault(); setOpen(true);
+        var box = document.getElementById("menu-tabs-list");
+        if (box) box.hidden = !box.hidden;
+      });
+      return;
+    }
     if (a.id === "menu-recents-head"
         && document.getElementById("menu-recents-list")) return;
     a.addEventListener("click", function () { setOpen(false); });
@@ -393,11 +402,17 @@
       });
     }
     if (search) search.addEventListener("input", renderRecents);
-    fetch("/api/chats").then(function (r) { return r.json(); })
-      .then(function (d) {
-        allChats = (d && d.ok && d.chats) || [];
-        renderRecents();
-      }).catch(function () { /* recents na aaye toh khaali rahe */ });
+    function loadRecents() {
+      fetch("/api/chats").then(function (r) { return r.json(); })
+        .then(function (d) {
+          allChats = (d && d.ok && d.chats) || [];
+          renderRecents();
+        }).catch(function () { /* recents na aaye toh khaali rahe */ });
+    }
+    loadRecents();
+    /* Solve/save ke baad Recents turant taaza — page badalne
+       ka wait nahi (user-check fix). */
+    document.addEventListener("ganitra:chats-changed", loadRecents);
   }
 })();
 </script>

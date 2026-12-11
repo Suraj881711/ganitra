@@ -115,6 +115,7 @@ html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden}
   .lc-section h3,.lc-groups h3{font-size:13px}
   .lc-head h2{font-size:18px}
 }
+#lc-admin-email{font-size:12.5px!important;text-overflow:clip}
 </style>
 {% endblock %}
 {% block header %}
@@ -166,7 +167,7 @@ html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden}
           </div>
           <div class="lc-field">
             <label for="lc-admin-email">Email ID</label>
-            <input id="lc-admin-email" type="email" name="admin_email" value="{{ admin_email or '' }}">
+            <input id="lc-admin-email" type="email" name="admin_email" value="{{ admin_email or '' }}" title="{{ admin_email or '' }}" autocomplete="email" spellcheck="false">
           </div>
           <div class="lc-field wide">
             <label for="lc-group-name">Group Name</label>
@@ -204,13 +205,13 @@ html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden}
               <small id="gs-admin-chip-phone">{{ my_phone or '' }}</small>
             </span>
           </div>
-          <button type="button" class="lc-invite" id="gs-invite">
+          {% if my_groups %}<button type="button" class="lc-invite" id="gs-invite">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             Invite Link
           </button>
           <button type="button" class="lc-share" id="gs-share" aria-label="Share">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2" fill="none"/></svg>
-          </button>
+          </button>{% endif %}
         </div>
         <p class="lc-invmsg" id="gs-invmsg" hidden>Group banne ke baad invite link group page par milega — wahi se baad me bhi member add ho sakenge.</p>
         <div class="lc-sharepanel" id="gs-share-panel" hidden>

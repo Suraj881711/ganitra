@@ -8,7 +8,7 @@
         <li>
           <a href="/board/{{ class_num }}/{{ chapter.slug }}">{{ chapter.title }}</a>
           <span class="badge">{{ t["quiz_topic_" + chapter.topic] }}</span>
-          {% if chapter.approximate %}<span class="muted">≈</span>{% endif %}
+          {% if chapter.approximate %}<span class="muted" title="Approximate chapter mapping">≈ approx.</span>{% endif %}
         </li>
       {% endfor %}
     </ol>

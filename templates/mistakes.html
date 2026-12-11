@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
   <div class="card">
-    <h2>{{ t.mistakes_heading }}</h2>
+    <h2>{% if saved_view %}Saved Questions{% else %}{{ t.mistakes_heading }}{% endif %}</h2>
     {% if entries %}
       <p class="muted">{{ t.mistakes_intro }}</p>
       {% for e in entries %}
@@ -21,7 +21,8 @@
       </div>
     {% else %}
       <p class="muted">{{ t.mistakes_empty }}</p>
-      <p><a class="back" href="/weak-topics">{{ t.weak_heading }}</a></p>
+      <p><a class="board-opt" href="/practice">Practice start karo</a>
+      <a class="board-opt" href="/weak-topics">{{ t.weak_heading }}</a></p>
     {% endif %}
     <a class="back" href="/">{{ t.back_to_solver }}</a>
   </div>

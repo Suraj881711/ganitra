@@ -2,11 +2,18 @@
 {% block content %}
   <div class="card">
     <h2>Help &amp; Support</h2>
+    {% if lang == "hi" %}
     <p class="muted"><b>Question kaise poochhein?</b> Chat me maths question type karo, ya photo/file bhej do — Ganitra step-by-step solve karega.</p>
     <p class="muted"><b>Answer galat lage toh?</b> Chat me likho “galat hai, phir se karo” — Ganitra dobara check karke sahi answer dega.</p>
     <p class="muted"><b>Group kaise banayein?</b> Menu me My Study Group kholo, group banao aur invite link doston ko bhejo.</p>
     <p class="muted"><b>Password bhool gaye?</b> Login page par Forgot password se email OTP ke through naya password banao.</p>
-    <p class="muted"><b>Problem report karni hai?</b> Chat me apni problem likh kar bhejo, ya account page se apni details check karo.</p>
-    <a class="back" href="/">← Back to Ganitra</a>
+    <p class="muted"><b>Problem report karni hai?</b> <a href="/">Chat kholo</a> aur apni problem likh kar bhejo.</p>
+    {% else %}
+    <p class="muted"><b>How do I ask a question?</b> Type a maths question in chat, or send a photo/file — Ganitra solves it step by step.</p>
+    <p class="muted"><b>Answer looks wrong?</b> Write “this is wrong, do it again” in chat — Ganitra rechecks and gives the correct answer.</p>
+    <p class="muted"><b>How do I make a group?</b> Open My Study Group in the menu, create the group and send the invite link to friends.</p>
+    <p class="muted"><b>Forgot your password?</b> Use Forgot password on the login page to set a new one with an email OTP.</p>
+    <p class="muted"><b>Report a problem?</b> <a href="/">Open chat</a> and describe the problem there.</p>
+    {% endif %}
   </div>
 {% endblock %}

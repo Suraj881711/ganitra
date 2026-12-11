@@ -12,6 +12,8 @@
       <a class="board-opt" href="/papers/generate">{{ t.papers_generate_btn }}</a>
     </div>
 
+    <p><input type="search" id="paper-search" placeholder="Search board, year, class…" aria-label="Search papers" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px"></p>
+    <p class="muted" id="paper-none" hidden>No papers match your search.</p>
     {% for group in groups %}
       <h3>{{ t.papers_class_heading.format(n=group.class_num) }}</h3>
       {% for row in group.papers %}
@@ -37,4 +39,5 @@
       {% endfor %}
     {% endfor %}
   </div>
+  <script>(function(){var q=document.getElementById("paper-search");if(!q)return;q.addEventListener("input",function(){var v=q.value.trim().toLowerCase(),any=false;document.querySelectorAll(".paper-entry").forEach(function(e){var show=!v||e.textContent.toLowerCase().indexOf(v)>=0;e.hidden=!show;if(show)any=true;});document.getElementById("paper-none").hidden=any;});})();</script>
 {% endblock %}

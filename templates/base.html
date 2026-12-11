@@ -876,6 +876,15 @@ body.auth-page .auth-error{margin:10px 0}
     </main>
     {% block footer %}{% endblock %}
     <script>
+      /* Har page ka apna title (browser tab me pehchan). */
+      (function () {
+        if (document.body.classList.contains("chat-page")) return;
+        var h = document.querySelector("main h2");
+        var name = h && h.textContent.trim();
+        if (name) document.title = name + " · Ganitra";
+      })();
+    </script>
+    <script>
       /* Wave 20: fill the shared menu's stats lines with the
          signed-in student's real counts — the same tiny fetch
          the chat page runs (the menu now lives in base.html, so

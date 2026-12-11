@@ -2,9 +2,13 @@
 {% block content %}
   <div class="card">
     <h2>About Ganitra</h2>
+    {% if lang == "hi" %}
     <p class="muted">Ganitra ek Maths-first AI teacher hai — Classes 1–12, sab boards ke liye. Question type karo ya photo bhejo, verified step-by-step solution milega, Hindi, Hinglish ya English me.</p>
     <p class="muted">Features: AI chat, maths keyboard, photo question, chapter-wise practice, study groups, progress tracking aur saved questions.</p>
+    {% else %}
+    <p class="muted">Ganitra is a Maths-first AI teacher for Classes 1–12, all boards. Type a question or send a photo and get a verified step-by-step solution in Hindi, Hinglish or English.</p>
+    <p class="muted">Features: AI chat, maths keyboard, photo questions, chapter-wise practice, study groups, progress tracking and saved questions.</p>
+    {% endif %}
     <p class="muted">Version: Ganitra V2</p>
-    <a class="back" href="/">← Back to Ganitra</a>
   </div>
 {% endblock %}
