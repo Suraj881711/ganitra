@@ -967,7 +967,8 @@ body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:16vh}
               return t && t.id;
             }).map(function (t) {
               return { id: t.id,
-                       title: t.title || (L.chats_new || "New chat") };
+                       title: t.title || (L.chats_new || "New chat"),
+                       pinned: !!t.pinned };
             });
           }
         } catch (e) { openTabs = []; }
@@ -1008,7 +1009,45 @@ body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:16vh}
           el.title = tab.title;
           var label = document.createElement("span");
           label.className = "chat-tab-title";
-          label.textContent = tab.title;
+          label.textContent = (tab.pinned ? "📌 " : "") + tab.title;
+          el.addEventListener("dblclick", function (ev) {
+            ev.stopPropagation();
+            var name = window.prompt("Tab ka naam", tab.title);
+            if (name && name.trim()) {
+              tab.title = name.trim().slice(0, 60);
+              persistTabs(); renderTabs();
+              document.dispatchEvent(
+                new CustomEvent("ganitra:tabs-changed"));
+            }
+          });
+          el.addEventListener("contextmenu", function (ev) {
+            ev.preventDefault();
+            var choice = window.prompt(
+              "1 Rename  2 Pin/Unpin  3 Duplicate  "
+              + "4 Close others  5 Close all", "1");
+            if (choice === "1") {
+              var name = window.prompt("Tab ka naam", tab.title);
+              if (name && name.trim()) tab.title = name.trim().slice(0, 60);
+            } else if (choice === "2") {
+              tab.pinned = !tab.pinned;
+              openTabs.sort(function (a, b) {
+                return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+              });
+            } else if (choice === "3") {
+              createChatTab();
+              return;
+            } else if (choice === "4") {
+              openTabs = openTabs.filter(function (t) {
+                return Number(t.id) === Number(tab.id) || t.pinned;
+              });
+            } else if (choice === "5") {
+              openTabs = openTabs.filter(function (t) { return t.pinned; });
+              if (!openTabs.length) { persistTabs(); createChatTab(); return; }
+            } else { return; }
+            persistTabs(); renderTabs();
+            document.dispatchEvent(
+              new CustomEvent("ganitra:tabs-changed"));
+          });
           var close = document.createElement("button");
           close.type = "button";
           close.className = "chat-tab-close";
@@ -1059,8 +1098,17 @@ body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:16vh}
         }
         if (idx < 0) return;
         var wasActive = Number(id) === Number(chatId);
+        var closedTab = openTabs[idx];
         openTabs.splice(idx, 1);
+        try {
+          var closed = JSON.parse(window.sessionStorage.getItem(
+            "ganitra-closed-tabs") || "[]");
+          closed.unshift(closedTab);
+          window.sessionStorage.setItem("ganitra-closed-tabs",
+            JSON.stringify(closed.slice(0, 10)));
+        } catch (e) { /* ignore */ }
         persistTabs(); renderTabs();
+        document.dispatchEvent(new CustomEvent("ganitra:tabs-changed"));
         if (!wasActive) return;
         if (saveTimer) window.clearTimeout(saveTimer);
         saveThread().then(function () {
@@ -1072,6 +1120,9 @@ body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:16vh}
           }
         });
       }
+      document.addEventListener("ganitra:tabs-changed", function () {
+        restoreTabs(); renderTabs();
+      });
       document.addEventListener("ganitra:new-chat", function () {
         if (!SIGNED_IN) { window.location.href = "/"; return; }
         if (saveTimer) window.clearTimeout(saveTimer);

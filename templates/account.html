@@ -32,7 +32,7 @@
      secrets: their current values are NEVER shown (only a box to
      type a new one). Password change asks for the current
      password. Log out sits at the very bottom, nowhere else. #}
-  <div class="acct-wrap">
+  <div class="acct-wrap" id="settings">
     <a class="back" href="/">← {{ t.nav_solve }}</a>
     <h2 class="acct-heading">{{ t.acct_heading }}</h2>
 
@@ -93,6 +93,23 @@
         <span class="acct-row-edit">
           <input type="text" name="board" class="acct-input"
                  value="{{ account.board_text }}" required />
+        </span>
+      </div>
+      <div class="acct-row">
+        <span class="acct-row-label">Date of Birth</span>
+        <span class="acct-row-edit">
+          <input type="date" name="dob" class="acct-input"
+                 value="{{ account.dob if 'dob' in account.keys() and account.dob else '' }}" />
+        </span>
+      </div>
+      <div class="acct-row">
+        <span class="acct-row-label">Medium</span>
+        <span class="acct-row-edit">
+          <select name="medium" class="acct-input">
+            <option value="">Select</option>
+            <option value="Hindi" {% if 'medium' in account.keys() and account.medium == 'Hindi' %}selected{% endif %}>Hindi</option>
+            <option value="English" {% if 'medium' in account.keys() and account.medium == 'English' %}selected{% endif %}>English</option>
+          </select>
         </span>
       </div>
       <div class="acct-row acct-row-action">
