@@ -190,8 +190,9 @@ def test_menu_group_entry_and_keyboard_on_non_group_pages(browser_group):
     assert page.locator('.nav-dropdown a[href="/groups"]').count() == 1
     assert page.locator('.nav-dropdown a[href="/groups?type=personal"]').count() == 1
     assert page.locator('.nav-dropdown a[href="/groups?type=ganitra"]').count() == 1
-    page.locator('.nav-dropdown a[href="/groups"]').click()
-    assert page.url.endswith("/groups")
+    page.locator('.nav-dropdown a[href="/groups?type=personal"]').click()
+    assert page.url.endswith("/groups?type=personal")
+    assert page.get_by_role("heading", name="Group Create").is_visible()
 
     # The shared keyboard must be available beyond the homepage and Group.
     page.goto(f"{base_url}/practice", wait_until="networkidle")
