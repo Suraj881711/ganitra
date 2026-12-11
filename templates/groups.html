@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block head_extra %}
 <style>
-/* My Learning Circles — Suraj ki photo jaisa design (11 Dec 2026):
-   dark navy premium card, cyan/purple glow, Admin form left,
-   robot right, neeche wave + gradient Create button.
-   Form fields/backend bilkul same hain. */
+/* My Learning Circles — Suraj ki photo exact design (11 Dec 2026):
+   dark navy + cyan/purple glow theme, Admin Details + Group Details
+   left, robot + Add Members right, Members row neeche, gradient
+   Create button. Form fields/backend bilkul same hain. */
 body{background:#020617!important}
 .lc-page{max-width:1180px;margin:0 auto;padding:14px 16px 34px;box-sizing:border-box}
 .lc-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 2px 14px}
@@ -12,70 +12,101 @@ body{background:#020617!important}
 .lc-top .lc-line{flex:1;height:1px;background:linear-gradient(90deg,#155e75,#1d4ed8,transparent)}
 .lc-user{display:flex;align-items:center;gap:10px;border:1px solid #155e75;border-radius:999px;
   padding:6px 16px 6px 7px;background:rgba(8,20,50,.75);color:#fff;min-width:0}
-.lc-user .lc-uava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#64748b,#334155);
+.lc-user .lc-uava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1e3a8a);
   display:grid;place-items:center;flex:none}
 .lc-user b{display:block;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
 .lc-user small{color:#bfdbfe;font-size:12px}
-.lc-shell{position:relative;overflow:hidden;border-radius:28px;padding:30px 34px 96px;color:#fff;
+.lc-shell{position:relative;overflow:hidden;border-radius:28px;padding:28px 32px 92px;color:#fff;
   background:
-    radial-gradient(560px 380px at 88% 18%,rgba(124,58,237,.5),transparent 65%),
-    radial-gradient(520px 340px at 8% 0%,rgba(8,145,178,.35),transparent 60%),
+    radial-gradient(620px 420px at 92% 6%,rgba(124,58,237,.55),transparent 65%),
+    radial-gradient(520px 340px at 4% 0%,rgba(8,145,178,.35),transparent 60%),
+    radial-gradient(700px 300px at 50% 112%,rgba(37,99,235,.5),transparent 65%),
     linear-gradient(145deg,#04122e 0%,#061a44 48%,#1e1b6e 100%);
   border:1px solid rgba(34,211,238,.55);
   box-shadow:0 0 0 1px rgba(59,130,246,.25),0 24px 60px rgba(2,6,23,.65),inset 0 0 60px rgba(37,99,235,.18)}
-.lc-shell::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-92px;height:170px;pointer-events:none;
+.lc-shell::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-96px;height:175px;pointer-events:none;
   background:
-    radial-gradient(60% 120% at 18% 0%,rgba(34,211,238,.75),rgba(34,211,238,0) 62%),
-    radial-gradient(55% 130% at 88% 10%,rgba(124,58,237,.85),rgba(124,58,237,0) 65%),
-    linear-gradient(90deg,rgba(8,145,178,.55),rgba(37,99,235,.35),rgba(124,58,237,.6));
+    radial-gradient(60% 120% at 16% 0%,rgba(34,211,238,.8),rgba(34,211,238,0) 62%),
+    radial-gradient(55% 130% at 90% 8%,rgba(124,58,237,.9),rgba(124,58,237,0) 65%),
+    linear-gradient(90deg,rgba(8,145,178,.55),rgba(37,99,235,.35),rgba(124,58,237,.65));
   border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.9}
 .lc-head{display:flex;gap:20px;align-items:center;position:relative;z-index:1}
 .lc-head-ico{width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-items:center;color:#ecfeff;
-  background:radial-gradient(circle at 32% 28%,#67e8f9,#0891b2 55%,#155e75);
+  background:radial-gradient(circle at 32% 28%,#67e8f9,#2563eb 55%,#6d28d9);
   box-shadow:0 0 34px rgba(34,211,238,.65),inset 0 0 18px rgba(255,255,255,.35)}
 .lc-head h2{margin:0;font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:.01em;line-height:1.08}
 .lc-head h2 span{color:#22d3ee}
 .lc-head p{margin:8px 0 0;color:#dbeafe;font-style:italic;font-size:clamp(15px,2vw,19px)}
 .lc-head .lc-rule{width:110px;height:4px;border-radius:99px;margin-top:14px;
   background:linear-gradient(90deg,#22d3ee,#7c3aed)}
-.lc-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:26px;
-  align-items:start;position:relative;z-index:1;margin-top:26px}
-.lc-admin{display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:20px;
-  padding:10px 58px 10px 22px;margin-bottom:18px;
-  background:linear-gradient(100deg,#2563eb,#4f46e5 70%,rgba(79,70,229,.25));
-  clip-path:polygon(0 0,72% 0,100% 100%,0 100%);border-radius:14px 0 0 0}
-.lc-field{display:grid;grid-template-columns:48px 118px minmax(0,1fr);align-items:center;gap:14px;margin:0 0 14px}
-.lc-field .lc-ico{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;color:#e0f2fe;
-  background:linear-gradient(150deg,rgba(37,99,235,.55),rgba(15,23,72,.9));
-  border:1px solid rgba(96,165,250,.55);box-shadow:inset 0 0 14px rgba(59,130,246,.35)}
-.lc-field label{color:#f8fafc;font-size:16px;margin:0}
-.lc-shell input,.lc-shell select{width:100%;box-sizing:border-box;min-height:50px!important;
-  background:rgba(3,10,36,.78)!important;color:#fff!important;
+.lc-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;
+  align-items:start;position:relative;z-index:1;margin-top:24px}
+.lc-cardbox{position:relative;border:1px solid rgba(59,130,246,.55);border-radius:20px;
+  background:rgba(4,18,54,.72);padding:34px 20px 18px;margin:0 0 30px;
+  box-shadow:inset 0 0 34px rgba(37,99,235,.22),0 14px 34px rgba(2,6,23,.45)}
+.lc-tab{position:absolute;top:-19px;left:14px;display:inline-flex;align-items:center;gap:10px;
+  color:#fff;font-weight:800;font-size:19px;padding:9px 52px 9px 20px;
+  background:linear-gradient(100deg,#2563eb,#6d28d9 78%,rgba(109,40,217,.3));
+  clip-path:polygon(0 0,74% 0,100% 100%,0 100%);border-radius:14px 0 0 0}
+.lc-field{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px;margin:0 0 13px}
+.lc-field:last-child{margin-bottom:2px}
+.lc-field label{color:#f8fafc;font-size:15.5px;margin:0}
+.lc-shell input,.lc-shell select{width:100%;box-sizing:border-box;min-height:48px!important;
+  background:rgba(3,10,36,.8)!important;color:#fff!important;
   border:1px solid rgba(96,165,250,.65)!important;border-radius:13px!important;
-  padding:11px 16px!important;font-size:16px;outline:none;
+  padding:10px 16px!important;font-size:15.5px;outline:none;
   box-shadow:inset 0 0 16px rgba(30,64,175,.35)}
 .lc-shell input:focus,.lc-shell select:focus{border-color:#22d3ee!important;
   box-shadow:0 0 0 3px rgba(34,211,238,.22),inset 0 0 16px rgba(30,64,175,.4)}
 .lc-shell select option{background:#071336;color:#fff}
-.lc-member{margin-top:4px}
-.lc-add{margin:4px 0 0 62px;background:rgba(8,47,73,.65)!important;color:#a5f3fc!important;
-  border:1px solid rgba(34,211,238,.6)!important;border-radius:999px;padding:9px 20px;
-  font-weight:700;cursor:pointer;font-size:14.5px}
-.lc-add:hover{background:rgba(8,145,178,.45)!important;color:#fff!important}
-.lc-robot{position:relative;text-align:center;padding-top:8px}
-.lc-robot .lc-orbit{position:absolute;inset:6% 2% auto;height:78%;border:1px solid rgba(96,165,250,.35);
-  border-radius:50%;transform:rotate(-14deg);pointer-events:none}
-.lc-robot img{position:relative;width:min(330px,88%);aspect-ratio:1/1.18;object-fit:cover;object-position:top center;
-  border-radius:46% 46% 42% 42%/38% 38% 30% 30%;
-  -webkit-mask-image:radial-gradient(78% 78% at 50% 46%,#000 62%,transparent 98%);
-          mask-image:radial-gradient(78% 78% at 50% 46%,#000 62%,transparent 98%);
-  filter:drop-shadow(0 18px 34px rgba(34,211,238,.35))}
-.lc-robot .lc-podium{width:76%;height:34px;margin:-16px auto 0;border-radius:50%;
-  background:radial-gradient(50% 100% at 50% 0%,rgba(103,232,249,.95),rgba(37,99,235,.55) 55%,rgba(30,27,110,0) 78%);
-  box-shadow:0 14px 34px rgba(34,211,238,.45)}
-.lc-sym{position:absolute;color:#38bdf8;font-weight:800;text-shadow:0 0 16px rgba(56,189,248,.9);pointer-events:none}
+.lc-robot{position:relative;text-align:center;margin:-118px 0 -6px;pointer-events:none}
+.lc-robot img{width:min(300px,80%);aspect-ratio:1/1.05;object-fit:cover;object-position:top center;
+  -webkit-mask-image:radial-gradient(78% 80% at 50% 44%,#000 62%,transparent 98%);
+          mask-image:radial-gradient(78% 80% at 50% 44%,#000 62%,transparent 98%);
+  filter:drop-shadow(0 18px 34px rgba(34,211,238,.4))}
+.lc-addbox{border:1px solid rgba(34,211,238,.6);border-radius:20px;padding:20px 22px 22px;
+  background:linear-gradient(150deg,rgba(8,47,120,.9),rgba(30,27,110,.88));
+  box-shadow:inset 0 0 40px rgba(34,211,238,.18),0 18px 40px rgba(2,6,23,.5)}
+.lc-addbox h3{margin:0;font-size:21px;display:flex;align-items:center;gap:11px}
+.lc-addbox h3 svg{color:#22d3ee}
+.lc-addbox p{margin:6px 0 16px 38px;color:#bfdbfe;font-size:14.5px}
+.lc-inwrap{position:relative;margin:0 0 13px}
+.lc-inwrap svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#dbeafe;pointer-events:none}
+.lc-inwrap input{padding-left:48px!important}
+.lc-addbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:min(420px,100%);
+  margin:18px auto 0;min-height:54px;border:0;border-radius:999px;cursor:pointer;color:#fff!important;
+  font-size:18px;font-weight:800;background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;
+  box-shadow:0 12px 32px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.lc-addbtn:hover{filter:brightness(1.1)}
+.lc-members{position:relative;z-index:1;border:1px solid rgba(59,130,246,.55);border-radius:20px;
+  background:rgba(4,18,54,.72);padding:20px 20px 18px;margin-top:2px;
+  box-shadow:inset 0 0 34px rgba(37,99,235,.2)}
+.lc-members h3{margin:0 0 15px;font-size:20px;display:flex;align-items:center;gap:11px}
+.lc-members h3 svg{color:#22d3ee}
+.lc-mrow{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.lc-chip{position:relative;display:flex;align-items:center;gap:12px;flex:1 1 240px;max-width:330px;
+  border:1px solid rgba(96,165,250,.55);border-radius:16px;padding:11px 16px 11px 11px;
+  background:rgba(3,12,42,.85)}
+.lc-chip .lc-ava{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-weight:800;font-size:19px;color:#fff;
+  background:linear-gradient(135deg,#f59e0b,#2563eb)}
+.lc-chip b{display:block;font-size:15.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.lc-chip small{color:#bfdbfe;font-size:13.5px}
+.lc-badge{display:inline-block;margin-left:7px;padding:1px 9px;border-radius:999px;font-size:11.5px;
+  font-weight:700;vertical-align:2px}
+.lc-badge.admin{background:#065f46;color:#a7f3d0;border:1px solid #34d399}
+.lc-badge.member{background:#1e3a8a;color:#bfdbfe;border:1px solid #60a5fa}
+.lc-x{position:absolute;top:-9px;right:-9px;width:23px;height:23px;border-radius:50%;border:0;cursor:pointer;
+  background:#dc2626;color:#fff;font-size:14px;line-height:1;display:grid;place-items:center;padding:0}
+.lc-invite{display:flex;align-items:center;gap:10px;border:1px solid rgba(167,139,250,.8);cursor:pointer;
+  border-radius:16px;padding:0 22px;min-height:74px;color:#fff!important;font-size:16.5px;font-weight:800;
+  background:linear-gradient(120deg,#1d4ed8,#7c3aed)!important}
+.lc-share{display:grid;place-items:center;width:62px;min-height:74px;border-radius:16px;cursor:pointer;
+  border:1px solid rgba(96,165,250,.7);color:#fff!important;
+  background:linear-gradient(150deg,rgba(37,99,235,.8),rgba(30,27,110,.9))!important}
+.lc-invmsg{margin:12px 0 0;color:#a5f3fc;font-size:14px}
 .lc-submit{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:12px;
-  width:min(560px,92%);margin:30px auto 0;min-height:60px;border:0;border-radius:999px;cursor:pointer;
+  width:min(560px,92%);margin:28px auto 0;min-height:60px;border:0;border-radius:999px;cursor:pointer;
   color:#fff!important;font-size:20px;font-weight:800;letter-spacing:.01em;
   background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;
   box-shadow:0 14px 38px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.45)}
@@ -95,10 +126,9 @@ body{background:#020617!important}
 .lc-card small{color:#bfdbfe}
 @media(max-width:900px){
   .lc-grid{grid-template-columns:1fr}
-  .lc-robot{order:-1;padding-top:0}
-  .lc-robot img{width:190px}
-  .lc-robot .lc-orbit{display:none}
-  .lc-sym{display:none}
+  .lc-robot{margin:-8px 0 0}
+  .lc-robot img{width:200px}
+  .lc-chip{max-width:none}
 }
 @media(max-width:620px){
   .lc-page{padding:10px 10px 26px}
@@ -107,21 +137,23 @@ body{background:#020617!important}
   .lc-shell{padding:22px 16px 84px;border-radius:22px}
   .lc-head{gap:14px}
   .lc-head-ico{width:62px;height:62px}
-  .lc-field{grid-template-columns:40px 86px minmax(0,1fr);gap:9px}
-  .lc-field .lc-ico{width:40px;height:40px;border-radius:11px}
+  .lc-field{grid-template-columns:84px minmax(0,1fr);gap:10px}
   .lc-field label{font-size:13.5px}
   .lc-shell input,.lc-shell select{min-height:44px!important;font-size:14.5px;padding:9px 12px!important}
-  .lc-add{margin-left:0}
-  .lc-admin{font-size:17px;padding-right:44px}
+  .lc-inwrap input{padding-left:44px!important}
+  .lc-tab{font-size:16px;padding-right:42px}
+  .lc-addbox{padding:17px 15px 19px}
+  .lc-addbox p{margin-left:0}
   .lc-submit{font-size:17px;min-height:54px}
 }
 </style>
 {% endblock %}
 {% block content %}
-{# My Learning Circles (Suraj, 11 Dec 2026): photo jaisa design —
-   Admin card, member Name/Mob, Create / Save Group. Backend aur
-   form fields (admin_*, group_type, name, member_name,
-   member_mobile) bilkul unchanged. #}
+{# My Learning Circles (Suraj, 11 Dec 2026): photo exact design —
+   Admin Details, Group Details, Add Members, Members row, Invite
+   Link, Create / Save Group. Backend aur form fields (admin_*,
+   group_type, name, member_name, member_mobile) bilkul unchanged;
+   baad me bhi member add ho sakta hai. #}
 <div class="lc-page">
   <div class="lc-top">
     <span class="lc-tag">Learn • Solve • Grow</span>
@@ -153,75 +185,90 @@ body{background:#020617!important}
     <form method="post" action="/groups/create" id="gs-create">
       <div class="lc-grid">
         <div>
-          <span class="lc-admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg> Admin</span>
-
-          <div class="lc-field">
-            <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg></span>
-            <label for="lc-admin-name">Your Name</label>
-            <input id="lc-admin-name" type="text" name="admin_name" value="{{ admin_name }}">
-          </div>
-          <div class="lc-field">
-            <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg></span>
-            <label for="lc-admin-username">Username</label>
-            <input id="lc-admin-username" type="text" name="admin_username" value="{{ admin_username }}">
-          </div>
-          <div class="lc-field">
-            <span class="lc-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg></span>
-            <label for="lc-admin-mobile">Mob. No.</label>
-            <input id="lc-admin-mobile" type="tel" name="admin_mobile" value="{{ my_phone or '' }}" inputmode="numeric" required>
-          </div>
-          <div class="lc-field">
-            <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
-            <label for="lc-admin-email">Email ID</label>
-            <input id="lc-admin-email" type="email" name="admin_email" value="{{ admin_email or '' }}">
-          </div>
-          <div class="lc-field">
-            <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg></span>
-            <label for="gs-type">Group Type</label>
-            <select name="group_type" id="gs-type">
-              <option value="personal">Personal group — sab ke liye</option>
-              <option value="ganitra">Ganitra group — sawal sab member ko dikhega</option>
-            </select>
-          </div>
-          <div class="lc-field">
-            <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg></span>
-            <label for="lc-group-name">Group Name</label>
-            <input id="lc-group-name" type="text" name="name" maxlength="60" required>
-          </div>
-
-          <div id="gs-members">
-            <div class="gs-member lc-member">
-              <div class="lc-field">
-                <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg></span>
-                <label>Name</label>
-                <input type="text" name="member_name">
-              </div>
-              <div class="lc-field">
-                <span class="lc-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg></span>
-                <label>Mob No.</label>
-                <input type="tel" name="member_mobile" inputmode="numeric" required>
-              </div>
+          <div class="lc-cardbox">
+            <span class="lc-tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg> Admin Details</span>
+            <div class="lc-field">
+              <label for="lc-admin-name">Your Name</label>
+              <input id="lc-admin-name" type="text" name="admin_name" value="{{ admin_name }}">
+            </div>
+            <div class="lc-field">
+              <label for="lc-admin-username">Username</label>
+              <input id="lc-admin-username" type="text" name="admin_username" value="{{ admin_username }}">
+            </div>
+            <div class="lc-field">
+              <label for="lc-admin-mobile">Mob. No.</label>
+              <input id="lc-admin-mobile" type="tel" name="admin_mobile" value="{{ my_phone or '' }}" inputmode="numeric" required>
+            </div>
+            <div class="lc-field">
+              <label for="lc-admin-email">Email ID</label>
+              <input id="lc-admin-email" type="email" name="admin_email" value="{{ admin_email or '' }}">
             </div>
           </div>
-          <button type="button" class="lc-add" id="gs-add-member">+ Add next member</button>
+
+          <div class="lc-cardbox">
+            <span class="lc-tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg> Group Details</span>
+            <div class="lc-field">
+              <label for="gs-type">Group Type</label>
+              <select name="group_type" id="gs-type">
+                <option value="personal">Personal group — sab ke liye</option>
+                <option value="ganitra">Ganitra group — sawal sab member ko dikhega</option>
+              </select>
+            </div>
+            <div class="lc-field">
+              <label for="lc-group-name">Group Name</label>
+              <input id="lc-group-name" type="text" name="name" maxlength="60" placeholder="My Maths Circle" required>
+            </div>
+          </div>
         </div>
 
-        <div class="lc-robot" aria-hidden="true">
-          <span class="lc-orbit"></span>
-          <span class="lc-sym" style="left:6%;top:16%;font-size:34px">+</span>
-          <span class="lc-sym" style="left:2%;top:42%;font-size:30px;transform:rotate(24deg)">×</span>
-          <span class="lc-sym" style="left:8%;top:64%;font-size:32px;color:#818cf8">π</span>
-          <span class="lc-sym" style="right:4%;top:30%;font-size:28px">×</span>
-          <span class="lc-sym" style="right:2%;top:56%;font-size:30px;color:#a78bfa">∞</span>
-          <span class="lc-sym" style="right:7%;top:76%;font-size:30px">△</span>
-          <img src="/static/robot-hero.png" alt="">
-          <div class="lc-podium"></div>
+        <div>
+          <div class="lc-robot" aria-hidden="true">
+            <img src="/static/robot-hero.png" alt="">
+          </div>
+          <div class="lc-addbox">
+            <h3><svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="8" r="3.6"/><path d="M3 20c.7-3.6 3.4-5.5 7-5.5 1.5 0 2.9.3 4 1-1 .8-1.6 2-1.7 3.5H3.9c-.6 0-1-.5-.9-1Z"/><path d="M18.5 14v7M15 17.5h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg> Add Members</h3>
+            <p>Enter member details to add in your group</p>
+            <div class="lc-inwrap">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg>
+              <input type="text" id="gs-member-name" name="member_name" placeholder="Member Name" aria-label="Member Name">
+            </div>
+            <div class="lc-inwrap">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>
+              <input type="tel" id="gs-member-mobile" name="member_mobile" placeholder="Mobile Number" aria-label="Mobile Number" inputmode="numeric">
+            </div>
+            <button type="button" class="lc-addbtn" id="gs-add-member">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Add Member
+            </button>
+          </div>
         </div>
+      </div>
+
+      <div class="lc-members">
+        <h3><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg> Members (<span id="gs-member-count">1</span>)</h3>
+        <div class="lc-mrow" id="gs-member-row">
+          <div class="lc-chip" id="gs-admin-chip">
+            <span class="lc-ava" id="gs-admin-ava">S</span>
+            <span>
+              <b><span id="gs-admin-chip-name">{{ admin_name or admin_username }}</span><span class="lc-badge admin">Admin</span></b>
+              <small id="gs-admin-chip-phone">{{ my_phone or '' }}</small>
+            </span>
+          </div>
+          <button type="button" class="lc-invite" id="gs-invite">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            Invite Link
+          </button>
+          <button type="button" class="lc-share" id="gs-share" aria-label="Share">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </button>
+        </div>
+        <p class="lc-invmsg" id="gs-invmsg" hidden>Group banne ke baad invite link group page par milega — wahi se baad me bhi member add ho sakenge.</p>
+        <div id="gs-hidden-members"></div>
       </div>
 
       <button type="submit" class="lc-submit">
         <span class="lc-sp"></span>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><path d="M18.5 7v6M15.5 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         Create / Save Group
         <span class="lc-chev">›</span>
       </button>
@@ -242,18 +289,94 @@ body{background:#020617!important}
 </div>
 <script>
 (function(){
-  var memberHTML = document.querySelector("#gs-members .gs-member").outerHTML;
-  document.getElementById("gs-add-member").addEventListener("click", function(){
-    var wrap = document.createElement("div");
-    wrap.innerHTML = memberHTML;
-    var node = wrap.firstElementChild;
-    node.querySelectorAll("input").forEach(function(i){ i.value = ""; i.removeAttribute("required"); });
-    document.getElementById("gs-members").appendChild(node);
-    var first = node.querySelector("input");
-    if (first) first.focus();
+  var nameIn = document.getElementById("gs-member-name");
+  var mobIn = document.getElementById("gs-member-mobile");
+  var row = document.getElementById("gs-member-row");
+  var invite = document.getElementById("gs-invite");
+  var hidden = document.getElementById("gs-hidden-members");
+  var countEl = document.getElementById("gs-member-count");
+
+  function refreshCount(){
+    countEl.textContent = 1 + row.querySelectorAll(".lc-chip.member").length;
+  }
+  function addMember(){
+    var mob = mobIn.value.trim();
+    if (!mob) { mobIn.focus(); return false; }
+    var nm = nameIn.value.trim() || "Member";
+    var chip = document.createElement("div");
+    chip.className = "lc-chip member";
+    var ava = document.createElement("span");
+    ava.className = "lc-ava";
+    ava.textContent = nm.charAt(0).toUpperCase();
+    var info = document.createElement("span");
+    var b = document.createElement("b");
+    b.textContent = nm;
+    var badge = document.createElement("span");
+    badge.className = "lc-badge member";
+    badge.textContent = "Member";
+    b.appendChild(badge);
+    var small = document.createElement("small");
+    small.textContent = mob;
+    info.appendChild(b);
+    info.appendChild(small);
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "lc-x";
+    x.textContent = "×";
+    x.setAttribute("aria-label", "Remove member");
+    var hName = document.createElement("input");
+    hName.type = "hidden"; hName.name = "member_name"; hName.value = nm;
+    var hMob = document.createElement("input");
+    hMob.type = "hidden"; hMob.name = "member_mobile"; hMob.value = mob;
+    hidden.appendChild(hName);
+    hidden.appendChild(hMob);
+    x.addEventListener("click", function(){
+      chip.remove(); hName.remove(); hMob.remove(); refreshCount();
+    });
+    chip.appendChild(ava);
+    chip.appendChild(info);
+    chip.appendChild(x);
+    row.insertBefore(chip, invite);
+    nameIn.value = "";
+    mobIn.value = "";
+    refreshCount();
+    nameIn.focus();
+    return true;
+  }
+  document.getElementById("gs-add-member").addEventListener("click", addMember);
+  [nameIn, mobIn].forEach(function(el){
+    el.addEventListener("keydown", function(e){
+      if (e.key === "Enter") { e.preventDefault(); addMember(); }
+    });
   });
+  // Visible box me number bhara ho aur Add Member na dabaya ho,
+  // toh submit par woh member bhi jud jayega.
+  document.getElementById("gs-create").addEventListener("submit", function(){
+    if (mobIn.value.trim()) addMember();
+  });
+
+  // Admin chip naam/number ke saath live update
+  var aName = document.getElementById("lc-admin-name");
+  var aMob = document.getElementById("lc-admin-mobile");
+  function syncAdmin(){
+    var nm = aName.value.trim() || "{{ admin_username }}";
+    document.getElementById("gs-admin-chip-name").textContent = nm;
+    document.getElementById("gs-admin-ava").textContent = nm.charAt(0).toUpperCase();
+    document.getElementById("gs-admin-chip-phone").textContent = aMob.value.trim();
+  }
+  aName.addEventListener("input", syncAdmin);
+  aMob.addEventListener("input", syncAdmin);
+  syncAdmin();
+
+  function inviteMsg(){
+    document.getElementById("gs-invmsg").hidden = false;
+  }
+  invite.addEventListener("click", inviteMsg);
+  document.getElementById("gs-share").addEventListener("click", inviteMsg);
+
   var q = new URLSearchParams(location.search).get("type");
   if (q) document.getElementById("gs-type").value = q;
+  refreshCount();
 })();
 </script>
 {% endblock %}
