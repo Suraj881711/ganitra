@@ -28,7 +28,6 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
 .chat-header{background:#F5F1E6!important;background-color:#F5F1E6!important;box-shadow:none!important;border:0!important;min-height:96px!important;padding:6px 14px!important}
 .chat-header .mascot-buddy{width:84px!important;height:84px!important;top:6px!important;border-width:3px!important}
 .chat-header .nav-menu-btn{color:#0B1F3B!important;opacity:1!important;font-weight:700;font-size:26px;line-height:1;text-shadow:none!important}
-.chat-header .chats-plus{color:#0B1F3B!important;font-size:30px!important;font-weight:700!important;text-decoration:none!important}
 @media(max-width:560px){.chat-header{min-height:84px!important}.chat-header .mascot-buddy{width:72px!important;height:72px!important}}
 /* Attach popup — WhatsApp type (Suraj, 11 Dec 2026):
    paperclip dabane par gol-gol rang-birange icon wala sheet
@@ -49,6 +48,20 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
 .attach-ico-gallery{background:linear-gradient(145deg,#a855f7,#7c3aed)}
 .attach-ico-file{background:linear-gradient(145deg,#0e7490,#0B1F3B)}
 .attach-ico-camera{background:linear-gradient(145deg,#fb7185,#e11d48)}
+/* Brave jaisa tab system (Suraj, 11 Dec 2026): chat ke upar
+   tabs ki patti — har khula chat ek tab, active tab safed/
+   gold, title kata hua (ellipsis), ✕ se tab band (chat delete
+   NAHI hota, Your chats me rehta hai). New chat sidebar se
+   banta hai, isliye tab patti me + nahi hai. */
+.chat-tabs{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;overflow-y:hidden;padding:6px 10px 0;scrollbar-width:none;background:#F5F1E6}
+.chat-tabs::-webkit-scrollbar{display:none}
+.chat-tabs[hidden]{display:none!important}
+.chat-tab{flex:0 1 220px;min-width:118px;max-width:220px;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;border:1px solid #e2d5b3;border-bottom:0;border-radius:12px 12px 0 0;background:#EAE0C8;color:#5b5340;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chat-tab:hover{background:#F1E8D2}
+.chat-tab.active{background:#FFFDF7;color:#0B1F3B;box-shadow:0 -3px 0 #c9a227 inset}
+.chat-tab-title{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
+.chat-tab-close{flex:none;width:22px;height:22px;min-height:22px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:13px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.chat-tab-close:hover{background:rgba(11,31,59,.14)}
 /* Left sidebar (Suraj, 11 Dec 2026): menu ab left sidebar me hai
    (_menu.html); desktop par fixed robot/keyboard/chatbox viewport
    ke centre ki jagah sidebar ke right wale hisse ke centre me rahe. */
@@ -92,16 +105,14 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
 {% endblock %}
 {% block header %}
   {# Header saaf (Suraj, 11 Dec 2026): sirf beech me robot,
-     right me sirf + (new page); menu left sidebar me hai. Ganitra text,
+     menu left sidebar me hai, New chat bhi wahi hai (+ icon
+     hata diya). Ganitra text,
      Settings text aur Keep-learning banner header se hataye. #}
   <header class="chat-header" style="position:relative;justify-content:flex-end;background:transparent!important;box-shadow:none!important;border:0!important">
     <div class="mascot-buddy" aria-hidden="true" style="display:block;width:84px;height:84px">
       <img src="{{ url_for('static', filename='robot-wave.webp') }}" alt="" />
     </div>
     <div class="header-tools">
-      <a class="chats-plus" id="chats-open" href="/chats"
-         aria-label="{{ t.chats_open_label }}"
-         title="{{ t.chats_open_label }}">+</a>
       {% include "_menu.html" %}
     </div>
   </header>
@@ -160,6 +171,8 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
         src="{{ url_for('static', filename='robot-kiss.webp') }}"
         alt="" />
     </div>
+    <div class="chat-tabs" id="chat-tabs" role="tablist"
+         aria-label="Chats" hidden></div>
     <div class="chat-scroll" id="chat-scroll">
       <div class="chat-log" id="chat-log" aria-live="polite">
         <div class="chat-empty" id="chat-empty">
@@ -855,19 +868,22 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
       }
 
       function saveThread() {
-        if (!SIGNED_IN || !chatId) return;
+        if (!SIGNED_IN || !chatId) return Promise.resolve();
         try {
-          fetch("/api/chats/" + chatId, {
+          return fetch("/api/chats/" + chatId, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ messages: thread })
           }).catch(function () { /* offline: page still works */ });
-        } catch (e) { /* ignore */ }
+        } catch (e) { return Promise.resolve(); }
       }
 
       function recordTurn(rec) {
         thread.push(rec);
         scheduleSave();
+        if (rec.role === "user" && chatId) {
+          setTabTitle(chatId, threadTitle());
+        }
       }
 
       function renderRecord(rec) {
@@ -902,25 +918,189 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
         }
       }
 
-      function initChats() {
-        if (!SIGNED_IN || !window.fetch) return;
-        var wanted = null;
+      /* ---------- Brave jaisa tab system (Suraj, 11 Dec 2026) ----------
+         Har khula chat ek tab hai upar wali patti me. Khule tabs
+         sessionStorage me rehte hai, isliye page badalne par bhi
+         patti waisi hi milti hai. Tab par click = us chat par jao
+         (pehle current thread save, phir /?chat=<id>), ✕ = sirf
+         tab band (chat delete NAHI hota — Your chats me rehta
+         hai), aakhri tab band karne par naya chat khulta hai,
+         bilkul Brave jaisa. New chat sidebar ke option se banta
+         hai: chat page par ganitra:new-chat event, baaki pages
+         se /?new=1. */
+      var openTabs = [];  // [{id, title}]
+      var TABS_KEY = "ganitra-open-tabs";
+
+      function persistTabs() {
         try {
-          wanted = new URLSearchParams(
-            window.location.search).get("chat");
+          window.sessionStorage.setItem(TABS_KEY,
+                                        JSON.stringify(openTabs));
         } catch (e) { /* ignore */ }
-        function openChat(id) {
+      }
+      function restoreTabs() {
+        try {
+          var raw = window.sessionStorage.getItem(TABS_KEY);
+          var list = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(list)) {
+            openTabs = list.filter(function (t) {
+              return t && t.id;
+            }).map(function (t) {
+              return { id: t.id,
+                       title: t.title || (L.chats_new || "New chat") };
+            });
+          }
+        } catch (e) { openTabs = []; }
+      }
+      function ensureTab(id, title) {
+        id = Number(id);
+        for (var i = 0; i < openTabs.length; i++) {
+          if (Number(openTabs[i].id) === id) {
+            if (title) openTabs[i].title = title;
+            persistTabs(); renderTabs(); return;
+          }
+        }
+        openTabs.push({ id: id,
+                        title: title || (L.chats_new || "New chat") });
+        persistTabs(); renderTabs();
+      }
+      function setTabTitle(id, title) {
+        if (!title) return;
+        for (var i = 0; i < openTabs.length; i++) {
+          if (Number(openTabs[i].id) === Number(id)) {
+            openTabs[i].title = title;
+            persistTabs(); renderTabs(); return;
+          }
+        }
+      }
+      function renderTabs() {
+        var bar = document.getElementById("chat-tabs");
+        if (!bar) return;
+        bar.innerHTML = "";
+        bar.hidden = !SIGNED_IN || !openTabs.length;
+        openTabs.forEach(function (tab) {
+          var el = document.createElement("div");
+          el.className = "chat-tab"
+            + (Number(tab.id) === Number(chatId) ? " active" : "");
+          el.setAttribute("role", "tab");
+          el.setAttribute("aria-selected",
+            Number(tab.id) === Number(chatId) ? "true" : "false");
+          el.title = tab.title;
+          var label = document.createElement("span");
+          label.className = "chat-tab-title";
+          label.textContent = tab.title;
+          var close = document.createElement("button");
+          close.type = "button";
+          close.className = "chat-tab-close";
+          close.textContent = "✕";
+          close.setAttribute("aria-label", "Close tab");
+          close.title = "Close tab";
+          close.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            closeTab(tab.id);
+          });
+          el.appendChild(label);
+          el.appendChild(close);
+          el.addEventListener("click", function () {
+            switchTab(tab.id);
+          });
+          bar.appendChild(el);
+        });
+        var active = bar.querySelector(".chat-tab.active");
+        if (active && active.scrollIntoView) {
+          active.scrollIntoView({ block: "nearest",
+                                  inline: "nearest" });
+        }
+      }
+      function goToChat(id) {
+        window.location.href = "/?chat=" + id;
+      }
+      function switchTab(id) {
+        if (Number(id) === Number(chatId)) return;
+        if (saveTimer) window.clearTimeout(saveTimer);
+        saveThread().then(function () { goToChat(id); });
+      }
+      function createChatTab() {
+        return fetch("/api/chats", { method: "POST" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok && d.chat) {
+              ensureTab(d.chat.id, L.chats_new || "New chat");
+              goToChat(d.chat.id);
+              return true;
+            }
+            return false;
+          }).catch(function () { return false; });
+      }
+      function closeTab(id) {
+        var idx = -1;
+        for (var i = 0; i < openTabs.length; i++) {
+          if (Number(openTabs[i].id) === Number(id)) idx = i;
+        }
+        if (idx < 0) return;
+        var wasActive = Number(id) === Number(chatId);
+        openTabs.splice(idx, 1);
+        persistTabs(); renderTabs();
+        if (!wasActive) return;
+        if (saveTimer) window.clearTimeout(saveTimer);
+        saveThread().then(function () {
+          if (openTabs.length) {
+            var next = openTabs[Math.min(idx, openTabs.length - 1)];
+            goToChat(next.id);
+          } else {
+            createChatTab();  // aakhri tab band = naya chat, Brave jaisa
+          }
+        });
+      }
+      document.addEventListener("ganitra:new-chat", function () {
+        if (!SIGNED_IN) { window.location.href = "/"; return; }
+        if (saveTimer) window.clearTimeout(saveTimer);
+        saveThread().then(createChatTab);
+      });
+
+      function initChats() {
+        restoreTabs();
+        var params = null;
+        try { params = new URLSearchParams(window.location.search); }
+        catch (e) { /* ignore */ }
+        var wanted = params ? params.get("chat") : null;
+        var wantNew = params ? params.get("new") : null;
+        if (!SIGNED_IN || !window.fetch) {
+          if (wantNew) {
+            try {
+              var clean = new URL(window.location.href);
+              clean.searchParams.delete("new");
+              window.history.replaceState(null, "", clean);
+            } catch (e) { /* ignore */ }
+          }
+          return;
+        }
+        function openChat(id, title) {
           return fetch("/api/chats/" + id).then(function (r) {
             return r.json();
           }).then(function (d) {
             if (!(d && d.ok && d.chat)) return false;
-            chatId = id;
+            chatId = Number(id);
+            try {
+              window.sessionStorage.setItem(
+                "ganitra-current-chat", String(id));
+            } catch (e) { /* ignore */ }
             try {
               var url = new URL(window.location.href);
               url.searchParams.set("chat", String(id));
+              url.searchParams.delete("new");
               window.history.replaceState(null, "", url);
             } catch (e) { /* ignore */ }
-            loadThread(d.chat.messages || []);
+            var msgs = d.chat.messages || [];
+            var firstUser = null;
+            msgs.forEach(function (m) {
+              if (!firstUser && m && m.role === "user" && m.text) {
+                firstUser = m.text;
+              }
+            });
+            ensureTab(chatId, title || firstUser
+                      || (L.chats_new || "New chat"));
+            loadThread(msgs);
+            renderTabs();
             return true;
           }).catch(function () { return false; });
         }
@@ -929,21 +1109,39 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (d && d.ok && d.chat) return openChat(d.chat.id);
-            }).catch(function () { /* unsaved mode */ });
+              return false;
+            }).catch(function () { return false; });
         }
-        if (wanted) {
-          openChat(wanted).then(function (ok) {
-            if (!ok) newChat();
-          });
-          return;
-        }
+        if (wantNew) { newChat(); return; }
         fetch("/api/chats").then(function (r) {
           return r.json();
         }).then(function (d) {
           var list = (d && d.chats) || [];
-          if (list.length) openChat(list[0].id);
-          else newChat();
-        }).catch(function () { /* unsaved mode */ });
+          // Khule tabs ke title server list se taaza karo;
+          // jo chat server par nahi raha uska tab hata do.
+          var byId = {};
+          list.forEach(function (c) { byId[Number(c.id)] = c; });
+          openTabs = openTabs.filter(function (t) {
+            return byId[Number(t.id)];
+          });
+          openTabs.forEach(function (t) {
+            var c = byId[Number(t.id)];
+            t.title = c.title || c.first_question || t.title;
+          });
+          persistTabs();
+          if (wanted) {
+            var wc = byId[Number(wanted)];
+            openChat(wanted, wc && (wc.title || wc.first_question))
+              .then(function (ok) { if (!ok) newChat(); });
+          } else if (list.length) {
+            openChat(list[0].id,
+                     list[0].title || list[0].first_question);
+          } else {
+            newChat();
+          }
+        }).catch(function () {
+          if (wanted) openChat(wanted);
+        });
       }
 
       /* ---------- Suno: step-by-step speech (question -> steps ->
