@@ -43,6 +43,20 @@
       <p class="acct-saved" role="status">{{ t.acct_saved_note }}</p>
     {% endif %}
 
+    <div class="acct-list" aria-label="Settings">
+      <a class="acct-row" href="/saved"><span class="acct-row-label">🔖 Saved Questions</span></a>
+      <a class="acct-row" href="/progress"><span class="acct-row-label">📈 My Progress</span></a>
+      <a class="acct-row" href="/help"><span class="acct-row-label">🛟 Help &amp; Support</span></a>
+      <a class="acct-row" href="/about"><span class="acct-row-label">ℹ️ About Ganitra</span></a>
+      <a class="acct-row" href="/?mode=signup"><span class="acct-row-label">＋ Add account</span></a>
+      <a class="acct-row" href="/board"><span class="acct-row-label">Board Mode</span></a>
+      <a class="acct-row" href="/papers"><span class="acct-row-label">Previous Papers</span></a>
+      <a class="acct-row" href="/test"><span class="acct-row-label">Chapter Test</span></a>
+      <a class="acct-row" href="/topics"><span class="acct-row-label">Topics</span></a>
+      <a class="acct-row" href="/mistakes"><span class="acct-row-label">Mistakes</span></a>
+      <a class="acct-row" href="/parent-report"><span class="acct-row-label">Parent Report</span></a>
+    </div>
+
     <div class="acct-photo-row">
       {% if has_photo %}
         <img class="acct-photo" src="/account/photo/file"
@@ -174,5 +188,4 @@
       }).catch(function () { /* placeholders stay */ });
     })();
   </script>
-<p><a href="/board">Board Mode</a> · <a href="/papers">Previous Papers</a> · <a href="/practice">Practice</a> · <a href="/test">Chapter Test</a> · <a href="/topics">Topics</a> · <a href="/mistakes">Mistakes</a> · <a href="/progress">My Progress</a> · <a href="/parent-report">Parent Report</a></p>
 {% endblock %}

@@ -1,71 +1,71 @@
 {# Ganitra V2 menu (Suraj, 11 Dec 2026) — locked order: Profile card (photo, naam, Class-Board, medium, DOB, email, Edit), LEARNING (My Chats, My Study Group, My Practice, Saved Questions, My Progress, Recents — Progress aur Recents ke beech koi divider/gap/Live badge nahi), WORKSPACE (My Tabs + count, New Tab), ACCOUNT (My Profile, Settings, Help, About, Logout). Mobile: left drawer, swipe/outside tap band. Desktop: left sidebar hamesha, chat visible. #}
 <style>
-:root{--left-sidebar-w:272px}
-.left-sidebar{position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;z-index:10055!important;width:var(--left-sidebar-w);max-width:86vw;min-width:0!important;height:100dvh;max-height:100dvh!important;margin:0!important;padding:16px 12px calc(12px + env(safe-area-inset-bottom))!important;box-sizing:border-box;overflow:hidden!important;background:#0A2342!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:8px 0 28px rgba(11,31,59,.18)!important;display:block!important;transition:transform .22s ease}
+:root{--left-sidebar-w:232px}
+.left-sidebar{position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;z-index:10055!important;width:var(--left-sidebar-w);max-width:86vw;min-width:0!important;height:100dvh;max-height:100dvh!important;margin:0!important;padding:10px 8px calc(8px + env(safe-area-inset-bottom))!important;box-sizing:border-box;overflow:hidden!important;background:#0A2342!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:8px 0 28px rgba(11,31,59,.18)!important;display:block!important;transition:transform .22s ease}
 .left-sidebar .menu-panel-inner{max-width:none;margin:0;padding:0;min-height:0;height:100%;display:flex;flex-direction:column}
 .left-sidebar .menu-top{flex:none;position:relative}
-.left-sidebar .menu-close{display:none;position:absolute;top:0;right:0;z-index:2;width:36px;height:36px;min-height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;align-items:center;justify-content:center}
-.left-sidebar .menu-items{flex:none;display:flex;flex-direction:column;gap:2px;padding:0}
-.left-sidebar .menu-items>a{color:#eef2fa!important;font-weight:600;font-size:15.5px;text-decoration:none;padding:10px 12px!important;min-height:42px;display:flex;align-items:center;gap:11px;border-radius:10px!important;box-sizing:border-box}
-.left-sidebar .menu-items>a svg{flex:none;width:19px;height:19px;color:#c9d6ee}
+.left-sidebar .menu-close{display:none;position:absolute;top:0;right:0;z-index:2;width:30px;height:30px;min-height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;align-items:center;justify-content:center}
+.left-sidebar .menu-items{flex:none;display:flex;flex-direction:column;gap:0;padding:0}
+.left-sidebar .menu-items>a{color:#eef2fa!important;font-weight:600;font-size:13.5px;text-decoration:none;padding:6px 9px!important;min-height:32px;display:flex;align-items:center;gap:8px;border-radius:8px!important;box-sizing:border-box}
+.left-sidebar .menu-items>a svg{flex:none;width:16px;height:16px;color:#c9d6ee}
 .left-sidebar .menu-items>a:hover{background:rgba(255,255,255,.10)!important;color:#fff!important}
 .left-sidebar .menu-items>a.active{background:#FFF3D6!important;color:#0B1F3B!important}
 .left-sidebar .menu-items>a.active svg{color:#0B1F3B}
-.left-sidebar .menu-items>a.menu-new-chat{background:rgba(255,255,255,.14)!important;color:#fff!important;font-weight:700;margin-bottom:8px}
+.left-sidebar .menu-items>a.menu-new-chat{background:rgba(255,255,255,.14)!important;color:#fff!important;font-weight:700;margin-bottom:4px}
 .left-sidebar .menu-items>a.menu-new-chat svg{color:#e8c766}
 .left-sidebar .menu-items>a.menu-new-chat:hover{background:rgba(255,255,255,.20)!important}
-.left-sidebar .menu-recents{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:18px}
-.left-sidebar .menu-recents-title{font-size:13px;font-weight:700;color:#9fb0cc;padding:0 12px 8px}
+.left-sidebar .menu-recents{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:8px}
+.left-sidebar .menu-recents-title{font-size:12px;font-weight:700;color:#9fb0cc;padding:0 9px 4px}
 .left-sidebar .menu-recents-list{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
-.left-sidebar .menu-recent{display:block;color:#dbe4f5!important;text-decoration:none;font-size:14.5px;line-height:1.35;padding:9px 12px;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.left-sidebar .menu-recent{display:block;color:#dbe4f5!important;text-decoration:none;font-size:13px;line-height:1.25;padding:5px 9px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .left-sidebar .menu-recent:hover{background:rgba(255,255,255,.10);color:#fff!important}
 .left-sidebar .menu-recent.active{background:rgba(255,255,255,.16);color:#fff!important;font-weight:700}
-.left-sidebar .menu-recents-empty{color:#8ea3c4;font-size:13.5px;padding:4px 12px}
-.left-sidebar .menu-bottom{flex:none;border-top:1px solid rgba(255,255,255,.18);padding-top:12px;margin-top:12px}
-.left-sidebar .menu-profile{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff!important;padding:4px 6px 2px;min-width:0;border-radius:12px}
+.left-sidebar .menu-recents-empty{color:#8ea3c4;font-size:12.5px;padding:3px 9px}
+.left-sidebar .menu-bottom{flex:none;border-top:1px solid rgba(255,255,255,.18);padding-top:7px;margin-top:7px}
+.left-sidebar .menu-profile{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff!important;padding:2px 4px 6px;min-width:0;border-radius:12px}
 .left-sidebar .menu-profile:hover{background:rgba(255,255,255,.08)}
-.left-sidebar .menu-photo{width:72px;height:72px;max-width:72px;flex:none;border-radius:50%;object-fit:cover;background:#fff8ec}
-.left-sidebar .menu-profile-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
-.left-sidebar .menu-name{font-size:19px;font-weight:800;line-height:1.25;color:#fff;overflow-wrap:anywhere}
-.left-sidebar .menu-verified{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:2px solid #2dd4bf;border-radius:50%;color:#2dd4bf;font-size:11px;font-weight:700;vertical-align:2px;box-sizing:border-box}
-.left-sidebar .menu-line{font-size:14.5px;font-weight:600;line-height:1.4;color:#eef2fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.left-sidebar .menu-line-muted{font-size:14px;font-weight:500;color:#8ea3c4}
-.left-sidebar .menu-account-row{display:flex;gap:6px;padding:8px 4px 0}
-.left-sidebar .menu-account-row>a{flex:1;text-align:center;color:#dbe4f5!important;text-decoration:none;font-size:13.5px;font-weight:600;padding:8px 6px;border:1px solid rgba(255,255,255,.22);border-radius:999px}
+.left-sidebar .menu-photo{width:48px;height:48px;max-width:48px;flex:none;border-radius:50%;object-fit:cover;background:#fff8ec}
+.left-sidebar .menu-profile-text{display:flex;flex-direction:column;gap:0;min-width:0;flex:1 1 auto}
+.left-sidebar .menu-name{font-size:15.5px;font-weight:800;line-height:1.2;color:#fff;overflow-wrap:anywhere}
+.left-sidebar .menu-verified{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:2px solid #2dd4bf;border-radius:50%;color:#2dd4bf;font-size:11px;font-weight:700;vertical-align:2px;box-sizing:border-box}
+.left-sidebar .menu-line{font-size:12.5px;font-weight:600;line-height:1.3;color:#eef2fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.left-sidebar .menu-line-muted{font-size:12px;font-weight:500;color:#8ea3c4}
+.left-sidebar .menu-account-row{display:flex;gap:5px;padding:5px 3px 0}
+.left-sidebar .menu-account-row>a{flex:1;text-align:center;color:#dbe4f5!important;text-decoration:none;font-size:12.5px;font-weight:600;padding:6px 5px;border:1px solid rgba(255,255,255,.22);border-radius:999px}
 .left-sidebar .menu-account-row>a:hover{background:rgba(255,255,255,.12);color:#fff!important}
-.left-sidebar-toggle{display:none;position:fixed;top:12px;left:12px;z-index:10053;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#0B1F3B!important;color:#fff!important;filter:none!important;font-size:20px;font-weight:700;line-height:1;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(11,31,59,.28)}
+.left-sidebar-toggle{display:none;position:fixed;top:12px;left:12px;z-index:10053;width:38px;height:38px;min-height:38px;margin:0;padding:0;border:0;border-radius:50%;background:#0B1F3B!important;color:#fff!important;filter:none!important;font-size:18px;font-weight:700;line-height:1;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(11,31,59,.28)}
 .left-sidebar-backdrop{display:none;position:fixed;inset:0;z-index:10054;background:rgba(11,31,59,.45)}
 @media(min-width:901px){
   body{padding-left:var(--left-sidebar-w)}
   .left-sidebar{transform:none!important}
 }
 @media(max-width:900px){
-  .chat-header{padding-left:64px!important}
+  .chat-header{padding-left:56px!important}
   .left-sidebar{transform:translateX(-105%)}
   .left-sidebar.open{transform:none}
   .left-sidebar .menu-close{display:inline-flex}
-  .left-sidebar .menu-photo{width:60px;height:60px;max-width:60px}
-  .left-sidebar .menu-name{font-size:18px}
+  .left-sidebar .menu-photo{width:44px;height:44px;max-width:44px}
+  .left-sidebar .menu-name{font-size:15px}
   .left-sidebar-toggle{display:inline-flex}
   .left-sidebar-backdrop.open{display:block}
 }
 @media(prefers-reduced-motion:reduce){.left-sidebar{transition:none}}
 </style>
 <style>
-.left-sidebar .menu-section{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#8ea3c4;padding:14px 12px 4px}
+.left-sidebar .menu-section{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#8ea3c4;padding:8px 9px 2px}
 .left-sidebar .menu-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
 .left-sidebar .menu-recents{margin-top:0}
 .left-sidebar .menu-recent-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.left-sidebar .menu-recent-preview{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:#8ea3c4}
-.left-sidebar .menu-recent-when{float:right;font-size:11.5px;color:#8ea3c4;margin-left:8px}
-.left-sidebar .menu-day{font-size:11.5px;font-weight:800;letter-spacing:.1em;color:#8ea3c4;padding:10px 12px 2px}
-.left-sidebar .menu-search{width:100%;box-sizing:border-box;margin:2px 0 6px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:13.5px;outline:none}
+.left-sidebar .menu-recent-preview{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:#8ea3c4}
+.left-sidebar .menu-recent-when{float:right;font-size:10.5px;color:#8ea3c4;margin-left:6px}
+.left-sidebar .menu-day{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#8ea3c4;padding:6px 9px 1px}
+.left-sidebar .menu-search{width:100%;box-sizing:border-box;margin:1px 0 4px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:12.5px;outline:none}
 .left-sidebar .menu-search::placeholder{color:#8ea3c4}
 .left-sidebar .menu-tab-row{display:flex;align-items:center;gap:4px}
 .left-sidebar .menu-tab-row>a{flex:1;min-width:0}
-.left-sidebar .menu-tab-x{flex:none;border:0;background:transparent;color:#8ea3c4;cursor:pointer;font-size:14px;padding:6px}
-.left-sidebar .menu-tabs-count{margin-left:auto;background:rgba(255,255,255,.16);border-radius:999px;padding:1px 8px;font-size:12px}
-.left-sidebar .menu-edit{font-size:12.5px;color:#e8c766!important;text-decoration:none;font-weight:700}
+.left-sidebar .menu-tab-x{flex:none;border:0;background:transparent;color:#8ea3c4;cursor:pointer;font-size:13px;padding:4px}
+.left-sidebar .menu-tabs-count{margin-left:auto;background:rgba(255,255,255,.16);border-radius:999px;padding:0 7px;font-size:11px}
+.left-sidebar .menu-edit{font-size:11.5px;color:#e8c766!important;text-decoration:none;font-weight:700}
 .left-sidebar .menu-logout{color:#ffb4a2!important}
 </style>
 <button type="button" class="left-sidebar-toggle nav-menu-btn"
@@ -88,10 +88,6 @@
         <span class="menu-profile-text">
           <span class="menu-name">{{ user_name }} <span class="menu-verified" aria-hidden="true">✓</span></span>
           <span class="menu-line">{% if user_class_num %}Class {{ user_class_num }} · {% endif %}{{ user_board_text }}</span>
-          {% if user_medium %}<span class="menu-line menu-line-muted">{{ user_medium }} Medium</span>{% endif %}
-          {% if user_dob %}<span class="menu-line menu-line-muted">🎂 {{ user_dob }}</span>{% endif %}
-          {% if user_email %}<span class="menu-line menu-line-muted">{{ user_email }}</span>{% endif %}
-          <span class="menu-edit">Edit Profile</span>
         </span>
       </a>
       {% else %}
@@ -110,27 +106,18 @@
       <a href="/chats">💬 My Chats</a>
       <a href="/groups">👥 My Study Group</a>
       <a href="/practice">✏️ My Practice</a>
-      <a href="/saved">🔖 Saved Questions</a>
-      <a href="/progress">📈 My Progress</a>
       {% if user_name %}
       <div class="menu-recents">
-        <div class="menu-recents-title" style="padding-top:10px">🕘 Recents</div>
-        <input type="search" class="menu-search" id="menu-recents-search" placeholder="Search recents…" aria-label="Search recents" />
+        <div class="menu-recents-title" style="padding-top:6px">🕘 Recents</div>
         <div id="menu-recents-list"></div>
       </div>
       {% endif %}
       <div class="menu-section">WORKSPACE</div>
       <a href="/" id="menu-my-tabs">🗂️ My Tabs <span class="menu-tabs-count" id="menu-tabs-count">0</span></a>
-      <div id="menu-tabs-list"></div>
       <a href="/?new=1" class="menu-new-chat" id="menu-new-chat">＋ New Tab</a>
-      <div class="menu-section">ACCOUNT</div>
-      <a href="/account">👤 My Profile</a>
       <a href="/settings">⚙️ Settings</a>
-      <a href="/help">🛟 Help &amp; Support</a>
-      <a href="/about">ℹ️ About Ganitra</a>
       {% if user_name %}
       <a href="/logout" class="menu-logout">↪ Logout</a>
-      <a href="/?mode=signup">＋ Add account</a>
       {% else %}
       <a href="/?mode=login">Sign in</a>
       <a href="/?mode=signup">Create account</a>
@@ -314,7 +301,7 @@
         return;
       }
       var lastDay = "";
-      list.slice(0, 40).forEach(function (c) {
+      list.slice(0, 6).forEach(function (c) {
         var day = dayLabel(c.updated_at || c.created_at || 0);
         if (day !== lastDay) {
           lastDay = day;
@@ -335,13 +322,6 @@
         title.textContent = c.title || c.first_question || "New chat";
         a.appendChild(when);
         a.appendChild(title);
-        var preview = c.last_question || c.first_question || "";
-        if (preview && preview !== title.textContent) {
-          var prev = document.createElement("span");
-          prev.className = "menu-recent-preview";
-          prev.textContent = preview;
-          a.appendChild(prev);
-        }
         a.title = title.textContent;
         a.addEventListener("click", function () { setOpen(false); });
         recents.appendChild(a);
