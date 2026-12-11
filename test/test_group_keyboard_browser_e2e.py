@@ -98,8 +98,8 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     # Configurable matrix editor builds a visual grid and inserts editable LaTeX.
     composer.fill("")
     page.get_by_role("button", name="Matrix Builder").click()
-    page.get_by_label("Matrix rows").select_option("2")
-    page.get_by_label("Matrix columns").select_option("3")
+    page.locator(".gk-panel:visible").get_by_label("Matrix rows").select_option("2")
+    page.locator(".gk-panel:visible").get_by_label("Matrix columns").select_option("3")
     matrix_cells = page.locator(".gk-matrix-cell")
     for index, value in enumerate(("1", "2", "3", "4", "5", "6")):
         matrix_cells.nth(index).fill(value)
@@ -133,7 +133,7 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     # Mobile viewport: keyboard panel becomes a bottom sheet within the screen.
     page.set_viewport_size({"width": 390, "height": 844})
     page.get_by_role("button", name="∑ Maths").click()
-    panel = page.locator(".gk-panel")
+    panel = page.locator(".gk-panel:visible").first
     assert panel.is_visible()
     box = panel.bounding_box()
     assert box is not None and abs(box["x"]) <= 1
@@ -206,4 +206,4 @@ def test_group_keyboard_mobile_layout_has_no_horizontal_overflow(browser_group):
     assert panel.evaluate("(el) => el.getBoundingClientRect().width <= window.innerWidth")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     page.get_by_role("button", name="Matrix Builder").click()
-    assert page.locator(".gk-matrix-cell").count() >= 4
+    assert panel.locator(".gk-matrix-cell").count() >= 4
