@@ -30,6 +30,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install -r test/requirements.txt
+          python -m playwright install chromium
       - name: Compile application modules
         run: python -m compileall -q app.py groups.py accounts.py api.py solver
       - name: Check keyboard JavaScript syntax
@@ -39,7 +40,7 @@ jobs:
           GANITRA_SECRET_KEY: ci-only-not-for-production
           GANITRA_DB_PATH: /tmp/ganitra-group-ci.db
           MPLCONFIGDIR: /tmp/mplconfig
-        run: pytest -q test/test_group_feature_permissions.py
+        run: pytest -q test/test_group_feature_permissions.py test/test_group_keyboard_browser_e2e.py
 
   legacy-full-suite:
     runs-on: ubuntu-latest
