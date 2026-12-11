@@ -1,18 +1,6 @@
 {% extends "base.html" %}
-{% block backnav %}
-  {# Wave 88: this page IS a timed exam in progress (the form
-     below auto-submits when the timer ends), so — exactly like
-     the Board chapter test (Wave 60) — its back bar cannot come
-     from the path map: the fallback is this paper's page, and
-     the confirmation is always on while the form is on screen,
-     because leaving loses the typed answers. #}
-  <nav class="backnav">
-    <button type="button" class="backnav-btn" data-backnav
-            data-fallback="/papers/{{ paper.id }}"
-            data-confirm-msg="{{ t.nav_back_test_confirm }}"
-            aria-label="{{ t.nav_back }}"><span aria-hidden="true">←</span></button>
-  </nav>
-{% endblock %}
+{# Suraj (11 Dec 2026): back button hataya, sab jagah se. #}
+{% block backnav %}{% endblock %}
 {% block content %}
   <div class="card">
     <h2>Full Paper — Exam Mode 📝</h2>

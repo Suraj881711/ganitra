@@ -732,17 +732,6 @@ body:not(.chat-page) label { margin: 4px 0; font-size: .92em; }
   .acct-wrap, .auth-wrap { max-width: 640px; margin: 0 auto; }
 }
 .back { display: none !important; }
-.backnav { position: sticky; top: 0; z-index: 999; background: var(--bg, #fdf6e3); }
-.backnav-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0;
-  background: none; color: var(--text);
-  border: 0; box-shadow: none; border-radius: 0;
-  font: inherit; font-size: 22px; font-weight: 700;
-  cursor: pointer; transition: transform .08s ease;
-}
-
-.backnav-btn:active { transform: scale(.94); }
     
 /* Wave 263: ChatGPT premium design Navy+Cream+Gold (Suraj done) */
 :root{--primary:#0B1F3B;--gold:#D4AF37;--cream:#F5F1E6;--card:#fff;--text:#0B1F3B;--border:#E8DCC2}
@@ -831,7 +820,7 @@ body.auth-page .auth-error{margin:10px 0}
        brand-new cache key everywhere, so this deploy's CSS
        lands on the very next page load. BUMP THE NUMBER on
        every future style.css change. #}
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='66') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='67') }}" />
     {% block head_extra %}{% endblock %}
     <style>
       .lang-switch { display: inline-flex; align-items: center; gap: .45rem;
@@ -874,28 +863,8 @@ body.auth-page .auth-error{margin:10px 0}
     </header>
     {% endblock %}
     <main class="{% block main_class %}{% endblock %}">
-      {% block backnav %}
-      {# Wave 60: the ONE back system (Suraj: "Ganitra ke andar
-         back system nahi hai"). The same top-left back bar
-         on every inner page; the chat home and sign-in gate
-         ("/") get none. The `backnav` context var comes from
-         app.py's inject_backnav (path map in _backnav_for_path):
-         the button goes back in history when the student came
-         from inside the app, and uses data-fallback (the parent
-         page) when there is no in-app history. A page whose
-         fallback needs template data (the Board chapter test)
-         overrides this block with the same markup.
-         Wave 121 (Suraj, 17 Nov 2026): the control is a BARE
-         ARROW — "Back nhi likhana, circle nhi lagana, bs arrow
-         lagao". No visible word, no pill; the localised word
-         survives only as the aria-label for screen readers. #}
-      <nav class="backnav">
-        <button type="button" class="backnav-btn" data-backnav
-                data-fallback="{{ backnav.fallback if backnav else '/' }}"
-                {% if backnav.confirm_if %}data-confirm-if="{{ backnav.confirm_if }}" data-confirm-msg="{{ backnav.confirm_msg }}"{% endif %}
-                aria-label="{{ t.nav_back }}"><span aria-hidden="true">←</span></button>
-      </nav>
-      {% endblock %}
+      {# Suraj (11 Dec 2026): back wala button sab jagah se hataya — menu hi navigation hai. #}
+      {% block backnav %}{% endblock %}
       {% with messages = get_flashed_messages() %}
         {% if messages %}
           <div class="flash">
@@ -935,46 +904,6 @@ body.auth-page .auth-error{margin:10px 0}
             .catch(function () {});
         });
       }
-    </script>
-    <script>
-      /* Wave 60: the back button's behaviour. Prefer the real
-         history when the student arrived from inside the app
-         (same-origin referrer) — that returns them to exactly
-         where they were, chat included, with nothing lost.
-         Otherwise (fresh tab, installed-app launch, deep link)
-         go to the button's parent-page fallback. When the
-         button carries data-confirm-msg, ask first: with
-         data-confirm-if, only while that timed-test element is
-         actually on screen; without it, always. Declining the
-         confirmation simply stays on the page. */
-      (function () {
-        document.addEventListener("click", function (ev) {
-          var btn = ev.target && ev.target.closest
-            ? ev.target.closest("[data-backnav]") : null;
-          if (!btn) return;
-          var msg = btn.getAttribute("data-confirm-msg");
-          var gate = btn.getAttribute("data-confirm-if");
-          if (msg && gate) {
-            var el = document.querySelector(gate);
-            if (!el || el.hidden || el.offsetParent === null) {
-              msg = null;
-            }
-          }
-          if (msg && !window.confirm(msg)) return;
-          var sameOrigin = false;
-          try {
-            sameOrigin = !!document.referrer &&
-              new URL(document.referrer).origin ===
-                window.location.origin;
-          } catch (e) { /* no usable referrer: use fallback */ }
-          if (sameOrigin && window.history.length > 1) {
-            window.history.back();
-          } else {
-            window.location.href =
-              btn.getAttribute("data-fallback") || "/";
-          }
-        });
-      })();
     </script>
   </body>
 </html>
