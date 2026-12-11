@@ -93,7 +93,8 @@ def test_create_page_members_step_comes_before_name_step(app, trio):
     # The backend contract is untouched: one form posting
     # name + member_phones to /groups/create.
     assert 'action="/groups/create"' in body
-    assert 'name="member_phones"' in body
+    assert 'name="member_mobile"' in body
+    assert 'id="gs-add-member"' in body
     assert 'name="name"' in body
 
 
