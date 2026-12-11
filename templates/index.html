@@ -546,7 +546,7 @@ body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:16vh}
             </div>
             <button type="submit" class="send-btn icon-btn"
                     aria-label="{{ t.solve_btn }}"
-                    title="{{ t.solve_btn }}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                    title="{{ t.solve_btn }}"><span class="send-btn-text">Solve</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
           </div>
         </div>
         <span id="input-note" class="tool-note" role="status"></span>
@@ -5562,3 +5562,4 @@ body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:16vh}
     })();
   </script>
 {% endblock %}
+<style>.send-btn{width:auto!important;min-width:92px;height:44px!important;border-radius:999px!important;display:inline-flex!important;align-items:center;gap:6px;padding:0 16px!important;background:linear-gradient(135deg,#f2c14e,#d9a521)!important;color:#231a05!important;font-weight:800}.send-btn-text{font-size:15px;line-height:1}.mkb-open-wrap .send-btn{width:auto!important;min-width:84px;height:36px!important}</style>

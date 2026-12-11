@@ -218,5 +218,7 @@
         });
       }).catch(function () { /* recents na aaye toh khaali rahe */ });
   }
+  var q=document.querySelectorAll("[data-stat-questions]"),c=document.querySelectorAll("[data-stat-chats]");
+  if((q.length||c.length)&&window.fetch){fetch("/account/stats.json").then(function(r){return r.json()}).then(function(d){if(d&&d.ok){q.forEach(function(e){e.textContent=String(d.questions||0)});c.forEach(function(e){e.textContent=String(d.chats||0)})}}).catch(function(){});}
 })();
 </script>
