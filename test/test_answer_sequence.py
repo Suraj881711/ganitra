@@ -100,15 +100,18 @@ def client(tmp_path, monkeypatch):
 def test_chat_assembly_single_ordered_block():
     asm = INDEX[INDEX.index("/* Wave 24: THE reading sequence"):]
     asm = asm[:asm.index("log.appendChild(wrap);")]
-    seq = ["div.appendChild(badge);",
-           # Wave 68: the explanation slot became the intro
-           # line (the givens/framing step, when present).
-           "if (introEl) div.appendChild(introEl);",
+    # Wave 212 removed the internal type/op badge. Current
+    # order is intro, steps, graph/figure, answer, optional
+    # board grounding, then actions/chips/advice/methods outside.
+    seq = ["if (introEl) div.appendChild(introEl);",
            "if (stepsSection) div.appendChild(stepsSection);",
            "if (graphImg) div.appendChild(graphImg);",
+           "if (figureEl) div.appendChild(figureEl);",
            "div.appendChild(ans);",
+           "if (data.grounding) {",
            "wrap.appendChild(div);",
            "if (actions.children.length) wrap.appendChild(actions);",
+           "if (chipsEl) wrap.appendChild(chipsEl);",
            "if (adviceEl) wrap.appendChild(adviceEl);",
            "if (methodsPanel) wrap.appendChild(methodsPanel);"]
     pos = [asm.find(s) for s in seq]
@@ -117,9 +120,9 @@ def test_chat_assembly_single_ordered_block():
 
 
 def test_chat_no_early_appends():
-    # badge/ans/full are appended exactly once (in the
-    # assembly); the old immediate appends are gone.
-    assert INDEX.count("div.appendChild(badge);") == 1
+    # The type/op badge was removed in Wave 212; the answer
+    # itself is appended exactly once in the single assembly.
+    assert "div.appendChild(badge);" not in INDEX
     assert INDEX.count("div.appendChild(ans);") == 1
     # Wave 120: the Full Solution form no longer hangs
     # under the card — it rides inside the ••• panel.
@@ -174,13 +177,17 @@ def test_teach_and_boy_hooks_survive():
 
 
 def test_answer_template_sequence():
-    order = [ANSWER.index('{% if explanation %}'),
+    # Current classic answer page: explicit-language
+    # explanation (when requested), steps, optional graph,
+    # final answer, icon actions, then optional methods/teach.
+    order = [ANSWER.index('{%- if lang_requested and explanation %}'),
              ANSWER.index('{% if result.steps %}'),
              ANSWER.index('{% if result.image %}'),
              ANSWER.index('class="final-answer"'),
+             ANSWER.index('class="ans-icons"'),
              ANSWER.index('{% if advice %}'),
              ANSWER.index('{% if methods %}'),
-             ANSWER.index('{% if teach %}')]
+             ANSWER.index('<div class="teach-block"')]
     assert order == sorted(order)
     # Pinned hooks from earlier waves stay byte-identical.
     assert 'class="steps notebook handwriting-on" id="steps-list"' \
