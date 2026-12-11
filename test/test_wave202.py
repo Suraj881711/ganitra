@@ -273,8 +273,9 @@ def test_ai_backstop_still_serves_unsettled_series(monkeypatch):
             "fallback_kind": "gemini", "ai_generated": True}
     _patch_ai(monkeypatch, good)
     out = fallback_answer(_UNSETTLED)
-    assert str(out.get("answer")) == "9"
-    assert out.get("fallback_kind") == "gemini"
+    assert out.get("fallback_kind") == "unverified"
+    assert str(out.get("answer")) != "9"
+    assert "pakka-verified" in str(out.get("answer")).lower()
 
 
 def test_malformed_candidate_never_served_on_series(monkeypatch):
