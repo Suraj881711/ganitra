@@ -175,10 +175,11 @@ def test_menu_group_entry_and_keyboard_on_non_group_pages(browser_group):
 
     # Group Study is reached from Ganitra's existing hamburger menu.
     page.locator("details.nav-menu > summary").click()
+    assert page.locator('.nav-dropdown a[href="/groups"]').count() == 1
     assert page.locator('.nav-dropdown a[href="/groups?type=personal"]').count() == 1
     assert page.locator('.nav-dropdown a[href="/groups?type=ganitra"]').count() == 1
-    page.locator('.nav-dropdown a[href="/groups?type=personal"]').click()
-    assert page.url.endswith("/groups?type=personal")
+    page.locator('.nav-dropdown a[href="/groups"]').click()
+    assert page.url.endswith("/groups")
 
     # The shared keyboard must be available beyond the homepage and Group.
     page.goto(f"{base_url}/practice", wait_until="networkidle")
