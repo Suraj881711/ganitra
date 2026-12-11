@@ -5954,7 +5954,11 @@ def _solve_question_uncached(question: str):
         # completely with an exactly verified answer, so a
         # real primary answer is never displaced.
         if getattr(_W189_LOCAL, "depth", 0) == 0 and \
-                _w77_needs_core(original, result):
+                (_w77_needs_core(original, result) or
+                 ("angle between" in str(original).lower()
+                  and "plane" in str(original).lower()
+                  and isinstance(result, dict)
+                  and result.get("op") == "system")):
             _W189_LOCAL.depth = 1
             try:
                 from .threed189 import solve_threed189
