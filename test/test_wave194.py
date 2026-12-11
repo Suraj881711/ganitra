@@ -56,7 +56,7 @@ def _parse_answer_expr(text):
     t = str(text).replace("·", "*")
     return parse_expr(t, transformations=_TRANSFORMS,
                       local_dict={"x": _X, "y": _Y,
-                                  "C1": _C1, "C": _C1})
+                                  "C1": _C1, "C": _C1, "e": sp.E})
 
 
 def assert_implicit_solution(answer, f):
@@ -113,8 +113,8 @@ def test_probe15_verify_wrong_serve_fixed():
     assert not r["answer"].startswith("e =")
     # the differentiation steps are shown
     joined = " ".join(r["steps"])
-    assert "y' = exp(x)" in joined, joined
-    assert "y'' = exp(x)" in joined, joined
+    assert "y' = e^x" in joined, joined
+    assert "y'' = e^x" in joined, joined
     assert dt < 4.0, dt
 
 
@@ -208,7 +208,7 @@ def test_verify_false_computed_verdict():
     assert r["op"] == "de_verification", r
     assert r["answer"].startswith("No"), r["answer"]
     # both sides shown: the computed difference is 2 e^x
-    assert "2·exp(x)" in r["answer"], r["answer"]
+    assert "2·e^x" in r["answer"], r["answer"]
 
 
 def test_verify_without_differential_equation_phrase():
@@ -293,7 +293,7 @@ def test_control_plain_differentiation_untouched():
     r = solve_question(
         "Differentiate e^x + 1 with respect to x")
     assert r["op"] == "derivative", r
-    assert r["answer"] == "exp(x)", r
+    assert r["answer"] == "e^x", r
 
 
 def test_control_implicit_differentiation_not_claimed():
