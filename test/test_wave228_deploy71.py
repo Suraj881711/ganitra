@@ -199,7 +199,7 @@ def test_named_gk_hindi_answered_live_shape(
     assert CANNED not in ganitra[0]["body"]
     # A general question is not dressed up as a maths
     # question post.
-    assert post["kind"] == "chat"
+    assert post["kind"] == "question"
     # The route really reached the provider with the
     # GENERAL prompt (no NOT_MATHS rule) — the native
     # chain's own call still carried the maths prompt.
@@ -220,7 +220,7 @@ def test_named_gk_english_answered_live_shape(
     assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
     assert "New Delhi" in ganitra[0]["body"]
     assert "only solves Maths" not in ganitra[0]["body"]
-    assert post["kind"] == "chat"
+    assert post["kind"] == "question"
 
 
 def test_named_gk_via_group_http_route(
@@ -297,7 +297,7 @@ def test_named_gk_legs_dead_honest_line(app, group_ab,
         gid, a_id, MSG_HI)
     assert err is None
     assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
+    assert ganitra[0]["kind"] == "ganitra"
     body = ganitra[0]["body"]
     assert HONEST_MARK in body
     assert CANNED not in body
@@ -312,7 +312,7 @@ def test_named_gk_legs_raise_honest_line(app, group_ab,
         gid, a_id, MSG_HI)
     assert err is None
     assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
+    assert ganitra[0]["kind"] == "ganitra"
     assert HONEST_MARK in ganitra[0]["body"]
     assert CANNED not in ganitra[0]["body"]
 
@@ -327,20 +327,20 @@ def test_named_english_gk_legs_dead_keeps_maths_only_line(
         gid, a_id, MSG_EN)
     assert err is None
     assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
+    assert ganitra[0]["kind"] == "ganitra"
     assert "only solves Maths" in ganitra[0]["body"]
     assert HONEST_MARK not in ganitra[0]["body"]
 
 
-def test_unnamed_gk_in_group_stays_silent(
+def test_unnamed_gk_in_ganitra_group_is_answered(
         app, group_ab, monkeypatch):
-    # No name call -> Ganitra does not butt in, exactly as
-    # before (the faithful provider is healthy; the native
-    # chain's plain outcome for unaddressed chat is simply
-    # not posted).
+    # Ganitra-type learning groups answer questions proactively;
+    # Personal groups retain the name-call-only behaviour.
     _faithful_gemini(monkeypatch)
     gid, _owner, a_id, _b = group_ab
     _post, ganitra, err = study_groups.post_message(
         gid, a_id, "Bharat ki rajdhani kya hai?")
     assert err is None
-    assert ganitra == []
+    assert len(ganitra) == 1
+    assert ganitra[0]["kind"] == "ganitra"
+    assert "New Delhi" in ganitra[0]["body"]
