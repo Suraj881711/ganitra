@@ -55,3 +55,10 @@
  .gk-handwriting-panel{position:fixed;left:0;right:0;bottom:0;z-index:10000;max-height:58vh;overflow:auto;margin:0;border-radius:18px 18px 0 0;padding:12px 10px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0008}
  .gk-handwriting-canvas{height:150px}
 }
+
+/* Configurable 2x2–4x4 matrix editor */
+.gk-matrix-builder{margin-top:9px;padding:10px;background:#17123c;border:1px solid #6550b6;border-radius:12px}
+.gk-matrix-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.gk-matrix-size{min-width:62px;background:#211b49!important;color:#fff!important;border:1px solid #62539d!important;border-radius:8px;padding:8px!important}
+.gk-matrix-grid{display:grid;gap:6px;max-width:520px}
+.gk-matrix-cell{min-width:0;width:100%;box-sizing:border-box;background:#fff!important;color:#17123c!important;border:1px solid #9b8bd6!important;border-radius:8px;padding:9px!important;text-align:center}
