@@ -213,7 +213,7 @@ def test_group_keyboard_mobile_layout_has_no_horizontal_overflow(browser_group):
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{base_url}/groups/{group_id}", wait_until="networkidle")
     composer = page.locator("#gs-msg")
-    keyboard = composer.locator("xpath=following-sibling::div[@data-ganitra-keyboard]")
+    keyboard = page.locator(".gs-composer [data-ganitra-keyboard]")
     assert composer.is_visible() and keyboard.count() == 1
     keyboard.get_by_role("button", name="∑ Maths").click()
     panel = keyboard.locator(".gk-panel")
