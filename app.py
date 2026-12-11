@@ -1364,9 +1364,15 @@ def create_app():
              "phone": phone}
             for i, phone in enumerate(member_phones) if phone.strip()
         ]
+        if any(not item["name"].strip() for item in member_details):
+            return _groups_page(
+                user, error="Har member ka naam aur mobile number dono likho.")
         texts += [item["phone"] for item in member_details]
         if request.form.get("admin_mobile"):
-            study_groups.set_phone(user["id"], request.form["admin_mobile"])
+            _phone, phone_error = study_groups.set_phone(
+                user["id"], request.form["admin_mobile"])
+            if phone_error:
+                return _groups_page(user, error=phone_error)
         group, failures, error = study_groups.create_group(
             user["id"], request.form.get("name", ""), texts,
             group_type=request.form.get("group_type", "personal"),
