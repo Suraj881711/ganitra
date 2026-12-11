@@ -94,7 +94,15 @@ CREATE TABLE IF NOT EXISTS group_members (
     user_id   INTEGER NOT NULL,
     added_by  INTEGER NOT NULL,
     joined_at INTEGER NOT NULL,
+    display_name TEXT,
     PRIMARY KEY (group_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS group_pending_phones (
+    group_id INTEGER NOT NULL,
+    phone TEXT NOT NULL,
+    added_by INTEGER NOT NULL,
+    display_name TEXT,
+    PRIMARY KEY (group_id, phone)
 );
 CREATE TABLE IF NOT EXISTS group_posts (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -134,6 +142,16 @@ def _connect():
     conn = sqlite3.connect(accounts.db_path())
     conn.row_factory = sqlite3.Row
     conn.executescript(_SCHEMA)
+    # Safe, additive migrations for databases created before member
+    # display names and pending invitations were introduced.
+    for table, column, declaration in (
+            ("group_members", "display_name", "TEXT"),
+            ("group_pending_phones", "display_name", "TEXT")):
+        columns = {row["name"] for row in
+                   conn.execute(f"PRAGMA table_info({table})")}
+        if column not in columns:
+            conn.execute(
+                f"ALTER TABLE {table} ADD COLUMN {column} {declaration}")
     return conn
 
 
@@ -195,15 +213,16 @@ def set_phone(user_id, raw):
         conn.commit()
         try:
             rows = conn.execute(
-                "SELECT group_id, added_by FROM group_pending_phones "
-                "WHERE phone = ?", (phone,)).fetchall()
+                "SELECT group_id, added_by, display_name "
+                "FROM group_pending_phones WHERE phone = ?",
+                (phone,)).fetchall()
             for r in rows:
                 conn.execute(
                     "INSERT OR IGNORE INTO group_members "
-                    "(group_id, user_id, added_by, joined_at) "
-                    "VALUES (?, ?, ?, ?)",
+                    "(group_id, user_id, added_by, joined_at, display_name) "
+                    "VALUES (?, ?, ?, ?, ?)",
                     (r["group_id"], user_id, r["added_by"],
-                     int(time.time())))
+                     int(time.time()), r["display_name"]))
             conn.execute(
                 "DELETE FROM group_pending_phones WHERE phone = ?",
                 (phone,))
@@ -278,7 +297,8 @@ def _resolve_numbers(phone_texts):
     return users, failures
 
 
-def create_group(creator_id, name, member_phone_texts, group_type='personal'):
+def create_group(creator_id, name, member_phone_texts, group_type='personal',
+                 member_details=None):
     """Create a group. Returns (group, failures, error).
 
     The creator is admin and counts as a member. EVERY member
@@ -293,7 +313,20 @@ def create_group(creator_id, name, member_phone_texts, group_type='personal'):
     if get_phone(creator_id) is None:
         return None, [], ("Group banane ke liye pehle apna mobile "
                           "number add karo (upar wale box me).")
-    users, failures = _resolve_numbers(member_phone_texts)
+    details = member_details or []
+    names_by_phone = {}
+    for item in details:
+        if not isinstance(item, dict):
+            continue
+        phone = normalise_phone(item.get("phone"))
+        member_name = re.sub(r"\s+", " ",
+                             str(item.get("name") or "")).strip()
+        if phone and member_name:
+            names_by_phone[phone] = member_name[:MAX_NAME_CHARS]
+    phone_texts = list(member_phone_texts or [])
+    phone_texts.extend(item.get("phone", "") for item in details
+                       if isinstance(item, dict))
+    users, failures = _resolve_numbers(phone_texts)
     others = [u for u in users if u["id"] != creator_id]
     # Wave 254: dost Ganitra par nahi hai to bhi group bane —
     # number pending rahega, dost number add karte hi join.
@@ -331,17 +364,19 @@ def create_group(creator_id, name, member_phone_texts, group_type='personal'):
             "added_by, joined_at) VALUES (?, ?, ?, ?)",
             (gid, creator_id, creator_id, now))
         for u in others:
+            phone = get_phone(u["id"])
             conn.execute(
                 "INSERT INTO group_members (group_id, user_id, "
-                "added_by, joined_at) VALUES (?, ?, ?, ?)",
-                (gid, u["id"], creator_id, now))
-        conn.execute(
-            "CREATE TABLE IF NOT EXISTS group_pending_phones "
-            "(group_id INTEGER, phone TEXT, added_by INTEGER)")
+                "added_by, joined_at, display_name) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (gid, u["id"], creator_id, now,
+                 names_by_phone.get(phone) or None))
         for p in pending:
             conn.execute(
-                "INSERT INTO group_pending_phones VALUES (?, ?, ?)",
-                (gid, p, creator_id))
+                "INSERT OR REPLACE INTO group_pending_phones "
+                "(group_id, phone, added_by, display_name) "
+                "VALUES (?, ?, ?, ?)",
+                (gid, p, creator_id, names_by_phone.get(p) or None))
         conn.commit()
         group = _group_row(conn, gid)
         return dict(group), failures, None
@@ -349,8 +384,20 @@ def create_group(creator_id, name, member_phone_texts, group_type='personal'):
         conn.close()
 
 
-def add_member(group_id, actor_id, phone_raw):
-    """Admin-only add by mobile number. (ok, error)."""
+def add_member(group_id, actor_id, phone_raw, display_name=""):
+    """Admin-only add by member name + mobile number.
+
+    Unregistered numbers are kept as pending invitations and join
+    automatically when that number is added to a Ganitra account.
+    """
+    phone = normalise_phone(phone_raw)
+    if phone is None:
+        return False, "Enter a valid 10-digit Indian mobile number."
+    display_name = re.sub(r"\s+", " ", str(display_name or "")).strip()
+    if len(display_name) > MAX_NAME_CHARS:
+        display_name = display_name[:MAX_NAME_CHARS].rstrip()
+    if not display_name:
+        return False, "Member ka naam likho."
     conn = _connect()
     try:
         group = _group_row(conn, group_id)
@@ -360,20 +407,35 @@ def add_member(group_id, actor_id, phone_raw):
             return False, "Ye group band ho chuka hai."
         if group["admin_id"] != actor_id:
             return False, "Sirf group admin hi member add kar sakta hai."
-        users, failures = _resolve_numbers([phone_raw])
-        if failures:
-            return False, f"{phone_raw}: {failures[0][1]}"
-        user = users[0]
         ids = _member_ids(conn, group_id)
-        if user["id"] in ids:
+        pending_count = conn.execute(
+            "SELECT COUNT(*) FROM group_pending_phones WHERE group_id = ?",
+            (group_id,)).fetchone()[0]
+        user = user_by_phone(phone)
+        if user and user["id"] in ids:
             return False, "Ye member pehle se group me hai."
-        if len(ids) >= MAX_MEMBERS:
+        existing_pending = conn.execute(
+            "SELECT 1 FROM group_pending_phones "
+            "WHERE group_id = ? AND phone = ?",
+            (group_id, phone)).fetchone()
+        if existing_pending:
+            return False, "Ye number pehle se invite kiya gaya hai."
+        if len(ids) + pending_count >= MAX_MEMBERS:
             return False, (f"Group full hai — zyada se zyada "
                            f"{MAX_MEMBERS} members.")
-        conn.execute(
-            "INSERT INTO group_members (group_id, user_id, "
-            "added_by, joined_at) VALUES (?, ?, ?, ?)",
-            (group_id, user["id"], actor_id, int(time.time())))
+        if user:
+            conn.execute(
+                "INSERT INTO group_members (group_id, user_id, "
+                "added_by, joined_at, display_name) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (group_id, user["id"], actor_id, int(time.time()),
+                 display_name))
+        else:
+            conn.execute(
+                "INSERT INTO group_pending_phones "
+                "(group_id, phone, added_by, display_name) "
+                "VALUES (?, ?, ?, ?)",
+                (group_id, phone, actor_id, display_name))
         conn.commit()
         return True, None
     finally:
@@ -483,7 +545,8 @@ def list_members(group_id):
     conn = _connect()
     try:
         rows = conn.execute(
-            "SELECT u.id, u.name, u.class_text, p.phone "
+            "SELECT u.id, COALESCE(m.display_name, u.display_name, u.name) "
+            "AS name, u.class_text, p.phone "
             "FROM group_members m JOIN users u ON u.id = m.user_id "
             "LEFT JOIN user_phones p ON p.user_id = u.id "
             "WHERE m.group_id = ? ORDER BY m.joined_at, u.id",
@@ -498,7 +561,9 @@ def list_groups_for(user_id):
     try:
         rows = conn.execute(
             "SELECT g.*, (SELECT COUNT(*) FROM group_members m "
-            "WHERE m.group_id = g.id) AS member_count "
+            "WHERE m.group_id = g.id) + "
+            "(SELECT COUNT(*) FROM group_pending_phones p "
+            "WHERE p.group_id = g.id) AS member_count "
             "FROM study_groups g JOIN group_members mine "
             "ON mine.group_id = g.id AND mine.user_id = ? "
             "ORDER BY g.created_at DESC", (user_id,)).fetchall()
