@@ -1,0 +1,104 @@
+"""Real Chromium end-to-end coverage for Group Study + shared keyboard.
+
+These tests use an isolated SQLite database and a real local HTTP server.
+They exercise browser DOM initialization, tab navigation, English/Maths
+symbol insertion, and the 4-second live-message polling path.
+"""
+import threading
+
+import pytest
+from werkzeug.serving import make_server
+
+import groups as study_groups
+
+
+@pytest.fixture()
+def browser_group(tmp_path, monkeypatch):
+    pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+
+    monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "browser-e2e.db"))
+    monkeypatch.setenv("MPLCONFIGDIR", str(tmp_path / "mplconfig"))
+    monkeypatch.delenv("GANITRA_GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GANITRA_GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("GANITRA_OPENROUTER_API_KEY", raising=False)
+
+    from app import create_app
+    app = create_app()
+    app.config["TESTING"] = True
+
+    def signup(name, phone):
+        client = app.test_client()
+        slug = name.lower().replace(" ", ".")
+        response = client.post("/signup", data={
+            "name": name, "username": slug,
+            "email": slug + "@example.test",
+            "password": "browser-e2e-password",
+            "confirm": "browser-e2e-password",
+        })
+        assert response.status_code == 302
+        with client.session_transaction() as session:
+            uid = session["user_id"]
+        client.post("/groups/phone", data={"phone": phone})
+        return client, uid
+
+    owner, owner_id = signup("Browser Owner", "9810000101")
+    member, member_id = signup("Browser Member", "9810000102")
+    group, failures, error = study_groups.create_group(
+        owner_id, "Browser E2E Maths", ["9810000102"])
+    assert error is None and not failures
+
+    server = make_server("127.0.0.1", 0, app, threaded=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base_url = f"http://127.0.0.1:{server.server_port}"
+    cookie = member.get_cookie("session")
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        context = browser.new_context(viewport={"width": 1280, "height": 900})
+        context.add_cookies([{
+            "name": "session", "value": cookie.value,
+            "url": base_url,
+        }])
+        page = context.new_page()
+        try:
+            yield page, base_url, group["id"], member_id
+        finally:
+            browser.close()
+            server.shutdown()
+            thread.join(timeout=5)
+
+
+def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
+    page, base_url, group_id, member_id = browser_group
+    page.goto(f"{base_url}/groups/{group_id}", wait_until="networkidle")
+    composer = page.locator("#gs-msg")
+    assert composer.is_visible()
+
+    # Tabs must work even though their inline scripts are authored in head_extra.
+    for name in ("assignments", "resources", "polls", "tasks", "chat"):
+        page.locator(f'[data-gs-tab="{name}"]').click()
+        assert page.locator(f"#gs-{name}").is_visible()
+
+    # Maths symbols insert at the active cursor in the Group composer.
+    page.get_by_role("button", name="∑ Maths").click()
+    page.get_by_role("button", name="1. Basic Maths").click()
+    page.get_by_role("button", name="Arithmetic").click()
+    page.get_by_role("button", name="∫", exact=True).click()
+    assert "∫" in composer.input_value()
+
+    # English QWERTY mode shares the same composer.
+    composer.fill("")
+    page.get_by_role("button", name="ABC English").click()
+    page.get_by_role("button", name="q", exact=True).click()
+    assert composer.input_value() == "q"
+
+    # A message created after page load must appear via the 4-second poll.
+    composer.fill("Browser live update check")
+    page.locator('form[action$="/post"].gs-composer button[type="submit"]').click()
+    assert page.get_by_text("Browser live update check").count() == 1
+
+    study_groups.post_message(group_id, member_id, "Server-side polling check")
+    page.wait_for_timeout(5000)
+    assert page.get_by_text("Server-side polling check").count() == 1
