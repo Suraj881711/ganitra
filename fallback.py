@@ -6106,8 +6106,10 @@ def _with_fallback_chain(question, result, lang=None,
             # serve and never the canned line. (An EMPTY
             # bundle — every leg silent — keeps the old
             # collapse below: the provider-outage floor.)
-            return _w226_unverified_result(
+            _honest = _w226_unverified_result(
                 question, hindi, lang, lang_request)
+            _honest["_ai_rejected"] = rejected_sink[0]
+            return _honest
 
     # Wave 67: whatever honest layer is still standing here —
     # a similar example, gibberish, the general guide — means
