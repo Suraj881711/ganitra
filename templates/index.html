@@ -126,8 +126,7 @@ body.chat-page .chat-scroll{touch-action:pan-x pan-y}
 .chat-zoom button{width:30px;height:30px;min-height:30px;margin:0;padding:0;border:0;border-radius:999px!important;background:transparent;color:#0B1F3B;font-size:17px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .chat-zoom button:hover,.chat-zoom button:focus-visible{background:#F7EFDA;outline:none}
 .chat-zoom button:disabled{opacity:.35;cursor:default;background:transparent}
-.chat-zoom .chat-zoom-pct{width:auto;min-width:46px;font-size:12.5px;font-weight:600}
-@media(max-width:560px){.chat-zoom{right:8px;top:92px}.chat-zoom button{width:28px;height:28px;min-height:28px}.chat-zoom .chat-zoom-pct{min-width:42px}}
+@media(max-width:560px){.chat-zoom{right:8px;top:92px}.chat-zoom button{width:28px;height:28px;min-height:28px}}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
@@ -413,12 +412,11 @@ body.chat-page .chat-scroll{touch-action:pan-x pan-y}
     </div>
 
 
-    {# Chat zoom (Suraj, 11 Dec 2026): chota sa - % + pill
+    {# Chat zoom (Suraj, 11 Dec 2026): chota sa - + pill
        chat ke upar-right kone me; sirf messages zoom hote
-       hai, menu nahi. % dabane par 100% wapas. #}
+       hai, menu nahi. Percent wala text nahi dikhana. #}
     <div class="chat-zoom" role="group" aria-label="Chat zoom">
       <button type="button" id="chat-zoom-out" aria-label="Zoom out chat" title="Zoom out">&minus;</button>
-      <button type="button" id="chat-zoom-pct" class="chat-zoom-pct" aria-label="Reset chat zoom" title="100%">100%</button>
       <button type="button" id="chat-zoom-in" aria-label="Zoom in chat" title="Zoom in">+</button>
     </div>
 
@@ -631,14 +629,13 @@ body.chat-page .chat-scroll{touch-action:pan-x pan-y}
      do ungli pinch, aur laptop par Ctrl+wheel / trackpad
      pinch — teeno se sirf chat messages (.chat-log) bade-
      chote hote hai, menu/sidebar aur chatbox nahi. Zoom
-     yaad bhi rehta hai (localStorage), % dabane par 100%. */
+     yaad bhi rehta hai (localStorage). Percent text nahi. */
   (function () {
     var scroller = document.getElementById("chat-scroll");
     var log = document.getElementById("chat-log");
-    var out = document.getElementById("chat-zoom-pct");
     var minus = document.getElementById("chat-zoom-out");
     var plus = document.getElementById("chat-zoom-in");
-    if (!scroller || !log || !out || !minus || !plus) return;
+    if (!scroller || !log || !minus || !plus) return;
     var MIN = 0.7, MAX = 2, STEP = 0.1, KEY = "ganitra-chat-zoom";
     var z = 1;
     try {
@@ -648,7 +645,6 @@ body.chat-page .chat-scroll{touch-action:pan-x pan-y}
     function clamp(v) { return Math.min(MAX, Math.max(MIN, Math.round(v * 100) / 100)); }
     function paint() {
       document.body.style.setProperty("--chat-zoom", z);
-      out.textContent = Math.round(z * 100) + "%";
       minus.disabled = z <= MIN + 0.001;
       plus.disabled = z >= MAX - 0.001;
     }
@@ -668,7 +664,6 @@ body.chat-page .chat-scroll{touch-action:pan-x pan-y}
     }
     minus.addEventListener("click", function () { setZoom(z - STEP); });
     plus.addEventListener("click", function () { setZoom(z + STEP); });
-    out.addEventListener("click", function () { setZoom(1); });
     /* Laptop: Ctrl+wheel aur trackpad pinch (browser use
        ctrlKey wheel bhejta hai) — pura page zoom rok kar
        sirf chat zoom karo. */
