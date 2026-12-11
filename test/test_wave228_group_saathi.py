@@ -97,7 +97,7 @@ def trio(app):
 def group_ab(app, trio):
     owner, a, b = trio
     r = owner.post("/groups/create", data={
-        "name": "Maths Dost",
+        "name": "Maths Dost", "group_type": "ganitra",
         "member_phones": "9811111111\n9822222222"})
     assert r.status_code in (200, 302)
     gid = study_groups.list_groups_for(_uid(a))[0]["id"]
