@@ -249,6 +249,8 @@ def test_openrouter_leg_detail_prompt(monkeypatch):
 
 def test_chain_forwards_detail_and_keeps_old_call_shape(
         monkeypatch):
+    # Isolate argument forwarding from the newer Wave-133 verification gate.
+    monkeypatch.setenv("GANITRA_AIVERIFY", "0")
     """Through fallback.with_fallback: detail=True reaches
     the Gemini seam as a keyword; with detail off, the seam
     is called EXACTLY as before the wave — the Wave-107
@@ -318,6 +320,8 @@ def test_solve_friendly_keeps_old_with_fallback_shape(
 
 
 def test_ai_path_end_to_end_with_detail(monkeypatch):
+    # This test is about prompt selection and detail forwarding, not verification.
+    monkeypatch.setenv("GANITRA_AIVERIFY", "0")
     """The real user path (_solve_friendly) with only the
     Gemini transport mocked: a detail ask on an
     AI-territory question is answered by the detail prompt
