@@ -97,6 +97,18 @@ body.chat-page .chat-bar textarea{align-self:center!important;box-sizing:border-
 body.chat-page .mkb-open-wrap .chat-bar .composer-btn,
 body.chat-page .mkb-open-wrap .chat-bar .send-btn{flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important}
 body.chat-page .mkb-open-wrap .chat-bar textarea{min-height:34px!important}
+/* Full solution / Learn step by step — normal text jaisa
+   (Suraj, 11 Dec 2026): bada gold pill aur safed border
+   wala button nahi, bas aam text ki line. Panel ka card
+   bhi nahi. base.html ka button[type=submit] gold
+   !important hai, isliye yahan bhi !important. */
+body.chat-page .answer-wrap .methods-panel{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:2px 0 0!important;margin-top:4px!important}
+body.chat-page .answer-wrap .methods-panel form{margin:0!important;padding:0!important}
+body.chat-page .answer-wrap .method-row-btn{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;width:auto!important;max-width:100%!important;min-height:0!important;margin:0!important;padding:4px 0!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#16213a!important;font-size:14.5px!important;font-weight:500!important;line-height:1.5!important;text-align:left!important;cursor:pointer}
+body.chat-page .answer-wrap .method-row-btn:hover,body.chat-page .answer-wrap .method-row-btn:focus-visible{color:#0f766e!important;text-decoration:underline!important;outline:none!important}
+body.chat-page .answer-wrap .method-row-btn .method-name{font-weight:500!important}
+body.chat-page .answer-wrap .method-row-btn .method-go{color:#0f766e!important;font-size:14.5px!important;font-weight:500!important;line-height:1!important}
+body.chat-page .answer-wrap .methods-heading{font-size:14.5px!important;font-weight:500!important;letter-spacing:normal!important;text-transform:none!important;margin:6px 0 2px!important}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
