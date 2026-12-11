@@ -4709,96 +4709,13 @@ def _mark_last_resort(result, basis):
 
 
 def _last_resort_ai_answer(question, rejected):
-    """Wave 158 (Suraj, 18 Nov 2026): "Aisa nhi bolna —
-    nhi aa rha; ans kahi se bhi de, ans bs chahiye, chahe
-    kisi AI se leke de" — joined with his quality bar the
-    same morning: "ans 101% sahi hona chahiye."
+    """Never promote an answer rejected by the verification gate.
 
-    Pick the best answer out of Wave 133's rejected bundle
-    (the candidates verification turned away), or None when
-    the bundle holds no answer at all — every leg silent is
-    the one case where the honest not-found may still
-    stand. The candidates arrive already shaped and
-    re-voiced by the legs themselves (each leg's
-    _shape_result runs ganitra_voice.normalize_ai_text,
-    Wave 132), so the picked one is served exactly as a
-    verified AI answer is served: short plain steps, the
-    bare final value, no disclaimer, no apology.
-
-    Strict preference (the quality bar applied inside the
-    last resort):
-      (a) MAJORITY — a final value two or more legs agree
-          on, judged by aiverify's own claim extraction +
-          agreement, wins over everything else here; its
-          earliest carrier in chain order is served. (An
-          answer that PASSES a deterministic check never
-          reaches this function — Wave 133 serves it first;
-          agreement is the strongest evidence a rejected
-          candidate can still carry.)
-      (b) Wave 226 (BUG-001, ChatGPT audit): the SINGLE
-          serve is REMOVED. One leg's unverified answer is
-          never served confidently — with no majority this
-          returns None and the chain gives the kind honest
-          "unverified" reply instead (see
-          _w226_unverified_result). Majority remains: two
-          legs agreeing IS the brief's verification gate
-          (b), the same evidence class as a Wave 133
-          consensus.
-    Before this picker runs, the chain has already given
-    Ganitra's own arithmetic its chances: deep_solve's
-    reformulations (before the AI block) and Wave 134's
-    method transfer over these very candidates (AI gives
-    the method, Ganitra does the counting) — a recomputed
-    own answer always beats any candidate picked here."""
-    cands = []
-    for rec in rejected or []:
-        if not isinstance(rec, dict):
-            continue
-        res = rec.get("result")
-        if not isinstance(res, dict):
-            continue
-        if not str(res.get("answer") or "").strip():
-            continue
-        cands.append((_AI_LEG_ORDER.get(rec.get("leg"), 99),
-                      res))
-    if not cands:
-        return None
-    cands.sort(key=lambda item: item[0])
-    # Wave 202: the last resort must not resurrect a
-    # candidate that carries no value on a series next-term
-    # ask — a step sentence in the answer field ("Look at
-    # the numbers.") is not an answer to that question at
-    # all, however confidently a leg phrased it. The sanity
-    # gate rejects such candidates in verify_chain; this
-    # filter keeps the same promise at THIS door (the
-    # picker runs on the rejected bundle). If nothing else
-    # remains, the honest outcome stands.
-    try:
-        from aiverify import series_answer_missing_value
-        cands = [(order, res) for order, res in cands
-                 if not series_answer_missing_value(
-                     question, res.get("answer"))]
-    except Exception:
-        pass
-    if not cands:
-        return None
-    try:
-        from aiverify import claims_agree, extract_claim
-        claims = [extract_claim(res.get("answer"), question)
-                  for _order, res in cands]
-    except Exception:
-        claims = [None] * len(cands)
-    for i in range(len(cands)):
-        if claims[i] is None:
-            continue
-        for j in range(i + 1, len(cands)):
-            if claims[j] is not None and claims_agree(
-                    question, claims[i], claims[j]):
-                return _w226_clean_ai_steps(
-                    _mark_last_resort(cands[i][1], "majority"))
-    # Wave 226: no majority — nothing here is verified, so
-    # nothing is served (BUG-001). The caller answers with
-    # the honest unverified reply.
+    A majority of rejected guesses is not a proof. Candidates
+    that fail deterministic validation or cannot be independently
+    verified remain pending for offline review; the student gets
+    the honest unverified response.
+    """
     return None
 
 
@@ -6203,9 +6120,15 @@ def _with_fallback_chain(question, result, lang=None,
     # per-flavour line (kind "vague", plain rendering).
     # (Wave 131: the collapse itself lives in
     # _honest_after_ai_miss now — one source for both endings.)
-    return _honest_after_ai_miss(
+    _honest = _honest_after_ai_miss(
         question, result_out, hindi, lang, lang_request,
         student_class=student_class)
+    # Preserve rejected AI candidates for pending-only review.
+    # The unverified student-facing line is not itself stored as
+    # a verified answer; each underlying AI candidate is pending.
+    if rejected_sink and isinstance(_honest, dict):
+        _honest["_ai_rejected"] = rejected_sink[0]
+    return _honest
 
 
 # ---------------------------------------------------------------------------
