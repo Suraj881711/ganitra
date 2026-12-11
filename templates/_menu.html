@@ -83,6 +83,23 @@
 .left-sidebar .menu-workspace-link,.left-sidebar .menu-account>a{color:#eef2fa!important;font-weight:600;font-size:15px;text-decoration:none;padding:8px 12px!important;min-height:39px;display:flex;align-items:center;gap:11px;border-radius:10px!important;box-sizing:border-box}
 .left-sidebar .menu-workspace-link:hover,.left-sidebar .menu-account>a:hover{background:rgba(255,255,255,.10)!important;color:#fff!important}
 .left-sidebar .menu-bottom{margin-top:auto}
+
+/* Ganitra V2 menu completion: compact recents search and real tab rows. */
+.left-sidebar .menu-recents-search{display:block;width:calc(100% - 24px);margin:0 12px 6px;padding:8px 10px;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:13px;box-sizing:border-box;outline:none}
+.left-sidebar .menu-recents-search::placeholder{color:#9fb0cc}
+.left-sidebar .menu-recents-search:focus{border-color:#e8c766;box-shadow:0 0 0 2px rgba(232,199,102,.15)}
+.left-sidebar .menu-tabs-list{max-height:112px;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:0 4px}
+.left-sidebar .menu-tab-row{display:flex;align-items:center;gap:4px;min-width:0}
+.left-sidebar .menu-tab-row>a{flex:1;min-width:0;color:#dbe4f5!important;text-decoration:none;font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.left-sidebar .menu-tab-row>a.active,.left-sidebar .menu-tab-row>a:hover{background:rgba(255,255,255,.12);color:#fff!important}
+.left-sidebar .menu-tab-x{flex:none;border:0;border-radius:7px;background:transparent;color:#aebbd1;padding:5px 7px;cursor:pointer}
+.left-sidebar .menu-tab-x:hover{background:rgba(255,255,255,.12);color:#fff}
+.left-sidebar .menu-tabs-count{margin-left:auto!important;font-size:12px;color:#e8c766}
+.left-sidebar .menu-day{padding:7px 10px 3px;color:#8ea3c4;font-size:10px;font-weight:700;letter-spacing:.08em}
+.left-sidebar .menu-recent{display:flex;flex-direction:column;gap:2px;white-space:normal}
+.left-sidebar .menu-recent-when{font-size:10px;color:#8ea3c4}
+.left-sidebar .menu-recents{margin-top:0}
+.left-sidebar .menu-top{flex:none}
 </style>
 <button type="button" class="left-sidebar-toggle nav-menu-btn"
         aria-label="{{ t.menu_label }}" title="{{ t.menu_label }}"
@@ -134,13 +151,16 @@
       {% if user_name %}
       <div class="menu-recents">
         <div class="menu-recents-title">Recents</div>
+        <input type="search" class="menu-recents-search" id="menu-recents-search"
+               placeholder="Search recent chats" aria-label="Search recent chats" />
         <div class="menu-recents-list" id="menu-recents-list" aria-live="polite"></div>
       </div>
       {% endif %}
     </nav>
     <div class="menu-workspace">
       <div class="menu-section-title">Workspace</div>
-      <a href="/chats" class="menu-workspace-link">▦ <span>My Tabs</span></a>
+      <a href="/chats" class="menu-workspace-link" id="menu-my-tabs">▦ <span>My Tabs</span><span class="menu-tabs-count" id="menu-tabs-count">0</span></a>
+      <div class="menu-tabs-list" id="menu-tabs-list" aria-live="polite"></div>
       <a href="/?new=1" class="menu-workspace-link" id="menu-new-chat">＋ <span>New Tab</span></a>
     </div>
     <div class="menu-account">
@@ -209,38 +229,80 @@
   });
   var active = exact || byPath;
   if (active) active.classList.add("active");
+  /* My Tabs: session-local workspaces, matching the chat page storage. */
+  var tabsBox=document.getElementById("menu-tabs-list");
+  var tabsCount=document.getElementById("menu-tabs-count");
+  function readMenuTabs(){
+    try{var a=JSON.parse(sessionStorage.getItem("ganitra-open-tabs")||"[]");
+      return Array.isArray(a)?a.filter(function(t){return t&&t.id;}):[];
+    }catch(e){return [];}
+  }
+  function renderMenuTabs(){
+    if(!tabsBox)return;
+    var tabs=readMenuTabs();
+    if(tabsCount)tabsCount.textContent=String(tabs.length);
+    tabsBox.textContent="";
+    var activeId=null;
+    try{activeId=new URLSearchParams(location.search).get("chat");}catch(e){}
+    tabs.forEach(function(tab){
+      var row=document.createElement("div");row.className="menu-tab-row";
+      var link=document.createElement("a");
+      link.href="/?chat="+encodeURIComponent(tab.id);
+      link.textContent=tab.title||"New chat";
+      link.title=link.textContent;
+      if(String(tab.id)===String(activeId))link.classList.add("active");
+      link.addEventListener("click",function(){setOpen(false);});
+      var close=document.createElement("button");close.type="button";
+      close.className="menu-tab-x";close.textContent="×";
+      close.setAttribute("aria-label","Close tab");
+      close.addEventListener("click",function(){
+        var remaining=readMenuTabs().filter(function(t){return String(t.id)!==String(tab.id);});
+        try{sessionStorage.setItem("ganitra-open-tabs",JSON.stringify(remaining));}catch(e){}
+        renderMenuTabs();
+        document.dispatchEvent(new CustomEvent("ganitra:tabs-changed"));
+      });
+      row.appendChild(link);row.appendChild(close);tabsBox.appendChild(row);
+    });
+    if(!tabs.length){var empty=document.createElement("div");empty.className="menu-recents-empty";empty.textContent="No open tabs";tabsBox.appendChild(empty);}
+  }
+  renderMenuTabs();
+  document.addEventListener("ganitra:tabs-changed",renderMenuTabs);
+  window.addEventListener("storage",renderMenuTabs);
   /* Recents sits directly under My Progress and refreshes quietly. */
-  var recents = document.getElementById("menu-recents-list");
-  if (recents && window.fetch) {
-    var current = null;
-    try { current = new URLSearchParams(window.location.search).get("chat"); } catch (e) {}
-    function refreshRecents() {
-      fetch("/api/chats", {credentials:"same-origin"})
-        .then(function(r){return r.json();})
-        .then(function(d){
-          var list=(d&&d.ok&&d.chats)||[];
-          recents.textContent="";
-          if(!list.length){
-            var empty=document.createElement("div");
-            empty.className="menu-recents-empty";
-            empty.textContent="No recent chats";
-            recents.appendChild(empty);
-            return;
-          }
-          list.slice(0,12).forEach(function(c){
-            var link=document.createElement("a");
-            link.className="menu-recent"+(String(c.id)===String(current)?" active":"");
-            link.href="/?chat="+encodeURIComponent(c.id);
-            link.textContent=c.title||c.first_question||"New chat";
-            link.title=link.textContent;
-            link.addEventListener("click",function(){setOpen(false);});
-            recents.appendChild(link);
-          });
-        }).catch(function(){});
+  var recents=document.getElementById("menu-recents-list");
+  var recentsSearch=document.getElementById("menu-recents-search");
+  if(recents&&window.fetch){
+    var current=null,allRecents=[];
+    try{current=new URLSearchParams(location.search).get("chat");}catch(e){}
+    function drawRecents(){
+      var q=recentsSearch?recentsSearch.value.trim().toLowerCase():"";
+      recents.textContent="";
+      var list=allRecents.filter(function(c){
+        return !q||((c.title||"")+" "+(c.first_question||"")+" "+(c.last_question||"")).toLowerCase().indexOf(q)>=0;
+      });
+      if(!list.length){var empty=document.createElement("div");empty.className="menu-recents-empty";empty.textContent=q?"No matching chats":"No recent chats";recents.appendChild(empty);return;}
+      var lastDay="";
+      list.slice(0,12).forEach(function(c){
+        var ts=c.updated_at||c.created_at||0,d=new Date(ts*1000),now=new Date();
+        var day=d.toDateString()===now.toDateString()?"TODAY":(d.toDateString()===new Date(now.getFullYear(),now.getMonth(),now.getDate()-1).toDateString()?"YESTERDAY":"EARLIER");
+        if(day!==lastDay){lastDay=day;var heading=document.createElement("div");heading.className="menu-day";heading.textContent=day;recents.appendChild(heading);}
+        var link=document.createElement("a");link.className="menu-recent"+(String(c.id)===String(current)?" active":"");
+        link.href="/?chat="+encodeURIComponent(c.id);
+        var title=document.createElement("span");title.textContent=c.title||c.first_question||"New chat";
+        var when=document.createElement("span");when.className="menu-recent-when";
+        when.textContent=ts?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+        link.appendChild(title);link.appendChild(when);link.title=title.textContent;
+        link.addEventListener("click",function(){setOpen(false);});recents.appendChild(link);
+      });
     }
+    function refreshRecents(){
+      fetch("/api/chats",{credentials:"same-origin"}).then(function(r){return r.json();})
+        .then(function(d){allRecents=(d&&d.ok&&d.chats)||[];drawRecents();}).catch(function(){});
+    }
+    if(recentsSearch)recentsSearch.addEventListener("input",drawRecents);
     refreshRecents();
-    window.setInterval(refreshRecents,8000);
     document.addEventListener("ganitra:chat-saved",refreshRecents);
+    document.addEventListener("ganitra:tabs-changed",renderMenuTabs);
   }
   var q=document.querySelectorAll("[data-stat-questions]"),c=document.querySelectorAll("[data-stat-chats]");
   if((q.length||c.length)&&window.fetch){fetch("/account/stats.json").then(function(r){return r.json()}).then(function(d){if(d&&d.ok){q.forEach(function(e){e.textContent=String(d.questions||0)});c.forEach(function(e){e.textContent=String(d.chats||0)})}}).catch(function(){});}
