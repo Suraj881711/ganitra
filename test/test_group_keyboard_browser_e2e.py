@@ -4,6 +4,7 @@ These tests use an isolated SQLite database and a real local HTTP server.
 They exercise browser DOM initialization, tab navigation, English/Maths
 symbol insertion, and the 4-second live-message polling path.
 """
+import json
 import threading
 
 import pytest
@@ -99,6 +100,24 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
     page.get_by_role("button", name="ABC English").click()
     page.get_by_role("button", name="Type q", exact=True).click()
     assert composer.input_value() == "q"
+
+    # Handwriting recognition returns editable text; it must never auto-submit.
+    page.route("**/photo-vision", lambda route: route.fulfill(
+        status=200, content_type="application/json",
+        body=json.dumps({"kind": "text", "text": "2x + 3 = 7",
+                         "prefill": "2x + 3 = 7", "backend": "test"})))
+    page.get_by_role("button", name="✍ Write").click()
+    canvas = page.locator(".gk-handwriting-canvas")
+    assert canvas.is_visible()
+    canvas_box = canvas.bounding_box()
+    assert canvas_box is not None
+    page.mouse.move(canvas_box["x"] + 30, canvas_box["y"] + 45)
+    page.mouse.down()
+    page.mouse.move(canvas_box["x"] + 100, canvas_box["y"] + 65, steps=5)
+    page.mouse.up()
+    page.get_by_role("button", name="Recognize").click()
+    page.get_by_text("Text inserted. Review and correct it before solving.").wait_for()
+    assert "2x + 3 = 7" in composer.input_value()
 
     # Mobile viewport: keyboard panel becomes a bottom sheet within the screen.
     page.set_viewport_size({"width": 390, "height": 844})
