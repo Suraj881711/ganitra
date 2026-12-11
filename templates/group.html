@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 {% block head_extra %}
-<style>.chat-header .nav-menu-btn{color:#fff!important;opacity:1!important;font-weight:700;font-size:22px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.45)}</style>
+<style>
+.chat-header{background:transparent!important;background-color:transparent!important;box-shadow:none!important;border:0!important;min-height:96px!important;padding:6px 14px!important}
+.chat-header .mascot-buddy{width:84px!important;height:84px!important;top:6px!important;border-width:3px!important}
+.chat-header .nav-menu-btn{color:#fff!important;opacity:1!important;font-weight:700;font-size:26px;line-height:1;text-shadow:none!important}
+.chat-header .chats-plus{color:#fff!important;font-size:30px!important;font-weight:700!important;text-decoration:none!important}
+@media(max-width:560px){.chat-header{min-height:84px!important}.chat-header .mascot-buddy{width:72px!important;height:72px!important}}
+</style>
 <style>
   .gs-feed { background: #ece5dd; padding: 12px; border-radius: 12px;
              display: flex; flex-direction: column; }
@@ -49,8 +55,8 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 </style>
 {% endblock %}
 {% block header %}
-  <header class="chat-header" style="position:relative;justify-content:flex-end">
-    <div class="mascot-buddy" aria-hidden="true" style="display:block">
+  <header class="chat-header" style="position:relative;justify-content:flex-end;background:transparent!important;box-shadow:none!important;border:0!important">
+    <div class="mascot-buddy" aria-hidden="true" style="display:block;width:84px;height:84px">
       <img src="{{ url_for('static', filename='robot-wave.webp') }}" alt="" />
     </div>
     <div class="header-tools">
