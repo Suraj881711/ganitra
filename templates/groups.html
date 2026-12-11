@@ -2,9 +2,9 @@
 {% block head_extra %}
 <style>
 /* My Learning Circles — Suraj ki photo exact design (11 Dec 2026):
-   dark navy + cyan/purple glow theme, Admin Details + Group Details
-   left, robot + Add Members right, Members row neeche, gradient
-   Create button. Form fields/backend bilkul same hain. */
+   dark navy + cyan/purple glow theme, Admin Details (Group Name
+   bhi yahi, ek hi group) left, robot + Add Members right,
+   Members row neeche, gradient Create button. */
 body{background:#020617!important}
 .lc-page{max-width:1180px;margin:0 auto;padding:14px 16px 34px;box-sizing:border-box}
 /* Upar ka faltu header hataya (Suraj, 11 Dec 2026): navy Ganitra
@@ -146,7 +146,7 @@ body{background:#020617!important}
 /* Proper fix (Suraj, 11 Dec 2026): base.html ka h2/h3 dark rang
    title/Add Members ko kaala kar raha tha — safed pakka. Robot
    photo chaukor thi aur title par chadh rahi thi — choti gol
-   crop, title se alag. Poora page ek screen me, scroll band. */
+   crop, title se alag. Compact layout; scroll neeche wale fix se hoga. */
 .lc-shell h2,.lc-shell h3{color:#fff!important}
 .lc-head h2 span{color:#22d3ee!important}
 .lc-page{padding:10px 14px 12px}
@@ -180,11 +180,18 @@ body{background:#020617!important}
 .lc-invite{min-height:58px}
 .lc-share{min-height:58px;width:54px}
 .lc-submit{min-height:50px;margin-top:17px;font-size:18px}
-.lc-groups{margin-top:16px;max-height:118px;overflow-y:auto}
-@media(min-width:901px){
-  html,body{height:100dvh;overflow:hidden!important}
-  .lc-page{height:100dvh;overflow:hidden}
-}
+.lc-groups{margin-top:16px}
+/* Scroll + complete fix (Suraj, 11 Dec 2026): pehle desktop par
+   height:100dvh + overflow:hidden tha, isliye page scroll nahi
+   hota tha aur neeche wala hissa (Members / Create / Your groups)
+   kata reh jata tha. Ab page normal scroll hoga aur poora
+   content dikhega — design/theme bilkul same hai. */
+html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden}
+body:not(.chat-page) main{height:auto!important;overflow:visible!important}
+.lc-page{height:auto!important;min-height:0;overflow:visible!important;flex:none;
+  padding-bottom:28px}
+.lc-shell{padding-bottom:64px}
+.lc-groups{max-height:none!important;overflow:visible!important}
 /* Robot PNG (Suraj, 11 Dec 2026): robot transparent PNG
    (static/robot.png) — chaukor photo/gol crop nahi, poora robot
    dikhega. Upar wala brand/header hata diya gaya hai. */
@@ -246,6 +253,13 @@ body{background:#020617!important}
     font-size:13px!important}
   .lc-head h2{font-size:18px!important}
 }
+/* Scroll final (Suraj, 11 Dec 2026): ye sabse neeche hai taaki
+   koi purani choti-screen setting scroll phir band na kare.
+   Page scroll hoga, poora dikhega — kuch kata nahi rahega. */
+html,body{height:auto!important;overflow-y:auto!important}
+.lc-page{height:auto!important;overflow:visible!important;padding-bottom:28px}
+.lc-shell{padding-bottom:64px}
+.lc-groups{max-height:none!important;overflow:visible!important}
 </style>
 {% endblock %}
 {% block header %}
@@ -259,10 +273,10 @@ body{background:#020617!important}
 {% block backnav %}{% endblock %}
 {% block content %}
 {# My Learning Circles (Suraj, 11 Dec 2026): photo exact design —
-   Admin Details, Group Details, Add Members, Members row, Invite
-   Link, Create / Save Group. Backend aur form fields (admin_*,
-   group_type, name, member_name, member_mobile) bilkul unchanged;
-   baad me bhi member add ho sakta hai. #}
+   Admin Details (Group Name yahi), Add Members, Members row,
+   Invite Link, Create / Save Group. Ek hi group hai — alag
+   Group Details card / Group Type choice nahi hai. Baad me bhi
+   member add ho sakta hai. #}
 <div class="lc-page">
   <div class="lc-shell">
     <div class="lc-head">
@@ -303,17 +317,11 @@ body{background:#020617!important}
               <label for="lc-admin-email">Email ID</label>
               <input id="lc-admin-email" type="email" name="admin_email" value="{{ admin_email or '' }}">
             </div>
-          </div>
-
-          <div class="lc-cardbox">
-            <span class="lc-tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg> Group Details</span>
-            <div class="lc-field">
-              <label for="gs-type">Group Type</label>
-              <select name="group_type" id="gs-type">
-                <option value="personal">Personal group — sab ke liye</option>
-                <option value="ganitra">Ganitra group — sawal sab member ko dikhega</option>
-              </select>
-            </div>
+            {# Ek hi group (Suraj, 11 Dec 2026): alag "Group Details"
+               card aur Personal/Ganitra Group Type choice hatayi —
+               bas ek hi group banta hai. Group Name yahi ek box me
+               hai kyunki bina naam ke group nahi banta; group_type
+               backend default se jata hai. #}
             <div class="lc-field">
               <label for="lc-group-name">Group Name</label>
               <input id="lc-group-name" type="text" name="name" maxlength="60" placeholder="My Maths Circle" required>
@@ -553,8 +561,6 @@ body{background:#020617!important}
     });
   });
 
-  var q = new URLSearchParams(location.search).get("type");
-  if (q) document.getElementById("gs-type").value = q;
   refreshCount();
 })();
 </script>
