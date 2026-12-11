@@ -178,7 +178,7 @@ document.addEventListener("DOMContentLoaded",initGroupLiveUpdates,{once:true});
          the app — it was a hard-coded line before. #}
       <p>{{ t.group_empty_hint }}</p>
     {% endfor %}
-  </div></section>
+  </div>
 
   {% if not group.closed_at %}
     <form method="post" action="/groups/{{ group.id }}/post" class="acct-list gs-composer">
@@ -206,6 +206,7 @@ document.addEventListener("DOMContentLoaded",initGroupLiveUpdates,{once:true});
       <button type="submit" class="gs-mini">Group chhodo (Leave)</button>
     </form>
   {% endif %}
+</section>
 </main><aside class="gs-tools"><h3>✨ AI Study Companion</h3><p>🟢 Online</p>
  <div style="background:#efe9ff;color:#22114d;border-radius:14px;padding:14px"><b>💡 Quick Hint</b><p>Maths sawal bhejo, Ganitra hint aur step-by-step solution dega.</p><button type="button" onclick="document.getElementById('gs-msg').focus()">See Detailed Solution →</button></div>
  <h4>📚 Popular Resources</h4><p>📄 Maths Formula Sheet</p><p>📄 Important PYQs</p><p>▶ Tricks & Shortcuts</p></aside></div></div>
