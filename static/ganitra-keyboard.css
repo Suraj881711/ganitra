@@ -31,3 +31,15 @@
 @media(min-width:601px){
  .gk-panel{width:min(760px,94vw)}
 }
+
+/* English QWERTY mode inside the same keyboard panel */
+.gk-english-grid{display:flex;flex-direction:column;gap:7px}
+.gk-letter-row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.gk-letter-row .gk-key{min-width:0}
+.gk-letter-controls{grid-template-columns:repeat(8,minmax(0,1fr))}
+.gk-letter-controls .gk-space-key{grid-column:span 2}
+@media(max-width:600px){
+ .gk-letter-row{gap:4px}
+ .gk-letter-row .gk-key{min-height:42px;padding:5px 1px!important;font-size:16px}
+ .gk-letter-controls{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
