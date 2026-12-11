@@ -199,9 +199,8 @@
       const autocomplete=(target.autocomplete||"").toLowerCase();
       if(/password|username|email|phone|mobile|otp|verification|student_name/.test(name)||
          /username|current-password|new-password|email|tel|one-time-code|name/.test(autocomplete)) return;
-      if(target.type==="search" || target.tagName==="TEXTAREA" ||
-         /question|answer|query|prompt|message|reply|content|expression|math|formula|title|description|feedback|search|topic/.test(name) ||
-         target.hasAttribute("data-math-input")) {
+      if(target.type==="search" || target.type==="text" ||
+         target.tagName==="TEXTAREA" || target.hasAttribute("data-math-input")) {
         if(!target.id) target.id="ganitra-keyboard-target-"+(++generated);
         const root=make("div","");
         root.setAttribute("data-ganitra-keyboard","");
