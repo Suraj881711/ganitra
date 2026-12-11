@@ -90,8 +90,8 @@ def test_create_page_members_step_comes_before_name_step(app, trio):
     members_at = body.index('id="gs-step-members"')
     name_at = body.index('id="gs-step-name"')
     assert members_at < name_at
-    # The backend contract is untouched: one form posting
-    # name + member_phones to /groups/create.
+    # The current creation form posts repeated member_mobile fields
+    # alongside the group name to /groups/create.
     assert 'action="/groups/create"' in body
     assert 'name="member_mobile"' in body
     assert 'id="gs-add-member"' in body
