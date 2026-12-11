@@ -108,7 +108,7 @@
     const formulas=[["Fraction","\\frac{a}{b}"],["Square root","\\sqrt{}"],["Integral","\\int_{}^{}"],["Summation","\\sum_{i=1}^{n}"],["Limit","\\lim_{x\\to a}"],["Matrix","\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}"],["Power","x^{n}"],["Subscript","x_{n}"],["Derivative","\\frac{dy}{dx}"]];
     formulas.forEach(([label,value])=>{const b=make("button","",label);b.type="button";b.addEventListener("click",()=>insert(target,value));templates.append(b)});
     maths.addEventListener("click",()=>{const shouldOpen=panel.hidden||keyboardMode!=="math";panel.hidden=!shouldOpen;emojiPanel.hidden=true;keyboardMode="math";english.setAttribute("aria-expanded","false");maths.setAttribute("aria-expanded",String(shouldOpen));if(shouldOpen){search.value="";renderPhase();search.focus({preventScroll:true})}});
-    emoji.addEventListener("click",()=>{emojiPanel.hidden=!emojiPanel.hidden;panel.hidden=true;maths.setAttribute("aria-expanded","false")});
+    emoji.addEventListener("click",()=>{emojiPanel.hidden=!emojiPanel.hidden;panel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")});
     close.addEventListener("click",()=>{panel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")});
     document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){panel.hidden=true;emojiPanel.hidden=true;maths.setAttribute("aria-expanded","false");english.setAttribute("aria-expanded","false")}});
     renderPhase();
