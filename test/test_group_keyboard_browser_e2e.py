@@ -173,6 +173,18 @@ def test_menu_group_entry_and_keyboard_on_non_group_pages(browser_group):
     page, base_url, _group_id, _member_id = browser_group
     page.goto(f"{base_url}/", wait_until="networkidle")
 
+    # The same keyboard is mounted on the main chat composer, not
+    # just Group. Verify the homepage target before opening the menu.
+    home_composer = page.locator("#q")
+    home_keyboard = page.locator(
+        '[data-ganitra-keyboard][data-gk-target="#q"]')
+    assert home_composer.is_visible() and home_keyboard.count() == 1
+    home_keyboard.get_by_role("button", name="∑ Maths").click()
+    home_keyboard.get_by_role("button", name="3. Calculus").click()
+    home_keyboard.get_by_role("button", name="Calculus", exact=True).click()
+    home_keyboard.get_by_role("button", name="∫", exact=True).click()
+    assert "∫" in home_composer.input_value()
+
     # Group Study is reached from Ganitra's existing hamburger menu.
     page.locator("details.nav-menu > summary").click()
     assert page.locator('.nav-dropdown a[href="/groups"]').count() == 1
