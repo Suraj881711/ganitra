@@ -34,9 +34,10 @@ The repository already contains:
 ### Shared Maths keyboard integration
 - Added static/ganitra-keyboard.js and static/ganitra-keyboard.css as a shared keyboard component.
 - Integrated it into the main AI chat composer and Group Study composer.
-- Added five Maths phases: Basic Maths, Algebra, Calculus, Geometry, and Advanced.
-- Added category browsing, symbol search across the available catalogue, recent symbols, favourites, formula snippets (fraction, root, integral, summation, limit, matrix, powers, derivatives), backspace, space, newline, and a separate emoji panel.
-- On mobile the browser/OS ABC keyboard remains the normal text keyboard and the Maths panel opens as a bottom sheet. On desktop the Maths button opens the symbol panel inline; normal laptop typing remains native.
+- Added one integrated English + Maths keyboard with separate ABC English, Maths, and Emoji modes.
+- English mode includes a QWERTY layout, number row, Shift, punctuation, Space, Backspace, and Enter (submits single-line forms; inserts a newline into textareas).
+- Maths mode includes five phases: Basic Maths, Algebra, Calculus, Geometry, and Advanced; category browsing; search; recent symbols; favourites; formula snippets (fraction, root, integral, summation, limit, matrix, powers, derivatives); backspace, space, and newline.
+- Both keyboard modes use cursor/selection-aware insertion and share responsive mobile bottom-sheet and desktop inline layouts.
 - The catalogue is a broad practical set, not a claim that every mathematical notation used worldwide is covered. Some formula snippets are inserted as LaTeX source; rendering depends on the receiving app's math renderer.
 
 ### Regression tests added
@@ -46,7 +47,10 @@ The repository already contains:
 - Poll vote membership and choice validation.
 - Admin-only pinning and same-group post validation.
 - Closed-group rejection for polls, tasks, and pinning.
-- Group page loads the shared keyboard CSS/JS and the five phase names are present.
+- Group page loads the shared keyboard CSS/JS, English QWERTY mode, Maths phases, and accessible tab controls.
+- Resource uploads/downloads are bounded and membership-scoped; anonymous and non-member upload attempts are denied.
+- Assignment creation, submissions, deadline enforcement, and admin-only grading.
+- Member-only live updates endpoint and automatic online-presence refresh.
 
 ## Existing design decisions retained
 
@@ -59,13 +63,13 @@ The repository already contains:
 ## Verification status
 
 - New regression coverage includes resource upload/download access control, file type/size limits, assignment submissions, non-member rejection, closed-group rejection, and admin-only grading.
-- The earlier full-suite CI run completed with 7,026 passed, 589 failed, 11 skipped, and 60 errors. The failures include legacy tests posting the retired sign-up form fields (current signup requires name, username, email, password, confirm) and unrelated pre-existing template assertions. These are not represented as passing.
-- CI now separates the focused Group Study regression gate from the historical full-suite audit; the latter remains informational until the older fixtures are migrated.
+- The last full-suite CI run completed with 7,037 passed, 582 failed, and 60 errors. A number of errors are caused by legacy fixtures posting the retired sign-up form fields (current signup requires name, username, email, password, confirm); the rest need separate diagnosis. These are not represented as passing.
+- CI separates the focused Group Study + Keyboard regression gate from the historical full-suite audit. The focused suite now contains 12 tests and includes a Node JavaScript syntax check; the latest run is pending and must complete before a pass can be claimed.
 
 - Repository tree and relevant implementation files were inspected through GitHub.
 - A GitHub Actions pytest workflow was added at .github/workflows/ganitra-tests.yml.
 - The first full-suite run exposed an existing Python 3.11 syntax error in solver/router.py that blocked test collection; that f-string expression was corrected in this branch.
-- A fresh run for the syntax-fix commit must complete before a passing result can be claimed.
+- The focused Group + Keyboard run for the latest implementation commit is pending; do not treat it as passed until GitHub Actions reports success.
 - The changes are not yet merged into main or deployed to the live site.
 - Before merge/deployment, review the workflow result and repair any failures. Also verify deployment database persistence and storage configuration for the target host.
 
@@ -81,7 +85,7 @@ The repository already contains:
 ## Remaining completion milestones
 
 1. Complete real-device browser testing on mobile and desktop, including two-account group lifecycle and keyboard insertion/rendering.
-2. Add live push messaging (WebSocket/SSE) if required; current group chat still uses normal request/refresh.
+2. Consider WebSocket/SSE push delivery if sub-second chat latency is required; current chat refreshes member-authorized updates every four seconds.
 3. Verify account recovery email delivery, CSRF protection across every form, rate limiting, secure cookie flags, database backups, and production storage configuration.
 4. Migrate legacy test fixtures and repair unrelated full-suite regressions until the complete historical suite is green.
 5. Run staging deployment checks and prepare final PDF/DOCX reports after user acceptance.
