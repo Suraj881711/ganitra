@@ -64,12 +64,12 @@ The repository already contains:
 
 - New regression coverage includes resource upload/download access control, file type/size limits, assignment submissions, non-member rejection, closed-group rejection, and admin-only grading.
 - The last full-suite CI run completed with 7,037 passed, 582 failed, and 60 errors. A number of errors are caused by legacy fixtures posting the retired sign-up form fields (current signup requires name, username, email, password, confirm); the rest need separate diagnosis. These are not represented as passing.
-- CI separates the focused Group Study + Keyboard regression gate from the historical full-suite audit. The focused suite now contains 12 tests and includes a Node JavaScript syntax check; the latest run is pending and must complete before a pass can be claimed.
+- CI separates the focused Group Study + Keyboard regression gate from the historical full-suite audit. The focused suite contains 12 tests. On commit `0a502d6`, Python compile, `node --check static/ganitra-keyboard.js`, and all 12 Group + Keyboard regression tests passed (12 passed in 5.98s).
 
 - Repository tree and relevant implementation files were inspected through GitHub.
 - A GitHub Actions pytest workflow was added at .github/workflows/ganitra-tests.yml.
 - The first full-suite run exposed an existing Python 3.11 syntax error in solver/router.py that blocked test collection; that f-string expression was corrected in this branch.
-- The focused Group + Keyboard run for the latest implementation commit is pending; do not treat it as passed until GitHub Actions reports success.
+- The focused Group + Keyboard CI gate passed on commit `0a502d6`; this verifies server-side regressions and JavaScript syntax, not real-device browser behaviour.
 - The changes are not yet merged into main or deployed to the live site.
 - Before merge/deployment, review the workflow result and repair any failures. Also verify deployment database persistence and storage configuration for the target host.
 
