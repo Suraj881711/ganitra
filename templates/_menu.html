@@ -166,7 +166,7 @@
     <div class="menu-account">
       <div class="menu-section-title">Account</div>
       <a href="/account">♙ <span>My Profile</span></a>
-      <a href="/account">⚙ <span>Settings</span></a>
+      <a href="/account#settings">⚙ <span>Settings</span></a>
       <a href="https://suraj881711.pythonanywhere.com">✉ <span>Help &amp; Support</span></a>
       <a href="https://suraj881711.pythonanywhere.com">ⓘ <span>About Ganitra</span></a>
     </div>
@@ -185,6 +185,54 @@
     </div>
   </div>
 </aside>
+
+<style>
+/* Ganitra V2 compact menu + refreshed student profile card */
+:root{--left-sidebar-w:244px}
+.left-sidebar{width:var(--left-sidebar-w);padding:10px 9px calc(8px + env(safe-area-inset-bottom))!important}
+.left-sidebar .menu-profile{
+  gap:10px;padding:10px 9px!important;margin:0 0 7px;
+  border:1px solid rgba(255,255,255,.13);border-radius:14px;
+  background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.035));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)
+}
+.left-sidebar .menu-photo{width:50px;height:50px;max-width:50px;border:2px solid rgba(232,199,102,.8);padding:2px;background:#fff8ec}
+.left-sidebar .menu-profile-text{gap:3px}
+.left-sidebar .menu-name{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.left-sidebar .menu-verified{width:15px;height:15px;font-size:9px;border-width:1.5px}
+.left-sidebar .menu-line{font-size:11.5px;line-height:1.3}
+.left-sidebar .menu-line-muted{font-size:11px}
+.left-sidebar .menu-divider{margin:7px 5px;border-color:rgba(255,255,255,.14)}
+.left-sidebar .menu-stats{flex-direction:row;gap:7px;padding:0 2px}
+.left-sidebar .menu-stat-line{
+  flex:1;display:flex;align-items:center;gap:5px;margin:0;padding:7px 8px;
+  border-radius:9px;background:rgba(255,255,255,.07);font-size:11px
+}
+.left-sidebar .menu-stat-num{font-size:13px;color:#f0d78f;margin:0}
+.left-sidebar .menu-stat-word{font-size:10.5px;color:#b8c6dc}
+.left-sidebar .menu-items{gap:1px}
+.left-sidebar .menu-items>a,.left-sidebar .menu-workspace-link,.left-sidebar .menu-account>a{
+  min-height:34px;padding:6px 10px!important;font-size:13px;gap:9px;border-radius:8px!important
+}
+.left-sidebar .menu-section-title{font-size:9.5px;padding:7px 10px 3px;letter-spacing:.1em}
+.left-sidebar .menu-recents-title{font-size:12px;padding:0 10px 4px}
+.left-sidebar .menu-recents-search{padding:6px 9px;margin:0 10px 4px;width:calc(100% - 20px);font-size:11.5px}
+.left-sidebar .menu-recents-list{max-height:132px}
+.left-sidebar .menu-recent{padding:5px 8px;font-size:11.5px}
+.left-sidebar .menu-day{padding:5px 8px 2px;font-size:9px}
+.left-sidebar .menu-tabs-list{max-height:86px}
+.left-sidebar .menu-tab-row>a{font-size:11.5px;padding:5px 8px}
+.left-sidebar .menu-tab-x{padding:3px 6px}
+.left-sidebar .menu-bottom{padding-top:6px;margin-top:auto}
+.left-sidebar .menu-account-row{padding-top:5px}
+.left-sidebar .menu-account-row>a{padding:5px;font-size:11px}
+@media(max-width:900px){
+  .left-sidebar{padding-top:9px}
+  .left-sidebar .menu-photo{width:46px;height:46px;max-width:46px}
+  .left-sidebar .menu-name{font-size:15px}
+}
+</style>
+
 <script>
 (function () {
   var bar = document.getElementById("left-sidebar");
