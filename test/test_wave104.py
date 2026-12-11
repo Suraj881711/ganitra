@@ -144,11 +144,14 @@ def test_menu_panel_still_full_page_fixed():
 
 def test_menu_items_and_order_untouched():
     items = re.findall(r'<a href="([^"]+)">', MENU)
+    # Group Study is one menu entry, with its two explicit group
+    # destinations directly beneath it. Keep exactly one /groups link;
+    # the Chromium menu regression asserts the same user-visible contract.
     assert items == ["/chats", "/groups", "/groups?type=personal",
                      "/groups?type=ganitra", "/practice-mode",
                      "/account", "/parent-report", "/progress",
-                     "/groups", "/logout", "/?mode=signup",
-                     "/?mode=login", "/?mode=signup"]
+                     "/logout", "/?mode=signup", "/?mode=login",
+                     "/?mode=signup"]
 
 
 def test_pins_bumped_for_this_css_change():
