@@ -4340,16 +4340,8 @@ def _solve_question_uncached(question: str):
     # the same equation as an unrelated algebra/system problem.
     # The known 3-D intercept overlap is resolved in favour of
     # the dedicated plane schema before returning a 2-D result.
-    _rekha_signal = re.search(
-        r"\b(?:line|slope|inclination|intercepts?|parallel|"
-        r"perpendicular|distance|angle|foot|image|locus|"
-        r"bisector|normal\s+form|rekha|dhal|jhukav|"
-        r"samantar|lambvat|doori)\b|"
-        r"प्रवणता|ढाल|झुकाव|अंतःखंड|समांतर|समानांतर|"
-        r"लंबवत|लम्बवत|दूरी|कोण|पाद|प्रतिबिंब|बिंदुपथ|"
-        r"समद्विभाजक|समीकरण", original, re.I)
     try:
-        _early_rekha = solve_rekha(original) if _rekha_signal else None
+        _early_rekha = solve_rekha(original)
     except Exception:
         _early_rekha = None
     if _early_rekha is not None:
