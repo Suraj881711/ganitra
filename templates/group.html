@@ -46,6 +46,26 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 @media(min-width:1000px){.acct-wrap{max-width:1400px}.gs-layout{display:grid;grid-template-columns:300px 1fr 260px;gap:16px}.gs-sidebar,.gs-tools{background:#0d1032;border:1px solid #30266c;border-radius:16px;padding:14px;height:max-content}.gs-sidebar a{display:block;color:#fff;padding:10px;border-radius:10px}.gs-sidebar a.active{background:#5424d8}}
 @media(max-width:999px){.gs-sidebar,.gs-tools{display:none}}
 </style>
+<script>
+function initGroupTabs(){
+  var buttons=document.querySelectorAll("[data-gs-tab]");
+  var names=["assignments","resources","polls","tasks","chat"];
+  function activate(name){
+    names.forEach(function(n){var p=document.getElementById("gs-"+n);if(p)p.hidden=n!==name;});
+    buttons.forEach(function(b){var on=b.getAttribute("data-gs-tab")===name;b.classList.toggle("selected",on);b.setAttribute("aria-selected",on?"true":"false");});
+  }
+  buttons.forEach(function(b){b.addEventListener("click",function(){activate(b.getAttribute("data-gs-tab"));});});
+  activate("chat");
+}
+function initGroupLiveUpdates(){
+  var feed=document.getElementById("gs-feed");if(!feed||!window.fetch)return;
+  var gid=feed.getAttribute("data-group-id"),last=Number(feed.getAttribute("data-last-id")||0);
+  function refresh(){fetch("/groups/"+encodeURIComponent(gid)+"/updates?after="+last,{credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("updates unavailable");return r.json();}).then(function(d){(d.posts||[]).forEach(function(p){if(Number(p.id)<=last)return;var card=document.createElement("div");card.className="gs-post"+(p.author_id===null?" ganitra":"");card.setAttribute("data-post-id",String(p.id));var meta=document.createElement("div");meta.className="gs-meta";meta.textContent=p.author_id===null?"Ganitra":(p.author_name||"Member");var body=document.createElement("div");body.className="gs-body";body.textContent=p.body||"";card.append(meta,body);feed.appendChild(card);last=Math.max(last,Number(p.id)||0);});var online=document.getElementById("gs-online");if(online&&d.online!==undefined)online.textContent=String(d.online);}).catch(function(){});}
+  window.setInterval(refresh,4000);
+}
+document.addEventListener("DOMContentLoaded",initGroupTabs,{once:true});
+document.addEventListener("DOMContentLoaded",initGroupLiveUpdates,{once:true});
+</script>
 {% endblock %}
 {% block content %}
 {# Wave 213: one group — simple bubbles, a post box, an
@@ -58,7 +78,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
  <a href="/groups" style="background:#9333ea;color:#fff;text-align:center">+ Create Circle</a>
  <p><i>Better Together in Maths</i></p></aside><main>
   <a class="back" href="/groups">← Group Study</a>
-  <div class="gs-brand"><img src="/static/logo-full-t.png" alt="Ganitra" style="height:44px;vertical-align:middle;background:#fff8ec;border-radius:10px;padding:2px"></div><div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
+  <div class="gs-brand"><img src="/static/logo-full-t.png" alt="Ganitra" style="height:44px;vertical-align:middle;background:#fff8ec;border-radius:10px;padding:2px"></div><div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs" role="tablist"><button type="button" class="selected" data-gs-tab="chat" role="tab" aria-selected="true">Chat</button><button type="button" data-gs-tab="assignments" role="tab" aria-selected="false">Assignments</button><button type="button" data-gs-tab="resources" role="tab" aria-selected="false">Resources</button><button type="button" data-gs-tab="polls" role="tab" aria-selected="false">Polls</button><button type="button" data-gs-tab="tasks" role="tab" aria-selected="false">Tasks</button></nav>
 
   {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
   {% if notice %}<p class="acct-saved" role="status">{{ notice }}</p>{% endif %}
@@ -99,16 +119,17 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
   </details>
   <p style="font-size:.85em;opacity:.8">🟢 {{ online or 1 }} online · {{ members|length }} members</p>
 {% if pinned %}<div class="gs-card">📌 <b>Pinned:</b> {{ pinned.body }}</div>{% endif %}
-<div id="gs-resources" hidden><h3>Resources</h3><p>📄 Maths Formula Sheet · Important PYQs · Tricks & Shortcuts — group me sawal bhejo, Ganitra resource bana dega.</p></div>
-<div id="gs-polls" hidden><h3>Polls</h3>
+<section id="gs-assignments" hidden><h3>Assignments</h3>{% for a in assignments %}<article class="gs-card"><div><b>{{ a.title }}</b><p>{{ a.description }}</p>{% if a.my_submission %}<p>Your submission: {{ a.my_submission.answer }} · {{ a.my_submission.grade or "Awaiting review" }}</p>{% else %}<form method="post" action="/groups/{{ group.id }}/assignments/{{ a.id }}/submit"><label>Answer <textarea name="answer" required maxlength="10000"></textarea></label><button type="submit">Submit assignment</button></form>{% endif %}</div></article>{% else %}<p>No assignments yet.</p>{% endfor %}{% if is_admin and not group.closed_at %}<form method="post" action="/groups/{{ group.id }}/assignments"><label>Assignment title <input name="title" required></label><label>Instructions <textarea name="description"></textarea></label><button type="submit">Create assignment</button></form>{% endif %}</section>
+<section id="gs-resources" hidden><h3>Resources</h3>{% for resource in resources %}<p><a href="/groups/{{ group.id }}/resources/{{ resource.id }}">{{ resource.filename }}</a></p>{% else %}<p>No shared resources yet.</p>{% endfor %}{% if not group.closed_at %}<form method="post" enctype="multipart/form-data" action="/groups/{{ group.id }}/resources"><label>Upload study resource <input type="file" name="file" required></label><button type="submit">Upload</button></form>{% endif %}</section>
+<section id="gs-polls" hidden><h3>Polls</h3>
 {% for poll in polls %}<p><b>{{ poll.question }}</b></p>{% for opt in poll.options %}<form method="post" action="/groups/{{ group.id }}/vote" style="display:inline"><input type="hidden" name="poll_id" value="{{ poll.id }}"><input type="hidden" name="choice" value="{{ loop.index0 }}"><button>{{ opt }} ({{ poll.votes[loop.index0] }})</button></form>{% endfor %}{% endfor %}
-<form method="post" action="/groups/{{ group.id }}/poll"><input name="question" placeholder="Poll question" required><input name="opt1" placeholder="Option 1" required><input name="opt2" placeholder="Option 2" required><input name="opt3" placeholder="Option 3"><input name="opt4" placeholder="Option 4"><button>Poll banao</button></form></div>
-<div id="gs-tasks" hidden><h3>Tasks</h3>
+<form method="post" action="/groups/{{ group.id }}/poll"><input name="question" placeholder="Poll question" required><input name="opt1" placeholder="Option 1" required><input name="opt2" placeholder="Option 2" required><input name="opt3" placeholder="Option 3"><input name="opt4" placeholder="Option 4"><button>Poll banao</button></form></section>
+<section id="gs-tasks" hidden><h3>Tasks</h3>
 {% for t in tasks %}<p>{{ '✅' if t.done_by else '⬜' }} {{ t.title }}{% if not t.done_by %} <form method="post" action="/groups/{{ group.id }}/task_done" style="display:inline"><input type="hidden" name="task_id" value="{{ t.id }}"><button>Done</button></form>{% endif %}</p>{% endfor %}
-<form method="post" action="/groups/{{ group.id }}/task"><input name="title" placeholder="New task" required><button>Task add karo</button></form></div>
-<div class="gs-feed">
+<form method="post" action="/groups/{{ group.id }}/task"><input name="title" placeholder="New task" required><button>Task add karo</button></form></section>
+<section id="gs-chat"><div class="gs-feed" id="gs-feed" data-group-id="{{ group.id }}" data-last-id="{{ posts[-1].id if posts else 0 }}">
     {% for p in posts %}
-      <div class="gs-post{% if p.author_id is none %} ganitra{% elif p.author_id == user_id %} mine{% endif %}">
+      <div class="gs-post{% if p.author_id is none %} ganitra{% elif p.author_id == user_id %} mine{% endif %}" data-post-id="{{ p.id }}">
         <div class="gs-meta">
           {% if p.author_id is none %}Ganitra{% else %}{{ p.author_name }}{% endif %}
           {% if p.kind == 'question' %} · sawal{% endif %}
@@ -157,7 +178,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
          the app — it was a hard-coded line before. #}
       <p>{{ t.group_empty_hint }}</p>
     {% endfor %}
-  </div>
+  </div></section>
 
   {% if not group.closed_at %}
     <form method="post" action="/groups/{{ group.id }}/post" class="acct-list gs-composer">
@@ -178,55 +199,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       p.addEventListener("click",function(ev){var e=ev.target.getAttribute("data-emoji");
       if(e){m.value+=e;m.focus();}});})();
       </script>
-      <button type="button" id="mkb-btn-gs-msg" style="border-radius:999px;padding:6px 12px">∑ Maths</button>
-<div id="mkb-gs-msg" hidden style="background:#e8e6f5;border:1px solid #c9c4e8;border-radius:14px;padding:10px;margin:8px 0;color:#222;max-height:340px;overflow:auto;width:min(760px,96vw)">
- <div style="display:flex;gap:6px;margin-bottom:8px">
-  <button type="button" data-mkb-tab="abc">ABC</button>
-  <button type="button" data-mkb-tab="123">?123</button>
-  <button type="button" data-mkb-tab="sym">=\< ∑</button>
-  <button type="button" data-mkb-key="⌫" style="margin-left:auto">⌫</button>
- </div>
- <div data-mkb-pane="abc"></div><div data-mkb-pane="123" hidden></div><div data-mkb-pane="sym" hidden><p style="margin:4px 0;font-size:.85em;opacity:.85">Basic · Algebra · Calculus · Trigonometry · Geometry · Matrices · Sets & Logic · Greek</p></div>
-</div>
-<script>
-(function(){
- var btn=document.getElementById("mkb-btn-gs-msg"),panel=document.getElementById("mkb-gs-msg"),ta=document.getElementById("gs-msg");
- if(!btn||!ta)return;
- var abc="qwertyuiop asdfghjkl zxcvbnm".split(" ");
- var nums="1 2 3 4 5 6 7 8 9 0 . , ? !".split(" ");
- var syms="+ − × ÷ = ≠ < > ≤ ≥ ± ∓ · / % ‰ : π α β γ δ θ λ μ φ ω ∞ ∑ ∏ ∫ ∬ ∮ ∂ ∇ √ ∛ ∜ ² ³ ⁿ ⁻¹ ₀ ₁ ₂ ₙ ( ) [ ] { } | ‖ ∠ ⊥ ∥ △ ▽ □ ○ ° ′ ″ ≈ ≡ ≅ ∼ ∝ ∈ ∉ ⊂ ⊃ ⊆ ⊇ ∪ ∩ ∅ ∀ ∃ ∴ ∵ → ⇒ ⇔ ↔ ↑ ↓ sin cos tan log ln lim dx dy a/b x² xⁿ ∁ ∂ ∃ ∄ ∅ ∆ ∇ ∈ ∉ ∊ ∋ ∌ ∍ ∎ ∏ ∐ ∑ − ∕ ∖ ∗ ∘ ∙ √ ∛ ∜ ∝ ∞ ∟ ∠ ∡ ∢ ∣ ∤ ∥ ∦ ∧ ∨ ∩ ∪ ∫ ∬ ∭ ∮ ∯ ∰ ∱ ∲ ∳ ∴ ∵ ∶ ∷ ∸ ∹ ∺ ∻ ∼ ∽ ∾ ∿ ≀ ≁ ≂ ≃ ≄ ≅ ≆ ≇ ≈ ≉ ≊ ≋ ≌ ≍ ≎ ≏ ≐ ≑ ≒ ≓ ≔ ≕ ≖ ≗ ≘ ≙ ≚ ≛ ≜ ≝ ≞ ≟ ≠ ≡ ≢ ≣ ≤ ≥ ≦ ≧ ≨ ≩ ≪ ≫ ≬ ≭ ≮ ≯ ≰ ≱ ≲ ≳ ≴ ≵ ≶ ≷ ≸ ≹ ≺ ≻ ≼ ≽ ≾ ≿ ⊀ ⊁ ⊂ ⊃ ⊄ ⊅ ⊆ ⊇ ⊈ ⊉ ⊊ ⊋ ⊌ ⊍ ⊎ ⊏ ⊐ ⊑ ⊒ ⊓ ⊔ ⊕ ⊖ ⊗ ⊘ ⊙ ⊚ ⊛ ⊜ ⊝ ⊞ ⊟ ⊠ ⊡ ⊢ ⊣ ⊤ ⊥ ⊦ ⊧ ⊨ ⊩ ⊪ ⊫ ⊬ ⊭ ⊮ ⊯ ⊰ ⊱ ⊲ ⊳ ⊴ ⊵ ⊶ ⊷ ⊸ ⊹ ⊺ ⊻ ⊼ ⊽ ⊾ ⊿ ⋀ ⋁ ⋂ ⋃ ⋄ ⋅ ⋆ ⋇ ⋈ ⋉ ⋊ ⋋ ⋌ ⋍ ⋎ ⋏ ⋐ ⋑ ⋒ ⋓ ⋔ ⋕ ⋖ ⋗ ⋘ ⋙ ⋚ ⋛ ⋜ ⋝ ⋞ ⋟ ⋠ ⋡ ⋢ ⋣ ⋤ ⋥ ⋦ ⋧ ⋨ ⋩ ⋪ ⋫ ⋬ ⋭ ⋮ ⋯ ⋰ ⋱ ⋲ ⋳ ⋴ ⋵ ⋶ ⋷ ⋸ ⋹ ⋺ ⋻ ⋼ ⋽ ⋾ ⋿ α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω sin cos tan cot sec cosec sinh cosh tanh log ln lim max min sup inf det dim ker gcd lcm mod deg rad".split(" ");
- function fill(pane,rows){
-   rows.forEach(function(row){
-     var d=document.createElement("div");d.style.cssText="display:flex;flex-wrap:wrap;gap:5px;margin:5px 0";
-     row.split("").forEach(function(ch){ if(ch===" ")return;
-       var b=document.createElement("button");b.type="button";b.textContent=ch;b.setAttribute("data-mkb-key",ch);
-       b.style.cssText="flex:1;min-width:30px;padding:10px 4px;border-radius:8px;background:#fff;color:#222;border:0;box-shadow:0 1px 2px #0002";d.appendChild(b);});
-     pane.appendChild(d);});
-   var sp=document.createElement("button");sp.type="button";sp.textContent="Space";sp.setAttribute("data-mkb-key"," ");
-   sp.style.cssText="width:100%;padding:10px;border-radius:8px;background:#fff;color:#222";pane.appendChild(sp);
- }
- function fillSym(pane){
-   var d=document.createElement("div");d.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px";
-   syms.forEach(function(s){var b=document.createElement("button");b.type="button";b.textContent=s;b.setAttribute("data-mkb-key",s);
-     b.style.cssText="padding:10px 2px;border-radius:8px;background:#fff;color:#222;border:0;box-shadow:0 1px 2px #0002";d.appendChild(b);});
-   pane.appendChild(d);
- }
- fill(panel.querySelector('[data-mkb-pane="abc"]'),["1234567890"].concat(abc));
- fill(panel.querySelector('[data-mkb-pane="123"]'),["1234567890",".,?!:;+-*/="]);
- fillSym(panel.querySelector('[data-mkb-pane="sym"]'));
- function show(tab){panel.querySelectorAll("[data-mkb-pane]").forEach(function(p){p.hidden=p.getAttribute("data-mkb-pane")!==tab;});}
- btn.addEventListener("click",function(){panel.hidden=!panel.hidden;
-   show("abc");});
- panel.addEventListener("click",function(ev){
-   var tab=ev.target.getAttribute("data-mkb-tab"); if(tab){show(tab);return;}
-   var k=ev.target.getAttribute("data-mkb-key"); if(k===null)return;
-   var s=(ta.selectionStart==null?ta.value.length:ta.selectionStart),e=ta.selectionEnd||s;
-   if(k==="⌫"){ if(s>0){ta.setRangeText("",s-1,e,"end");} }
-   else ta.setRangeText(k,s,e,"end");
-   ta.focus();ta.dispatchEvent(new Event("input",{bubbles:true}));
- });
-})();
-</script>
+      <div data-ganitra-keyboard data-gk-target="#gs-msg"></div>
       <button type="submit" class="acct-mini-btn">Bhejo</button>
     </form>
     <form method="post" action="/groups/{{ group.id }}/leave">
