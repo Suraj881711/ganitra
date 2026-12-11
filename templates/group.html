@@ -180,7 +180,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       </script>
       <button type="button" id="mkb-btn-gs-msg" class="composer-btn icon-btn" title="Maths keyboard" style="border-radius:999px;padding:6px 12px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:0;font-weight:700">∑ Maths</button>
 <style>
-#mkb-gs-msg{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9999;width:min(820px,100vw);box-sizing:border-box;background:linear-gradient(180deg,#f7f4ff,#e9e1ff);border:1px solid #c4b5fd;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 34px rgba(76,29,149,.28);padding:8px 10px 10px;color:#1e1b4b;overflow:visible}
+#mkb-gs-msg{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:9999;width:min(820px,100vw);box-sizing:border-box;background:linear-gradient(180deg,#f7f4ff,#e9e1ff);border:1px solid #c4b5fd;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 34px rgba(76,29,149,.28);padding:8px 10px 10px;color:#1e1b4b;overflow:visible}
 #mkb-gs-msg .mkb-tabs{display:flex;gap:5px;margin-bottom:7px}
 #mkb-gs-msg .mkb-tab{flex:1;border:0;border-radius:999px;padding:7px 2px!important;margin:0!important;min-height:34px!important;background:#ddd2ff;color:#2e1065;font-weight:700;font-size:13px!important;cursor:pointer;white-space:nowrap}
 #mkb-gs-msg .mkb-tab.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.4)}
@@ -195,7 +195,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 @media(max-width:560px){ #mkb-gs-msg{padding:7px 6px 8px}#mkb-gs-msg .mkb-key{height:38px;min-height:38px!important;font-size:15px!important}#mkb-gs-msg .mkb-tab{font-size:12px!important}}
 </style>
 <div id="mkb-gs-msg" hidden>
- <div class="mkb-tabs"><button type="button" class="mkb-tab" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-tab" data-mkb-tab="basic">Basic</button><button type="button" class="mkb-tab" data-mkb-tab="algebra">Algebra</button><button type="button" class="mkb-tab" data-mkb-tab="greek">Greek</button><button type="button" class="mkb-tab" data-mkb-tab="complete">Complete</button></div>
+ <div class="mkb-tabs"><button type="button" class="mkb-tab" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-tab" data-mkb-tab="basic">Basic</button><button type="button" class="mkb-tab" data-mkb-tab="algebra">Algebra</button><button type="button" class="mkb-tab" data-mkb-tab="greek">Greek</button><button type="button" class="mkb-tab" data-mkb-tab="complete">Complete</button><button type="button" class="mkb-tab" data-mkb-tab="emoji" title="Emoji">😀</button></div>
  <div class="mkb-body"></div>
  <div class="mkb-bottom"><button type="button" class="mkb-key mkb-abcbtn" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-key mkb-space" data-mkb-key=" ">Space</button><button type="button" class="mkb-key" style="flex:0 0 56px" data-mkb-key="⌫">⌫</button><button type="button" class="mkb-key mkb-enter" data-mkb-enter="1">↵</button></div>
 </div>
@@ -203,7 +203,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 (function(){
  var btn=document.getElementById("mkb-btn-gs-msg"),panel=document.getElementById("mkb-gs-msg"),ta=document.getElementById("gs-msg");
  if(!btn||!ta||!panel)return;
- var phases=[["abc", "ABC", [["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"], ["A", "S", "D", "F", "G", "H", "J", "K", "L"], ["⇧", "Z", "X", "C", "V", "B", "N", "M", "⌫"]]], ["basic", "Basic", [["+", "−", "×", "÷", "=", "≠", "≈", "≤", "≥", "₹"], ["%", "‰", "∞", "√", "∛", "π", "e", "i", "°", "±"], ["(", ")", "[", "]", "{", "}", "|", "<", ">", "/"], ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]]], ["algebra", "Algebra", [["x", "y", "z", "a", "b", "c", "d", "f(x)", "g(x)", "h(x)"], ["x²", "x³", "xⁿ", "x⁻¹", "aₙ", "|x|", "∝", "∴", "∵", "Δ"], ["√", "∛", "ⁿ√", "±", "∓", "Σ", "Π", "log", "ln", "eˣ"], ["=", "<", ">", "≤", "≥", "≠", "≈", "∞", "(", ")"]]], ["greek", "Greek", [["α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", "κ"], ["λ", "μ", "ν", "ξ", "ο", "π", "ρ", "σ", "τ", "υ"], ["φ", "χ", "ψ", "ω", "Γ", "Δ", "Θ", "Λ", "Ξ", "Π"], ["Σ", "Φ", "Ψ", "Ω", "sin", "cos", "tan", "lim", "∫", "∞"]]], ["complete", "Complete", [["[ ]", "( )", "‖", "Aᵀ", "A⁻¹", "det", "tr", "rank", "Iₙ", "0"], ["∈", "∉", "⊂", "⊆", "∪", "∩", "∅", "ℕ", "ℤ", "ℚ"], ["P(A)", "E(X)", "Var(X)", "μ", "σ", "σ²", "⇒", "⇔", "∧", "∨"], ["[a b; c d]", "[a b c; d e f; g h i]", "∫", "∑", "∏", "∂", "∇", "d/dx", "∠", "⊥"]]]],cur="abc",upper=true;
+ var phases=[["abc", "ABC", [["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"], ["A", "S", "D", "F", "G", "H", "J", "K", "L"], ["⇧", "Z", "X", "C", "V", "B", "N", "M", "⌫"]]], ["basic", "Basic", [["+", "−", "×", "÷", "=", "≠", "≈", "≤", "≥", "₹"], ["%", "‰", "∞", "√", "∛", "π", "e", "i", "°", "±"], ["(", ")", "[", "]", "{", "}", "|", "<", ">", "/"], ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]]], ["algebra", "Algebra", [["x", "y", "z", "a", "b", "c", "d", "f(x)", "g(x)", "h(x)"], ["x²", "x³", "xⁿ", "x⁻¹", "aₙ", "|x|", "∝", "∴", "∵", "Δ"], ["√", "∛", "ⁿ√", "±", "∓", "Σ", "Π", "log", "ln", "eˣ"], ["=", "<", ">", "≤", "≥", "≠", "≈", "∞", "(", ")"]]], ["greek", "Greek", [["α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", "κ"], ["λ", "μ", "ν", "ξ", "ο", "π", "ρ", "σ", "τ", "υ"], ["φ", "χ", "ψ", "ω", "Γ", "Δ", "Θ", "Λ", "Ξ", "Π"], ["Σ", "Φ", "Ψ", "Ω", "sin", "cos", "tan", "lim", "∫", "∞"]]], ["complete", "Complete", [["[ ]", "( )", "‖", "Aᵀ", "A⁻¹", "det", "tr", "rank", "Iₙ", "0"], ["∈", "∉", "⊂", "⊆", "∪", "∩", "∅", "ℕ", "ℤ", "ℚ"], ["P(A)", "E(X)", "Var(X)", "μ", "σ", "σ²", "⇒", "⇔", "∧", "∨"], ["[a b; c d]", "[a b c; d e f; g h i]", "∫", "∑", "∏", "∂", "∇", "d/dx", "∠", "⊥"]]],["emoji","Emoji",[["😀","😂","🤣","😊","😍","🥰","😎","🤔","😮","😢"],["🙏","👏","👍","❤️","🔥","🎉","💯","⭐","✅","❌"],["📚","✏️","🧮","📐","📏","🔢","➕","➖","✖️","➗"],["💡","🎯","🏆","🚀","🌟","👋","🙂","😴","🤯","🥳"]]]],cur="abc",upper=true;
  var body=panel.querySelector(".mkb-body");
  function render(){
   panel.querySelectorAll(".mkb-tab").forEach(function(t){t.classList.toggle("on",t.getAttribute("data-mkb-tab")===cur);});
@@ -221,19 +221,20 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
    body.appendChild(d);
   });
  }
+ var wrap=ta.closest(".composer-wrap")||ta.closest(".gs-composer")||ta.closest("form")||ta;
  function place(){
-  var wrap=ta.closest(".composer-wrap")||ta.closest("form")||ta;
-  var r=wrap.getBoundingClientRect();
-  panel.style.bottom=Math.max(0,window.innerHeight-r.top+4)+"px";
+  panel.style.bottom="0px";
+  if(wrap&&wrap.style)wrap.style.marginBottom=(panel.offsetHeight+6)+"px";
  }
- btn.addEventListener("click",function(){panel.hidden=!panel.hidden;if(!panel.hidden){render();place();}});
+ function unplace(){if(wrap&&wrap.style)wrap.style.marginBottom="";}
+ btn.addEventListener("click",function(){panel.hidden=!panel.hidden;if(!panel.hidden){render();place();}else unplace();});
  window.addEventListener("resize",function(){if(!panel.hidden)place();});
  panel.addEventListener("click",function(ev){
   var t=ev.target.closest("button");if(!t)return;
   var tab=t.getAttribute("data-mkb-tab");
   if(tab){cur=tab;render();place();return;}
   if(t.getAttribute("data-mkb-shift")){upper=!upper;render();return;}
-  if(t.getAttribute("data-mkb-enter")){panel.hidden=true;if(ta.form)ta.form.requestSubmit();return;}
+  if(t.getAttribute("data-mkb-enter")){panel.hidden=true;unplace();if(ta.form)ta.form.requestSubmit();return;}
   var k=t.getAttribute("data-mkb-key");if(k===null)return;
   var s=(ta.selectionStart==null?ta.value.length:ta.selectionStart),e=(ta.selectionEnd==null?s:ta.selectionEnd);
   if(k==="⌫"){if(s>0)ta.setRangeText("",s-1,e,"end");}
