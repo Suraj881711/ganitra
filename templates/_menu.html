@@ -8,34 +8,36 @@
    base.html chhuye bina har page par same sidebar aaye —
    jahan bhi _menu.html include hota hai. Items aur unka
    order Suraj ka approved order hi hai, badla nahi.
-   New chat (Suraj, 11 Dec 2026): sidebar ke sabse upar
-   option hai, header wala + icon hata diya gaya hai.
+   New chat (Suraj, 11 Dec 2026): profile/stats ke baad
+   options me pehla option hai, header wala + icon hata diya gaya hai.
    Chat page par click bina reload naya tab kholta hai
    (index.html ka ganitra:new-chat handler), baaki pages
    se /?new=1 par jaakar naya chat/tab banta hai.
-   Complete profile (Suraj, 11 Dec 2026): photo, naam,
-   class, board, verified line aur stats sidebar ke sabse
-   upar complete dikhte hai; chat page par wahi complete
-   profile page ke top par bhi hai (index.html). #}
+   Complete profile (Suraj, 11 Dec 2026): photo jaisa hi
+   LEFT sidebar — sabse upar complete profile (photo, naam
+   + tick, class, board, verified line), phir stats, phir
+   options. Baaki page par upar beech me robot aur neeche
+   chatbox rehta hai (index.html); profile page ke top par
+   dobara nahi dikhta. #}
 <style>
 :root{--left-sidebar-w:272px}
-.left-sidebar{position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;z-index:10055!important;width:var(--left-sidebar-w);max-width:86vw;min-width:0!important;height:100dvh;max-height:100dvh!important;margin:0!important;padding:18px 16px calc(18px + env(safe-area-inset-bottom))!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;background:linear-gradient(180deg,#0B1F3B,#132E55)!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:8px 0 28px rgba(11,31,59,.18)!important;display:block!important;transition:transform .22s ease}
+.left-sidebar{position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;z-index:10055!important;width:var(--left-sidebar-w);max-width:86vw;min-width:0!important;height:100dvh;max-height:100dvh!important;margin:0!important;padding:22px 18px calc(18px + env(safe-area-inset-bottom))!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;background:#0A2342!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:8px 0 28px rgba(11,31,59,.18)!important;display:block!important;transition:transform .22s ease}
 .left-sidebar .menu-panel-inner{max-width:none;margin:0;padding:0;min-height:0;display:block}
-.left-sidebar .menu-panel-top{display:none;align-items:center;justify-content:flex-end;margin:0 0 4px}
+.left-sidebar .menu-panel-top{display:none;position:absolute;top:10px;right:10px;align-items:center;justify-content:flex-end;margin:0;z-index:2}
 .left-sidebar .menu-profile,.left-sidebar .menu-stats{flex:none;overflow:visible}
 .left-sidebar .menu-close{display:none;width:38px;height:38px;min-height:38px;border:0;background:rgba(255,255,255,.12);color:#fff}
-.left-sidebar .menu-profile{display:flex;align-items:flex-start;gap:12px;flex-wrap:nowrap;text-decoration:none;color:#fff!important;padding:6px 2px 4px;min-width:0;border-radius:12px}
-.left-sidebar .menu-photo{width:72px;height:72px;max-width:72px;flex:none;border-radius:50%;object-fit:cover;background:#fff8ec}
+.left-sidebar .menu-profile{display:flex;align-items:flex-start;gap:14px;flex-wrap:nowrap;text-decoration:none;color:#fff!important;padding:2px 2px 4px;min-width:0;border-radius:12px}
+.left-sidebar .menu-photo{width:84px;height:84px;max-width:84px;flex:none;border-radius:50%;object-fit:cover;background:#fff8ec}
 .left-sidebar .menu-profile-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
-.left-sidebar .menu-name{font-size:19px;font-weight:700;line-height:1.3;color:#fff;overflow-wrap:anywhere}
-.left-sidebar .menu-verified{border-color:#2dd4bf;color:#2dd4bf}
-.left-sidebar .menu-line{font-size:14px;line-height:1.45;color:#e8edf7}
+.left-sidebar .menu-name{font-size:20px;font-weight:700;line-height:1.3;color:#fff;overflow-wrap:anywhere}
+.left-sidebar .menu-verified{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:2px solid #2dd4bf;border-radius:50%;color:#2dd4bf;font-size:13px;font-weight:700;vertical-align:2px;box-sizing:border-box}
+.left-sidebar .menu-line{font-size:15px;line-height:1.45;color:#e8edf7}
 .left-sidebar .menu-line-dim{color:#9fb0cc;font-size:13.5px}
-.left-sidebar .menu-stats{border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.35);padding:10px 2px;margin:14px 0 8px}
-.left-sidebar .menu-stat-line{margin:4px 0;font-size:14.5px;color:#c3cfe4}
+.left-sidebar .menu-stats{border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.35);padding:12px 2px;margin:18px 0 10px}
+.left-sidebar .menu-stat-line{margin:6px 0;font-size:15px;color:#c3cfe4}
 .left-sidebar .menu-stat-num{color:#7db4ff;font-weight:700;font-size:16px}
-.left-sidebar .menu-items{display:flex;flex-direction:column;gap:2px;padding:6px 0}
-.left-sidebar .menu-items>a{color:#fff!important;font-weight:700;font-size:16.5px;text-decoration:none;padding:11px 14px!important;min-height:44px;display:flex;align-items:center;border-radius:12px!important}
+.left-sidebar .menu-items{display:flex;flex-direction:column;gap:4px;padding:6px 0}
+.left-sidebar .menu-items>a{color:#fff!important;font-weight:700;font-size:17px;text-decoration:none;padding:13px 16px!important;min-height:48px;display:flex;align-items:center;border-radius:12px!important}
 .left-sidebar .menu-items>a:hover{background:rgba(212,175,55,.9)!important;color:#0B1F3B!important}
 .left-sidebar .menu-items>a.active{background:#FFF3D6!important;color:#0B1F3B!important}
 .left-sidebar .menu-items>a.menu-new-chat{background:linear-gradient(135deg,#e8c766,#c9a227)!important;color:#0B1F3B!important;justify-content:center;margin-bottom:8px;box-shadow:0 6px 16px rgba(201,162,39,.35)}
@@ -81,7 +83,7 @@
       {% endif %}
       <span class="menu-profile-text">
         <span class="menu-name">{{ user_name }} <span class="menu-verified" aria-hidden="true">✓</span></span>
-        <span class="menu-line">{{ t.acct_student_line }}</span>
+        {% if '{class}' not in t.acct_student_line %}<span class="menu-line">{{ t.acct_student_line }}</span>{% endif %}
         <span class="menu-line">{{ user_board_text }} {{ t.field_board }}</span>
         <span class="menu-line menu-line-dim">{{ t.acct_verified_line }}</span>
       </span>
