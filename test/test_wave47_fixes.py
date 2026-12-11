@@ -239,7 +239,7 @@ def test_derivative_lead_in_hygiene():
 
 def test_derivative_euler_and_textbook_trig():
     assert _ans("Find the derivative of e^(3x).") == \
-        "3·exp(3·x)"
+        "3·e^(3·x)"
     assert _ans("Find the derivative of tan x.") == \
         "sec(x)^2"
     assert _ans("Find the derivative of cot x.") == \
