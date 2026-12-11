@@ -144,7 +144,15 @@ def test_group_tabs_keyboard_and_live_refresh_in_chromium(browser_group):
 
     # A message created after page load must appear via the 4-second poll.
     composer.fill("Browser live update check")
-    composer.evaluate("(el) => el.form.requestSubmit()")
+    # Wait for the browser's navigation response: evaluate() returns
+    # before the form POST necessarily reaches the server.
+    with page.expect_response(
+            lambda response: response.url.endswith(
+                f"/groups/{group_id}/post")
+            and response.request.method == "POST",
+            timeout=8000) as posted:
+        composer.evaluate("(el) => el.form.requestSubmit()")
+    assert posted.value.status == 200
     assert any(p["body"] == "Browser live update check"
                for p in study_groups.list_posts(group_id))
     
