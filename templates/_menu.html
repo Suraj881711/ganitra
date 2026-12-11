@@ -1,72 +1,128 @@
-{# Wave 20: the ONE shared full-page menu. Earlier this
-   markup was copy-pasted into the chat, chats and
-   account pages only, so every other page (Board,
-   Papers, Topics, Mistakes, History...) had NO menu
-   at all. Now base.html carries it too, and the
-   three original pages include this same file, so
-   there is exactly one menu everywhere. Items and
-   their order are Suraj's approved Wave-12 list —
-   do not reorder. #}
-<details class="nav-menu">
-  <summary class="nav-menu-btn" aria-label="{{ t.menu_label }}"
-           title="{{ t.menu_label }}"
-           style="color:#fff!important;opacity:1!important;font-weight:700;font-size:22px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.45)">☰</summary>
-  {# Wave 12: Suraj's approved FULL-PAGE menu (LinkedIn
-     style) — an overlay panel, not a small dropdown. The
-     profile block (photo + name + class/board lines) links
-     to My Account; below it the real stats lines, then the
-     bold item list, Language as an expanding row, a Settings
-     row, and the gold strip. Log out is NOT here — it lives
-     only inside My Account (Suraj's rule). #}
-  <nav class="nav-dropdown menu-panel">
-    <div class="menu-panel-inner">
-      <div class="menu-panel-top">
-        <span class="menu-panel-title">{{ t.menu_label }}</span>
-        <button type="button" class="menu-close"
-                aria-label="{{ t.menu_label }}"
-                onclick="this.closest('details').removeAttribute('open')">✕</button>
-      </div>
-      {# nav-dropdown is the menu nav's class (above). #}
-      {% if user_name %}
-      <a class="menu-profile" href="/account">
-        {% if user_has_photo %}
-          <img class="menu-photo"
-               src="/account/photo/file"
-               alt="" aria-hidden="true" />
-        {% else %}
-          <img class="menu-photo"
-               src="{{ url_for('static', filename='logo-mark-t.png') }}"
-               alt="" aria-hidden="true" />
-        {% endif %}
-        <span class="menu-profile-text">
-          <span class="menu-name">{{ user_name }} <span class="menu-verified" aria-hidden="true">✓</span></span>
-          <span class="menu-line">{{ t.acct_student_line }}</span>
-          <span class="menu-line">{{ user_board_text }} {{ t.field_board }}</span>
-          <span class="menu-line menu-line-dim">{{ t.acct_verified_line }}</span>
-        </span>
-      </a>
-      <div class="menu-stats">
-        <p class="menu-stat-line"><span class="menu-stat-num" id="menu-stat-questions">–</span> <span class="menu-stat-word">{{ t.acct_questions_word }}</span></p>
-        <p class="menu-stat-line"><span class="menu-stat-num" id="menu-stat-chats">–</span> <span class="menu-stat-word">{{ t.acct_chats_word }}</span></p>
-      </div>
-      {% endif %}
-      <div class="menu-items">
-        <a href="/chats">{{ t.menu_your_chats }}</a>
-        <a href="/groups">Group</a>
-        <a href="/groups?type=personal">Personal group</a>
-        <a href="/groups?type=ganitra">Ganitra group</a>
-        <a href="/account">Settings</a>
-        {# Wave 43: Chapter Test Mode (no i18n key yet — English
-           label, like other first-wave entries). #}
-        {# Wave 89: My Progress goes LAST in the item list —
-           the approved order above is untouched. #}
-        {# Wave 213: Group Study — Suraj's order (21 Nov 2026):
-           the entry lives ONLY here in the menu, appended after
-           every approved item; the home page is untouched. #}
-        {% if user_name %}<a href="/logout">Logout</a>
-        <a href="/?mode=signup">Add account</a>{% else %}<a href="/?mode=login">Sign in</a>
-        <a href="/?mode=signup">Create account</a>{% endif %}
-      </div>
+{# Left sidebar (Suraj, 11 Dec 2026): pura full-page menu
+   hata diya — profile, Your chats, Group, Personal group,
+   Ganitra group, Settings, Logout, Add account sab ab LEFT
+   side sidebar me hai. Desktop par sidebar hamesha dikhta
+   hai aur page uske right me shift ho jata hai; phone par
+   sidebar left se drawer ki tarah khulta hai (upar-left
+   wala ☰ button). Ye file khud apna CSS/JS laati hai taaki
+   base.html chhuye bina har page par same sidebar aaye —
+   jahan bhi _menu.html include hota hai. Items aur unka
+   order Suraj ka approved order hi hai, badla nahi. #}
+<style>
+:root{--left-sidebar-w:272px}
+.left-sidebar{position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;z-index:10055!important;width:var(--left-sidebar-w);max-width:86vw;min-width:0!important;height:100dvh;max-height:100dvh!important;margin:0!important;padding:18px 16px calc(18px + env(safe-area-inset-bottom))!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;background:linear-gradient(180deg,#0B1F3B,#132E55)!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:8px 0 28px rgba(11,31,59,.18)!important;display:block!important;transition:transform .22s ease}
+.left-sidebar .menu-panel-inner{max-width:none;margin:0;padding:0;min-height:0;display:block}
+.left-sidebar .menu-panel-top{display:flex;align-items:center;justify-content:flex-end;margin:0 0 4px}
+.left-sidebar .menu-close{display:none;width:38px;height:38px;min-height:38px;border:0;background:rgba(255,255,255,.12);color:#fff}
+.left-sidebar .menu-profile{display:flex;align-items:flex-start;gap:12px;flex-wrap:nowrap;text-decoration:none;color:#fff!important;padding:6px 2px 4px;min-width:0;border-radius:12px}
+.left-sidebar .menu-photo{width:64px;height:64px;max-width:64px;flex:none;border-radius:50%;object-fit:cover;background:#fff8ec}
+.left-sidebar .menu-profile-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.left-sidebar .menu-name{font-size:19px;font-weight:700;line-height:1.3;color:#fff;overflow-wrap:anywhere}
+.left-sidebar .menu-verified{border-color:#2dd4bf;color:#2dd4bf}
+.left-sidebar .menu-line{font-size:14px;line-height:1.45;color:#e8edf7}
+.left-sidebar .menu-line-dim{color:#9fb0cc;font-size:13.5px}
+.left-sidebar .menu-stats{border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.35);padding:10px 2px;margin:14px 0 8px}
+.left-sidebar .menu-stat-line{margin:4px 0;font-size:14.5px;color:#c3cfe4}
+.left-sidebar .menu-stat-num{color:#7db4ff;font-weight:700;font-size:16px}
+.left-sidebar .menu-items{display:flex;flex-direction:column;gap:2px;padding:6px 0}
+.left-sidebar .menu-items>a{color:#fff!important;font-weight:700;font-size:16.5px;text-decoration:none;padding:11px 14px!important;min-height:44px;display:flex;align-items:center;border-radius:12px!important}
+.left-sidebar .menu-items>a:hover{background:rgba(212,175,55,.9)!important;color:#0B1F3B!important}
+.left-sidebar .menu-items>a.active{background:#FFF3D6!important;color:#0B1F3B!important}
+.left-sidebar-toggle{display:none;position:fixed;top:12px;left:12px;z-index:10053;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#0B1F3B!important;color:#fff!important;filter:none!important;font-size:20px;font-weight:700;line-height:1;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(11,31,59,.28)}
+.left-sidebar-backdrop{display:none;position:fixed;inset:0;z-index:10054;background:rgba(11,31,59,.45)}
+@media(min-width:901px){
+  body{padding-left:var(--left-sidebar-w)}
+  .left-sidebar{transform:none!important}
+}
+@media(max-width:900px){
+  .chat-header{padding-left:64px!important}
+  .left-sidebar{transform:translateX(-105%)}
+  .left-sidebar.open{transform:none}
+  .left-sidebar .menu-close{display:inline-flex}
+  .left-sidebar-toggle{display:inline-flex}
+  .left-sidebar-backdrop.open{display:block}
+}
+@media(prefers-reduced-motion:reduce){.left-sidebar{transition:none}}
+</style>
+<button type="button" class="left-sidebar-toggle nav-menu-btn"
+        aria-label="{{ t.menu_label }}" title="{{ t.menu_label }}"
+        aria-controls="left-sidebar" aria-expanded="false">☰</button>
+<div class="left-sidebar-backdrop" aria-hidden="true"></div>
+<aside class="left-sidebar nav-dropdown menu-panel" id="left-sidebar"
+       aria-label="{{ t.menu_label }}">
+  <div class="menu-panel-inner">
+    <div class="menu-panel-top">
+      <button type="button" class="menu-close left-sidebar-close"
+              aria-label="{{ t.menu_label }}">✕</button>
     </div>
-  </nav>
-</details>
+    {% if user_name %}
+    <a class="menu-profile" href="/account">
+      {% if user_has_photo %}
+        <img class="menu-photo"
+             src="/account/photo/file"
+             alt="" aria-hidden="true" />
+      {% else %}
+        <img class="menu-photo"
+             src="{{ url_for('static', filename='logo-mark-t.png') }}"
+             alt="" aria-hidden="true" />
+      {% endif %}
+      <span class="menu-profile-text">
+        <span class="menu-name">{{ user_name }} <span class="menu-verified" aria-hidden="true">✓</span></span>
+        <span class="menu-line">{{ t.acct_student_line }}</span>
+        <span class="menu-line">{{ user_board_text }} {{ t.field_board }}</span>
+        <span class="menu-line menu-line-dim">{{ t.acct_verified_line }}</span>
+      </span>
+    </a>
+    <div class="menu-stats">
+      <p class="menu-stat-line"><span class="menu-stat-num" id="menu-stat-questions">–</span> <span class="menu-stat-word">{{ t.acct_questions_word }}</span></p>
+      <p class="menu-stat-line"><span class="menu-stat-num" id="menu-stat-chats">–</span> <span class="menu-stat-word">{{ t.acct_chats_word }}</span></p>
+    </div>
+    {% endif %}
+    <div class="menu-items">
+      <a href="/chats">{{ t.menu_your_chats }}</a>
+      <a href="/groups">Group</a>
+      <a href="/groups?type=personal">Personal group</a>
+      <a href="/groups?type=ganitra">Ganitra group</a>
+      <a href="/account">Settings</a>
+      {% if user_name %}<a href="/logout">Logout</a>
+      <a href="/?mode=signup">Add account</a>{% else %}<a href="/?mode=login">Sign in</a>
+      <a href="/?mode=signup">Create account</a>{% endif %}
+    </div>
+  </div>
+</aside>
+<script>
+(function () {
+  var bar = document.getElementById("left-sidebar");
+  if (!bar) return;
+  var toggle = document.querySelector(".left-sidebar-toggle");
+  var backdrop = document.querySelector(".left-sidebar-backdrop");
+  function setOpen(open) {
+    bar.classList.toggle("open", open);
+    if (backdrop) backdrop.classList.toggle("open", open);
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (toggle) toggle.addEventListener("click", function () {
+    setOpen(!bar.classList.contains("open"));
+  });
+  if (backdrop) backdrop.addEventListener("click", function () { setOpen(false); });
+  var closeBtn = bar.querySelector(".left-sidebar-close");
+  if (closeBtn) closeBtn.addEventListener("click", function () { setOpen(false); });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") setOpen(false);
+  });
+  /* Jo page khula hai wahi item cream pill me dikhe —
+     query wala link (Personal/Ganitra group) exact match,
+     baaki sirf path match. */
+  var here = window.location.pathname + window.location.search;
+  var links = bar.querySelectorAll(".menu-items > a");
+  var exact = null, byPath = null;
+  links.forEach(function (a) {
+    var href = a.getAttribute("href");
+    if (href === here) exact = a;
+    else if (href === window.location.pathname) byPath = a;
+    a.addEventListener("click", function () { setOpen(false); });
+  });
+  var active = exact || byPath;
+  if (active) active.classList.add("active");
+})();
+</script>

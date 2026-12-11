@@ -15,6 +15,14 @@ body .mkb-open-wrap{background:#080b25!important;background-image:none!important
 .chat-header .nav-menu-btn{color:#fff!important;opacity:1!important;font-weight:700;font-size:26px;line-height:1;text-shadow:none!important}
 .chat-header .chats-plus{color:#fff!important;font-size:30px!important;font-weight:700!important;text-decoration:none!important}
 @media(max-width:560px){.chat-header{min-height:84px!important}.chat-header .mascot-buddy{width:72px!important;height:72px!important}}
+/* Left sidebar (Suraj, 11 Dec 2026): menu ab left sidebar me hai
+   (_menu.html); desktop par fixed robot/keyboard/chatbox sidebar
+   ke right wale hisse ke centre me rahe. */
+@media(min-width:901px){
+  .chat-header .mascot-buddy{left:calc(50% + 136px)!important}
+  #mkb-gs-msg{left:calc(50% + 136px)!important}
+  .mkb-open-wrap{left:calc(50% + 136px)!important}
+}
 </style>
 <style>
   .gs-feed { background: #ece5dd; padding: 12px; border-radius: 12px;
@@ -59,7 +67,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 @media(min-width:801px){.acct-wrap{max-width:1100px;margin:auto}.gs-feed{min-height:50vh}}
 </style>
 <style>
-@media(min-width:1000px){.acct-wrap{max-width:1400px}.gs-layout{display:grid;grid-template-columns:300px 1fr 260px;gap:16px}.gs-sidebar,.gs-tools{background:#0d1032;border:1px solid #30266c;border-radius:16px;padding:14px;height:max-content}.gs-sidebar a{display:block;color:#fff;padding:10px;border-radius:10px}.gs-sidebar a.active{background:#5424d8}}
+@media(min-width:1000px){.acct-wrap{max-width:1400px}.gs-layout{display:grid;grid-template-columns:240px 1fr 220px;gap:16px}.gs-sidebar,.gs-tools{background:#0d1032;border:1px solid #30266c;border-radius:16px;padding:14px;height:max-content}.gs-sidebar a{display:block;color:#fff;padding:10px;border-radius:10px}.gs-sidebar a.active{background:#5424d8}}
 @media(max-width:999px){.gs-sidebar,.gs-tools{display:none}}
 </style>
 {% endblock %}

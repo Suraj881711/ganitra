@@ -49,6 +49,14 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
 .attach-ico-gallery{background:linear-gradient(145deg,#a855f7,#7c3aed)}
 .attach-ico-file{background:linear-gradient(145deg,#0e7490,#0B1F3B)}
 .attach-ico-camera{background:linear-gradient(145deg,#fb7185,#e11d48)}
+/* Left sidebar (Suraj, 11 Dec 2026): menu ab left sidebar me hai
+   (_menu.html); desktop par fixed robot/keyboard/chatbox viewport
+   ke centre ki jagah sidebar ke right wale hisse ke centre me rahe. */
+@media(min-width:901px){
+  .chat-header .mascot-buddy{left:calc(50% + 136px)!important}
+  #mkb-q{left:calc(50% + 136px)!important}
+  .mkb-open-wrap{left:calc(50% + 136px)!important}
+}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
@@ -84,7 +92,7 @@ body .mkb-open-wrap{background:#F5F1E6!important;background-image:none!important
 {% endblock %}
 {% block header %}
   {# Header saaf (Suraj, 11 Dec 2026): sirf beech me robot,
-     right me + (new page) aur menu button. Ganitra text,
+     right me sirf + (new page); menu left sidebar me hai. Ganitra text,
      Settings text aur Keep-learning banner header se hataye. #}
   <header class="chat-header" style="position:relative;justify-content:flex-end;background:transparent!important;box-shadow:none!important;border:0!important">
     <div class="mascot-buddy" aria-hidden="true" style="display:block;width:84px;height:84px">
