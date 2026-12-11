@@ -327,7 +327,7 @@ def test_named_english_gk_legs_dead_keeps_maths_only_line(
         gid, a_id, MSG_EN)
     assert err is None
     assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra"
+    assert ganitra[0]["kind"] == "ganitra_note"
     assert "only solves Maths" in ganitra[0]["body"]
     assert HONEST_MARK not in ganitra[0]["body"]
 
