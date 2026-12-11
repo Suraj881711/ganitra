@@ -1,107 +1,259 @@
 {% extends "base.html" %}
 {% block head_extra %}
 <style>
-  .gs-step { margin: 0 0 14px; }
-  .gs-step-title { font-weight: 600; margin: 0 0 8px; }
-  .gs-chips { list-style: none; margin: 8px 0; padding: 0;
-              display: flex; flex-wrap: wrap; gap: 6px; }
-  .gs-chips li { display: flex; align-items: center; gap: 6px;
-                 background: var(--hatch-widget-surface, #f4f1ea);
-                 border: 1px solid var(--hatch-widget-border, #ddd);
-                 border-radius: 999px; padding: 4px 6px 4px 12px;
-                 font-size: 0.95em; }
-  .gs-chip-x { border: none; background: transparent; cursor: pointer;
-               font-size: 1.05em; line-height: 1; padding: 2px 4px;
-               color: inherit; }
-  .gs-num-err { color: #b3261e; font-size: 0.9em; margin: 4px 0; }
-</style>
-<noscript><style>
-  /* Bina JavaScript ke dono steps ek saath dikhte hain —
-     numbers textarea me, naam neeche, seedha Group banao. */
-  #gs-step-name { display: block !important; }
-  #gs-to-name, #gs-add-num, #gs-num, #gs-count { display: none !important; }
-</style></noscript>
-<style>
-body{background:#080b25!important;color:#f4f2ff}
-.acct-wrap{background:#101436;border:1px solid #30266c;border-radius:18px;padding:18px;color:#f4f2ff}
-.acct-heading{color:#fff}.back{color:#c7b7ff}
-.gs-feed{background:#0c1030!important;border:1px solid #6040b4}
-.gs-post{background:#1b2051!important;color:#f4f2ff;border:1px solid #39316e}
-.gs-post.mine{background:#5424d8!important}
-.gs-post.ganitra{background:#21164a!important;border-color:#8b5cf6}
-.gs-composer{background:#0c1030!important;border:1px solid #6040b4}
-input,select{background:#090d2b!important;color:#fff!important;border:1px solid #4b3b83;border-radius:10px;padding:10px}
-button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!important;color:#fff!important;border:0;border-radius:11px;padding:10px 14px;font-weight:700;cursor:pointer}
-.gs-brand{font-size:23px;color:#fff}.gs-brand span{color:#a78bfa}
-.gs-avatar{width:54px;height:54px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#3b16b8);font-size:28px;color:#fff}
-.gs-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #37306d}
-.gs-tabs button{background:#1a1e4b!important}.gs-tabs .selected{background:#642ce3!important}
-.gs-card{display:flex;gap:13px;align-items:center;padding:15px;border:1px solid #39306e;border-radius:15px;background:#171b45;margin:10px 0;color:#fff}
-</style>
-<style>
-@media(max-width:800px){.acct-wrap{padding:10px;border-radius:12px}.gs-post{max-width:95%}.gs-tabs button{flex:1}.gs-card{padding:12px}.gs-avatar{width:42px;height:42px;font-size:22px}input,select{width:100%;box-sizing:border-box}}
-@media(min-width:801px){.acct-wrap{max-width:1100px;margin:auto}.gs-feed{min-height:50vh}}
+/* My Learning Circles — Suraj ki photo jaisa design (11 Dec 2026):
+   dark navy premium card, cyan/purple glow, Admin form left,
+   robot right, neeche wave + gradient Create button.
+   Form fields/backend bilkul same hain. */
+body{background:#020617!important}
+.lc-page{max-width:1180px;margin:0 auto;padding:14px 16px 34px;box-sizing:border-box}
+.lc-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 2px 14px}
+.lc-top .lc-tag{color:#dbeafe;font-style:italic;font-size:17px;letter-spacing:.02em;white-space:nowrap}
+.lc-top .lc-line{flex:1;height:1px;background:linear-gradient(90deg,#155e75,#1d4ed8,transparent)}
+.lc-user{display:flex;align-items:center;gap:10px;border:1px solid #155e75;border-radius:999px;
+  padding:6px 16px 6px 7px;background:rgba(8,20,50,.75);color:#fff;min-width:0}
+.lc-user .lc-uava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#64748b,#334155);
+  display:grid;place-items:center;flex:none}
+.lc-user b{display:block;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.lc-user small{color:#bfdbfe;font-size:12px}
+.lc-shell{position:relative;overflow:hidden;border-radius:28px;padding:30px 34px 96px;color:#fff;
+  background:
+    radial-gradient(560px 380px at 88% 18%,rgba(124,58,237,.5),transparent 65%),
+    radial-gradient(520px 340px at 8% 0%,rgba(8,145,178,.35),transparent 60%),
+    linear-gradient(145deg,#04122e 0%,#061a44 48%,#1e1b6e 100%);
+  border:1px solid rgba(34,211,238,.55);
+  box-shadow:0 0 0 1px rgba(59,130,246,.25),0 24px 60px rgba(2,6,23,.65),inset 0 0 60px rgba(37,99,235,.18)}
+.lc-shell::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-92px;height:170px;pointer-events:none;
+  background:
+    radial-gradient(60% 120% at 18% 0%,rgba(34,211,238,.75),rgba(34,211,238,0) 62%),
+    radial-gradient(55% 130% at 88% 10%,rgba(124,58,237,.85),rgba(124,58,237,0) 65%),
+    linear-gradient(90deg,rgba(8,145,178,.55),rgba(37,99,235,.35),rgba(124,58,237,.6));
+  border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.9}
+.lc-head{display:flex;gap:20px;align-items:center;position:relative;z-index:1}
+.lc-head-ico{width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-items:center;color:#ecfeff;
+  background:radial-gradient(circle at 32% 28%,#67e8f9,#0891b2 55%,#155e75);
+  box-shadow:0 0 34px rgba(34,211,238,.65),inset 0 0 18px rgba(255,255,255,.35)}
+.lc-head h2{margin:0;font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:.01em;line-height:1.08}
+.lc-head h2 span{color:#22d3ee}
+.lc-head p{margin:8px 0 0;color:#dbeafe;font-style:italic;font-size:clamp(15px,2vw,19px)}
+.lc-head .lc-rule{width:110px;height:4px;border-radius:99px;margin-top:14px;
+  background:linear-gradient(90deg,#22d3ee,#7c3aed)}
+.lc-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:26px;
+  align-items:start;position:relative;z-index:1;margin-top:26px}
+.lc-admin{display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:20px;
+  padding:10px 58px 10px 22px;margin-bottom:18px;
+  background:linear-gradient(100deg,#2563eb,#4f46e5 70%,rgba(79,70,229,.25));
+  clip-path:polygon(0 0,72% 0,100% 100%,0 100%);border-radius:14px 0 0 0}
+.lc-field{display:grid;grid-template-columns:48px 118px minmax(0,1fr);align-items:center;gap:14px;margin:0 0 14px}
+.lc-field .lc-ico{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;color:#e0f2fe;
+  background:linear-gradient(150deg,rgba(37,99,235,.55),rgba(15,23,72,.9));
+  border:1px solid rgba(96,165,250,.55);box-shadow:inset 0 0 14px rgba(59,130,246,.35)}
+.lc-field label{color:#f8fafc;font-size:16px;margin:0}
+.lc-shell input,.lc-shell select{width:100%;box-sizing:border-box;min-height:50px!important;
+  background:rgba(3,10,36,.78)!important;color:#fff!important;
+  border:1px solid rgba(96,165,250,.65)!important;border-radius:13px!important;
+  padding:11px 16px!important;font-size:16px;outline:none;
+  box-shadow:inset 0 0 16px rgba(30,64,175,.35)}
+.lc-shell input:focus,.lc-shell select:focus{border-color:#22d3ee!important;
+  box-shadow:0 0 0 3px rgba(34,211,238,.22),inset 0 0 16px rgba(30,64,175,.4)}
+.lc-shell select option{background:#071336;color:#fff}
+.lc-member{margin-top:4px}
+.lc-add{margin:4px 0 0 62px;background:rgba(8,47,73,.65)!important;color:#a5f3fc!important;
+  border:1px solid rgba(34,211,238,.6)!important;border-radius:999px;padding:9px 20px;
+  font-weight:700;cursor:pointer;font-size:14.5px}
+.lc-add:hover{background:rgba(8,145,178,.45)!important;color:#fff!important}
+.lc-robot{position:relative;text-align:center;padding-top:8px}
+.lc-robot .lc-orbit{position:absolute;inset:6% 2% auto;height:78%;border:1px solid rgba(96,165,250,.35);
+  border-radius:50%;transform:rotate(-14deg);pointer-events:none}
+.lc-robot img{position:relative;width:min(330px,88%);aspect-ratio:1/1.18;object-fit:cover;object-position:top center;
+  border-radius:46% 46% 42% 42%/38% 38% 30% 30%;
+  -webkit-mask-image:radial-gradient(78% 78% at 50% 46%,#000 62%,transparent 98%);
+          mask-image:radial-gradient(78% 78% at 50% 46%,#000 62%,transparent 98%);
+  filter:drop-shadow(0 18px 34px rgba(34,211,238,.35))}
+.lc-robot .lc-podium{width:76%;height:34px;margin:-16px auto 0;border-radius:50%;
+  background:radial-gradient(50% 100% at 50% 0%,rgba(103,232,249,.95),rgba(37,99,235,.55) 55%,rgba(30,27,110,0) 78%);
+  box-shadow:0 14px 34px rgba(34,211,238,.45)}
+.lc-sym{position:absolute;color:#38bdf8;font-weight:800;text-shadow:0 0 16px rgba(56,189,248,.9);pointer-events:none}
+.lc-submit{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:12px;
+  width:min(560px,92%);margin:30px auto 0;min-height:60px;border:0;border-radius:999px;cursor:pointer;
+  color:#fff!important;font-size:20px;font-weight:800;letter-spacing:.01em;
+  background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;
+  box-shadow:0 14px 38px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.lc-submit:hover{filter:brightness(1.1)}
+.lc-submit .lc-chev{margin-left:auto;padding-right:8px;font-size:24px}
+.lc-submit .lc-sp{margin-left:auto;width:32px}
+.lc-alert{position:relative;z-index:1;border-radius:13px;padding:12px 16px;margin:16px 0 0;font-size:15px}
+.lc-alert.err{background:rgba(127,29,29,.55);border:1px solid rgba(248,113,113,.7);color:#fee2e2}
+.lc-alert.ok{background:rgba(6,78,59,.55);border:1px solid rgba(52,211,153,.7);color:#d1fae5}
+.lc-alert p{margin:3px 0}
+.lc-groups{position:relative;z-index:1;margin-top:28px}
+.lc-groups h3{margin:0 0 12px;font-size:19px}
+.lc-card{display:flex;gap:13px;align-items:center;padding:14px 16px;margin:0 0 10px;color:#fff;text-decoration:none;
+  border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(8,20,56,.72)}
+.lc-card:hover{border-color:#22d3ee}
+.lc-card img{width:46px;height:46px;object-fit:contain;background:#fff8ec;border-radius:50%;flex:none}
+.lc-card small{color:#bfdbfe}
+@media(max-width:900px){
+  .lc-grid{grid-template-columns:1fr}
+  .lc-robot{order:-1;padding-top:0}
+  .lc-robot img{width:190px}
+  .lc-robot .lc-orbit{display:none}
+  .lc-sym{display:none}
+}
+@media(max-width:620px){
+  .lc-page{padding:10px 10px 26px}
+  .lc-top .lc-tag{font-size:14px}
+  .lc-user b{max-width:110px}
+  .lc-shell{padding:22px 16px 84px;border-radius:22px}
+  .lc-head{gap:14px}
+  .lc-head-ico{width:62px;height:62px}
+  .lc-field{grid-template-columns:40px 86px minmax(0,1fr);gap:9px}
+  .lc-field .lc-ico{width:40px;height:40px;border-radius:11px}
+  .lc-field label{font-size:13.5px}
+  .lc-shell input,.lc-shell select{min-height:44px!important;font-size:14.5px;padding:9px 12px!important}
+  .lc-add{margin-left:0}
+  .lc-admin{font-size:17px;padding-right:44px}
+  .lc-submit{font-size:17px;min-height:54px}
+}
 </style>
 {% endblock %}
 {% block content %}
-{# Wave 218 (Suraj, 23 Nov 2026): Group Study page made
-   WhatsApp-simple — the long explanation paragraphs he
-   objected to ("itna saara likha hua hai") are gone.
-   Wave 225 (Suraj, 27 Nov 2026): creation now follows the
-   WhatsApp ORDER — Step 1 pehle members select/add karo
-   (numbers, ek-ek karke ya saare ek saath), Step 2 phir
-   group ka naam, phir Create. Backend (groups.py) aur form
-   fields (name, member_phones) bilkul unchanged hain; bina
-   JavaScript ke wahi form seedha numbers + naam se bhi
-   chalta hai. #}
-<div class="acct-wrap">
-  <a class="back" href="/">← {{ t.nav_solve }}</a>
-  <div class="gs-brand"><img src="/static/logo-full-t.png" alt="Ganitra" style="height:44px;vertical-align:middle;background:#fff8ec;border-radius:10px;padding:2px"></div><p>Learn • Solve • Grow</p><h2 class="acct-heading">My Learning Circles</h2>
+{# My Learning Circles (Suraj, 11 Dec 2026): photo jaisa design —
+   Admin card, member Name/Mob, Create / Save Group. Backend aur
+   form fields (admin_*, group_type, name, member_name,
+   member_mobile) bilkul unchanged. #}
+<div class="lc-page">
+  <div class="lc-top">
+    <span class="lc-tag">Learn • Solve • Grow</span>
+    <span class="lc-line"></span>
+    <span class="lc-user">
+      <span class="lc-uava"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
+      <span><b>{{ admin_name or admin_username }}</b><small>{{ admin_username }}</small></span>
+    </span>
+  </div>
 
-  {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
-  {% if notice %}<p class="acct-saved" role="status">{{ notice }}</p>{% endif %}
-  {% if failures %}
-    <div class="auth-error" role="alert">
-      {% for raw, msg in failures %}
-        <p>{{ raw }}: {{ msg }}</p>
-      {% endfor %}
-    </div>
-  {% endif %}
-
-  {% if my_groups %}
-    <h3>Your groups</h3>
-    {% for g in my_groups %}<a class="gs-card" href="/groups/{{ g.id }}"><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"><span><b>{{ g.name }}</b><br>{{ g.member_count }} members</span></a>{% endfor %}
-  {% endif %}
-  <h3>Group Create</h3>
-  <form method="post" action="/groups/create" class="acct-list" id="gs-create">
-    <p class="gs-step-title"><u>Admin</u></p>
-    <label>Your Name <input type="text" name="admin_name" value="{{ admin_name }}"></label>
-    <label>Username <input type="text" name="admin_username" value="{{ admin_username }}"></label>
-    <label>Mob. No. <input type="tel" name="admin_mobile" value="{{ my_phone or '' }}" inputmode="numeric" required></label>
-    <label>Email ID <input type="email" name="admin_email" value="{{ admin_email or '' }}"></label>
-    <label>Group Type
-      <select name="group_type" id="gs-type">
-        <option value="personal">Personal group — sab ke liye</option>
-        <option value="ganitra">Ganitra group — sawal sab member ko dikhega</option>
-      </select>
-    </label>
-    <label>Group Name <input type="text" name="name" maxlength="60" required></label>
-    <div id="gs-members">
-      <div class="gs-member">
-        <label>Name <input type="text" name="member_name"></label>
-        <label>Mob No. <input type="tel" name="member_mobile" inputmode="numeric" required></label>
+  <div class="lc-shell">
+    <div class="lc-head">
+      <span class="lc-head-ico"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg></span>
+      <div>
+        <h2>My Learning <span>Circles</span></h2>
+        <p>Create and manage your study groups</p>
+        <div class="lc-rule"></div>
       </div>
     </div>
-    <button type="button" class="acct-mini-btn" id="gs-add-member">Done — Add next member</button>
-    <button type="submit" class="acct-mini-btn">DONE — Create group</button>
-  </form>
-  <script>
-  document.getElementById("gs-add-member").addEventListener("click",function(){
-    var d=document.createElement("div");d.className="gs-member";
-    d.innerHTML='<label>Name <input type="text" name="member_name"></label> <label>Mob No. <input type="tel" name="member_mobile" inputmode="numeric"></label>';
-    document.getElementById("gs-members").appendChild(d);});
-  var q=new URLSearchParams(location.search).get("type");
-  if(q)document.getElementById("gs-type").value=q;
-  </script>
+
+    {% if error %}<div class="lc-alert err" role="alert">{{ error }}</div>{% endif %}
+    {% if notice %}<div class="lc-alert ok" role="status">{{ notice }}</div>{% endif %}
+    {% if failures %}
+      <div class="lc-alert err" role="alert">
+        {% for raw, msg in failures %}<p>{{ raw }}: {{ msg }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" action="/groups/create" id="gs-create">
+      <div class="lc-grid">
+        <div>
+          <span class="lc-admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg> Admin</span>
+
+          <div class="lc-field">
+            <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg></span>
+            <label for="lc-admin-name">Your Name</label>
+            <input id="lc-admin-name" type="text" name="admin_name" value="{{ admin_name }}">
+          </div>
+          <div class="lc-field">
+            <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg></span>
+            <label for="lc-admin-username">Username</label>
+            <input id="lc-admin-username" type="text" name="admin_username" value="{{ admin_username }}">
+          </div>
+          <div class="lc-field">
+            <span class="lc-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg></span>
+            <label for="lc-admin-mobile">Mob. No.</label>
+            <input id="lc-admin-mobile" type="tel" name="admin_mobile" value="{{ my_phone or '' }}" inputmode="numeric" required>
+          </div>
+          <div class="lc-field">
+            <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+            <label for="lc-admin-email">Email ID</label>
+            <input id="lc-admin-email" type="email" name="admin_email" value="{{ admin_email or '' }}">
+          </div>
+          <div class="lc-field">
+            <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg></span>
+            <label for="gs-type">Group Type</label>
+            <select name="group_type" id="gs-type">
+              <option value="personal">Personal group — sab ke liye</option>
+              <option value="ganitra">Ganitra group — sawal sab member ko dikhega</option>
+            </select>
+          </div>
+          <div class="lc-field">
+            <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><circle cx="17.2" cy="9" r="2.7" opacity=".75"/><path d="M16.4 14.3c2.5.2 4.4 1.9 5 4.6.1.6-.4 1.1-1 1.1h-3.2c-.3-2.2-.5-4-.8-5.7Z" opacity=".75"/></svg></span>
+            <label for="lc-group-name">Group Name</label>
+            <input id="lc-group-name" type="text" name="name" maxlength="60" required>
+          </div>
+
+          <div id="gs-members">
+            <div class="gs-member lc-member">
+              <div class="lc-field">
+                <span class="lc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg></span>
+                <label>Name</label>
+                <input type="text" name="member_name">
+              </div>
+              <div class="lc-field">
+                <span class="lc-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg></span>
+                <label>Mob No.</label>
+                <input type="tel" name="member_mobile" inputmode="numeric" required>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="lc-add" id="gs-add-member">+ Add next member</button>
+        </div>
+
+        <div class="lc-robot" aria-hidden="true">
+          <span class="lc-orbit"></span>
+          <span class="lc-sym" style="left:6%;top:16%;font-size:34px">+</span>
+          <span class="lc-sym" style="left:2%;top:42%;font-size:30px;transform:rotate(24deg)">×</span>
+          <span class="lc-sym" style="left:8%;top:64%;font-size:32px;color:#818cf8">π</span>
+          <span class="lc-sym" style="right:4%;top:30%;font-size:28px">×</span>
+          <span class="lc-sym" style="right:2%;top:56%;font-size:30px;color:#a78bfa">∞</span>
+          <span class="lc-sym" style="right:7%;top:76%;font-size:30px">△</span>
+          <img src="/static/robot-hero.png" alt="">
+          <div class="lc-podium"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="lc-submit">
+        <span class="lc-sp"></span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.6 19.4c.7-3.4 3.2-5.2 6.4-5.2s5.7 1.8 6.4 5.2c.1.6-.4 1.1-1 1.1H3.6c-.6 0-1.1-.5-1-1.1Z"/><path d="M18.5 7v6M15.5 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+        Create / Save Group
+        <span class="lc-chev">›</span>
+      </button>
+    </form>
+
+    {% if my_groups %}
+      <div class="lc-groups">
+        <h3>Your groups</h3>
+        {% for g in my_groups %}
+          <a class="lc-card" href="/groups/{{ g.id }}">
+            <img src="/static/logo-mark-t.png" alt="Ganitra">
+            <span><b>{{ g.name }}</b><br><small>{{ g.member_count }} members</small></span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
 </div>
+<script>
+(function(){
+  var memberHTML = document.querySelector("#gs-members .gs-member").outerHTML;
+  document.getElementById("gs-add-member").addEventListener("click", function(){
+    var wrap = document.createElement("div");
+    wrap.innerHTML = memberHTML;
+    var node = wrap.firstElementChild;
+    node.querySelectorAll("input").forEach(function(i){ i.value = ""; i.removeAttribute("required"); });
+    document.getElementById("gs-members").appendChild(node);
+    var first = node.querySelector("input");
+    if (first) first.focus();
+  });
+  var q = new URLSearchParams(location.search).get("type");
+  if (q) document.getElementById("gs-type").value = q;
+})();
+</script>
 {% endblock %}
