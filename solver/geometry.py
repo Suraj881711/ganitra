@@ -2859,9 +2859,10 @@ def _wave140_with_unit(question, op, answer):
     # Ops whose answer is NOT a plain mensuration quantity:
     # costs, ratios, formulae and multi-part text answers
     # must never gain a unit suffix here.
-    if any(k in opl for k in ("cost", "ratio", "formula",
+    if any(k in opl for k in ("cost", "formula",
                               "scale", "circle_area",
-                              "pythagoras_check")):
+                              "pythagoras_check")) \
+            or ("ratio" in opl and "triangle_sides_ratio" not in opl):
         return answer
     # Inverse / length-result ops first: "length_from_area"
     # answers a length (cm), not an area (cm²) — the old
@@ -2883,6 +2884,7 @@ def _wave140_with_unit(question, op, answer):
                 "sector_area_perimeter", "semicircle_perimeter",
                 "tangent_length", "circle_diameter",
                 "equilateral_perimeter", "pythagoras_",
+                "triangle_sides_ratio",
                 "concentric chord", "rectangle_perimeter")) \
             or ("perimeter" in opl
                 and "area_from" not in opl):
