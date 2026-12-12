@@ -5922,7 +5922,7 @@ def _with_fallback_chain(question, result, lang=None,
         # decide, not a concept to teach, either.
         options_bearing = True
     concept = None
-    if not options_bearing and not _w159_pb:
+    if not options_bearing and not _w159_pb and not _meta_miss:
         # Wave 159: the concept layers yield to a concrete
         # problem the same way they yield to options-bearing
         # questions (Wave 100) — a problem that carries its
