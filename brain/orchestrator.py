@@ -147,7 +147,8 @@ def prepare_turn(message: Any, *, language: str | None = None,
 
 def build_teacher_instruction(*, language: str | None = None,
                               student_class: Any = None,
-                              intent: str | None = None) -> str:
+                              intent: str | None = None,
+                              plan: list[str] | None = None) -> str:
     """Shared teaching contract for all AI legs."""
     lang = (language or "en").lower()
     language_rule = (
@@ -164,6 +165,8 @@ def build_teacher_instruction(*, language: str | None = None,
         class_rule = ""
     return " ".join(part for part in (
         "Act as Ganitra, a patient maths tutor and reasoning assistant.",
+        (f"Current intent: {intent}. Follow this reasoning checklist: "
+         + " -> ".join(plan)) if intent and plan else "",
         language_rule,
         class_rule,
         "First understand the exact intent and all given information.",
