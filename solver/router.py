@@ -3740,6 +3740,20 @@ def solve_question(question: str):
     # earlier solver version must never mask a newly verified
     # checkodesol solution for the same question.
     q_text = str(question or "")
+    # HCF/LCM's inverse product relation is a complete number-theory
+    # schema. Route it before generic token classification can mistake
+    # the three stated numbers for a raw arithmetic list.
+    if (re.search(r'\b(?:hcf|gcd)\b', q_text, re.I)
+            and re.search(r'\blcm\b', q_text, re.I)
+            and re.search(r'\bother\s+number\b', q_text, re.I)):
+        try:
+            hcf_lcm = solve_number_theory(q_text)
+        except Exception:
+            hcf_lcm = None
+        if isinstance(hcf_lcm, dict) and hcf_lcm.get("op") == "hcf_lcm_other":
+            hcf_lcm = _zoo_leak_guard(q_text, hcf_lcm)
+            put_cached(question, hcf_lcm)
+            return hcf_lcm
     # Congruent-triangle perimeter is an exact transfer property.
     # Keep it ahead of the general solver/cache so the text wrapper
     # cannot be salvaged into a different, flagged perimeter answer.
