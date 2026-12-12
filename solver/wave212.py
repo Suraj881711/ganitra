@@ -2383,30 +2383,27 @@ def _mensuration(q, t):
             coeff = 2 * r * (r + h)
             kind = "total surface area"
             formula = f"TSA = 2πr(r + h) = {coeff:g}π"
-        # Pi convention (house rule): true pi by default,
-        # 22/7 for the school mensuration shapes designed
-        # for it — a radius that is a multiple of 7, where
-        # native serves the exact 22/7 value (r=7, h=10
-        # TSA is 748, not 747.70).
-        if float(r).is_integer() and int(r) % 7 == 0:
-            val = float(coeff) * 22.0 / 7.0
+        # Share the central pi policy with every other mensuration
+        # solver. In particular, radius 3.5 qualifies because its
+        # implied diameter is 7; checking only integer radii here
+        # silently disagreed with the native geometry engine.
+        from .pi_policy import pi_choice
+        _pi, _used_227, _reason = pi_choice(radius=r)
+        val = float(coeff) * _pi
+        if _used_227:
             ans = (f"{val:g}" if float(val).is_integer()
                    else f"≈ {val:.2f}")
-            return _res(
-                "cylinder_lsa" if lateral else "cylinder_tsa",
-                ans,
-                [f"Cylinder ka {kind}: {formula} "
-                 f"(π = 22/7).",
-                 f"= {ans} square units."],
-                value=val,
-                full_op="cylinder csa" if lateral
-                else "cylinder tsa")
-        val = float(coeff) * 3.141592653589793
+            pi_line = f"(π = 22/7 — {_reason})."
+            result_line = f"= {ans} square units."
+        else:
+            ans = f"≈ {val:.2f}"
+            pi_line = "using true π."
+            result_line = f"≈ {val:.2f} square units."
         return _res(
             "cylinder_lsa" if lateral else "cylinder_tsa",
-            f"≈ {val:.2f}",
-            [f"Cylinder ka {kind}: {formula}.",
-             f"≈ {val:.2f} square units."],
+            ans,
+            [f"Cylinder ka {kind}: {formula} {pi_line}",
+             result_line],
             value=val,
             full_op="cylinder csa" if lateral
             else "cylinder tsa")
