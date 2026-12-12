@@ -2898,6 +2898,12 @@ def _wave140_with_unit(question, op, answer):
     else:
         return answer
     a = str(answer)
+    # Unit suffixes belong on scalar / symbolic numeric results,
+    # never on a natural-language verdict such as
+    # "Yes, it is a right-angled triangle". Keep symbolic pi
+    # expressions eligible, but leave prose answers untouched.
+    if re.search(r"[A-Za-z]", a) and not re.search(r"\bpi\b", a):
+        return answer
     if "units" in a:
         # "201.062 square units" for a cm question is the
         # cm² answer with its unit generalised away; with
