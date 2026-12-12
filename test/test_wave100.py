@@ -472,7 +472,10 @@ def test_genuine_concept_ask_still_gets_topics():
     out = _solve_friendly("what is a prime number")
     assert out.get("source") == "topics"
     out = _solve_friendly("quadratic formula kya hai?")
-    assert out.get("source") == "topics"
+    # A dedicated named-formula card is the intended owner now;
+    # the older topic card remains a valid fallback.
+    assert out.get("fallback_kind") == "formula_req" or \
+        out.get("source") == "topics"
 
 
 def test_ordinary_mcq_unchanged():
