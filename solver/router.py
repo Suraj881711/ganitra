@@ -3764,6 +3764,15 @@ def solve_question(question: str):
         if isinstance(w125_cached_bypass, dict) and \
                 w125_cached_bypass.get("op") == "differential_equation":
             return w125_cached_bypass
+    # Exact sample-space schema before cache / generic stats:
+    # the generic single-die parser must not answer a two-dice sum.
+    if re.search(r"\\b(?:two|2)\\s+dice\\b|\\bpair of dice\\b", q_text, re.I):
+        try:
+            _dice_sum = solve_depth125(q_text)
+        except Exception:
+            _dice_sum = None
+        if isinstance(_dice_sum, dict) and _dice_sum.get("op") == "probability":
+            return _dice_sum
     cached = get_cached(question)
     if cached is not None:
         return _zoo_leak_guard(question, cached)
