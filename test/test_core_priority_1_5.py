@@ -257,3 +257,14 @@ def test_cylinder_csa_uses_22_over_7_for_radius_3_5():
     assert result.get("op") == "cylinder csa"
     assert result.get("answer") == "440 cm²"
     assert any("22/7" in step for step in result.get("steps", []))
+
+
+def test_ap_sum_with_negative_common_difference_uses_sequence_formula():
+    from api import _solve_friendly
+
+    result = _solve_friendly(
+        "Find the sum of the first 10 terms of the AP 8, 3, -2, ..."
+    )
+    assert result.get("op") == "ap_sum"
+    assert result.get("answer") == "-145"
+    assert any("S_n" in step for step in result.get("steps", []))
