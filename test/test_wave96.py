@@ -71,7 +71,9 @@ def assert_explains(data, body, step_number=None):
     result = data["result"]
     assert result["op"] == "explain_step"
     assert result["type"] == "doubt"
-    assert result["answer"] == body
+    # Wave 370: card ka Answer pura final answer hai, beech
+    # wala step body nahi ("Answer: 3·x = 15" adhoora tha).
+    assert result["answer"] == "x = 5"
     if step_number is not None:
         assert result["step_number"] == step_number
     joined = " ".join(result["steps"])
