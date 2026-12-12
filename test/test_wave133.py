@@ -97,11 +97,11 @@ def _stub_legs(monkeypatch, gemini=None, groq=None,
     calls = []
 
     def _mk(name, value, with_req):
-        def fake(question, hindi, lang_request=None):
+        def fake(question, hindi, lang_request=None, **kwargs):
             calls.append(name)
             v = value(question) if callable(value) else value
             return dict(v) if isinstance(v, dict) else v
-        def fake_or(question, hindi):
+        def fake_or(question, hindi, **kwargs):
             calls.append(name)
             v = value(question) if callable(value) else value
             return dict(v) if isinstance(v, dict) else v
@@ -479,10 +479,11 @@ def test_e2e_all_wrong_falls_through_to_not_found(db,
     monkeypatch.setattr(fallback, "_salvage",
                         lambda q, h: None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["answer"] == "1/3 square units"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "majority"
+    # Verification is fail-closed: even a majority of identical
+    # rejected claims is not served as a last-resort answer.
+    assert res["fallback_kind"] == "not_found"
+    assert res.get("ai_generated") is not True
+    assert "ai_verification" not in res
     # The served not-found dict never carries the Wave 134
     # bundle (it lives on the chain's internal fall-through
     # result only, inside _with_fallback_chain).
