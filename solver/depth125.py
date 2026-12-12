@@ -1112,10 +1112,27 @@ def _de_solve(q):
                 f"solution is: y = {fmt(sol_expr)}.",
             ])
             return finish(sol_expr, head + mid + tail)
+        # If g(v) == v, separation gives dv/dx = 0:
+        # v is constant and y = C1*x. This is a valid
+        # homogeneous solution (e.g. dy/dx = y/x), not an
+        # unsolvable 0/0 case.
+        if sp.simplify(g - v) == 0:
+            c1 = sp.Symbol("C1")
+            sol_expr = c1 * x
+            if not verify(sol_expr, False):
+                return None
+            constant_steps = ([
+                "रखने पर v + x·dv/dx = v मिलता है।",
+                "अतः x·dv/dx = 0, इसलिए v = C₁ (अचर)।",
+                "अब y = vx रखने पर सामान्य हल y = C₁·x है।",
+            ] if hi else [
+                "Substitution gives v + x·dv/dx = v.",
+                "Therefore x·dv/dx = 0, so v = C1 (constant).",
+                "Putting y = vx back gives y = C1·x.",
+            ])
+            return finish(sol_expr, head + constant_steps)
         # implicit solution from the separation itself,
         # verified by implicit differentiation
-        if sp.simplify(g - v) == 0:
-            return None
         try:
             sep = sp.integrate(1 / (g - v), v)
             rel = sp.simplify(sep.subs(v, y / x) - sp.log(x))
