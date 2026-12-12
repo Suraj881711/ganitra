@@ -322,7 +322,24 @@ def _solve_friendly(question, lang=None, student_class=None,
         # translation and needs the student's original script.
         if not re.search(r"[\u0900-\u097f]", question):
             solver_question = _brain_turn.get("normalized_text") or question
-    result = solve_question(solver_question)
+    _explicit_cuboid_lsa = (
+        re.search(r"\b(?:lateral\s+surface\s+area|LSA)\b",
+                  question, re.I)
+        and re.search(r"\bcuboid\b", question, re.I)
+    )
+    if _explicit_cuboid_lsa:
+        try:
+            from solver.geometry import solve_geometry, _wave140_with_unit
+            result = solve_geometry(question)
+            if isinstance(result, dict) and result.get("op") == "cuboid lsa":
+                result["answer"] = _wave140_with_unit(
+                    question, result.get("op"), result.get("answer"))
+            else:
+                result = solve_question(solver_question)
+        except Exception:
+            result = solve_question(solver_question)
+    else:
+        result = solve_question(solver_question)
     if solve_failed(question, result):
         # Wave 212: the hint re-ask is a second full solver
         # budget (10 s) — it is skipped when the first
