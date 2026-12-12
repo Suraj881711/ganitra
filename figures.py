@@ -339,6 +339,10 @@ def _expected(shape, quantity, dims):
                 else 4 * dims["s"])
     if shape == "circle":
         r = dims["r"] if "r" in dims else dims["d"] / 2
+        if quantity == "diameter":
+            return 2 * r
+        if quantity == "radius":
+            return r
         return (math.pi * r * r if quantity == "area"
                 else 2 * math.pi * r)
     if shape == "triangle":
@@ -361,7 +365,8 @@ def _figure_for(question, result):
     if result.get("fallback") or result.get("fallback_kind"):
         return None
     quantity = _QUANTITY_OPS.get(str(result.get("op", "")))
-    if quantity is None:
+    multipart = str(result.get("op", "")) == "multipart223"
+    if quantity is None and not multipart:
         return None
     if not result.get("steps"):
         return None
@@ -379,10 +384,38 @@ def _figure_for(question, result):
     if any(not isinstance(v, (int, float)) or v <= 0
            for v in dims.values()):
         return None
-    expected = _expected(shape, quantity, dims)
-    if expected is None or not _matches(expected,
-                                         _answer_value(result)):
-        return None
+    if multipart:
+        # Two-ask mensuration ("area and circumference of a
+        # circle with radius 7 cm" -> "(a) 154 cm²; (b) 44
+        # cm") gets the SAME labelled diagram as the single
+        # ask — but only when every part's value reproduces
+        # from the figure's dimensions. Part asks come from
+        # the result's own part texts ("area of a circle
+        # with radius 7 cm", ...).
+        parts = result.get("parts") or []
+        bits = [b.strip() for b in
+                str(result.get("answer", "")).split(";")]
+        if not parts or len(parts) != len(bits):
+            return None
+        for part, bit in zip(parts, bits):
+            ask = str(part).strip().lower().split(" ", 1)[0]
+            if ask not in ("area", "perimeter",
+                           "circumference", "diameter",
+                           "radius"):
+                return None
+            bit = re.sub(r"^\([a-z]\)\s*", "", bit)
+            nums = re.findall(r"-?\d+(?:\.\d+)?", bit)
+            if len(nums) != 1:
+                return None
+            expected = _expected(shape, ask, dims)
+            if expected is None or not _matches(
+                    expected, float(nums[0])):
+                return None
+    else:
+        expected = _expected(shape, quantity, dims)
+        if expected is None or not _matches(
+                expected, _answer_value(result)):
+            return None
     unit = _dim_unit(q, dims) or _unit(q, q_raw)
     if shape == "rectangle":
         return _rect_svg(dims["l"], dims["b"], unit, "Rectangle")
