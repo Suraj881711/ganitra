@@ -333,7 +333,9 @@ _REQ_LANG_NAMES = {
 _REQ_POSTPOSITIONS = {"me", "mein", "mai", "में", "मे"}
 _REQ_WORDS = {
     "answer", "ans", "jawab", "reply", "respond", "explain",
-    "samjhao", "samjha", "batao", "bata", "bolo", "likho",
+    "samjhao", "samjha", "samajhao", "samajhaao",
+    "samajha", "samjhaao", "samjhaiye", "batao", "bata",
+    "bataao", "bolo", "likho",
     "do", "dein", "dena", "chahiye",
     "जवाब", "समझाओ", "समझा", "बताओ", "बताइए", "बता",
     "चाहिए", "उत्तर", "दीजिए", "दो", "देना",
@@ -522,8 +524,8 @@ _STEPS_PATTERNS = tuple(re.compile(p) for p in (
     r"\bek ek step\b",
     r"\b(?:saare|sare|sab|har|each|all) steps?\b",
     r"\bsteps? (?:me|mein|mai|se) "
-    r"(?:batao|samjhao|samjhaao|dikhao|chahiye|do)\b",
-    r"\bsteps? (?:batao|samjhao|samjhaao|dikhao|chahiye)\b",
+    r"(?:batao|sam(?:a)?jha+o|samjhaao|dikhao|chahiye|do)\b",
+    r"\bsteps? (?:batao|sam(?:a)?jha+o|samjhaao|dikhao|chahiye)\b",
     r"\bwith steps\b",
     r"\bsteps? ke saath\b",
     r"\bshow (?:me )?(?:all )?(?:the )?steps\b",
@@ -611,15 +613,15 @@ _DETAIL_PATTERNS = tuple(re.compile(p) for p in (
     # never fired on it and the follow-up died on the canned
     # line. Every "detail" below is now "details?".
     r"\bdetails? (?:me|mein|mai|se) "
-    r"(?:batao|samjhao|samjhaao|dikhao|chahiye|do|samjha)\b",
-    r"\bdetails?me (?:batao|samjhao|samjhaao|dikhao|chahiye|do)\b",
-    r"\bdetails? (?:batao|samjhao|samjhaao|dikhao|chahiye)\b",
+    r"(?:batao|sam(?:a)?jha+o|samjhaao|dikhao|chahiye|do|samjha)\b",
+    r"\bdetails?me (?:batao|sam(?:a)?jha+o|samjhaao|dikhao|chahiye|do)\b",
+    r"\bdetails? (?:batao|sam(?:a)?jha+o|samjhaao|dikhao|chahiye)\b",
     r"\bvistar se\b",
     r"\bvistaar se\b",
     r"\blamba (?:answer|jawab|solution)\b",
     r"\blong (?:answer|explanation|solution)\b",
     r"\bfull (?:solution|answer|explanation)\b",
-    r"\bpoora (?:samjhao|samjha|batao|answer|jawab|solution)\b",
+    r"\bpoora (?:sam(?:a)?jha+o|samjha|batao|answer|jawab|solution)\b",
     r"\bpoori details?\b",
     r"\bexplain fully\b",
 ))

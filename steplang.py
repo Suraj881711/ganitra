@@ -323,6 +323,12 @@ _RULES = [
        hi="हानि = {rest}",
        hinglish="Loss = {rest}"),
     # ---- mensuration / geometry labels ------------------------------
+    _R(r"^(?P<p>\([a-z]\) )?Take pi = (?P<a>.+)$",
+       hi=lambda g, t: "%spi = %s लीजिए" % (g["p"] or "", g["a"]),
+       hinglish=lambda g, t: "%spi = %s lo" % (g["p"] or "", g["a"])),
+    _R(r"^(?P<p>\([a-z]\) )(?P<label>Area|Circumference|Perimeter|Volume) = (?P<rest>.+)$",
+       hi=lambda g, t: "%s%s = %s" % (g["p"], {"Area": "क्षेत्रफल", "Circumference": "परिधि", "Perimeter": "परिमाप", "Volume": "आयतन"}[g["label"]], g["rest"]),
+       hinglish=lambda g, t: "%s%s = %s" % (g["p"], g["label"], g["rest"])),
     _R(r"^Take pi = (?P<a>.+?) here — (?P<reason>.+?), so the "
        r"answer comes out exact\.$",
        hi=lambda g, t: "यहाँ pi = %s लीजिए — %s, इसलिए उत्तर "

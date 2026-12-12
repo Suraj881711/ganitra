@@ -110,7 +110,8 @@ _LAST_WORDS = {"aakhri", "akhri", "aakhir", "last", "antim",
 _NEXT_WORDS = {"agla", "agle", "next", "अगला", "अगले"}
 _PREV_WORDS = {"pichla", "pichle", "previous", "पिछला", "पिछले"}
 _STEP_WORDS = {"step", "steps", "चरण", "स्टेप"}
-_EXPLAIN_WORDS = {"samjhao", "samjhaiye", "samjhaye", "samjhado",
+_EXPLAIN_WORDS = {"samjhao", "samajhao", "samajhaao",
+    "samjhaao", "samjhaiye", "samjhaye", "samjhado",
                   "samjha", "समझाओ", "समझाइए", "समझा", "explain",
                   "batao", "बताओ", "बताइए"}
 

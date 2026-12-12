@@ -101,7 +101,7 @@ CHIP_LABELS = {
             "simpler": "और आसान में समझाओ"},
     "roman": {"example": "Ek aur example do",
               "test": "Isi topic ka chhota test do",
-              "simpler": "Aur asaan me samjhao"},
+              "simpler": "Aur asaan me sam(?:a)?jha+o"},
 }
 
 _EXAMPLE_NOTES = {"en": "One more example:",
@@ -192,7 +192,7 @@ _MORE_PATTERNS = tuple(re.compile(p) for p in (
     r"\bexamples?\b",
     r"\btest\b",
     r"\bpractice\b",
-    r"\bsamjhaa?o?\b",
+    r"\bsam(?:a)?jhaa?o?\b",
     r"\bexplain\b",
     r"\bexplanation\b",
     r"\brevise\b",
@@ -200,7 +200,7 @@ _MORE_PATTERNS = tuple(re.compile(p) for p in (
     r"\banother\b",
     r"\b(?:dusra|doosra|dusri|doosri)\b",
     r"\bek aur\b",
-    r"\baur (?:example|samjhao|samjhaao|batao|dikhao|chahiye|ek)\b",
+    r"\baur (?:example|sam(?:a)?jha+o|batao|dikhao|chahiye|ek)\b",
     r"\bmore\b(?!\s+than\b)",
 ))
 _MORE_SUBSTRINGS = (
@@ -570,8 +570,8 @@ _VIEW_STEP_REMOVALS = tuple(re.compile(p) for p in (
     r"\bek ek step\b",
     r"\b(?:saare|sare|sab|har|each|all) steps?\b",
     r"\bsteps? (?:me|mein|mai|se) "
-    r"(?:batao|samjhao|samjhaao|dikhao|chahiye|do)\b",
-    r"\bsteps? (?:batao|samjhao|samjhaao|dikhao|chahiye)\b",
+    r"(?:batao|sam(?:a)?jha+o|dikhao|chahiye|do)\b",
+    r"\bsteps? (?:batao|sam(?:a)?jha+o|dikhao|chahiye)\b",
     r"\bwith steps\b",
     r"\bsteps? ke saath\b",
     r"\bshow (?:me )?(?:all )?(?:the )?steps\b",
@@ -582,15 +582,15 @@ _VIEW_DETAIL_REMOVALS = tuple(re.compile(p) for p in (
     # Wave 226: plural "details?" — mirrors langdetect_local's
     # _DETAIL_PATTERNS fix ("details mai chahiye answer").
     r"\bdetails? (?:me|mein|mai|se) "
-    r"(?:batao|samjhao|samjhaao|dikhao|chahiye|do|samjha)\b",
-    r"\bdetails?me (?:batao|samjhao|samjhaao|dikhao|chahiye|do)\b",
-    r"\bdetails? (?:batao|samjhao|samjhaao|dikhao|chahiye)\b",
+    r"(?:batao|sam(?:a)?jha+o|dikhao|chahiye|do|samjha)\b",
+    r"\bdetails?me (?:batao|sam(?:a)?jha+o|dikhao|chahiye|do)\b",
+    r"\bdetails? (?:batao|sam(?:a)?jha+o|dikhao|chahiye)\b",
     r"\bvistar se\b",
     r"\bvistaar se\b",
     r"\blamba (?:answer|jawab|solution)\b",
     r"\blong (?:answer|explanation|solution)\b",
     r"\bfull (?:solution|answer|explanation)\b",
-    r"\bpoora (?:samjhao|samjha|batao|answer|jawab|solution)\b",
+    r"\bpoora (?:sam(?:a)?jha+o|samjha|batao|answer|jawab|solution)\b",
     r"\bpoori details?\b",
     r"\bexplain fully\b",
 ))
@@ -604,7 +604,7 @@ _VIEW_DEV_PHRASES = (
 _VIEW_FILLER = {
     # Latin ask / address / glue words — never content.
     "batao", "bata", "bataao", "samjhao", "samjhaao",
-    "samjha", "do", "dikhao", "chahiye", "please", "plz",
+    "samajhao", "samajhaao", "samajha", "samjha", "do", "dikhao", "chahiye", "please", "plz",
     "me", "mein", "mai", "se", "ko", "ke", "ka", "ki",
     "the", "a", "an", "ye", "yeh", "is", "wala", "wale",
     "aur", "or", "and", "bhi", "hi", "ek", "baar", "phir",
@@ -680,6 +680,8 @@ _TEACH_EXACT = {
     "explain this", "explain it",
     "make me understand",
     "samjhao ise", "ise samjhao", "isko samjhao",
+    "samajhao ise", "ise samajhao", "isko samajhao",
+    "ye samajhao", "yeh samajhao",
     "isey samjhao", "ye samjhao", "yeh samjhao",
     "ise samjha do", "isko samjha do",
     "samajhna hai", "samjhana hai",

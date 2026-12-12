@@ -301,6 +301,7 @@ _STR = {
         "complete": "You solved it yourself — very well "
                     "done! Here is the full solution to "
                     "check against.",
+        "explain": "Okay — let me explain this step in English.",
         "stop": "No problem — learn mode is off. Ask me "
                 "anything, any time.",
     },
@@ -324,6 +325,7 @@ _STR = {
         "complete": "Tumne khud solve kar liya — bahut "
                     "badhiya! Ye raha poora solution, mila "
                     "ke dekh lo.",
+        "explain": "Theek hai — ab isi step ko Hindi me samjhte hain.",
         "stop": "Koi baat nahi — learn mode band kar diya. "
                 "Kuch bhi poochna ho, kabhi bhi pooch lo.",
     },
@@ -346,6 +348,7 @@ _STR = {
                   "'अगला step' बोलो।",
         "complete": "तुमने खुद हल कर लिया — बहुत बढ़िया! "
                     "यह रहा पूरा हल, मिलाकर देख लो।",
+        "explain": "ठीक है — अब इसी चरण को हिंदी में समझते हैं।",
         "stop": "कोई बात नहीं — learn mode बंद कर दिया। "
                 "कुछ भी पूछना हो, कभी भी पूछ लो।",
     },
@@ -792,6 +795,56 @@ def _looks_like_new_question(text):
         low))
 
 
+_EXPLAIN_RE = re.compile(
+    r"\b(?:sam(?:a)?jha+o|samjhaiye|explain|samajh\s+nahi|"
+    r"nahi\s+samajh|samajh\s+nhi)\b")
+_DEV_RE = re.compile(r"[\u0900-\u097f]")
+
+
+def _explain_flavour(text, lang_request):
+    """Flavour for a mid-flow explain / language-switch ask
+    ("hindi mai samajhao", "samajhao", "explain this"), else
+    None. Roman-script Hindi stays Roman Hindi (the script
+    the student typed); Devanagari gets Devanagari. Only a
+    short ask with no maths payload counts — a fresh
+    question carrying "samajhao" is never trapped here."""
+    raw = str(text or "").strip()
+    if not raw or any(ch.isdigit() for ch in raw):
+        return None
+    if len(raw.split()) > 7:
+        return None
+    low = _normalised(raw)
+    dev = bool(_DEV_RE.search(raw))
+    if lang_request == "en":
+        return "en"
+    if lang_request == "hinglish":
+        return "roman"
+    if lang_request == "hi":
+        return "dev" if dev else "roman"
+    if dev and ("समझ" in raw or "हिंदी" in raw or "हिन्दी" in raw):
+        return "dev"
+    if _EXPLAIN_RE.search(low):
+        if re.search(r"\b(?:hindi|sam(?:a)?jha+o|samajh)\b", low):
+            return "roman"
+        return "en"
+    return None
+
+
+def _switch_flavour(state, flavour):
+    """Move the flow to `flavour`: guided lines follow it and
+    the stored steps/result are re-languaged where the
+    steplang table covers them (maths itself untouched)."""
+    state["flavour"] = flavour
+    target = {"dev": "hi", "roman": "hinglish"}.get(flavour)
+    if target:
+        try:
+            from steplang import relanguage_result, relanguage_steps
+            state["steps"] = relanguage_steps(state["steps"], target)
+            if isinstance(state.get("result"), dict):
+                state["result"] = relanguage_result(state["result"], target)
+        except Exception:
+            pass
+
 def handle_message(session, user_id, chat_id, text, lang="en",
                    lang_request=None, solve_fn=None,
                    start_question=None):
@@ -827,6 +880,17 @@ def handle_message(session, user_id, chat_id, text, lang="en",
             clear_state(session, user_id, chat_id)
             return _plain_payload(
                 [_strings(state["flavour"])["stop"]])
+        explain_flavour = _explain_flavour(text, lang_request)
+        if explain_flavour is not None:
+            _switch_flavour(state, explain_flavour)
+            _save_state(session, user_id, chat_id, state)
+            lines = _pose_lines(state)
+            if lines is None:
+                clear_state(session, user_id, chat_id)
+                return _full_payload(
+                    state, _strings(state["flavour"])["complete"])
+            return _plain_payload(
+                [_strings(state["flavour"])["explain"]] + lines)
         trigger = detect_learn_trigger(text)
         if trigger is not None and trigger[0] == "question":
             # A learn ask about a NEW question restarts the
