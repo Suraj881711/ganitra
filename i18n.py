@@ -1508,7 +1508,7 @@ def solve_failed(question, result):
 SYSTEM_MESSAGE_KEYS = frozenset({
     # chat status / connection / error notices
     "chat_offline_note", "chat_waking_note", "chat_error",
-    "chat_thinking", "chat_solving",
+    "chat_thinking", "chat_solving", "chat_loading",
     # Wave 145: the honest line for a slow/failed SERVER while the
     # student's own connection is fine (timeout, 502 page) — the
     # offline note must never blame his internet for those.
@@ -3363,6 +3363,7 @@ _EN_W7 = {
     "chat_empty_sub": "Type it, speak it 🎤, or send a photo 📷 — "
                       "step-by-step solution, right here.",
     "chat_thinking": "Ganitra is thinking…",
+    "chat_loading": "Loading your chat…",
 }
 
 _HI_W7 = {
@@ -3372,6 +3373,7 @@ _HI_W7 = {
     "chat_empty_sub": "लिखिए, बोलिए 🎤 या फ़ोटो भेजिए 📷 — "
                       "चरण-दर-चरण हल, यहीं।",
     "chat_thinking": "Ganitra सोच रहा है…",
+    "chat_loading": "Loading your chat…",
 }
 
 _BN_W7 = {
@@ -3381,6 +3383,7 @@ _BN_W7 = {
     "chat_empty_sub": "লিখুন, বলুন 🎤 বা ছবি পাঠান 📷 — "
                       "ধাপে ধাপে সমাধান, এখানেই।",
     "chat_thinking": "Ganitra ভাবছে…",
+    "chat_loading": "Loading your chat…",
 }
 
 _MR_W7 = {
@@ -3390,6 +3393,7 @@ _MR_W7 = {
     "chat_empty_sub": "लिहा, बोला 🎤 किंवा फोटो पाठवा 📷 — "
                       "टप्प्याटप्प्याने उत्तर, इथेच.",
     "chat_thinking": "Ganitra विचार करत आहे…",
+    "chat_loading": "Loading your chat…",
 }
 
 _TA_W7 = {
@@ -3400,6 +3404,7 @@ _TA_W7 = {
                       "புகைப்படம் அனுப்புங்கள் 📷 — படிப்படியான "
                       "தீர்வு, இங்கேயே.",
     "chat_thinking": "Ganitra யோசித்து வருகிறது…",
+    "chat_loading": "Loading your chat…",
 }
 
 _TE_W7 = {
@@ -3409,6 +3414,7 @@ _TE_W7 = {
     "chat_empty_sub": "టైప్ చేయండి, మాట్లాడండి 🎤 లేదా ఫోటో "
                       "పంపండి 📷 — దశలవారీ పరిష్కారం, ఇక్కడే.",
     "chat_thinking": "Ganitra ఆలోచిస్తోంది…",
+    "chat_loading": "Loading your chat…",
 }
 
 STRINGS["en"].update(_EN_W7)
