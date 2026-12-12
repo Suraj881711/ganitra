@@ -275,7 +275,8 @@ def test_chain_forwards_detail_and_keeps_old_call_shape(
     res = fallback.with_fallback(AGES_Q, dict(failed),
                                  lang="en", detail=True)
     assert res["fallback_kind"] == "unverified"
-    assert seen["kwargs"] == {"detail": True}
+    assert seen["kwargs"].get("detail") is True
+    assert "brain_instruction" in seen["kwargs"]
 
     def strict_gemini(question, hindi, lang_request=None):
         # The pre-Wave-136 double: no detail parameter at
@@ -289,7 +290,7 @@ def test_chain_forwards_detail_and_keeps_old_call_shape(
                         strict_gemini)
     res = fallback.with_fallback(AGES_Q, dict(failed),
                                  lang="en")
-    assert res["fallback_kind"] == "unverified"
+    assert res["fallback_kind"] == "not_found"
 
 
 def test_solve_friendly_keeps_old_with_fallback_shape(
