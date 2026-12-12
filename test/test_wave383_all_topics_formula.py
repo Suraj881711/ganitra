@@ -117,5 +117,6 @@ def test_concrete_problems_never_captured():
               "integrate x^2 dx",
               "physics ke formula list chahiye",
               "circle ka area 154 hai radius nikalo",
+              "Find the area of a triangle with sides 5 cm, 12 cm and 13 cm using Heron's formula",
               "what is 15 percent of 200"):
         assert _pay(q) is None, q
