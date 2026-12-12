@@ -747,7 +747,19 @@ def texify_line(line):
                 span = None
         if span is not None:
             out.append(line[last:span[0]])
-            out.append("\\(" + span[2] + "\\)")
+            # A part label ("(a) 154 cm²") is not maths: glued
+            # into the span it renders "(a)154" — MathJax
+            # eats the space after the label. Keep the label
+            # as plain text, span only the value after it.
+            _src = line[span[0]:span[1]]
+            _lab = re.match(
+                r"(\((?:[a-e]|\d+|i{1,3}|iv|v)\))\s+", _src)
+            if _lab and span[2].startswith(_lab.group(1)):
+                out.append(_lab.group(1) + " \\("
+                           + span[2][len(_lab.group(1)):]
+                           .lstrip() + "\\)")
+            else:
+                out.append("\\(" + span[2] + "\\)")
             last = span[1]
             i = span[3]
             changed = True
