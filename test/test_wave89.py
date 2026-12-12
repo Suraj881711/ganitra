@@ -192,7 +192,7 @@ def test_empty_state_for_new_student(app_env):
     body = client.get("/progress").get_data(as_text=True)
     assert 'data-asked="0"' in body
     assert "Your progress story starts here" in body
-    assert "<svg" not in body  # no chart before any question
+    assert 'viewBox="0 0 320 132"' not in body  # no weekly chart before any question
     assert "No weak topics yet" in body
 
 
@@ -240,15 +240,17 @@ def test_print_view_renders(app_env):
     assert "window.print" in body
 
 
-# --- placement: menu (appended last) + back pill ------------------
+# --- placement: current V2 sidebar navigation ------------------
 
-def test_menu_link_appended_after_parent_report(app_env):
+def test_progress_link_is_in_the_global_sidebar(app_env):
     app, _db = app_env
     client, _uid = _signup(app, "W89 Menu Check")
     body = client.get("/").get_data(as_text=True)
+    assert 'class="left-sidebar"' in body
     assert 'href="/progress"' in body
-    assert (body.index('href="/parent-report"')
-            < body.index('href="/progress"'))
+    # The V2 sidebar replaces the old parent-report navigation item.
+    assert 'href="/parent-report"' not in body
+    assert body.index('class="left-sidebar"') < body.index('href="/progress"')
 
 
 def test_backnav_covers_progress():
