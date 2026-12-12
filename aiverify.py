@@ -87,11 +87,9 @@ deterministic layer — it only ever sees AI-leg results
 (solver / bank / concept answers never pass through here).
 Wave 226 (BUG-003): any internal failure is FAIL-CLOSED —
 it degrades to serving NOTHING (returning None), never to
-serving an unverified answer. Set GANITRA_AIVERIFY=0 to
-switch the whole layer off (the chain then behaves
-byte-identically to pre-Wave-133: first leg answer wins) —
-that kill switch is a deliberate operator configuration,
-not an error path, and is unchanged.
+serving an unverified answer. GANITRA_AIVERIFY=0 now disables
+AI fallback serving rather than bypassing verification; a
+disabled verifier must never make an unchecked answer trusted.
 """
 import os
 import re
