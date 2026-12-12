@@ -1810,6 +1810,24 @@ def solve_statistics(question: str):
     q = question.strip()
     ql = q.lower()
 
+    # Two-dice sum events must be resolved before generic single-die
+    # wording can mistake the target sum (e.g. 9) for a face value.
+    if (re.search(r"\\btwo\\s+dice\\b|\\bpaar\\s+of\\s+dice\\b", ql)
+            and re.search(r"\\bprobability\\b|\\bchance\\b", ql)):
+        _dice_sum = re.search(r"\\bsum\\s+(?:of\\s+)?(\\d+)\\b", ql)
+        if _dice_sum:
+            _target = int(_dice_sum.group(1))
+            if 2 <= _target <= 12:
+                _favourable = sum(
+                    1 for _a, _b in _iproduct(range(1, 7), repeat=2)
+                    if _a + _b == _target)
+                return _prob_answer(
+                    Fraction(_favourable, 36),
+                    ["Two fair dice give 6 × 6 = 36 equally likely outcomes.",
+                     f"Outcomes with sum {_target}: {_favourable}",
+                     f"Probability = {_favourable}/36 = "
+                     f"{fmt_num(Fraction(_favourable, 36))}"])
+
     # Wave 38: binomial mean / variance relations (Wave 35
     # audit #312 — "mean 20, variance 16, find n and p" was
     # answered '4', the variance of the two stated numbers).
