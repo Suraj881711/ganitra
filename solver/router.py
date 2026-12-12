@@ -4740,6 +4740,12 @@ def _solve_question_uncached(question: str):
             r"|(?:sum|product)\b[^.]{0,25}?\b(?:roots|zeroes|"
             r"zeros)\b"
             r"|\bnature\s+of\s+(?:the\s+)?roots\b"
+            r"|sum\s+of\s+(?:the\s+)?two\s+numbers\s+is\s+"
+            r"-?\d+(?:\.\d+)?[^.]{0,40}\bdifference\s+is\s+"
+            r"-?\d+(?:\.\d+)?"
+            r"|two\s+numbers?[^.]{0,60}\bwhose\s+sum\s+is\s+"
+            r"-?\d+(?:\.\d+)?[^.]{0,40}\bwhose\s+"
+            r"difference\s+is\s+-?\d+(?:\.\d+)?"
             r"|\ba\s*\+\s*b\s*=\s*-?\d", working, re.I):
         try:
             out = solve_applied(working)
