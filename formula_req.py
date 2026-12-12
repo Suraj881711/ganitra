@@ -1404,6 +1404,14 @@ def parse_formula_request(text):
             re.search(r"\(\s*[a-d]\s*\)", t, re.I):
         return None
     # Vetoes: a concrete problem is never a formula ask.
+    # "Find the area ... using Heron's formula" is a calculation,
+    # not a request to display the formula. Numeric givens plus a
+    # calculation verb always stay with the deterministic solver.
+    if any(ch.isdigit() for ch in t) and re.search(
+            r"\\b(?:find|calculate|compute|work\\s+out|determine|"
+            r"evaluate|solve|nikalo|nikal|kitna|nikaalo)\\b",
+            t, re.I):
+        return None
     if "=" in t and any(ch.isdigit() for ch in t):
         return None
     if _has_word(t, ("solve", "hal karo", "solve karo",
