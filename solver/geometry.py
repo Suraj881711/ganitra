@@ -1493,7 +1493,9 @@ def _circles_extra(q):
                 if _u227:
                     steps = [pi_note(_reason)] + steps
                 return ("ring area",
-                        f"{fmt_num(_val)} square units", steps)
+                        _wave140_with_unit(
+                            q, "ring area",
+                            f"{fmt_num(_val)} square units"), steps)
     if "tangent" in q and "length" in q:
         pts = extract_points(q)
         r = find_param(q, ["radius", "r"])
