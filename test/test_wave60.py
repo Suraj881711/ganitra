@@ -90,16 +90,18 @@ def test_backnav_map(path, want):
     ("/parent-report", "/"),
     ("/account", "/"),
 ])
-def test_inner_pages_carry_the_bar(client, path, fallback):
+def test_inner_pages_use_the_global_menu_not_a_back_bar(client, path, fallback):
     body = client.get(path).get_data(as_text=True)
-    assert 'class="backnav-btn"' in body
-    assert f'data-fallback="{fallback}"' in body
+    assert 'class="chat-header"' in body
+    assert 'class="nav-menu"' in body
+    assert 'class="backnav-btn"' not in body
 
 
-def test_paper_view_fallback_is_papers(client):
+def test_paper_view_uses_global_menu_navigation(client):
     body = client.get(
         "/papers/" + papers_data.PAPERS[0]["id"]).get_data(as_text=True)
-    assert 'data-fallback="/papers"' in body
+    assert 'class="nav-menu"' in body
+    assert 'class="backnav-btn"' not in body
 
 
 def test_chat_home_has_no_bar(client):
@@ -107,45 +109,40 @@ def test_chat_home_has_no_bar(client):
     assert 'class="backnav-btn"' not in body
 
 
-def test_chapter_test_bar_asks_only_while_paper_on_screen(client):
+def test_chapter_test_uses_global_menu_navigation(client):
     body = client.get("/test").get_data(as_text=True)
-    assert 'data-confirm-if="#test-paper"' in body
-    assert "data-confirm-msg" in body
+    assert 'class="nav-menu"' in body
+    assert 'class="backnav-btn"' not in body
 
 
-def test_answer_page_carries_the_bar(client):
+def test_answer_page_uses_global_menu_navigation(client):
     body = client.post(
         "/solve", data={"question": "2 + 2"}).get_data(as_text=True)
-    assert 'class="backnav-btn"' in body
-    assert 'data-fallback="/"' in body
+    assert 'class="nav-menu"' in body
+    assert 'class="backnav-btn"' not in body
 
 
-def test_classic_quiz_bar_asks_while_quiz_on_screen(client):
+def test_classic_quiz_uses_global_menu_navigation(client):
     body = client.post("/practice/start", data={
         "topic": "arithmetic", "difficulty": "easy"}).get_data(
             as_text=True)
-    assert 'data-confirm-if="#quiz-form"' in body
+    assert 'class="backnav-btn"' not in body
 
 
-def test_board_test_bar_chapter_fallback_and_always_asks(client):
+def test_board_test_uses_global_menu_navigation(client):
     body = client.post("/board/test/start", data={
         "class_num": "10",
         "slug": "quadratic-equations"}).get_data(as_text=True)
-    assert 'data-fallback="/board/10/quadratic-equations"' in body
-    assert "data-confirm-msg" in body
-    assert 'data-confirm-if="' not in body
+    assert 'class="backnav-btn"' not in body
 
 
-def test_print_views_have_back_links(client):
-    # Wave 121: the print views' way back is the BARE ARROW
-    # (class print-back), not the boxed print-btn link Wave 60
-    # shipped — Suraj's spec: no box, no "Back" word, anywhere.
+def test_print_views_follow_menu_only_navigation(client):
     client.post("/solve", data={"question": "2 + 2"})
     body = client.get("/solution/print").get_data(as_text=True)
-    assert 'class="print-back" href="/"' in body
+    assert 'class="print-back"' not in body
     client.post("/papers/generate", data={"class_num": "10"})
     body = client.get("/papers/print").get_data(as_text=True)
-    assert 'class="print-back" href="/papers"' in body
+    assert 'class="print-back"' not in body
 
 
 def test_chat_survives_inner_page_visits(client):
@@ -171,7 +168,6 @@ def test_delivery_pins_bumped_for_new_css():
         encoding="utf-8")
     sw = (ROOT / "static" / "sw.js").read_text(encoding="utf-8")
     css = (ROOT / "static" / "style.css").read_text(encoding="utf-8")
-    assert "v='61'" in base
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in sw
-    assert ".backnav-btn" in css
-    assert "min-height: 44px" in css
+    assert "v='75'" in base
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in sw
+    assert ".backnav-btn" not in css
