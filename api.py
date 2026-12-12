@@ -286,6 +286,21 @@ def _solve_friendly(question, lang=None, student_class=None,
         _pay374 = None
     if _pay374 is not None and _pay374.get("result") is not None:
         return _pay374["result"]
+    # Named AP sums are owned by the exact sequence engine. Keep the
+    # student's original series intact: the conversational normaliser
+    # can otherwise reduce a negative-difference AP to a short number
+    # list, which a generic arithmetic path may mistake for 8 + 3 = 11.
+    if (re.search(r"\\b(?:AP|arithmetic\\s+progression)\\b",
+                  question, re.I)
+            and re.search(r"\\b(?:sum|total)\\b", question, re.I)):
+        try:
+            from solver.sequences import solve_sequences
+            _ap_sum = solve_sequences(question)
+        except Exception:
+            _ap_sum = None
+        if isinstance(_ap_sum, dict) and _ap_sum.get("op") == "ap_sum":
+            return _ap_sum
+
     # Wave 107: when the message carried an explicit language
     # request, the negative cache is keyed per request — a
     # fallback outcome's one-line texts are shaped by it, so
