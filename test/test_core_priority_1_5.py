@@ -198,6 +198,11 @@ def test_mensuration_unit_helper_does_not_append_units_to_prose():
     question = "A right triangle has legs 6 cm and 8 cm"
     answer = "Yes, it is a right-angled triangle"
     assert _wave140_with_unit(question, "pythagoras_converse", answer) == answer
+    assert _wave140_with_unit(
+        "The sides of a triangle are in ratio 3:4:5 and perimeter 36 cm",
+        "triangle_sides_ratio",
+        "15",
+    ) == "15 cm"
 
 
 def test_negative_term_ap_sum_is_not_misread_as_plain_arithmetic():
