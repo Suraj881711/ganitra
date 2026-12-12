@@ -1690,7 +1690,7 @@ TOPICS_10 += [
         'pythagoras-hypotenuse-variant', 'Pythagoras: Finding the Hypotenuse',
         'triangles',
         'A right triangle has legs 6 cm and 8 cm. Find the hypotenuse',
-        '10',
+        '10 cm',
         'Hypotenuse = sqrt(6^2 + 8^2) = sqrt(100) = 10 — the famous 6-8-10 triple.',
         ['Square the legs: 36 and 64',
          'Add and take the root: sqrt(100)',
