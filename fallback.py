@@ -3059,7 +3059,18 @@ def _w159_problem_bearing(question):
     folded) plus a computation ask or a problem-schema
     keyword. maths_meta.py carries the mirror for its own
     fresh-problem veto."""
-    q = str(question or "").lower().translate(_W159_DEV)
+    q = str(question or "")
+    # Number words are real numeric data too. Reuse the same
+    # bounded lexical conversion already used by deep_solve so
+    # "five thousand ... six percent ... three years" cannot
+    # slip into a formula/concept card merely because the
+    # student typed numbers as words instead of digits.
+    try:
+        from deep_solve import digitise
+        q = digitise(q)
+    except Exception:
+        pass
+    q = q.lower().translate(_W159_DEV)
     if len(_w159_atoms(q)) < 2:
         return False
     # A why-question ("probability 0 aur 1 ke beech kyun hoti
