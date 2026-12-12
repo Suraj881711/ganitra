@@ -3534,7 +3534,16 @@ def meta_result(question, flavour=None):
     # to solve, never an advice ask.
     if sum(q.count(m) for m in ("(a)", "(b)", "(c)", "(d)")) >= 2:
         maths_ok = False
-    if maths_ok:
+    # Comparing two named syllabus topics is a topic-help
+    # request, not emotional/fear advice. Let the topics
+    # library own "AP aur GP me confuse ... fark batao".
+    _topic_comparison = (
+        re.search(r"\b(?:ap|gp)\b", q) is not None
+        and any(marker in q for marker in (
+            "fark", "antar", "difference", "compare",
+            "confuse", "confused", "farak", "अंतर"))
+    )
+    if maths_ok and not _topic_comparison:
         for entry in ADVICE:
             if any(_trigger_hit(q, t) for t in entry["triggers"]):
                 return _result("advice", entry, flavour)
