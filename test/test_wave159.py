@@ -315,7 +315,7 @@ def test_genuine_meta_and_concept_asks_unchanged(client):
     # The dedicated formula-request router now answers this
     # exact formula ask before the generic concept-card layer.
     assert got.get("fallback_kind") in ("concept", "formula_req")
-    assert "SI" in str(got.get("answer", ""))
+    assert any("SI" in str(step) for step in got.get("steps", []))
     got = solve(client, "What is the capital of France?")
     assert got.get("fallback_kind") == "nonmaths"
 
