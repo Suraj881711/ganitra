@@ -170,3 +170,22 @@ def test_personal_api_responses_are_not_cacheable(client):
     response = client.get("/api/learning/recommendations")
     assert response.headers["Cache-Control"] == "private, no-store, max-age=0"
     assert response.headers["Vary"] == "Cookie"
+
+
+
+def test_chat_memory_query_uses_account_chat_recency_index(tmp_path, monkeypatch):
+    import sqlite3
+    path = _db(tmp_path, monkeypatch)
+    si.record_turn("owner", "Solve 2x + 3 = 9",
+                   {"answer": "x = 3"}, chat_id="chat-a", now=1)
+    conn = sqlite3.connect(str(path))
+    try:
+        plan = conn.execute(
+            "EXPLAIN QUERY PLAN SELECT topic,question,answer "
+            "FROM student_learning_events WHERE user_id=? AND chat_id=? "
+            "ORDER BY created_at DESC LIMIT ?",
+            ("owner", "chat-a", 5)).fetchall()
+    finally:
+        conn.close()
+    assert any("idx_student_learning_user_chat_time" in str(row)
+               for row in plan), plan
