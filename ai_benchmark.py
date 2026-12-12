@@ -121,13 +121,14 @@ def run_benchmark(answer_fn, cases=None):
     """answer_fn(question) -> result dict/str/None.
     Returns accuracy + step-correctness report; never raises."""
     from aiverify import step_check
-    rows, scored, correct, step_ok = [], 0, 0, 0
+    rows, scored, correct, step_ok, answered = [], 0, 0, 0, 0
     for cls, lang, diff, q, expected in (cases or CASES):
         try:
             result = answer_fn(q)
         except Exception:
             result = None
         got = _values_of(result, q)
+        answered += bool(result)
         ok = None
         if expected:
             scored += 1
@@ -143,22 +144,54 @@ def run_benchmark(answer_fn, cases=None):
                      "expected": expected, "got": got,
                      "correct": ok, "steps_ok": sok})
     n = len(rows) or 1
+    by_class, by_language = {}, {}
+    for row in rows:
+        if row["correct"] is None:
+            continue
+        for buckets, key in ((by_class, str(row["class"])),
+                             (by_language, row["lang"])):
+            item = buckets.setdefault(key, {"scored": 0, "correct": 0})
+            item["scored"] += 1
+            item["correct"] += int(bool(row["correct"]))
+    for buckets in (by_class, by_language):
+        for item in buckets.values():
+            item["accuracy"] = item["correct"] / item["scored"]
     return {"cases": len(rows), "scored": scored,
+            "answered": answered,
+            "coverage": answered / n,
+            # Missing model responses count as incorrect in end-user
+            # accuracy; coverage separately distinguishes outages/quota.
             "accuracy": (correct / scored) if scored else None,
-            "step_score": step_ok / n, "rows": rows}
+            "step_score": step_ok / n,
+            "by_class": by_class, "by_language": by_language,
+            "rows": rows}
 
 
 if __name__ == "__main__":
-    import sys
-    if "--live" in sys.argv:
+    import argparse
+    import json
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description="Ganitra AI answer benchmark")
+    parser.add_argument("--live", action="store_true",
+                        help="call the configured live AI provider chain")
+    parser.add_argument("--json", default="",
+                        help="optional path for a machine-readable report")
+    args = parser.parse_args()
+    if args.live:
         from ai_brain import brain_answer
         report = run_benchmark(
             lambda q: brain_answer(q, verify_question=q))
-        print("accuracy:", report["accuracy"],
-              "step_score:", report["step_score"],
-              "cases:", report["cases"])
-        for r in report["rows"]:
-            if r["correct"] is False or not r["steps_ok"]:
-                print("FAIL", r)
+        summary = {key: report[key] for key in (
+            "cases", "scored", "answered", "coverage", "accuracy",
+            "step_score", "by_class", "by_language")}
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        if args.json:
+            Path(args.json).write_text(
+                json.dumps(report, ensure_ascii=False, indent=2),
+                encoding="utf-8")
+        for row in report["rows"]:
+            if row["correct"] is False or not row["steps_ok"]:
+                print("FAIL", row)
     else:
         print(len(CASES), "cases; run with --live for live legs")
