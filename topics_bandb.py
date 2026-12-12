@@ -2132,7 +2132,7 @@ TOPICS_10 += [
         'arc-length-72-degrees', 'Length of an Arc: 72 Degrees',
         'areas-related-to-circles',
         'Find the length of an arc of a circle with radius 10 cm and angle 72 degrees',
-        '12.5664 cm',
+        '4·pi ≈ 12.5664 cm',
         '72 degrees is one-fifth of 360: arc = (72/360) x 2 pi (10) = 4 pi ≈ 12.57.',
         ['Fraction: 72/360 = 1/5',
          'Circumference: 2 pi x 10 = 20 pi',
