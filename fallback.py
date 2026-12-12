@@ -6047,8 +6047,20 @@ def _with_fallback_chain(question, result, lang=None,
     # see, yet its reformulation solves exactly. True
     # gibberish produces no viable variant and falls
     # through untouched, at the cost of a few regex passes.)
-    if result_out.get("fallback_kind") in _GEMINI_KINDS + (
-            "gibberish",):
+    # A pure knowledge/history question is not a solver
+    # reformulation target. Deep-solve can turn a person's name
+    # into a symbolic fragment and return before the AI guide
+    # gets the original question; keep that path for actual
+    # problem-shaped asks only.
+    try:
+        from maths_meta import is_knowledge_shaped, is_meta_shaped
+        _knowledge_question = (
+            is_knowledge_shaped(question) or is_meta_shaped(question))
+    except Exception:
+        _knowledge_question = False
+
+    if (result_out.get("fallback_kind") in _GEMINI_KINDS + ("gibberish",)
+            and not _knowledge_question):
         # Wave 212: the deep stage is budget-bounded (see
         # the deadline block above _verified_ai_answer) —
         # its reformulation retries each carry the solver's
