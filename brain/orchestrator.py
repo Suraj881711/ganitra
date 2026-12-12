@@ -51,26 +51,26 @@ def _has_math_payload(text: str) -> bool:
     """
     value = str(text or "").lower()
     value = re.sub(
-        r"\\b(?:class|grade|std|standard)\\s*(?:\\d{1,2}|[ivx]+)\\b",
+        r"\b(?:class|grade|std|standard)\s*(?:\d{1,2}|[ivx]+)\b",
         " ", value)
     value = re.sub(
-        r"\\b\\d{1,2}(?:st|nd|rd|th)\\s*(?:class|grade|std)\\b",
+        r"\b\d{1,2}(?:st|nd|rd|th)\s*(?:class|grade|std)\b",
         " ", value)
     if re.search(r"[=+*/^×÷√]", value):
         return True
-    if not re.search(r"\\d", value):
+    if not re.search(r"\d", value):
         return False
     computational_asks = (
-        r"\\b(find|solve|calculate|compute|evaluate|simplify|factor|"
+        r"\b(find|solve|calculate|compute|evaluate|simplify|factor|"
         r"integrate|differentiate|determine|what is|how much|how many|"
-        r"kitna|kitne|kitni|nikalo|batao|gyat|nikaliye|hal karo)\\b"
+        r"kitna|kitne|kitni|nikalo|batao|gyat|nikaliye|hal karo)\b"
     )
     maths_schema = (
-        r"\\b(hcf|lcm|gcd|area|perimeter|volume|radius|diameter|"
+        r"\b(hcf|lcm|gcd|area|perimeter|volume|radius|diameter|"
         r"mean|median|mode|average|probability|ratio|percentage|"
-        r"interest|speed|distance|time|table|pahada)\\b"
+        r"interest|speed|distance|time|table|pahada)\b"
     )
-    measurement = r"\\d\\s*(?:%|cm|mm|km|m|kg|g|litre|liter|degree|°)\\b"
+    measurement = r"\d\s*(?:%|cm|mm|km|m|kg|g|litre|liter|degree|°)\b"
     return bool(re.search(computational_asks, value)
                 or re.search(maths_schema, value)
                 or re.search(measurement, value))
