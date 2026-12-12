@@ -17,7 +17,7 @@
     {% for group in groups %}
       <h3>{{ t.papers_class_heading.format(n=group.class_num) }}</h3>
       {% for row in group.papers %}
-        <div class="paper-entry">
+        <div class="paper-entry" data-search="class {{ group.class_num }} {{ group.class_num }}th {{ row.paper.board }} {{ row.paper.year }} {{ row.paper.set_label }} {{ row.paper.medium }} {{ row.paper.source_name }}">
           <p class="paper-entry-title">
             <strong>{{ row.paper.board }} · {{ row.paper.year }}</strong>
             — {{ row.paper.set_label }}
@@ -39,5 +39,5 @@
       {% endfor %}
     {% endfor %}
   </div>
-  <script>(function(){var q=document.getElementById("paper-search");if(!q)return;q.addEventListener("input",function(){var v=q.value.trim().toLowerCase(),any=false;document.querySelectorAll(".paper-entry").forEach(function(e){var show=!v||e.textContent.toLowerCase().indexOf(v)>=0;e.hidden=!show;if(show)any=true;});document.getElementById("paper-none").hidden=any;});})();</script>
+  <script>(function(){var q=document.getElementById("paper-search");if(!q)return;function norm(x){return String(x||"").toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g," ");}q.addEventListener("input",function(){var toks=norm(q.value).split(" ").filter(Boolean),any=false;document.querySelectorAll(".paper-entry").forEach(function(e){var hay=norm((e.getAttribute("data-search")||"")+" "+e.textContent);var show=toks.every(function(t){return hay.indexOf(t)>=0;});e.hidden=!show;if(show)any=true;});document.getElementById("paper-none").hidden=any;});})();</script>
 {% endblock %}

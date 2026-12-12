@@ -271,8 +271,18 @@
      index.html wahi likhta hai. ✕ = sirf tab band. */
   function readTabs() {
     try {
-      var list = JSON.parse(
-        window.sessionStorage.getItem("ganitra-open-tabs") || "[]");
+      /* sessionStorage sirf usi browser-tab ka hai — dusre
+         page/tab par My Tabs khaali dikhta tha. localStorage
+         wali copy har page par milti hai. */
+      var raw = null;
+      try { raw = window.localStorage.getItem("ganitra-open-tabs"); }
+      catch (e) { /* ignore */ }
+      if (!raw) {
+        try {
+          raw = window.sessionStorage.getItem("ganitra-open-tabs");
+        } catch (e) { /* ignore */ }
+      }
+      var list = JSON.parse(raw || "[]");
       return Array.isArray(list) ? list.filter(function (t) {
         return t && t.id;
       }) : [];
@@ -285,6 +295,12 @@
     var box = document.getElementById("menu-tabs-list");
     if (!box) return;
     box.innerHTML = "";
+    if (!tabs.length) {
+      var emptyTab = document.createElement("div");
+      emptyTab.className = "menu-recents-empty";
+      emptyTab.textContent = "No open tabs";
+      box.appendChild(emptyTab);
+    }
     var current = null;
     try {
       current = new URLSearchParams(window.location.search).get("chat");
@@ -310,6 +326,10 @@
         try {
           window.sessionStorage.setItem(
             "ganitra-open-tabs", JSON.stringify(rest));
+          try {
+            window.localStorage.setItem(
+              "ganitra-open-tabs", JSON.stringify(rest));
+          } catch (e) { /* ignore */ }
           var closed = JSON.parse(window.sessionStorage.getItem(
             "ganitra-closed-tabs") || "[]");
           closed.unshift(tab);

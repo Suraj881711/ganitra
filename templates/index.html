@@ -206,6 +206,16 @@ html.chat-restoring .chat-empty{display:none!important}
     var params = new URLSearchParams(window.location.search);
     if (params.get("new")) return;
     var wanted = params.get("chat");
+    /* Nayi chat (New chat/New Tab) par stray "thinking" na
+       dikhe: jis chat ko abhi banaya, woh khaali hai — restore
+       loading uske liye nahi hai. */
+    try {
+      var fresh = window.sessionStorage.getItem("ganitra-fresh-chat");
+      if (wanted && fresh && String(fresh) === String(wanted)) {
+        window.sessionStorage.removeItem("ganitra-fresh-chat");
+        return;
+      }
+    } catch (e) { /* ignore */ }
     var last = null;
     try { last = window.sessionStorage.getItem("ganitra-current-chat"); }
     catch (e) { /* ignore */ }
@@ -1126,10 +1136,18 @@ html.chat-restoring .chat-empty{display:none!important}
           window.sessionStorage.setItem(TABS_KEY,
                                         JSON.stringify(openTabs));
         } catch (e) { /* ignore */ }
+        try {
+          window.localStorage.setItem(TABS_KEY,
+                                      JSON.stringify(openTabs));
+        } catch (e) { /* ignore */ }
       }
       function restoreTabs() {
         try {
           var raw = window.sessionStorage.getItem(TABS_KEY);
+          if (!raw) {
+            try { raw = window.localStorage.getItem(TABS_KEY); }
+            catch (e) { /* ignore */ }
+          }
           var list = raw ? JSON.parse(raw) : [];
           if (Array.isArray(list)) {
             openTabs = list.filter(function (t) {
@@ -1178,6 +1196,10 @@ html.chat-restoring .chat-empty{display:none!important}
           .then(function (d) {
             if (d && d.ok && d.chat) {
               ensureTab(d.chat.id, L.chats_new || "New chat");
+              try {
+                window.sessionStorage.setItem(
+                  "ganitra-fresh-chat", String(d.chat.id));
+              } catch (e) { /* ignore */ }
               goToChat(d.chat.id);
               return true;
             }

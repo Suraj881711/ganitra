@@ -119,12 +119,12 @@
         <div class="profile-row">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
           <label class="profile-label" for="profile-class">{{ t.field_class }}</label>
-          <input id="profile-class" type="text" name="class" class="profile-input" value="{{ account.class_text }}" required />
+          <input id="profile-class" type="text" name="class" class="profile-input" value="{{ class_prefill if class_prefill is defined else account.class_text }}" required />
         </div>
         <div class="profile-row">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></svg>
           <label class="profile-label" for="profile-board">{{ t.field_board }}</label>
-          <input id="profile-board" type="text" name="board" class="profile-input" value="{{ account.board_text }}" required />
+          <input id="profile-board" type="text" name="board" class="profile-input" value="{{ board_prefill if board_prefill is defined else account.board_text }}" required />
         </div>
         <div class="profile-row">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
@@ -136,8 +136,8 @@
           <label class="profile-label" for="profile-medium">Medium</label>
           <select id="profile-medium" name="medium" class="profile-input">
             <option value="">Select</option>
-            <option value="Hindi" {% if 'medium' in account.keys() and account.medium == 'Hindi' %}selected{% endif %}>Hindi</option>
-            <option value="English" {% if 'medium' in account.keys() and account.medium == 'English' %}selected{% endif %}>English</option>
+            <option value="Hindi" {% if medium_prefill is defined and medium_prefill == 'Hindi' %}selected{% endif %}>Hindi</option>
+            <option value="English" {% if medium_prefill is defined and medium_prefill == 'English' %}selected{% endif %}>English</option>
           </select>
         </div>
         <div class="profile-row profile-action">
