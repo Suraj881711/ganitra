@@ -49,3 +49,16 @@ def test_deterministically_verified_answer_with_working_passes(monkeypatch):
     )
     assert out is not None
     assert out.get("ai_verification") == "deterministic"
+
+
+def test_step_verifier_exception_fails_closed(monkeypatch):
+    def broken_parser(_text):
+        raise RuntimeError("simulated parser failure")
+
+    monkeypatch.setattr(aiverify, "_numeric_side", broken_parser)
+    ok, reason = aiverify.step_check({
+        "steps": ["2 + 2 = 4"],
+        "answer": "Answer: 4",
+    })
+    assert not ok
+    assert reason == "step_check_error"
