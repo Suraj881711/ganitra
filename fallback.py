@@ -2159,11 +2159,13 @@ _NONMATHS_KEYWORDS = (
 
 def _is_nonmaths(question):
     q = str(question or "").lower()
-    # A maths-knowledge ask with a named maths person/topic
-    # must not be rejected by the broad subject-word guard.
+    # Only a maths-anchored knowledge/advice ask may bypass
+    # the non-maths guard. The broad "what is" shape alone
+    # previously let "What is the capital of France?" through
+    # as a maths-meta query and eventually collapsed to not_found.
     try:
-        from maths_meta import is_meta_shaped
-        if is_meta_shaped(question):
+        from maths_meta import is_knowledge_shaped, is_meta_shaped
+        if is_meta_shaped(question) and is_knowledge_shaped(question):
             return False
     except Exception:
         pass
@@ -5942,8 +5944,21 @@ def _with_fallback_chain(question, result, lang=None,
         if similar is not None:
             result_out = similar
         elif _is_vague(question):
-            result_out = _guide_result(question, hindi, "vague",
-                                       req_flavour)
+            # A real but uncatalogued maths-history / concept
+            # question (e.g. "Euler kaun the?") is not a vague
+            # incomplete prompt. Route it to the AI guide leg.
+            try:
+                from maths_meta import is_knowledge_shaped, is_meta_shaped
+                _knowledge_intent = (is_knowledge_shaped(question)
+                                     or is_meta_shaped(question))
+            except Exception:
+                _knowledge_intent = False
+            if _knowledge_intent:
+                result_out = _guide_result(question, hindi, "guide",
+                                           req_flavour)
+            else:
+                result_out = _guide_result(question, hindi, "vague",
+                                           req_flavour)
         elif _is_gibberish(question):
             # Wave 111: a WHO/ADVICE-shaped MATHS question the
             # curated meta layer missed ("Euler kaun the?")
