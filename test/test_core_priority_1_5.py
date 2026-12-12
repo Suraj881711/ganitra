@@ -133,10 +133,10 @@ def test_verifier_checks_total_amount_not_just_interest():
         "at six percent per annum for three years"
     )
     result = {
-        "answer": "Answer: 1100",
+        "answer": "Answer: 5900",
         "steps": [
             "SI = (5000 × 6 × 3) / 100 = 900",
-            "Amount = 5000 + 900 = 1100",
+            "Amount = 5000 + 900 = 5900",
         ],
     }
     assert aiverify.deterministic_check(question, result) == (
