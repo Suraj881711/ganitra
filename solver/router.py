@@ -3541,6 +3541,108 @@ def _solve_with_budget(question, budget=SOLVE_BUDGET_SECONDS):
         return _too_big_result()
 
 
+# ---------------------------------------------------------------------------
+# "Check the answer" (user check 12 Dec 2026): jab student bole
+# check/verify karo, toh sirf jawab nahi — jawab ko asal samikaran
+# me rakh kar jaanch wala step bhi dikhe, jaise 5x - 3 = 22 me
+# x = 5 rakhne par 5·5 - 3 = 22. Pehle ye bola gaya hissa chup
+# chaap gir jata tha, jawab sahi hote hue bhi instruction adhoora
+# lagta tha. Sirf tab jodte hai jab jaanch sach me barabar nikle —
+# galat jaanch kabhi nahi dikhayenge.
+# ---------------------------------------------------------------------------
+
+_CHECK_ASK_RE = re.compile(
+    r"\b(check|verify|verification|jaanch|janch)\b"
+    r"|जाँच|जांच", re.IGNORECASE)
+
+
+def _check_eval_side(side, var, value):
+    """Ek side ki keemat var=value par, sirf ank/operator wale
+    surakshit expression se; na bane toh None."""
+    expr = side.replace("·", "*").replace("×", "*") \
+        .replace("−", "-").replace("^", "**").replace(",", "")
+    expr = re.sub(r"(\d)\s*" + var + r"\b", r"\1*(" + value + ")",
+                  expr)
+    expr = re.sub(r"\)\s*" + var + r"\b", r")*(" + value + ")",
+                  expr)
+    expr = re.sub(r"\b" + var + r"\s*\(", "(" + value + ")*(",
+                  expr)
+    expr = re.sub(r"\b" + var + r"\b", "(" + value + ")", expr)
+    expr = re.sub(r"(\d)\s*\(", r"\1*(", expr)
+    expr = re.sub(r"\)\s*\(", ")*(", expr)
+    if not re.fullmatch(r"[0-9.+\-*/() ]+", expr):
+        return None
+    try:
+        return eval(expr, {"__builtins__": {}}, {})
+    except Exception:
+        return None
+
+
+def _check_display_side(side, var, value):
+    """Side ko value rakh kar dikhane layak: 5x - 3 -> 5·5 - 3,
+    x^2 - 5x -> 2^2 - 5·2. Negative/fraction value bracket me."""
+    shown = value if re.fullmatch(r"\d+(\.\d+)?", value) \
+        else "(" + value + ")"
+    out = re.sub(r"(\d)\s*" + var + r"\b", r"\1·" + shown, side)
+    out = re.sub(r"\)\s*" + var + r"\b", ")·" + shown, out)
+    out = re.sub(r"\b" + var + r"\b", shown, out)
+    return " ".join(out.split())
+
+
+def _append_check_step(question, result):
+    """Check/verify manga ho aur jawab var = value(s) ho toh
+    jaanch step jodo. Baaki har haal me result waisa ka waisa."""
+    if not isinstance(result, dict) or not _CHECK_ASK_RE.search(
+            str(question or "")):
+        return result
+    steps = result.get("steps")
+    if not isinstance(steps, list) or any(
+            str(st).strip().lower().startswith("check")
+            for st in steps):
+        return result
+    pairs = re.findall(
+        r"\b([a-zA-Z])\s*=\s*(-?\d+(?:\.\d+)?(?:/\d+)?)",
+        str(result.get("answer") or ""))
+    if not pairs:
+        return result
+    var = pairs[0][0]
+    values = [v for name, v in pairs if name == var]
+    # Samikaran: result ka latex (5 x - 3 = 22) sabse saaf hai;
+    # na ho toh sawal me se var wala = wala hissa.
+    equation = str(result.get("latex") or "")
+    if var not in equation or "=" not in equation:
+        m = re.search(
+            r"([0-9" + var + r"\s+\-*/^().·×−]*" + var
+            + r"[0-9" + var + r"\s+\-*/^().·×−]*"
+            r"=[0-9\s+\-*/^().·×−]+)",
+            str(question or ""))
+        equation = m.group(1).strip() if m else ""
+    equation = re.sub(r"\\d?frac\{([^{}]+)\}\{([^{}]+)\}",
+                      r"(\1)/(\2)", equation)
+    equation = re.sub(r"\^\{(-?\d+)\}", r"^\1", equation) \
+        .replace("{", "").replace("}", "") \
+        .replace("\\cdot", "·").replace("\\times", "·")
+    if equation.count("=") != 1:
+        return result
+    lhs, rhs = [part.strip() for part in equation.split("=")]
+    if var not in lhs + rhs:
+        return result
+    checks = []
+    for value in values:
+        left = _check_eval_side(lhs, var, value)
+        right = _check_eval_side(rhs, var, value)
+        if left is None or right is None \
+                or abs(left - right) > 1e-9:
+            return result
+        checks.append(
+            f"{_check_display_side(lhs, var, value)} = "
+            f"{_check_display_side(rhs, var, value)} ✓")
+    result = dict(result)
+    result["steps"] = list(steps) + [
+        "Check: " + "; ".join(checks)]
+    return result
+
+
 def solve_question(question: str):
     """Cached entry point (Kami audit 2c-1): repeat questions are
     served from the in-memory answer cache at zero CPU cost; the
@@ -3624,6 +3726,7 @@ def solve_question(question: str):
                         r"(?:square|cubic) units(\.?)\s*$",
                         _unit + r"\1", _last)
                     result["steps"] = _steps
+    result = _append_check_step(question, result)
     put_cached(question, result)
     put_failure(question, result)
     return result
