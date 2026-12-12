@@ -28,19 +28,29 @@
      Extra account wala system yahan nahi hai. #}
   <style>
     .profile-wrap{max-width:560px;margin:0 auto;padding:8px 14px 36px;background:#000!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff;font-size:13.5px}
-    .profile-heading{font-size:14px;font-weight:700;color:#fff!important;margin:4px 6px 12px}
     .profile-section[hidden]{display:none!important}
     .profile-section-title{font-size:11px;font-weight:800;color:#fff;padding:14px 6px 6px}
     .profile-card{border-top:1px solid #222}
     .profile-person{display:flex;align-items:center;gap:12px;padding:10px 6px 14px;border-bottom:1px solid #222}
     .profile-photo{width:48px;height:48px;max-width:48px;flex:none;border-radius:13px;object-fit:cover;background:#e8f3ef}
     .profile-person-text{min-width:0;flex:1}
-    .profile-person-label{font-size:14px;font-weight:700;color:#fff;line-height:1.3}
-    .profile-person-line{font-size:11px;color:#d6d6d6;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
-    .profile-photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
-    .profile-photo-label{font-size:13px;font-weight:650;color:#fff;cursor:pointer}
-    .profile-photo-input{max-width:190px;font-size:12px;color:#d6d6d6}
-    .profile-hint{font-size:11px;color:#9a9a9a}
+    /* Suraj (12 Dec 2026): photo par click = photos/gallery,
+       remove bhi usi ke andar; alag Choose/Upload/Remove
+       button nahi. Ek hi Save changes puri profile save karega. */
+    .profile-photo-wrap{position:relative;flex:none}
+    .profile-photo-btn{position:relative;display:block;padding:0;margin:0;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;border-radius:13px}
+    .profile-photo-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    .profile-photo-badge{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#242424;border:1px solid #555;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none}
+    .profile-photo-badge svg{width:11px;height:11px}
+    .profile-photo-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:30;min-width:168px;background:#111;border:1px solid #333;border-radius:10px;padding:4px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+    .profile-photo-menu[hidden]{display:none!important}
+    .profile-photo-menu button{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;font-size:13.5px;font-weight:650;text-align:left;padding:8px 9px;border-radius:7px;cursor:pointer}
+    .profile-photo-menu button:hover{background:#1c1c1c!important}
+    .profile-photo-menu button svg{flex:none;width:16px;height:16px}
+    .profile-photo-input{display:none}
+    .profile-hint{font-size:11px;color:#9a9a9a;margin-top:6px}
+    .profile-photo-pending{font-size:11px;color:#c9f2dc;margin-top:4px}
+    .profile-photo-pending[hidden]{display:none!important}
     .profile-row{display:flex;align-items:center;gap:10px;min-height:32px;padding:7px 6px;border-bottom:1px solid #222;box-sizing:border-box}
     .profile-row svg{flex:none;width:17px;height:17px;color:#fff;stroke-width:1.7}
     .profile-label{flex:0 0 118px;font-size:13.5px;font-weight:650;color:#fff}
@@ -58,10 +68,8 @@
     .profile-lang a{color:#fff!important;text-decoration:none;background:#242424;border:1px solid #444;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:650}
     .profile-lang a:hover{background:#1c1c1c}
     .profile-lang a.on{background:#fff!important;color:#000!important;border-color:#fff}
-    .profile-photo-input{background:#111;border:1px solid #333;border-radius:8px;padding:5px;color-scheme:dark}
     .profile-note{font-size:11px;color:#9a9a9a;margin:8px 6px 0;line-height:1.4}
     .profile-error{background:#2a1512;border:1px solid #6b2d24;color:#ffd9d2;border-radius:8px;padding:8px 10px;margin:0 6px 10px;font-size:13px}
-    .profile-saved{background:#12261c;border:1px solid #24543c;color:#c9f2dc;border-radius:8px;padding:8px 10px;margin:0 6px 10px;font-size:13px}
     @media(max-width:620px){
       .profile-wrap{padding:6px 10px 30px;font-size:13px}
       .profile-row{align-items:stretch;flex-direction:column;gap:5px;padding:9px 6px}
@@ -74,43 +82,56 @@
   </style>
 
   <div class="profile-wrap">
-    <h2 class="profile-heading" id="profile-heading">My Profile</h2>
-
+    {# Suraj (12 Dec 2026): upar My Profile heading, Saved
+       banner aur Student Profile wali line nahi — seedha
+       photo + profile fields + Save changes. #}
     {% if error %}
       <p class="profile-error" role="alert">{{ error }}</p>
-    {% endif %}
-    {% if saved %}
-      <p class="profile-saved" role="status">{{ t.acct_saved_note }}</p>
     {% endif %}
 
     {# ---------- PROFILE: sirf profile edit ---------- #}
     <section class="profile-section" id="profile-view" aria-label="My Profile">
+      {# Ek hi form: photo + saari details, ek hi Save changes.
+         Photo click par menu khulta hai — Choose photo se
+         gallery, Remove photo bhi usi menu ke andar. Select/
+         remove par sirf preview badlega; asal save neeche
+         Save changes dabane par hi hoga. #}
+      <form method="post" action="/account/profile" enctype="multipart/form-data" data-view="profile" id="profile-form">
       <div class="profile-person">
-        {% if has_photo %}
-          <img class="profile-photo" src="/account/photo/file" alt="" aria-hidden="true" />
-        {% else %}
-          <img class="profile-photo" src="{{ url_for('static', filename='logo-mark-t.png') }}" alt="" aria-hidden="true" />
-        {% endif %}
+        <div class="profile-photo-wrap">
+          <button type="button" class="profile-photo-btn" id="profile-photo-btn"
+                  aria-haspopup="menu" aria-expanded="false"
+                  aria-label="{{ t.acct_change_photo }}">
+            <img class="profile-photo" id="profile-photo-preview"
+                 src="{% if has_photo %}/account/photo/file{% else %}{{ url_for('static', filename='logo-mark-t.png') }}{% endif %}"
+                 data-default-src="{{ url_for('static', filename='logo-mark-t.png') }}"
+                 alt="" aria-hidden="true" />
+            <span class="profile-photo-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+            </span>
+          </button>
+          <div class="profile-photo-menu" id="profile-photo-menu" role="menu" hidden>
+            <button type="button" role="menuitem" id="profile-photo-choose">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>
+              {{ t.acct_change_photo }}
+            </button>
+            <button type="button" role="menuitem" id="profile-photo-remove"{% if not has_photo %} hidden{% endif %}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
+              {{ t.acct_remove_photo }}
+            </button>
+          </div>
+          <input type="file" name="photo" id="profile-photo-input"
+                 accept="image/png,image/jpeg" class="profile-photo-input"
+                 aria-label="{{ t.acct_change_photo }}" />
+          <input type="hidden" name="remove_photo" id="profile-photo-remove-flag" value="" />
+        </div>
         <div class="profile-person-text">
-          <div class="profile-person-label">Student Profile</div>
-          <div class="profile-person-line">{{ account.name }}{% if account.class_text %} · Class {{ account.class_text }}{% endif %}{% if account.board_text %} · {{ account.board_text }}{% endif %}{% if 'medium' in account.keys() and account.medium %} · {{ account.medium }}{% endif %}{% if 'dob' in account.keys() and account.dob %} · {{ account.dob }}{% endif %}{% if 'email' in account.keys() and account.email %} · {{ account.email }}{% endif %}</div>
-          <form method="post" action="/account/photo" enctype="multipart/form-data" class="profile-photo-actions" data-view="profile">
-            <label class="profile-photo-label">{{ t.acct_change_photo }}
-              <input type="file" name="photo" accept="image/png,image/jpeg" class="profile-photo-input" />
-            </label>
-            <button type="submit" class="profile-btn">{{ t.acct_upload_photo }}</button>
-          </form>
-          <p class="profile-hint">{{ t.acct_photo_hint }}</p>
-          {% if has_photo %}
-            <form method="post" action="/account/photo/delete" class="profile-photo-actions" data-view="profile">
-              <button type="submit" class="profile-btn">{{ t.acct_remove_photo }}</button>
-            </form>
-          {% endif %}
+          <p class="profile-photo-pending" id="profile-photo-pending" hidden>{% if lang == 'hi' %}फ़ोटो Save changes दबाने पर ही save होगी{% else %}Photo will save when you press Save changes{% endif %}</p>
         </div>
       </div>
 
       <div class="profile-section-title">PROFILE</div>
-      <form method="post" action="/account/profile" class="profile-card" data-view="profile">
+      <div class="profile-card">
         <div class="profile-row">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.4-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>
           <label class="profile-label" for="profile-name">{{ t.field_name }}</label>
@@ -143,6 +164,7 @@
         <div class="profile-row profile-action">
           <button type="submit" class="profile-btn">{{ t.acct_save_btn }}</button>
         </div>
+      </div>
       </form>
     </section>
 
@@ -191,17 +213,15 @@
 
   <script>
     (function () {
-      var heading = document.getElementById("profile-heading");
       var profile = document.getElementById("profile-view");
       var settings = document.getElementById("settings-view");
-      if (!heading || !profile || !settings) return;
+      if (!profile || !settings) return;
 
       function show(view) {
         var isSettings = view === "settings";
         profile.hidden = isSettings;
         settings.hidden = !isSettings;
-        heading.textContent = isSettings ? "Settings" : "My Profile";
-        document.title = heading.textContent + " · Ganitra";
+        document.title = (isSettings ? "Settings" : "My Profile") + " · Ganitra";
       }
 
       function fromHash() {
@@ -226,6 +246,62 @@
 
       show(fromHash());
       window.addEventListener("hashchange", function () { show(fromHash()); });
+    })();
+
+    /* Photo: click par menu (Choose / Remove andar hi),
+       select/remove par sirf preview — save Save changes par. */
+    (function () {
+      var btn = document.getElementById("profile-photo-btn");
+      var menu = document.getElementById("profile-photo-menu");
+      var input = document.getElementById("profile-photo-input");
+      var choose = document.getElementById("profile-photo-choose");
+      var remove = document.getElementById("profile-photo-remove");
+      var flag = document.getElementById("profile-photo-remove-flag");
+      var preview = document.getElementById("profile-photo-preview");
+      var pending = document.getElementById("profile-photo-pending");
+      if (!btn || !menu || !input || !choose || !remove ||
+          !flag || !preview) return;
+      var objectUrl = null;
+
+      function closeMenu() {
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+      }
+      btn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        var open = menu.hidden;
+        menu.hidden = !open;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.addEventListener("click", function (event) {
+        if (!menu.hidden && !menu.contains(event.target)) closeMenu();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeMenu();
+      });
+      choose.addEventListener("click", function () {
+        closeMenu();
+        input.click();  // photos / gallery open
+      });
+      input.addEventListener("change", function () {
+        var file = input.files && input.files[0];
+        if (!file) return;
+        flag.value = "";
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+        preview.src = objectUrl;
+        remove.hidden = false;
+        if (pending) pending.hidden = false;
+      });
+      remove.addEventListener("click", function () {
+        closeMenu();
+        input.value = "";
+        flag.value = "1";
+        if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+        preview.src = preview.getAttribute("data-default-src");
+        remove.hidden = true;
+        if (pending) pending.hidden = false;
+      });
     })();
   </script>
 {% endblock %}
