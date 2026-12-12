@@ -124,3 +124,16 @@ def test_benchmark_has_1000_independently_checked_generated_cases():
         divisor, quotient = 2 + (i * 5) % 11, 2 + (i * 7) % 29
         assert row[4] == [quotient]
         assert (divisor * quotient) % divisor == 0
+
+
+
+def test_full_benchmark_corpus_generation_is_bounded():
+    import time
+    from ai_benchmark import _generated_cases
+    started = time.perf_counter()
+    rows = _generated_cases()
+    elapsed = time.perf_counter() - started
+    assert len(rows) == 1000
+    # Corpus construction is local and deterministic; keep it cheap
+    # enough to run in every CI build without network/provider calls.
+    assert elapsed < 1.0, "benchmark corpus generation took %.3fs" % elapsed
