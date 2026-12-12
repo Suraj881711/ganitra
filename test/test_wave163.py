@@ -52,9 +52,10 @@ SW = (ROOT / "static" / "sw.js").read_text(encoding="utf-8")
 
 import guided  # noqa: E402
 
-SIGNUP = {"name": "W163 Tester", "class": "10", "board": "CBSE",
+SIGNUP = {"name": "W163 Tester", "username": "w163.tester",
+          "email": "w163.tester@example.test", "class": "10", "board": "CBSE",
           "goal": "Doctor", "hobby": "Cricket",
-          "favourite": "Pizza", "password": "w163-test-pass"}
+          "favourite": "Pizza", "password": "w163-test-pass", "confirm": "w163-test-pass"}
 
 Q_EQ = "3x + 7 = 22"
 # The solver's own steps for Q_EQ (Wave 149 school form):
