@@ -1547,9 +1547,9 @@ def create_app():
             posts=study_groups.list_posts(group["id"]),
             invite_code=study_groups.invite_code_for(group["id"]),
             online=study_groups.touch_presence(group["id"], user["id"]),
-            pinned=study_groups.pinned_post(group["id"]),
-            polls=study_groups.list_polls(group["id"]),
-            tasks=study_groups.list_tasks(group["id"]),
+            pinned=study_groups.pinned_post(group["id"], user["id"]),
+            polls=study_groups.list_polls(group["id"], user["id"]),
+            tasks=study_groups.list_tasks(group["id"], user["id"]),
             my_groups=study_groups.list_groups_for(user["id"]),
             error=error, notice=notice)
 
@@ -1591,7 +1591,7 @@ def create_app():
     def group_vote(group_id):
         user=_account_user()
         if user is None: return redirect(url_for("index"))
-        study_groups.vote_poll(int(request.form.get("poll_id",0) or 0),user["id"],int(request.form.get("choice",0) or 0))
+        study_groups.vote_poll(group_id,int(request.form.get("poll_id",0) or 0),user["id"],int(request.form.get("choice",0) or 0))
         return redirect(url_for("group_view",group_id=group_id))
     @app.post("/groups/<int:group_id>/task")
     def group_task(group_id):
@@ -1603,7 +1603,7 @@ def create_app():
     def group_task_done(group_id):
         user=_account_user()
         if user is None: return redirect(url_for("index"))
-        study_groups.done_task(int(request.form.get("task_id",0) or 0),user["id"])
+        study_groups.done_task(group_id,int(request.form.get("task_id",0) or 0),user["id"])
         return redirect(url_for("group_view",group_id=group_id))
 
     @app.post("/groups/<int:group_id>/post")
