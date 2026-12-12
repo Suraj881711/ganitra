@@ -122,7 +122,59 @@ def _q_geometry(rng):
             f"and width {width} cm", length * width)
 
 
+def _q_circles(rng):
+    """Circles chapter only — tangent/chord/sector/arc included,
+    never triangle/rectangle/cube questions (audit 12 Dec)."""
+    kind = rng.choice(["area", "circumference", "diameter",
+                       "radius_from_circ", "sector_area",
+                       "arc_length", "tangent_length",
+                       "semicircle_perimeter"])
+    r = rng.choice([3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 21])
+    if kind == "area":
+        rr = rng.choice([7, 14, 21])
+        return (f"Find the area of a circle of radius {rr} cm "
+                "(use pi = 22/7)", 22 / 7 * rr * rr)
+    if kind == "circumference":
+        rr = rng.choice([7, 14, 21])
+        return (f"Find the circumference of a circle of radius "
+                f"{rr} cm (use pi = 22/7)", 2 * 22 / 7 * rr)
+    if kind == "diameter":
+        return (f"The radius of a circle is {r} cm. Find its "
+                "diameter (in cm).", 2 * r)
+    if kind == "radius_from_circ":
+        rr = rng.choice([7, 14, 21])
+        return (f"The circumference of a circle is "
+                f"{int(2 * 22 / 7 * rr)} cm. Find its radius "
+                "(in cm, use pi = 22/7).", rr)
+    if kind == "sector_area":
+        rr = rng.choice([7, 14])
+        ang = rng.choice([60, 90, 120, 180])
+        return (f"Find the area of a sector of a circle of "
+                f"radius {rr} cm with central angle {ang} "
+                "degrees (use pi = 22/7)",
+                ang / 360 * 22 / 7 * rr * rr)
+    if kind == "arc_length":
+        rr = rng.choice([7, 14, 21])
+        ang = rng.choice([60, 90, 120, 180])
+        return (f"Find the length of an arc of a circle of "
+                f"radius {rr} cm subtending {ang} degrees at "
+                "the centre (use pi = 22/7)",
+                ang / 360 * 2 * 22 / 7 * rr)
+    if kind == "tangent_length":
+        a, b, c = rng.choice([(3, 4, 5), (6, 8, 10), (5, 12, 13),
+                              (9, 12, 15), (8, 15, 17)])
+        return (f"A tangent from an external point P touches a "
+                f"circle of radius {a} cm. If OP = {c} cm, "
+                "where O is the centre, find the length of "
+                "the tangent (in cm).", b)
+    rr = rng.choice([7, 14])
+    return (f"Find the perimeter of a semicircle of radius "
+            f"{rr} cm (use pi = 22/7)",
+            22 / 7 * rr + 2 * rr)
+
+
 _NEW_GENERATORS = {
+    "circles": _q_circles,
     "sequences": _q_sequences,
     "probability": _q_probability,
     "calculus": _q_calculus,
@@ -144,8 +196,18 @@ def generate_chapter_questions(topic, count=QUIZ_QUESTION_COUNT,
     if topic in _NEW_GENERATORS:
         gen = _NEW_GENERATORS[topic]
         rng = random.Random(seed)
-        return [{"question": q, "answer": a}
-                for q, a in (gen(rng) for _ in range(count))]
+        out, seen = [], set()
+        # No duplicate question in one set (audit: radius-7
+        # area repeated in Circles practice).
+        for _ in range(count * 40):
+            if len(out) >= count:
+                break
+            q, a = gen(rng)
+            if q in seen:
+                continue
+            seen.add(q)
+            out.append({"question": q, "answer": a})
+        return out
     # Original quiz topics: reuse the existing timed-quiz engine.
     if count == QUIZ_QUESTION_COUNT:
         return generate_quiz(topic, "medium", seed=seed)
@@ -156,7 +218,13 @@ def generate_chapter_questions(topic, count=QUIZ_QUESTION_COUNT,
     while len(out) < count:
         out.extend(generate_quiz(topic, "medium", seed=extra_seed))
         extra_seed += 1
-    return out[:count]
+    deduped, seen = [], set()
+    for item in out:
+        if item["question"] in seen:
+            continue
+        seen.add(item["question"])
+        deduped.append(item)
+    return deduped[:count]
 
 
 def display_answer(answer):

@@ -1628,6 +1628,7 @@ _EN_W5 = {
     "quiz_topic_calculus": "Calculus",
     "quiz_topic_linear_algebra": "Linear Algebra",
     "quiz_topic_geometry": "Geometry",
+    "quiz_topic_circles": "Circles",
     # mistake notebook
     "mistakes_heading": "Mistake Notebook 📒",
     "mistakes_intro": "Questions you got wrong in quizzes and chapter "
@@ -1679,6 +1680,7 @@ _HI_W5 = {
     "quiz_topic_calculus": "कलन (कैलकुलस)",
     "quiz_topic_linear_algebra": "रैखिक बीजगणित",
     "quiz_topic_geometry": "ज्यामिति",
+    "quiz_topic_circles": "वृत्त",
     "mistakes_heading": "ग़लतियों की नोटबुक 📒",
     "mistakes_intro": "क्विज़ और अध्याय परीक्षाओं में ग़लत हुए "
                       "प्रश्न, सबसे नए पहले। यह नोटबुक केवल आपके "

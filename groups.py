@@ -831,6 +831,21 @@ def _correction_body(question_text, reference_answer):
             "going!")
 
 
+_MATHS_HINT_RE = re.compile(
+    r"\d|[+\-*/=^]|\b(solve|equation|algebra|geometry|"
+    r"trigonometry|calculus|fraction|percentage|percent|"
+    r"hcf|lcm|sqrt|square|cube|circle|triangle|angle|"
+    r"samikaran|ganit|maths?|jod|ghata|guna|bhag|"
+    r"pratishat|kshetrafal|paridhi|ages?|years? old|times as|"
+    r"twice|thrice|umar|kitna|kitne|kitni|ratio|average|"
+    r"ausat|speed|distance|doori|byaaj|interest|profit|"
+    r"loss|laabh|haani|sum of|difference|product of)\b", re.I)
+
+
+def _looks_maths(text):
+    return bool(_MATHS_HINT_RE.search(text or ""))
+
+
 def post_message(group_id, author_id, text, reply_to=None):
     """Post one member message and let Ganitra react.
 
@@ -954,10 +969,16 @@ def post_message(group_id, author_id, text, reply_to=None):
             ganitra_posts.append(dict(conn.execute(
                 "SELECT * FROM group_posts WHERE id = ?",
                 (pid,)).fetchone()))
-        elif outcome == "answer":
-            conn.execute(
-                "UPDATE group_posts SET kind = 'question' "
-                "WHERE id = ?", (post["id"],))
+        elif outcome == "answer" and (
+                addressed or _looks_maths(text)):
+            # Maths sawal = question post. Naam lekar GK/general
+            # puche to jawab milega, lekin post chat hi rahega.
+            # Bina naam general/GK par Ganitra chup rahega —
+            # native AI leg jawab de bhi de to post nahi hoga.
+            if _looks_maths(text):
+                conn.execute(
+                    "UPDATE group_posts SET kind = 'question' "
+                    "WHERE id = ?", (post["id"],))
             pid = _insert_post(conn, group_id, None, "ganitra",
                                _answer_body(result),
                                reply_to=post["id"])

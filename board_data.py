@@ -34,7 +34,8 @@ CLASS_NUMBERS = tuple(range(6, 13))
 
 # topic key -> nothing here; labels come from i18n ("quiz_topic_<key>").
 KNOWN_TOPICS = ("arithmetic", "algebra", "trig", "stats", "sequences",
-                "probability", "calculus", "linear_algebra", "geometry")
+                "probability", "calculus", "linear_algebra", "geometry",
+                "circles")
 
 
 def _ch(slug, title, topic, approximate=False):
@@ -115,7 +116,7 @@ CHAPTERS = {
         _ch("lines-and-angles", "Lines and Angles", "geometry", True),
         _ch("triangles", "Triangles", "geometry", True),
         _ch("quadrilaterals", "Quadrilaterals", "geometry", True),
-        _ch("circles", "Circles", "geometry"),
+        _ch("circles", "Circles", "circles"),
         _ch("herons-formula", "Heron's Formula", "geometry"),
         _ch("surface-areas-and-volumes", "Surface Areas and Volumes",
             "geometry"),
@@ -135,9 +136,9 @@ CHAPTERS = {
             "Introduction to Trigonometry", "trig"),
         _ch("some-applications-of-trigonometry",
             "Some Applications of Trigonometry", "trig"),
-        _ch("circles", "Circles", "geometry"),
+        _ch("circles", "Circles", "circles"),
         _ch("areas-related-to-circles", "Areas Related to Circles",
-            "geometry"),
+            "circles"),
         _ch("surface-areas-and-volumes", "Surface Areas and Volumes",
             "geometry"),
         _ch("statistics", "Statistics", "stats"),

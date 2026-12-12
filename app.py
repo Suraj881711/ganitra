@@ -1179,6 +1179,13 @@ def create_app():
         if len(new) < _PASSWORD_MIN_LENGTH:
             return _account_page(
                 user, strings["auth_err_password_short"])
+        confirm = request.form.get("confirm_password")
+        if confirm is not None and confirm != new:
+            return _account_page(
+                user, strings.get(
+                    "auth_err_password_mismatch",
+                    "Passwords do not match — type the same "
+                    "new password in both boxes."))
         accounts.update_password(user["id"], new)
         return redirect(url_for("account_page", saved=1))
 
