@@ -256,6 +256,22 @@ def _solve_friendly(question, lang=None, student_class=None,
         if _pay212 is not None \
                 and _pay212.get("result") is not None:
             return _pay212["result"]
+    # Wave 374: the FORMULA-LIST intent (formula_req.py) —
+    # "diff ke formula list chahiye" is verified static
+    # content, served locally and instantly; it must never
+    # fall through the solver/AI chain into "Server is
+    # slow".  Mirrors the notes hook above.
+    try:
+        import formula_req as _formula374
+        _pay374 = _formula374.handle_message(
+            {}, None, None, question,
+            lang=lang or "en",
+            lang_request=lang_request,
+            student_class=student_class)
+    except Exception:
+        _pay374 = None
+    if _pay374 is not None and _pay374.get("result") is not None:
+        return _pay374["result"]
     # Wave 107: when the message carried an explicit language
     # request, the negative cache is keyed per request — a
     # fallback outcome's one-line texts are shaped by it, so
@@ -989,6 +1005,37 @@ def api_solve():
             "methods": [],
             "teach": teach_for(nr_result, lang),
             "w122": nr_w122,
+            **fields,
+        })
+
+    # Wave 374: the FORMULA-LIST intent (formula_req.py) —
+    # a differentiation formula list is static verified
+    # content, answered locally before the galti/solver/AI
+    # paths so a slow server can never eat it.  Runs right
+    # after the notes block; its vetoes keep concrete
+    # problems on their existing path.  No chips.
+    import formula_req
+    fr_payload = formula_req.handle_message(
+        session, session.get("user_id"), chat_id, question,
+        lang=lang, lang_request=lang_request,
+        student_class=session.get("saathi_class"))
+    if fr_payload is not None:
+        fr_result = fr_payload["result"]
+        history = session.get("history", [])
+        history.insert(0, trimmed_history_entry(question,
+                                                fr_result))
+        session["history"] = history[:_HISTORY_LIMIT]
+        fr_w122 = w122_payload(fr_result, lang=lang,
+                               lang_request=lang_request,
+                               question=question)
+        fr_w122["chips"] = []
+        return jsonify({
+            **fr_payload,
+            "explanation": explanation_for(fr_result, lang),
+            "advice": None,
+            "methods": [],
+            "teach": teach_for(fr_result, lang),
+            "w122": fr_w122,
             **fields,
         })
 
