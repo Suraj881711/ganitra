@@ -290,9 +290,9 @@ def _solve_friendly(question, lang=None, student_class=None,
     # student's original series intact: the conversational normaliser
     # can otherwise reduce a negative-difference AP to a short number
     # list, which a generic arithmetic path may mistake for 8 + 3 = 11.
-    if (re.search(r"\\b(?:AP|arithmetic\\s+progression)\\b",
+    if (re.search(r"\b(?:AP|arithmetic\s+progression)\b",
                   question, re.I)
-            and re.search(r"\\b(?:sum|total)\\b", question, re.I)):
+            and re.search(r"\b(?:sum|total)\b", question, re.I)):
         try:
             from solver.sequences import solve_sequences
             _ap_sum = solve_sequences(question)
