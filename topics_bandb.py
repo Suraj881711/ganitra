@@ -803,7 +803,7 @@ TOPICS_9 += [
         'heron-formula-scalene-triangle', "Heron's Formula: Scalene Triangle",
         'herons-formula',
         'Find the area of a triangle with sides 9 cm, 12 cm and 15 cm',
-        '54.0000 cm²',
+        '54 cm²',
         'Heron: with s = (a + b + c)/2 = 18, area = sqrt(s(s-a)(s-b)(s-c)) = sqrt(18 x 9 x 6 x 3) = sqrt(2916) = 54.',
         ['Find the semi-perimeter: s = (9 + 12 + 15)/2 = 18',
          'Compute s - a, s - b, s - c: 9, 6, 3',
