@@ -820,7 +820,7 @@ body.auth-page .auth-error{margin:10px 0}
        brand-new cache key everywhere, so this deploy's CSS
        lands on the very next page load. BUMP THE NUMBER on
        every future style.css change. #}
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='73') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='74') }}" />
     {% block head_extra %}{% endblock %}
     <style id="professional-set">
       /* Professional set (Suraj, 11 Dec 2026): har page set
@@ -921,8 +921,29 @@ body.auth-page .auth-error{margin:10px 0}
          scope so Chrome can offer "Install app" / Add to Home
          screen. Failure is silent — the site works without it. */
       if ("serviceWorker" in navigator) {
+        /* Wave 380: naya worker turant mile — updateViaCache
+           "none" matlab worker script HTTP cache se kabhi na
+           aaye, har load/focus par update check ho, aur naya
+           worker control lete hi page ek baar reload ho taaki
+           purana composer/DOM na atke. Pehli install par
+           reload nahi (tab pehle koi controller nahi tha). */
+        var hadController = !!navigator.serviceWorker.controller;
+        var swReloaded = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          if (!hadController || swReloaded) return;
+          swReloaded = true;
+          window.location.reload();
+        });
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("/sw.js")
+          navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
+            .then(function (reg) {
+              reg.update().catch(function () {});
+              document.addEventListener("visibilitychange", function () {
+                if (document.visibilityState === "visible") {
+                  reg.update().catch(function () {});
+                }
+              });
+            })
             .catch(function () {});
         });
       }
