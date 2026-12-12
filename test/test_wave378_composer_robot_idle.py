@@ -92,6 +92,6 @@ def test_idle_restore_never_says_thinking():
 def test_cache_pins_bumped():
     base = (ROOT / "templates" / "base.html").read_text(encoding="utf-8")
     sw = (ROOT / "static" / "sw.js").read_text(encoding="utf-8")
-    assert "v='73'" in base
-    assert "/static/style.css?v=73" in sw
-    assert "ganitra-static-v47" in sw
+    assert "v='74'" in base
+    assert "/static/style.css?v=74" in sw
+    assert "ganitra-static-v48" in sw
