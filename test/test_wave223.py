@@ -57,10 +57,10 @@ def test_reported_failure_hinglish_full_pipeline():
         "lambai 8 cm, chaudai 5 cm")
     assert r is not None
     assert r["type"] == "Multipart"
-    assert r["answer"] == "(a) 40 cm²; (b) 26"
+    assert r["answer"] == "(a) 40 cm²; (b) 26 cm"
     assert r["steps"] == [
-        "(a) Area = length × breadth = 8 × 5 = 40",
-        "(b) Perimeter = 2(l + b) = 2(8 + 5) = 26",
+        "(a) Area = length × breadth = 8 × 5 = 40 cm²",
+        "(b) Perimeter = 2(l + b) = 2(8 + 5) = 26 cm",
     ]
 
 
@@ -70,10 +70,10 @@ def test_reported_failure_english_full_pipeline():
         "length is 8 cm and breadth is 5 cm")
     assert r is not None
     assert r["type"] == "Multipart"
-    assert r["answer"] == "(a) 40 cm²; (b) 26"
+    assert r["answer"] == "(a) 40 cm²; (b) 26 cm"
     text = _full_text(r)
-    assert "Area = length × breadth = 8 × 5 = 40" in text
-    assert "Perimeter = 2(l + b) = 2(8 + 5) = 26" in text
+    assert "Area = length × breadth = 8 × 5 = 40 cm²" in text
+    assert "Perimeter = 2(l + b) = 2(8 + 5) = 26 cm" in text
 
 
 def test_reported_failure_chat_path():
@@ -332,4 +332,4 @@ def test_gate_reentrancy_guard():
         "Find the area and perimeter of a rectangle whose "
         "length is 8 cm and breadth is 5 cm")
     assert r is not None
-    assert r["answer"] == "(a) 40 cm²; (b) 26"
+    assert r["answer"] == "(a) 40 cm²; (b) 26 cm"
