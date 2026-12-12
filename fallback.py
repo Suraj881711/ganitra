@@ -2159,6 +2159,18 @@ _NONMATHS_KEYWORDS = (
 
 def _is_nonmaths(question):
     q = str(question or "").lower()
+    # Named mathematician identity questions are maths-history
+    # asks even when voice transcription uses the shortened
+    # "kaun the?" phrasing. Keep this narrow allowlist ahead of
+    # the broad non-maths "who" guard.
+    _maths_people = (
+        "euler", "gauss", "newton", "leibniz", "hilbert",
+        "riemann", "cantor", "noether", "poincare", "hardy",
+    )
+    if (any(name in q for name in _maths_people)
+            and any(marker in q for marker in
+                    ("kaun", "who", "kisne", "कौन", "किसने"))):
+        return False
     # Only a maths-anchored knowledge/advice ask may bypass
     # the non-maths guard. The broad "what is" shape alone
     # previously let "What is the capital of France?" through
@@ -5924,6 +5936,19 @@ def _with_fallback_chain(question, result, lang=None,
     if not options_bearing and _w146_ar_shaped(question):
         # Wave 146: an Assertion–Reason item is a problem to
         # decide, not a concept to teach, either.
+        options_bearing = True
+    # A one-measure geometry word problem may express its
+    # value in words ("side is nine cm"). It is still a fresh
+    # computation, not a request for the generic area lesson.
+    _spoken_area_problem = (
+        bool(re.search(r"(?i)\\barea\\b", str(question or "")))
+        and bool(re.search(r"(?i)\\b(?:square|rectangle)\\b", str(question or "")))
+        and bool(re.search(r"(?i)\\b(?:side|length|breadth|width)\\b", str(question or "")))
+        and bool(re.search(r"(?i)\\b(?:what is|find|calculate|nikalo|kitna|kya hai)\\b", str(question or "")))
+        and not bool(re.search(r"\\d", str(question or "")))
+        and bool(re.search(r"(?i)\\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\\b", str(question or "")))
+    )
+    if _spoken_area_problem:
         options_bearing = True
     concept = None
     _who_knowledge_ask = bool(re.search(
