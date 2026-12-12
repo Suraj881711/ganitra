@@ -796,6 +796,59 @@ def _substitution_eval(q: str):
             return out
         except Exception:
             return None
+    # --- Hinglish substitution (audit 12 Dec): "Agar x ki
+    # value 5 ho toh 3x+2 kya hoga?" used to be parsed as
+    # letter-soup variables and served garbage. Also
+    # "x ki value 5 hai, 3x+2 kitna hoga", "agar x = 5 ho
+    # toh ...", "If x is 5, what is 3x+2?".
+    mh = re.match(
+        r"\s*(?:agar\s+|if\s+)?([a-z])\s+ki\s+value\s+"
+        r"(-?\d+(?:\.\d+)?(?:\s*/\s*\d+)?)\s*"
+        r"(?:ho|hai|hoti\s+hai)?\s*(?:toh|to|then|,)?\s+"
+        r"(.+?)\s*\??\s*$", q, re.I | re.S) or re.match(
+        r"\s*(?:agar\s+|if\s+)([a-z])\s*(?:=|is)\s*"
+        r"(-?\d+(?:\.\d+)?(?:\s*/\s*\d+)?)\s*"
+        r"(?:ho|hai)?\s*(?:toh|to|then|,)?\s+"
+        r"(?:what\s+is\s+|find\s+(?:the\s+value\s+of\s+)?)?"
+        r"(.+?)\s*\??\s*$", q, re.I | re.S)
+    if mh:
+        var_name, num, target = mh.group(1).lower(), mh.group(2), mh.group(3)
+        target = re.sub(
+            r"\s*(?:kya\s+hoga|kitna\s+hoga|kitni\s+hogi|"
+            r"kya\s+hogi|batao|bataiye|nikalo)\s*\??\s*$",
+            "", target, flags=re.I).strip()
+        # Target must be a clean maths expression in the var.
+        if target and re.fullmatch(
+                r"[0-9a-zA-Z+\-*/^().\s]+", target) and \
+                re.search(rf"\b{var_name}\b|\d{var_name}\b|"
+                          rf"{var_name}\^|{var_name}\s*[-+*/)]",
+                          target):
+            try:
+                val = sp.nsimplify(num.replace(" ", ""),
+                                   rational=True) \
+                    if "/" in num else sp.Rational(num)
+                expr = parse_expression(target)
+                syms = {s.name: s for s in expr.free_symbols}
+                if set(syms) == {var_name}:
+                    value = sp.simplify(
+                        expr.subs(syms[var_name], val))
+                    if not value.free_symbols:
+                        steps = [
+                            f"Put {var_name} = {fmt(val)} "
+                            f"in {fmt(expr)}.",
+                            f"= {fmt(value)}",
+                        ]
+                        out = {"type": "algebra",
+                               "op": "substitution_eval",
+                               "answer": fmt(value),
+                               "steps": steps}
+                        try:
+                            out["value"] = float(value)
+                        except Exception:
+                            pass
+                        return out
+            except Exception:
+                pass
     # --- plain substitution ------------------------------------
     mif = re.match(r"\s*if\s+(.+?)\s*,?\s*find\s+(?:the\s+)?"
                    r"(?:value\s+of\s+)?(.+?)\s*\.?\s*$",

@@ -9,7 +9,7 @@ import re
 import threading
 from functools import lru_cache
 
-from .algebra import solve_algebra
+from .algebra import _substitution_eval, solve_algebra
 from .answer_cache import get_cached, get_failure, put_cached, \
     put_failure
 from .applied import solve_applied
@@ -3566,6 +3566,17 @@ def solve_question(question: str):
         log.warning("solve pre-guard refused %r (%s)",
                     str(question)[:80], reason)
         return _too_big_result()
+    # Hinglish/English substitution first: "Agar x ki value
+    # 5 ho toh 3x+2 kya hoga?" — the arithmetic simplify
+    # path otherwise reads the wrapper words as variables
+    # and serves letter-soup (audit 12 Dec).
+    try:
+        _sub = _substitution_eval(question)
+    except Exception:
+        _sub = None
+    if _sub is not None:
+        put_cached(question, _sub)
+        return _sub
     result = _solve_with_budget(question)
     # Unit pin (Wave 140/350, completed): several serving
     # paths bypass solve_geometry (word_problem cuboid TSA,
