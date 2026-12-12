@@ -105,7 +105,10 @@
 /* Wave 197: the home mascot circle is completely still
    and the "Ganitra" name plate under it is removed
    (Suraj's order) — cache v37, stylesheet ?v=60. */
-var GANITRA_CACHE = "ganitra-static-v47";
+/* Wave 380: cache v48, stylesheet ?v=74 — purana cache
+   activate par saaf, precache/navigation hamesha network
+   se revalidate (purana composer shell replay band). */
+var GANITRA_CACHE = "ganitra-static-v48";
 
 /* Wave 98: the chat shell, precached on install. Each URL
    is added on its own so one failure (e.g. a sprite the
@@ -116,7 +119,7 @@ var GANITRA_CACHE = "ganitra-static-v47";
    (which keys on the full URL) hits it offline. */
 var GANITRA_SHELL = [
   "/",
-  "/static/style.css?v=73",
+  "/static/style.css?v=74",
   "/static/offline.js",
   "/static/logo-mark-t.png",
   "/static/logo-full-t.png",
@@ -133,7 +136,12 @@ self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(GANITRA_CACHE).then(function (cache) {
       return Promise.all(GANITRA_SHELL.map(function (url) {
-        return cache.add(url).catch(function () { return null; });
+        // cache:"reload" — precache HTTP cache ko bypass kare,
+        // warna naya cache bhi purana shell/composer bhar leta.
+        return fetch(url, { cache: "reload" }).then(function (resp) {
+          if (resp && resp.ok) return cache.put(url, resp);
+          return null;
+        }).catch(function () { return null; });
       }));
     }).then(function () { return self.skipWaiting(); })
   );
@@ -207,11 +215,16 @@ self.addEventListener("fetch", function (event) {
 
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req).then(function (resp) {
-        var copy = resp.clone();
-        caches.open(GANITRA_CACHE).then(function (cache) {
-          cache.put(req, copy);
-        });
+      // no-cache: navigation (composer wala HTML) HTTP cache
+      // se replay na ho; sirf sahi (ok) page hi shell bane,
+      // 502/error page cache ko zeher na kare.
+      fetch(req, { cache: "no-cache" }).then(function (resp) {
+        if (resp && resp.ok) {
+          var copy = resp.clone();
+          caches.open(GANITRA_CACHE).then(function (cache) {
+            cache.put(req, copy);
+          });
+        }
         return resp;
       }).catch(function () {
         return caches.match(req).then(function (hit) {
