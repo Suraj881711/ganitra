@@ -1278,6 +1278,14 @@ def _verify_chain(question, legs, on_rejected, holder):
                              "claim": result.get("answer"),
                              "check": sanity_name})
             continue
+        # Maths answers must teach, not merely state a result.
+        # If the question expects a value, reject a provider response
+        # that contains no working; the next leg may provide steps.
+        if _expects_value(question) and not result.get("steps"):
+            rejected.append({"leg": name, "result": result,
+                             "claim": result.get("answer"),
+                             "check": "steps_missing"})
+            continue
         steps_ok, step_name = step_check(result)
         if not steps_ok:
             rejected.append({"leg": name, "result": result,
