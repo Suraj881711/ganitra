@@ -36,9 +36,11 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = (ROOT / "templates" / "index.html").read_text(
     encoding="utf-8")
 
-SIGNUP = {"name": "W124 Tester", "class": "10", "board": "CBSE",
-          "goal": "Doctor", "hobby": "Cricket",
-          "favourite": "Pizza", "password": "w124-test-pass"}
+SIGNUP = {"name": "W124 Tester", "username": "w124.tester",
+          "email": "w124.tester@example.test", "class": "10",
+          "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
+          "favourite": "Pizza", "password": "w124-test-pass",
+          "confirm": "w124-test-pass"}
 
 
 @pytest.fixture()
@@ -268,7 +270,7 @@ def test_resume_after_reload(env):
     app2 = create_app()
     app2.config["TESTING"] = True
     c2 = app2.test_client()
-    r = c2.post("/login", data={"name": SIGNUP["name"],
+    r = c2.post("/login", data={"name": SIGNUP["username"],
                                 "password": SIGNUP["password"]})
     assert r.status_code in (200, 302)
     state = _state(db, chat_id)
