@@ -3372,6 +3372,13 @@ _WHO_CONTEXT_WORDS = (
     "mathematician", "ganitagya", "गणितज्ञ",
 )
 
+# "Kaun sa formula?" is a selection/concept request, not a
+# who-is-this-person knowledge question.
+_WHICH_FORMULA_RE = re.compile(
+    r"\bkaun\s+(?:sa|si)\s+(?:formula|sutra|rule|method|identity|theorem)\b",
+    re.I,
+)
+
 # Broad advice shapes for the wide net (is_meta_shaped):
 # study-behaviour words that, WITH a maths signal, mark a
 # question as maths-meta even when no curated entry matches.
@@ -3563,6 +3570,8 @@ def is_meta_shaped(question):
     so "Who is the president of India?" and "History ki
     taiyaari kaise karu?" stay exactly where they were."""
     q = str(question or "").lower()
+    if _WHICH_FORMULA_RE.search(q):
+        return False
     if not q.strip() or _has_fresh_problem(q):
         return False
     # Wave 183: a CONTRIBUTION shape ("Euler ne kya kiya
@@ -3659,6 +3668,8 @@ def is_knowledge_shaped(question):
     the class always reaches the AI chain when the curated
     layers miss it."""
     q = str(question or "").lower()
+    if _WHICH_FORMULA_RE.search(q):
+        return False
     if not q.strip() or _has_fresh_problem(q):
         return False
     # "Kaun sa formula?" means WHICH formula, not WHO made it.
