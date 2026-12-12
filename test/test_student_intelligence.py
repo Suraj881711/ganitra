@@ -138,7 +138,7 @@ def test_authenticated_practice_check_records_trusted_grade(client, tmp_path, mo
             "kind": "linear_equation",
             "params": {"a": 2, "b": 3, "c": 9},
         }
-    response = client.post("/practice-mode/check", json={"answer": "3"})
+    response = client.post("/practice-mode/check", json={"answer": "x = 3"})
     assert response.status_code == 200
     profile = si.learning_profile("practice-student")
     assert profile["assessed"] == 1
