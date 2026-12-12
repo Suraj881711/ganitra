@@ -74,14 +74,37 @@ def _standard_form(a, b, c, var):
 
 
 def _answer_check(candidate_answer, primary_answer):
-    """An alternate method may only ship when its answer agrees
-    with the primary one (equal string, or one contains the
-    other — word-problem answers can carry extra words)."""
+    """An alternate method may ship only when its final value
+    agrees with the primary answer. Text containment alone is
+    unsafe (for example, "2" is contained in "12"). Prefer exact
+    symbolic equality, then allow extra prose only when the numeric
+    claims are identical."""
+    import re
+
     cand = " ".join(str(candidate_answer or "").split()).lower()
     prim = " ".join(str(primary_answer or "").split()).lower()
-    return bool(cand) and bool(prim) and (cand == prim
-                                          or cand in prim
-                                          or prim in cand)
+    if not cand or not prim:
+        return False
+    if cand == prim:
+        return True
+
+    # Compare expressions when both answers are parseable (covers
+    # equivalent forms such as 1/2 and 0.5).
+    try:
+        ce, pe = parse_expression(cand), parse_expression(prim)
+        if ce is not None and pe is not None:
+            if sp.simplify(ce - pe) == 0:
+                return True
+    except Exception:
+        pass
+
+    # Word-problem answers may add explanatory words, but may not
+    # silently change, truncate, or prefix-match their numeric values.
+    cnums = re.findall(r"(?<![a-z])[-+]?\\d+(?:\\.\\d+)?", cand)
+    pnums = re.findall(r"(?<![a-z])[-+]?\\d+(?:\\.\\d+)?", prim)
+    if cnums or pnums:
+        return bool(cnums) and sorted(cnums) == sorted(pnums)
+    return cand in prim or prim in cand
 
 
 def _quadratic_methods(expr, var, degree, coeffs, primary):
