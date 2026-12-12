@@ -108,7 +108,7 @@ def trimmed_history_entry(question, result):
 
 def _solve_friendly(question, lang=None, student_class=None,
                     lang_request=None, detail=False,
-                    defer_ai=False):
+                    defer_ai=False, history=None):
     """Wave 5b: solve, and on failure gently re-ask once with a hint
     appended (same behaviour as the classic /solve route), so the
     chat never shows a raw solver failure when a small nudge fixes
@@ -152,7 +152,7 @@ def _solve_friendly(question, lang=None, student_class=None,
         from brain.orchestrator import prepare_turn
         _brain_turn = prepare_turn(
             question, language=lang, student_class=student_class,
-            lang_request=lang_request)
+            history=history, lang_request=lang_request)
         question = _brain_turn["normalized_text"]
     except Exception:
         # A planning-layer fault must not take down the established solver.
@@ -343,7 +343,7 @@ def _solve_friendly(question, lang=None, student_class=None,
     result = with_fallback(question, result, lang=lang,
                            student_class=student_class,
                            lang_request=lang_request,
-                           **extra)
+                           history=history, **extra)
     if detail:
         # Wave 136: expand AFTER the fallback layer (so the
         # Live Bank, recorded inside with_fallback, stores
@@ -1588,7 +1588,8 @@ def api_solve():
     result = _solve_friendly(
         solve_text, lang=lang,
         student_class=session.get("saathi_class"),
-        lang_request=lang_request, detail=detail)
+        lang_request=lang_request, detail=detail,
+        history=session.get("history", []))
 
     # Wave 5 (additive): a chat solve on the homepage counts exactly
     # like a classic /solve — it lands in the session history and
@@ -2157,7 +2158,8 @@ def api_solve_stream():
     student_class = session.get("saathi_class")
     result = _solve_friendly(
         solve_text, lang=lang, student_class=student_class,
-        lang_request=lang_request, defer_ai=True)
+        lang_request=lang_request, defer_ai=True,
+        history=session.get("history", []))
 
     if not (isinstance(result, dict)
             and result.get("ai_deferred")):
