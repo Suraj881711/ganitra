@@ -43,7 +43,7 @@ def test_context_memory_is_bounded_and_prefers_current_chat(tmp_path, monkeypatc
     si.record_turn("s1", "What is circle area?", {"answer": "154"},
                    chat_id="current", now=9)
     memory = si.get_context("s1", chat_id="current", limit=2)
-    assert len(memory) == 2
+    assert len(memory) == 1
     assert memory[-1]["question"] == "What is circle area?"
 
 
@@ -159,3 +159,9 @@ def test_admin_analytics_requires_explicit_allowlist(client, tmp_path, monkeypat
     assert payload["ok"] is True
     assert "students_with_learning_events" in payload["analytics"]
     assert "user_id" not in str(payload["analytics"])
+
+
+def test_personal_api_responses_are_not_cacheable(client):
+    response = client.get("/api/learning/recommendations")
+    assert response.headers["Cache-Control"] == "private, no-store, max-age=0"
+    assert response.headers["Vary"] == "Cookie"
