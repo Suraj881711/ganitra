@@ -315,3 +315,20 @@ def test_genuine_meta_and_concept_asks_unchanged(client):
     assert got.get("fallback_kind") == "concept"
     got = solve(client, "What is the capital of France?")
     assert got.get("fallback_kind") == "nonmaths"
+
+
+def test_number_words_are_concrete_problem_data():
+    question = (
+        "Find the simple interest on rupees five thousand "
+        "at six percent per annum for three years"
+    )
+    assert _w159_problem_bearing(question)
+    assert meta_result(question) is None
+
+
+def test_roman_hindi_number_words_are_concrete_problem_data():
+    question = (
+        "paanch hazaar rupaye par chhe pratishat dar se "
+        "teen saal ka sadharan byaj kitna hoga"
+    )
+    assert _w159_problem_bearing(question)
