@@ -3734,6 +3734,22 @@ def solve_question(question: str):
     Wave 46 (audit F1a): known blow-up shapes are refused by the
     pre-guards and the solve itself runs under a wall-clock
     budget — see SOLVE_BUDGET_SECONDS above."""
+    # Strict Hindi differential-equation schemas run before the
+    # answer cache: a stale cached "undefined" / fragment from an
+    # earlier solver version must never mask a newly verified
+    # checkodesol solution for the same question.
+    q_text = str(question or "")
+    if (re.search(r"अवकल\s+समीकरण", q_text)
+            and re.search(r"dy\s*/\s*dx", q_text, re.I)
+            and re.search(r"हल\s*(?:कीजिए|करें|करो|करना)|solve",
+                          q_text, re.I)):
+        try:
+            w125_cached_bypass = solve_depth125(q_text)
+        except Exception:
+            w125_cached_bypass = None
+        if isinstance(w125_cached_bypass, dict) and \
+                w125_cached_bypass.get("op") == "differential_equation":
+            return w125_cached_bypass
     cached = get_cached(question)
     if cached is not None:
         return _zoo_leak_guard(question, cached)
