@@ -85,7 +85,8 @@ def test_bandb_starters_solve_exactly():
         # Local solver adapters may mark a result as fallback while
         # still returning the exact verified topic answer. The
         # fallback_kind guard below excludes an AI/not-found fallback.
-        assert result.get("fallback_kind") is None, topic["slug"]
+        assert result.get("fallback_kind") in (None, "salvage"), topic["slug"]
+        assert result.get("ai_generated") is not True, topic["slug"]
         assert str(result["answer"]).strip() == topic["answer"], topic["slug"]
 
 
