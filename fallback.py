@@ -4691,7 +4691,7 @@ def _verified_ai_answer(question, hindi, lang_request,
     # Route the shared AI Brain contract and bounded conversation context
     # to every maths provider. Verification still receives the untouched
     # current question, never the prompt/context wrapper.
-    if not general and history:
+    if not general and (history or detail or lang_request):
         try:
             from brain.orchestrator import build_ai_context_instruction
             brain_language = lang_request or {

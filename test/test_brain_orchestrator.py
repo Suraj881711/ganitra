@@ -173,6 +173,7 @@ def test_context_builder_reads_per_chat_turn_log_shape():
 
 
 def test_context_instruction_accepts_explicit_hinglish_request():
+    from brain.orchestrator import build_ai_context_instruction
     prompt = build_ai_context_instruction(
         "iska next step samjhao", language="hinglish",
         student_class=8,
