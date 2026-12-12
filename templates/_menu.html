@@ -178,6 +178,10 @@
 .left-sidebar .menu-recent:hover{background:#1c1c1c!important;color:#fff!important}
 .left-sidebar .menu-recent.active{background:#2a2a2a!important;color:#fff!important}
 .left-sidebar .menu-recents-empty{font-size:12px;color:#9a9a9a;padding:4px 10px}
+/* Recents More/Show less — recent row jaisa hi plain muted text,
+   koi naya design/icon nahi (Suraj, 12 Dec 2026). */
+.left-sidebar .menu-recents-more{display:block;width:100%;text-align:left;background:transparent!important;border:0;box-shadow:none!important;cursor:pointer;font:inherit;font-size:13.5px;font-weight:500;color:#b4b4b4!important;padding:8px 10px;margin:1px 0;border-radius:10px;line-height:1.3}
+.left-sidebar .menu-recents-more:hover{background:#1c1c1c!important;color:#fff!important}
 @media(max-width:900px){.left-sidebar{width:min(84vw,272px)}.left-sidebar .menu-photo,.left-sidebar .menu-photo-icon{width:44px;height:44px;max-width:44px}.left-sidebar .menu-items>a{font-size:13px;min-height:31px}}
 </style>
 <script>
@@ -357,6 +361,12 @@
       current = new URLSearchParams(window.location.search).get("chat");
     } catch (e) { /* ignore */ }
     var allChats = [];
+    /* Suraj (12 Dec 2026): Recents me pehle 6 history, uske
+       baad More; More dabane par baaki puri history, phir
+       Show less se wapas 6. */
+    var RECENTS_FIRST = 6;
+    var recentsExpanded = false;
+    var recentsTouched = false;
     function dayLabel(ts) {
       var d = new Date(ts * 1000), now = new Date();
       var start = new Date(now.getFullYear(), now.getMonth(),
@@ -391,12 +401,25 @@
         recents.appendChild(empty);
         return;
       }
-      /* Suraj (11 Dec 2026): Recents me puri history —
-         koi 8-wali limit nahi. Har purani chat par click
-         usi chat ko kholta hai (/?chat=<id>), nayi nahi.
-         Menu ka apna scroll hai, isliye lambi list bhi
-         page ko nahi rokegi. */
-      list.forEach(function (c) {
+      /* Suraj (12 Dec 2026): pehle 6 history dikhe, baaki
+         More ke peeche — lekin puri history wahi hai, koi
+         chat gayab nahi. Search me saare match dikhenge
+         (More ke peeche chhupa match kaam ka nahi). Khuli
+         hui (active) chat 6 ke baad ho toh pehli baar list
+         khuli aayegi taaki uska highlight dikhe; Show less
+         dabane ke baad user ki marzi hi chalegi. Har purani
+         chat par click usi chat ko kholta hai (/?chat=<id>). */
+      if (!recentsTouched && !q) {
+        for (var i = 0; i < list.length; i++) {
+          if (String(list[i].id) === String(current)) {
+            if (i >= RECENTS_FIRST) recentsExpanded = true;
+            break;
+          }
+        }
+      }
+      var showAll = !!q || recentsExpanded;
+      var visible = showAll ? list : list.slice(0, RECENTS_FIRST);
+      visible.forEach(function (c) {
         var a = document.createElement("a");
         a.className = "menu-recent"
           + (String(c.id) === String(current) ? " active" : "");
@@ -410,6 +433,20 @@
         a.addEventListener("click", function () { setOpen(false); });
         recents.appendChild(a);
       });
+      if (!q && list.length > RECENTS_FIRST) {
+        var more = document.createElement("button");
+        more.type = "button";
+        more.className = "menu-recents-more";
+        more.textContent = recentsExpanded ? "Show less" : "More";
+        more.setAttribute("aria-expanded",
+          recentsExpanded ? "true" : "false");
+        more.addEventListener("click", function () {
+          recentsTouched = true;
+          recentsExpanded = !recentsExpanded;
+          renderRecents();
+        });
+        recents.appendChild(more);
+      }
     }
     if (search) search.addEventListener("input", renderRecents);
     function loadRecents() {
