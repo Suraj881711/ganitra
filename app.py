@@ -1090,6 +1090,30 @@ def create_app():
         idx = data.rfind(b"\xff\xd9")
         return idx + 2 if idx >= 0 else None
 
+    def _read_photo_upload(strings):
+        """(data, error) for the optional photo in a form.
+
+        data is None when no file was chosen (photo unchanged);
+        error is a user-facing string when a chosen file is
+        refused. Same checks for the one-form profile save and
+        the legacy /account/photo route: capped read first
+        (Wave 46 F5), magic bytes + content type, and nothing
+        after the image's own end (Wave 17b polyglot guard)."""
+        upload = request.files.get("photo")
+        if upload is None or not upload.filename:
+            return None, None
+        data = upload.stream.read(_PHOTO_MAX_BYTES + 1)
+        if len(data) > _PHOTO_MAX_BYTES:
+            return None, strings["acct_err_photo_size"]
+        ctype = (upload.content_type or "").lower()
+        kind = _photo_kind(data)
+        if kind is None or ctype not in (
+                "image/png", "image/jpeg", "image/jpg"):
+            return None, strings["acct_err_photo_type"]
+        if _photo_end(data, kind) != len(data):
+            return None, strings["acct_err_photo_type"]
+        return data, None
+
     @app.get("/settings")
     def settings_page():
         # Wave 305 (V2 menu): Settings lives on the account page
@@ -1156,6 +1180,13 @@ def create_app():
         class_num = accounts.parse_class(class_text)
         if class_num is None:
             return _account_page(user, strings["auth_err_class"])
+        # Suraj (12 Dec 2026): ek hi Save changes — photo
+        # change/remove bhi isi form me. Photo pehle validate,
+        # taaki galat photo par details bhi aadhi save na ho.
+        photo_data, photo_error = _read_photo_upload(strings)
+        if photo_error:
+            return _account_page(user, photo_error)
+        remove_photo = request.form.get("remove_photo") == "1"
         if name != user["name"]:
             if accounts.rename_user(user["id"], name) == "exists":
                 return _account_page(
@@ -1168,6 +1199,10 @@ def create_app():
             dob = ""
         accounts.update_profile(user["id"], class_text, class_num,
                                 board_text, dob=dob, medium=medium)
+        if photo_data is not None:
+            accounts.set_photo(user["id"], photo_data)
+        elif remove_photo:
+            accounts.delete_photo(user["id"])
         fresh = accounts.get_user_by_id(user["id"])
         _set_account_session(fresh)
         return redirect(url_for("account_page", saved=1))
@@ -1222,28 +1257,13 @@ def create_app():
         if not user:
             return redirect(url_for("index"))
         strings = _t()
-        upload = request.files.get("photo")
-        if upload is None or not upload.filename:
+        # Legacy alag route (UI me ab nahi hai, purane link/
+        # test na toote). Checks _read_photo_upload me hai.
+        data, error = _read_photo_upload(strings)
+        if error:
+            return _account_page(user, error)
+        if data is None:
             return _account_page(user, strings["acct_err_required"])
-        # Wave 46 (audit F5): read at most the cap + 1 byte and
-        # enforce the size limit BEFORE the bytes are parsed —
-        # the old code read the whole upload into memory first
-        # and only measured it afterwards. Mirrors /file-extract.
-        data = upload.stream.read(_PHOTO_MAX_BYTES + 1)
-        if len(data) > _PHOTO_MAX_BYTES:
-            return _account_page(user,
-                                 strings["acct_err_photo_size"])
-        ctype = (upload.content_type or "").lower()
-        kind = _photo_kind(data)
-        if kind is None or ctype not in (
-                "image/png", "image/jpeg", "image/jpg"):
-            return _account_page(user,
-                                 strings["acct_err_photo_type"])
-        # Wave 17b (pen-test F3): nothing may live after the
-        # image's own end — trailing bytes mean a polyglot file.
-        if _photo_end(data, kind) != len(data):
-            return _account_page(user,
-                                 strings["acct_err_photo_type"])
         accounts.set_photo(user["id"], data)
         return redirect(url_for("account_page", saved=1))
 
