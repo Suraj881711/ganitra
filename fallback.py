@@ -4677,6 +4677,7 @@ def _verified_ai_answer(question, hindi, lang_request,
                                       lang_request, **extra)),
         ("openrouter", lambda: _openrouter_answer(question,
                                                   hindi,
+                                                  lang_request,
                                                   **extra)),
     ]
 
