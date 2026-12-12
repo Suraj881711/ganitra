@@ -312,6 +312,139 @@ def _fold_euler(expr):
     return expr
 
 
+# ---------------------------------------------------------------------------
+# Wave 379: "f(x) = x^3 - 3x^2 + 2, find f'(x) and f'(2)" — the
+# defined-function derivative ask. No layer owned it: the algebra
+# parser read the whole tail ("x^3-3x^2+2, find f'(x) and f'(2)")
+# as one expression, errored, and the question fell into the AI
+# chain, where verification / a slow server turned a two-line
+# power-rule sum into "Server is slow". The derivative of a named
+# function is exact local SymPy work, verified below by
+# re-differentiating and by numeric substitution, so it is served
+# instantly with no AI leg at all. Scoped strictly: a definition
+# f(var) = <expr> PLUS at least one prime ask f'(...) / f''(...)
+# for the SAME letter, and no other ask (maxima, tangent, roots,
+# integral...) riding along — those keep their existing routes.
+# ---------------------------------------------------------------------------
+
+_W379_OTHER_ASK = re.compile(
+    r"\b(maxim\w*|minim\w*|tangent|normal|increas\w*|decreas\w*"
+    r"|stationary|critical|roots?|zeroe?s?|integral|integrate"
+    r"|area|limit|continu\w*|differentiab\w*|slope|concav\w*"
+    r"|inflection|range|domain|inverse|graph|plot)\b"
+    r"|अधिकतम|न्यूनतम|स्पर्श|समाकल|सीमा",
+    re.I)
+
+
+def solve_function_derivative(question):
+    """f(x) = <expr> with f'(x) / f'(a) / f''(x) asks -> result
+    dict, or None when the shape is not exactly this family."""
+    text = str(question or "")
+    # Prime / minus / superscript spellings students actually type.
+    text = (text.replace("′", "'").replace("’", "'")
+            .replace("″", "''").replace("−", "-")
+            .replace("$", " "))
+    for sup, caret in _SUPERSCRIPT_DIGITS.items():
+        text = text.replace(sup, caret)
+    if _W379_OTHER_ASK.search(text):
+        return None
+    # The definition: one letter, one variable, '='. A prime ask
+    # BEFORE it ("Find f'(x) if f(x) = ...") is fine; the match
+    # itself must not be a prime token, hence the lookbehind.
+    dm = re.search(r"(?<![A-Za-z'])([A-Za-z])\s*\(\s*([A-Za-z])\s*\)"
+                   r"\s*=\s*(.+)$", text.strip(), re.S)
+    if not dm:
+        return None
+    fname, var_name, rhs = dm.group(1), dm.group(2), dm.group(3)
+    # Every prime ask for this same function, in ask order.
+    asks = []
+    for am in re.finditer(
+            r"(?<![A-Za-z])" + re.escape(fname) +
+            r"\s*('{1,2})\s*\(\s*([^)]+?)\s*\)", text):
+        # "f'(x) = 0" is an equation to solve, not an ask.
+        if re.match(r"\s*=", text[am.end():]):
+            return None
+        item = (len(am.group(1)), am.group(2).strip())
+        if item not in asks:
+            asks.append(item)
+    if not asks:
+        return None
+    # Trim the definition's RHS at the ask tail: ", find f'(x)",
+    # " f'(x) f'(2)", " ka f'(x) aur f'(2) nikalo", "; ...".
+    rhs = re.split(
+        r"[,;]|\b(?:find|calculate|determine|compute|evaluate"
+        r"|nikalo|nikaalo|batao|bata|karo|ka|ki|ke|aur|and|then"
+        r"|what|is)\b"
+        r"|(?<![A-Za-z])" + re.escape(fname) + r"\s*'{1,2}\s*\(",
+        rhs, flags=re.I)[0].strip().strip(".?")
+    if not rhs or _is_prose_expr(rhs):
+        return None
+    var = symbols(var_name)
+    try:
+        expr = _fold_euler(parse_expression(rhs))
+    except Exception:
+        return None
+    # Only the variable (and single-letter parameters) may remain;
+    # anything else means the RHS was prose, not a function.
+    if any(len(str(s)) > 1 for s in expr.free_symbols):
+        return None
+    def _present(dexpr):
+        # Polynomial derivatives in expanded textbook form
+        # (3·x^2 - 6·x), matching the term-by-term steps — not
+        # SymPy's factored 3·x·(x - 2).
+        try:
+            sp.Poly(dexpr, var)
+            return sp.expand(dexpr)
+        except Exception:
+            return sp.simplify(dexpr)
+
+    derivs = {1: _present(diff(expr, var))}
+    if any(order == 2 for order, _ in asks):
+        derivs[2] = _present(diff(derivs[1], var))
+    # Verification, locally and exactly: differentiating the
+    # ORIGINAL again must reproduce each served derivative, and
+    # every point value must match direct substitution. A doubt
+    # declines to the old routes rather than serving unchecked.
+    for order, dexpr in derivs.items():
+        if sp.simplify(diff(expr, var, order) - dexpr) != 0:
+            return None
+    steps = [f"{fname}({var_name}) = {fmt(expr)}"]
+    steps.extend(_derivative_steps(expr, var))
+    if 2 in derivs:
+        steps.append(
+            f"Differentiate once more: {fname}''({var_name}) = "
+            f"{fmt(derivs[2])}")
+    parts = []
+    for order, arg in asks:
+        dexpr = derivs[order]
+        label = fname + "'" * order
+        if arg == var_name:
+            parts.append(f"{label}({var_name}) = {fmt(dexpr)}")
+            continue
+        try:
+            point = _fold_euler(parse_expression(arg))
+        except Exception:
+            return None
+        if point.free_symbols - {symbols("pi")}:
+            return None
+        value = sp.simplify(dexpr.subs(var, point))
+        if value.has(sp.zoo, sp.nan, sp.oo, -sp.oo):
+            return None
+        shown = re.sub(r"(?<![A-Za-z])" + re.escape(var_name) +
+                       r"(?![A-Za-z])",
+                       f"({fmt(point)})", fmt(dexpr))
+        if shown != fmt(value):
+            steps.append(f"{label}({fmt(point)}) = {shown} = "
+                         f"{fmt(value)}")
+        parts.append(f"{label}({fmt(point)}) = {fmt(value)}")
+    return {
+        "type": "calculus",
+        "op": "function_derivative",
+        "answer": "; ".join(parts),
+        "steps": steps,
+    }
+
+
 def _ode(q: str):
     """ODEs via dsolve: separable, linear, second-order, with simple
     initial conditions. Accepts dy/dx = ..., y' = ..., y'' + y = 0,

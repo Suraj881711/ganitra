@@ -4679,6 +4679,28 @@ def _solve_question_uncached(question: str):
                 out["interpreted_as"] = translated
             return out
 
+    # Wave 379: "f(x) = x^3 - 3x^2 + 2, find f'(x) and f'(2)" —
+    # no solver owned the defined-function prime ask, so the
+    # algebra parser errored on the whole tail and the question
+    # fell into the AI chain (verification / "Server is slow" for
+    # a two-line power-rule sum). The calculus handler answers it
+    # locally and exactly, verified by re-differentiation; it
+    # returns None for every other shape, so routing elsewhere
+    # is unchanged. Tried on the original first (Hinglish tails
+    # like "ka f'(x) aur f'(2) nikalo" are its own trim rules).
+    if "'" in original or "′" in original or "″" in original:
+        try:
+            from .calculus import solve_function_derivative
+            out = solve_function_derivative(original)
+            if out is None and working != original:
+                out = solve_function_derivative(working)
+        except Exception:
+            out = None
+        if out is not None:
+            if was_translated:
+                out.setdefault("interpreted_as", translated)
+            return out
+
     # Wave 32: a few very specific asks are systematically
     # HIJACKED by an earlier solver that returns a valid-looking
     # op answering a DIFFERENT question ("insert one geometric
