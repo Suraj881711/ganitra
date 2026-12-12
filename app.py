@@ -493,6 +493,13 @@ def create_app():
         resp = app.send_static_file("sw.js")
         resp.headers["Content-Type"] = "application/javascript"
         resp.headers["Service-Worker-Allowed"] = "/"
+        # Wave 380: send_static_file stamps a long max-age, so
+        # browsers kept checking a CACHED worker script and the
+        # old worker (old composer shell) lived on after deploys.
+        # The worker script itself must always revalidate.
+        resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        resp.headers["Pragma"] = "no-cache"
+        resp.headers["Expires"] = "0"
         return resp
 
     # iOS home-screen icon: serves the frozen logo-mark file
