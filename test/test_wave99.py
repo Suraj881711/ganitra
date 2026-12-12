@@ -95,6 +95,10 @@ def test_pi_value_matches_choice():
     ("volume of a hemisphere with radius 21 cm", "19404"),
     ("curved surface area of a cone with radius 7 cm and "
      "slant height 25 cm", "550"),
+    # A half-integral radius whose implied diameter is a multiple
+    # of 7 must use the same 22/7 rule in the structure solver.
+    ("curved surface area of a cylinder with radius 3.5 cm and "
+     "height 20 cm", "440"),
     ("circumference of a circle with diameter 28 cm", "88"),
     ("find the area of a circle with radius 3.5 cm", "38.5"),
     ("total surface area of a cylinder with radius 7 cm and "
