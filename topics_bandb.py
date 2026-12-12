@@ -615,7 +615,7 @@ TOPICS_9 += [
     _t(
         'sss-congruence-criterion', 'SSS Congruence Criterion', 'triangles',
         'Two triangles are congruent. The sides of one triangle are 3 cm, 4 cm and 5 cm. Find the perimeter of the other triangle',
-        '12',
+        '12 cm',
         'SSS: if all three sides of one triangle equal the three sides of another, the triangles are congruent. Perimeter is then shared too.',
         ['By SSS the triangles match side for side',
          'Add: 3 + 4 + 5 = 12',
@@ -623,7 +623,7 @@ TOPICS_9 += [
     _t(
         'sas-congruence-criterion', 'SAS Congruence Criterion', 'triangles',
         'Two triangles are congruent. The sides of one triangle are 6 cm, 8 cm and 10 cm. Find the perimeter of the other triangle',
-        '24',
+        '24 cm',
         'SAS: two sides and the INCLUDED angle of one triangle equal to those of another makes them congruent — the third side is then forced to match as well.',
         ['Congruence makes every corresponding part equal',
          'Add the sides: 6 + 8 + 10 = 24',
@@ -1740,7 +1740,7 @@ TOPICS_10 += [
         'congruent-triangles-perimeter-variant', 'Congruent Triangles: Perimeter',
         'triangles',
         'Two triangles are congruent. The sides of one triangle are 8 cm, 10 cm and 12 cm. Find the perimeter of the other triangle',
-        '30',
+        '30 cm',
         'Congruent triangles match in every measure, so both perimeters equal 8 + 10 + 12 = 30 cm.',
         ['Congruence copies all sides exactly',
          'Add: 8 + 10 + 12 = 30',
