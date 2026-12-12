@@ -6334,11 +6334,11 @@ def _clean_repeated_prose(value):
             "$", "\\", "=", "+", "-", "*", "/", "×", "÷",
             "√", "^", "_", "{", "}", "<", ">")):
         return text
-    text = re.sub(r"\\b([A-Za-z][A-Za-z']*)"
-                  r"(?:\\s+\\1){2,}\\b",
-                  r"\\1", text, flags=re.IGNORECASE)
-    text = re.sub(r"[ \\t]{2,}", " ", text)
-    text = re.sub(r"\\n{3,}", "\\n\\n", text)
+    text = re.sub(r"\b([A-Za-z][A-Za-z']*)"
+                  r"(?:\s+\1){2,}\b",
+                  r"\1", text, flags=re.IGNORECASE)
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
 
