@@ -301,6 +301,21 @@ def _solve_friendly(question, lang=None, student_class=None,
         if isinstance(_ap_sum, dict) and _ap_sum.get("op") == "ap_sum":
             return _ap_sum
 
+    # A two-dice sum is a complete finite sample-space problem.
+    # Evaluate it from the untouched student question before the
+    # conversation normaliser can narrow it to a single-die example.
+    if (re.search(r"\\bprobability\\b", question, re.I)
+            and re.search(r"\\b(?:two\\s+dice|pair\\s+of\\s+dice)\\b",
+                          question, re.I)
+            and re.search(r"\\bsum\\b", question, re.I)):
+        try:
+            from solver.statistics import solve_statistics
+            _dice_sum = solve_statistics(question)
+        except Exception:
+            _dice_sum = None
+        if isinstance(_dice_sum, dict) and _dice_sum.get("op") == "probability":
+            return _dice_sum
+
     # Wave 107: when the message carried an explicit language
     # request, the negative cache is keyed per request — a
     # fallback outcome's one-line texts are shaped by it, so
