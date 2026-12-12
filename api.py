@@ -2523,3 +2523,25 @@ def api_delete_learning_note(note_id):
         return jsonify({"ok": True})
     except Exception:
         return jsonify({"ok": False, "message": "Notes are temporarily unavailable."}), 503
+
+
+@api_bp.get("/admin/analytics")
+def api_admin_learning_analytics():
+    """Aggregate-only analytics, restricted to explicitly allowlisted admin IDs."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "message": "Sign in required."}), 401
+    allowed = {
+        item.strip() for item in
+        os.environ.get("GANITRA_ADMIN_USER_IDS", "").split(",")
+        if item.strip()
+    }
+    if str(user_id) not in allowed:
+        return jsonify({"ok": False, "error": "forbidden"}), 403
+    try:
+        import student_intelligence
+        return jsonify({"ok": True,
+                        "analytics": student_intelligence.platform_analytics()})
+    except Exception:
+        return jsonify({"ok": False,
+                        "message": "Analytics are temporarily unavailable."}), 503
