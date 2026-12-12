@@ -2084,7 +2084,16 @@ def solve_statistics(question: str):
     if _mm:
         _n = int(_mm.group(1))
         _mean_v = float(_mm.group(2))
-        _known = _extract_list(ql[_mm.end():])
+        # Prefer the explicitly introduced known-value list.
+        # Sweeping the whole remainder also captures the count in
+        # "Four of the numbers are ..." and the ordinal in
+        # "fifth number", corrupting the missing-value arithmetic.
+        _listed = re.search(
+            r"(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten)"
+            r"\\s+of\\s+(?:the\\s+)?(?:numbers|values|observations)"
+            r"\\s+(?:are|:)\\s*([0-9,\\s]+)", ql[_mm.end():])
+        _known = (_extract_list(_listed.group(1)) if _listed
+                  else _extract_list(ql[_mm.end():]))
         if _n >= 2 and len(_known) == _n - 1:
             _total = _n * _mean_v
             _missing = _total - sum(_known)
