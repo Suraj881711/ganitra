@@ -328,16 +328,17 @@ def _solve_friendly(question, lang=None, student_class=None,
         and re.search(r"\bcuboid\b", question, re.I)
     )
     if _explicit_cuboid_lsa:
-        try:
-            from solver.geometry import solve_geometry, _wave140_with_unit
-            result = solve_geometry(question)
-            if isinstance(result, dict) and result.get("op") == "cuboid lsa":
+        # Use the same fully routed solver as every other chat ask.
+        # The geometry-only shortcut can classify "lateral surface area"
+        # as total surface area before the specialised cuboid LSA route.
+        result = solve_question(question)
+        if isinstance(result, dict) and result.get("op") == "cuboid lsa":
+            try:
+                from solver.geometry import _wave140_with_unit
                 result["answer"] = _wave140_with_unit(
                     question, result.get("op"), result.get("answer"))
-            else:
-                result = solve_question(solver_question)
-        except Exception:
-            result = solve_question(solver_question)
+            except Exception:
+                pass
     else:
         result = solve_question(solver_question)
     if solve_failed(question, result):
