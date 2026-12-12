@@ -1576,11 +1576,38 @@ def _heron_ratio_sides(q):
     return _mk("geometry", "heron_ratio_sides", ans, steps)
 
 
+def _prob_two_dice_sum(q):
+    """Exact probability for the sum of two fair six-sided dice."""
+    ql = q.lower()
+    if not (re.search(r"\\b(?:two|2)\\s+dice\\b", ql)
+            or re.search(r"\\bpair of dice\\b", ql)
+            or re.search(r"दो पासे|do pase|do paase", ql)):
+        return None
+    m = re.search(r"\\bsum\\s+(?:of the numbers\\s+)?(?:is|of|to be)\\s+(\\d{1,2})", ql)
+    if not m:
+        m = re.search(r"\\bsum\\s+(\\d{1,2})\\b", ql)
+    if not m:
+        m = re.search(r"योग\\s*(?:है|का)?\\s*(\\d{1,2})", q)
+    if not m:
+        return None
+    target = int(m.group(1))
+    favourable = sum(1 for a in range(1, 7)
+                     for b in range(1, 7) if a + b == target)
+    fr = Fraction(favourable, 36)
+    steps = [
+        f"Two fair dice have 6 × 6 = 36 equally likely ordered outcomes.",
+        f"For a sum of {target}, count the ordered pairs (a, b) with a + b = {target}: {favourable} favourable outcomes.",
+        f"Probability = {favourable}/36 = {_frac(fr)}."
+    ]
+    return _mk("statistics", "probability", _prob_str(fr), steps,
+               value=float(fr))
+
+
 def solve_depth125(question):
     """Failure-gate entry (router): strict schemas, each
     returns None unless it settles the question fully."""
     q = _prep(question)
-    for fn in (_lp_symbolic, _lp_cakes, _lp_toys_en,
+    for fn in (_prob_two_dice_sum, _lp_symbolic, _lp_cakes, _lp_toys_en,
                _lp_toys_hi, _lp_diet, _prob_relations,
                _prob_two_bags, _prob_factory_ab,
                _prob_conditional, _coin_die, _de_solve,
