@@ -128,7 +128,12 @@ def run_benchmark(answer_fn, cases=None):
         except Exception:
             result = None
         got = _values_of(result, q)
-        answered += bool(result)
+        if isinstance(result, dict):
+            answered += bool(str(result.get("answer", "")).strip()) \
+                and result.get("op") not in ("not_found", "unknown") \
+                and result.get("fallback_kind") != "not_found"
+        else:
+            answered += bool(result)
         ok = None
         if expected:
             scored += 1
