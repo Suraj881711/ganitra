@@ -156,11 +156,11 @@ def test_ai_answer_pending_and_never_served(db, monkeypatch):
               "steps": []}
     res = fallback.with_fallback(AGES_Q, dict(failed),
                                  lang="en")
-    assert res["fallback_kind"] == "gemini"
+    # An unverified claim is not served and therefore is not
+    # written to the Live Bank, even as a pending answer.
+    assert res["fallback_kind"] == "unverified"
     rows = _rows()
-    assert len(rows) == 1
-    assert rows[0]["status"] == "pending"
-    assert rows[0]["kind"] == "gemini"
+    assert rows == []
     # The store itself refuses to serve a pending row...
     assert livebank.lookup_live_result(AGES_Q, "en") is None
     # ...and with the AI brain down, the repeat ask gets the
