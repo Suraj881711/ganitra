@@ -607,7 +607,7 @@ TOPICS_9 += [
     _t(
         'congruence-of-triangles', 'Congruence of Triangles', 'triangles',
         'Two triangles are congruent. The sides of one triangle are 4 cm, 5 cm and 6 cm. Find the perimeter of the other triangle',
-        '15',
+        '15 cm',
         'Congruent triangles are identical in size and shape, so corresponding sides are equal — the second triangle has exactly the same sides, and hence the same perimeter.',
         ['Congruent triangles have equal corresponding sides',
          'Add the sides: 4 + 5 + 6 = 15',
