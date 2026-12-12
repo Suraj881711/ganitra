@@ -275,3 +275,14 @@ def test_vague_asks_stay_honest(question):
     assert res.get("fallback_kind") in ("similar", "guide",
                                         "vague", "concept",
                                         "not_found")
+
+
+
+@pytest.mark.parametrize("question,want", [
+    ("9 aur 6 kitne hote hain?", "15"),
+    ("8 ko 4 se multiply karo.", "32"),
+    ("5 ko 13 se multiply karo.", "65"),
+    ("2 ko 10 se multiply karo.", "20"),
+])
+def test_compact_hinglish_arithmetic_forms_solve(question, want):
+    assert want in _ans(question)
