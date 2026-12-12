@@ -69,7 +69,7 @@
 
     <h2>{{ t.answer_heading }}</h2>
     <p class="answer">
-      {% if result.latex %}\[ {{ result.latex }} \]{% elif result.answer_tex %}{{ result.answer_tex }}{% else %}{{ result.answer }}{% endif %}
+      {# result.latex is NOT the answer (equation ke liye woh sawal wali equation hai, x = 5 nahi) — answer pehle, latex sirf last resort. #}{% if result.answer_tex %}{{ result.answer_tex }}{% elif result.answer %}{{ result.answer }}{% elif result.latex %}\[ {{ result.latex }} \]{% endif %}
     </p>
 
     {% if explanation %}

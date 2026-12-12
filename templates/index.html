@@ -1723,6 +1723,7 @@ html.chat-restoring .chat-empty{display:none!important}
               next();
             }
           };
+          try { window.speechSynthesis.resume(); } catch (e) {}
           window.speechSynthesis.speak(u);
         }
         next();
@@ -4207,7 +4208,21 @@ html.chat-restoring .chat-empty{display:none!important}
           }
           return out;
         }
+        function stopRecognition() {
+          /* Mic TURANT band: abort() device chhod deta hai,
+             sirf stop() par onend ka intezaar hota tha aur
+             mic-live atka rehta tha ("mic stop nahi"). */
+          if (recog) {
+            try { recog.abort(); } catch (e) {
+              try { recog.stop(); } catch (e2) {}
+            }
+            recog = null;
+          }
+          listening = false;
+          micBtn.classList.remove("mic-live");
+        }
         function startRecognition(langIdx) {
+          stopRecognition();
           var langs = speechLangs();
           var mine = new SR();
           recog = mine;
@@ -4240,6 +4255,7 @@ html.chat-restoring .chat-empty{display:none!important}
           mine.onerror = function (ev) {
             if (ev.error === "language-not-supported" &&
                 langIdx < langs.length - 1) {
+              if (recog === mine) recog = null;
               startRecognition(langIdx + 1);  // next fallback language
               return;
             }
@@ -4266,7 +4282,7 @@ html.chat-restoring .chat-empty{display:none!important}
           /* Wave 230: while a voice call is live the mic is
              the call's mic — a tap hangs the call up. */
           if (VoiceCall.active) { endVoiceCall(); return; }
-          if (listening && recog) { recog.stop(); return; }
+          if (listening && recog) { stopRecognition(); return; }
           startRecognition(0);
         });
 
@@ -4282,8 +4298,23 @@ html.chat-restoring .chat-empty{display:none!important}
            the call lives; a permission denial ends the call
            with the same kind line the one-shot mic uses. */
         var callRecog = null;
+        var callStartFails = 0;
+        function stopCallRecognition() {
+          /* abort() = mic device turant chhuta hai. Sirf
+             stop() + reference null karne se purana
+             recogniser zinda rehta tha: mic band nahi hota
+             tha, aur agla start() "already running" par
+             chup-chaap mar jata tha — dead call. */
+          if (callRecog) {
+            try { callRecog.abort(); } catch (e) {
+              try { callRecog.stop(); } catch (e2) {}
+            }
+            callRecog = null;
+          }
+        }
         function startCallRecognition(langIdx) {
           if (!VoiceCall.active) return;
+          stopCallRecognition();
           /* A solve is in flight — the finished turn's hook
              reopens the mic when the answer lands. */
           if (solving) return;
@@ -4307,6 +4338,13 @@ html.chat-restoring .chat-empty{display:none!important}
               box.dispatchEvent(new Event("input"));
             }
             if (finalText) {
+              /* Sawaal mil gaya — mic ABHI band. Pehle
+                 recogniser solving/speaking ke dauraan bhi
+                 chalta rehta tha (mic stop nahi, Ganitra ki
+                 awaaz khud sun leta tha, aur agla recogniser
+                 isse takra kar dead ho jata tha). */
+              if (callRecog === mine) stopCallRecognition();
+              callStartFails = 0;
               var text = normalizeSpokenMaths(finalText);
               voiceCallSetPhase("waiting");
               if (text) {
@@ -4327,10 +4365,14 @@ html.chat-restoring .chat-empty{display:none!important}
           mine.onerror = function (ev) {
             if (ev.error === "language-not-supported" &&
                 langIdx < langs.length - 1) {
+              if (callRecog === mine) callRecog = null;
               startCallRecognition(langIdx + 1);
               return;
             }
-            if (callRecog === mine) callRecog = null;
+            /* Purana (orphan) recogniser call ko dobara
+               nahi kholega — sirf current wala. */
+            if (callRecog !== mine) return;
+            callRecog = null;
             if (ev.error === "not-allowed"
                 || ev.error === "service-not-allowed") {
               endVoiceCall();
@@ -4345,7 +4387,8 @@ html.chat-restoring .chat-empty{display:none!important}
             }
           };
           mine.onend = function () {
-            if (callRecog === mine) callRecog = null;
+            if (callRecog !== mine) return;
+            callRecog = null;
             if (VoiceCall.active
                 && VoiceCall.phase === "listening") {
               voiceCallListenSoon();
@@ -4353,42 +4396,80 @@ html.chat-restoring .chat-empty{display:none!important}
           };
           try {
             mine.start();
-          } catch (e) { /* already running */ }
+            callStartFails = 0;
+          } catch (e) {
+            /* Start fail chup-chaap nigalna = dead call.
+               Kuch baar dobara try, phir call band karke
+               saaf batao. */
+            if (callRecog === mine) callRecog = null;
+            callStartFails += 1;
+            if (VoiceCall.active
+                && VoiceCall.phase === "listening"
+                && callStartFails <= 3) {
+              voiceCallListenSoon();
+            } else if (VoiceCall.active) {
+              endVoiceCall();
+              say(L.js_voice_failed);
+            }
+          }
         }
         VoiceCall.startListening = function () {
           startCallRecognition(0);
         };
         VoiceCall.stopListening = function () {
-          if (callRecog) {
-            try { callRecog.stop(); } catch (e) {}
-            callRecog = null;
-          }
+          stopCallRecognition();
+          stopRecognition();
         };
         function beginVoiceCall() {
           if (VoiceCall.active) return;
           /* Mic permission pehle maango — bina permission
-             "Listening..." dikhana galat hai. */
+             "Listening..." dikhana galat hai. Lekin bar
+             TURANT dikhao (waiting phase): pehle permission
+             promise settle hone tak screen par kuch nahi
+             hota tha, call dead lagti thi. End dabane par
+             active=false ho jata hai aur late promise
+             call dobara nahi kholta. */
+          VoiceCall.active = true;
+          voiceCallSetPhase("waiting");
           if (navigator.mediaDevices
               && navigator.mediaDevices.getUserMedia) {
+            var settled = false;
+            var permTimer = window.setTimeout(function () {
+              if (settled) return;
+              settled = true;
+              if (VoiceCall.active) {
+                endVoiceCall();
+                say(L.js_voice_failed);
+              }
+            }, 10000);
             navigator.mediaDevices.getUserMedia({ audio: true })
               .then(function (stream) {
                 stream.getTracks().forEach(function (tr) {
                   tr.stop();
                 });
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(permTimer);
+                if (!VoiceCall.active) return;
                 beginVoiceCallNow();
-              }).catch(function () { say(L.js_voice_denied); });
+              }).catch(function () {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(permTimer);
+                if (VoiceCall.active) endVoiceCall();
+                say(L.js_voice_denied);
+              });
             return;
           }
           beginVoiceCallNow();
         }
         function beginVoiceCallNow() {
-          if (VoiceCall.active) return;
+          if (VoiceCall.phase === "listening"
+              || VoiceCall.phase === "speaking") return;
           /* Never two recognisers: a one-shot dictation in
              progress is stopped before the call takes the
              mic. */
-          if (listening && recog) {
-            try { recog.stop(); } catch (e) {}
-          }
+          stopRecognition();
           VoiceCall.active = true;
           voiceCallListen();
         }
