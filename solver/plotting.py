@@ -12,14 +12,7 @@ import sqlite3
 import time
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import sympy as sp  # noqa: E402
-
-from .expression_parser import fmt, parse_expression  # noqa: E402
+from .expression_parser import fmt, parse_expression
 
 _GRAPHS_DIR = Path(__file__).resolve().parent.parent / "static" / "graphs"
 
@@ -171,6 +164,10 @@ def _split_functions(text: str):
 
 
 def _eval_on_grid(expr, var, xs):
+    # Keep NumPy/SymPy imports on the graph-solving path only.
+    import numpy as np
+    import sympy as sp
+
     f = sp.lambdify(var, expr, "numpy")
     with np.errstate(all="ignore"):
         ys = f(xs)
@@ -178,6 +175,14 @@ def _eval_on_grid(expr, var, xs):
 
 
 def solve_plot(question: str):
+    # Matplotlib is expensive to import; load it only for an actual
+    # graph request, not when the Flask app imports the solver router.
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+    import sympy as sp
+
     _maybe_cleanup_graphs()
     expr_text = extract_function(question)
     parts = _split_functions(expr_text)
@@ -244,6 +249,11 @@ def solve_plot(question: str):
 def solve_plot_area(expr, var, a, b):
     """Graph of y = expr with the area under the curve shaded from a to
     b — used when a definite-integral question also asks for a graph."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+
     _maybe_cleanup_graphs()
     xs = np.linspace(float(a) - 2, float(b) + 2, 600)
     ys = _eval_on_grid(expr, var, xs)
