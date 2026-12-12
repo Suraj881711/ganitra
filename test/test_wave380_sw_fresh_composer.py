@@ -40,10 +40,10 @@ def test_precache_and_navigation_bypass_stale_http_cache():
 
 
 def test_old_cache_purged_and_pins_moved():
-    assert 'GANITRA_CACHE = "ganitra-static-v48"' in SW
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
     assert "ganitra-static-v47" not in SW
-    assert '"/static/style.css?v=74"' in SW
-    assert "v='74'" in BASE
+    assert '"/static/style.css?v=75"' in SW
+    assert "v='75'" in BASE
     # activate par purane saare cache saaf, naya turant control le
     assert "caches.delete(key)" in SW
     assert "self.skipWaiting()" in SW

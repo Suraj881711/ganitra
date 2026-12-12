@@ -46,6 +46,6 @@ def test_stylesheet_version_bumped():
     base = (ROOT / "templates" / "base.html").read_text(
         encoding="utf-8")
     sw = (ROOT / "static" / "sw.js").read_text(encoding="utf-8")
-    assert "v='74'" in base
-    assert "/static/style.css?v=74" in sw
-    assert "ganitra-static-v48" in sw
+    assert "v='75'" in base
+    assert "/static/style.css?v=75" in sw
+    assert "ganitra-static-v49" in sw
