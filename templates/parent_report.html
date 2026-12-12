@@ -14,8 +14,11 @@
 
     <div class="parent-grid">
       <section class="report-card">
-        <h3>{{ t.parent_solved_label }}</h3>
+        <h3>{% if asked_count is not none %}{{ t.progress_answered_label }}{% else %}{{ t.parent_solved_label }}{% endif %}</h3>
         <p class="report-number" id="parent-session-count">{{ history_count }}</p>
+        {% if asked_count is not none %}
+        <p class="muted">{{ t.progress_asked_label }}: {{ asked_count }} · {{ answered_pct }}%</p>
+        {% endif %}
       </section>
 
       <section class="report-card">
@@ -49,10 +52,10 @@
     <section class="report-card stars-card">
       <h3>{{ t.parent_stars_heading }}</h3>
       <p class="report-number" id="parent-stars">{{ t.parent_stars_count.format(stars=total_stars) }}</p>
-      <p class="muted">{{ t.parent_stars_rule }}</p>
+      <p class="muted">{% if asked_count is not none %}{{ t.parent_account_stars_rule }}{% else %}{{ t.parent_stars_rule }}{% endif %}</p>
     </section>
 
-    <p class="parent-note">{{ t.parent_scope_note }}</p>
+    <p class="parent-note">{% if asked_count is not none %}{{ t.parent_account_note }}{% else %}{{ t.parent_scope_note }}{% endif %}</p>
     <p>
       <a class="whatsapp-btn" id="parent-whatsapp" href="#"
          target="_blank" rel="noopener">{{ t.parent_share_btn }}</a>
@@ -74,7 +77,7 @@
         labels: {
           heading: {{ t.parent_heading | tojson }},
           student: {{ t.parent_student_label | tojson }},
-          solved: {{ t.parent_solved_label | tojson }},
+          solved: {{ (t.progress_answered_label if asked_count is not none else t.parent_solved_label) | tojson }},
           lastScore: {{ t.parent_last_test_label | tojson }},
           starsCount: {{ t.parent_stars_count | tojson }}
         }

@@ -394,6 +394,29 @@
           + " " + (c.first_question || "")).toLowerCase()
           .indexOf(q) >= 0;
       });
+      /* Ek hi sawal alag-alag chat me poochha gaya ho toh
+         Recents me woh ek hi baar dikhe (sabse nayi chat) —
+         circle wala sawal do baar dikh raha tha (user check
+         12 Dec). Khuli hui chat purani duplicate ho toh wahi
+         rakho, taaki highlight sahi chat par rahe. Koi chat
+         delete nahi hoti; /chats me sab milti hai. */
+      var seenRecent = {};
+      var deduped = [];
+      list.forEach(function (c) {
+        var key = String(c.last_question || c.title
+          || c.first_question || "").toLowerCase()
+          .replace(/\s+/g, " ").trim()
+          .replace(/[?.!।]+$/, "");
+        if (!key || !(key in seenRecent)) {
+          if (key) seenRecent[key] = deduped.length;
+          deduped.push(c);
+          return;
+        }
+        if (String(c.id) === String(current)) {
+          deduped[seenRecent[key]] = c;
+        }
+      });
+      list = deduped;
       if (!list.length) {
         var empty = document.createElement("div");
         empty.className = "menu-recents-empty";
