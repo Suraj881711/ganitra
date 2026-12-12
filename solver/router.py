@@ -2831,8 +2831,15 @@ def normalize_hinglish(question: str) -> str:
     # --- Devanagari: circumference -----------------------------------------------------------------
     m = re.search(r"त्रिज्या\s+" + _N + r"", q)
     if m and "परिधि" in q:
+        _um = re.search(r"\d+(?:\.\d+)?\s*"
+                        r"(सेमी|मिमी|किमी|मीटर|cm|mm|km|m)"
+                        r"(?![A-Za-z])", q)
+        _unit = {"सेमी": " cm", "मिमी": " mm",
+                 "किमी": " km", "मीटर": " m"}.get(
+                     _um.group(1), f" {_um.group(1)}") \
+            if _um else ""
         return (f"circumference of a circle with radius "
-                f"{m.group(1)}")
+                f"{m.group(1)}{_unit}")
     # --- Devanagari: trapezium ------------------------------------------------------------------------
     m = re.search(r"(?:समांतर|समान्तर)\s+भुजाएँ\s+" + _N +
                   r"\s*(?:cm|m)?\s+और\s+" + _N +

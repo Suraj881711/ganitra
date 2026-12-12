@@ -3260,8 +3260,16 @@ def _hindi_word_problems(q):
     # Circle: area (क्षेत्रफल) or circumference (परिमाप / परिधि).
     if "वृत्त" in q:
         r = _hnear(q, "त्रिज्या")
+        # Unit as written in the question (त्रिज्या 7 सेमी ->
+        # क्षेत्रफल "154 सेमी²", परिधि "44 सेमी"); no unit
+        # in the question -> answer untouched.
+        _um = re.search(r"\d+(?:\.\d+)?\s*"
+                        r"(सेमी|मिमी|किमी|मीटर|cm|mm|km|m)(?![A-Za-z])", q)
+        _unit = _um.group(1) if _um else ""
         if r and "क्षेत्रफल" in q:
             ans, val, _u = hpi(sp.Rational(str(r)) ** 2, r)
+            if _unit:
+                ans = f"{ans} {_unit}²"
             return res("hindi_circle_area", ans, val,
                        ([pi_note_hi()] if _u else []) + [
                 "वृत्त का क्षेत्रफल = π × त्रिज्या²",
@@ -3269,6 +3277,8 @@ def _hindi_word_problems(q):
             ])
         if r and ("परिमाप" in q or "परिधि" in q):
             ans, val, _u = hpi(2 * sp.Rational(str(r)), r)
+            if _unit:
+                ans = f"{ans} {_unit}"
             return res("hindi_circle_circumference", ans, val,
                        ([pi_note_hi()] if _u else []) + [
                 "वृत्त का परिमाप (परिधि) = 2 × π × त्रिज्या",

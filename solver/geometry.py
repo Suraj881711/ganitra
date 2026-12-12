@@ -2860,10 +2860,17 @@ def _wave140_with_unit(question, op, answer):
         power = "³"
     elif "area" in opl or opl.endswith(("tsa", "csa")):
         power = "²"
+    elif opl in ("circumference", "perimeter", "diameter",
+                 "radius", "radius_from_circumference"):
+        # Length answers carry the plain unit too: radius
+        # 7 cm -> circumference "44 cm", not bare "44"
+        # (area already carried cm², so a two-part circle
+        # answer read "(a) 154 cm²; (b) 44").
+        power = ""
     else:
         return answer
     a = str(answer)
-    if power in a or "units" in a:
+    if (power and power in a) or "units" in a:
         return answer
     m = re.search(r"\d+(?:\.\d+)?\s*(cm|mm|km|m)\b",
                   str(question).lower())

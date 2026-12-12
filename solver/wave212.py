@@ -2276,17 +2276,23 @@ def _circle_rd(q, t):
                 d_near = min((abs(p - num_pos)
                               for p in d_pos), default=999)
                 serve_diameter = r_near <= d_near
+        # Length answer carries the question's unit when
+        # it has one (radius 7 cm -> diameter "14 cm").
+        _um = re.search(r"\d+(?:\.\d+)?\s*(cm|mm|km|m)\b", t)
+        _unit = f" {_um.group(1)}" if _um else ""
         if serve_diameter:
             return _res(
-                "circle_diameter", _fmt(Fraction(str(n)) * 2),
+                "circle_diameter",
+                _fmt(Fraction(str(n)) * 2) + _unit,
                 [f"Diameter = 2 × radius = 2 × "
                  f"{_fmt(Fraction(str(n)))} = "
-                 f"{_fmt(Fraction(str(n)) * 2)}."],
+                 f"{_fmt(Fraction(str(n)) * 2)}{_unit}."],
                 value=float(n) * 2)
         return _res(
-            "circle_radius", _fmt(Fraction(str(n)) / 2),
+            "circle_radius",
+            _fmt(Fraction(str(n)) / 2) + _unit,
             [f"Radius = diameter ÷ 2 = "
-             f"{_fmt(Fraction(str(n)) / 2)}."],
+             f"{_fmt(Fraction(str(n)) / 2)}{_unit}."],
             value=float(n) / 2)
     return None
 
