@@ -79,3 +79,35 @@ def test_verifier_understands_spelled_out_simple_interest_data():
     assert aiverify.deterministic_check(question, result) == (
         "pass", "simple_interest"
     )
+
+
+def test_orchestrator_keeps_latest_chat_context_oldest_first():
+    from brain.orchestrator import prepare_turn
+
+    history = [
+        {"question": "third question", "answer": "third answer"},
+        {"question": "second question", "answer": "second answer"},
+        {"question": "first question", "answer": "first answer"},
+    ]
+    turn = prepare_turn(
+        "iska next step samjhao", language="hinglish",
+        student_class="10", history=history,
+    )
+    assert [item["question"] for item in turn["recent_context"]] == [
+        "first question", "second question", "third question"
+    ]
+    assert turn["needs_context"] is True
+    assert turn["student_class"] == 10
+    assert turn["original_text"] == "iska next step samjhao"
+
+
+def test_teacher_instruction_has_hinglish_and_class_contract():
+    from brain.orchestrator import build_teacher_instruction
+
+    instruction = build_teacher_instruction(
+        language="hinglish", student_class=10, intent="solve"
+    )
+    assert "Roman Hindi/Hinglish" in instruction
+    assert "Class 10" in instruction
+    assert "Do not silently change numbers" in instruction
+    assert "Never invent a verification claim" in instruction
