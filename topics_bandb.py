@@ -2205,7 +2205,7 @@ TOPICS_10 += [
         'frustum-volume-variant', 'Volume of a Frustum: More Practice',
         'surface-areas-and-volumes',
         'Find the volume of a frustum of a cone with radii 5 cm and 3 cm and height 6 cm',
-        '307.876 cm³',
+        '98·pi ≈ 307.876 cm³',
         'V = (pi h/3)(R^2 + Rr + r^2) = 2 pi (25 + 15 + 9) = 98 pi ≈ 307.88.',
         ['Compute R^2 + Rr + r^2 = 25 + 15 + 9 = 49',
          'Multiply by pi h/3 = 2 pi',
