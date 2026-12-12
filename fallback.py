@@ -5937,6 +5937,17 @@ def _with_fallback_chain(question, result, lang=None,
             concept = None
         if concept is None:
             concept = _concept_result(question, hindi)
+            # A statement/definition ask that the legacy concept
+            # matcher labels formula_req is still a concept answer,
+            # not a request to calculate a formula. Preserve the
+            # answer content while restoring the public concept kind.
+            if (concept is not None
+                    and concept.get("op") == "formula_req"
+                    and not re.search(r"\\d", str(question or ""))
+                    and re.search(r"(?i)\\bwhat is\\b|\\bkya hai\\b|\\bkya hota\\b|क्या है|क्या होता", str(question or ""))):
+                concept = dict(concept)
+                concept["fallback_kind"] = "concept"
+                concept["op"] = "concept"
     if concept is not None:
         result_out = concept
     else:
