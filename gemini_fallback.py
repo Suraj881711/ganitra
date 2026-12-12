@@ -614,7 +614,8 @@ def _finish_reason(payload):
     return None
 
 
-def stream_gemini_answer(question, lang=None):
+def stream_gemini_answer(question, lang=None,
+                         brain_instruction=None):
     """The streamed twin of try_gemini_answer (Wave 131,
     transport only): same prompt, same payload, same model
     chain, same Wave-119 truncation guard, same shaping.
@@ -647,7 +648,9 @@ def stream_gemini_answer(question, lang=None):
         return ("unavailable", None)
     payload = {
         "contents": [{"parts": [
-            {"text": _build_prompt(question, lang)}]}],
+            {"text": _build_prompt(
+                question, lang,
+                brain_instruction=brain_instruction)}]}],
         "generationConfig": {"temperature": 0.2,
                              "maxOutputTokens": MAX_OUTPUT_TOKENS},
     }

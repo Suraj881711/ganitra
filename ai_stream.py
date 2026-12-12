@@ -80,7 +80,8 @@ def sse_event(event):
         + "\n\n"
 
 
-def stream_ai_events(question, hindi, lang_request=None):
+def stream_ai_events(question, hindi, lang_request=None,
+                     student_class=None, history=None):
     """Drive the three AI legs in the classic chain's order
     (Gemini, then Groq, then OpenRouter — fallback.py's
     order and language rules, via fallback._ai_lang) behind
@@ -118,6 +119,20 @@ def stream_ai_events(question, hindi, lang_request=None):
     from openrouter_fallback import stream_openrouter_answer
 
     ai_lang = _ai_lang(hindi, lang_request)
+    brain_instruction = None
+    if history:
+        try:
+            from brain.orchestrator import build_ai_context_instruction
+            from fallback import _flavour
+            brain_language = lang_request or {
+                "dev": "hi", "roman": "hinglish", "en": "en"
+            }.get(_flavour(question), "en")
+            brain_instruction = build_ai_context_instruction(
+                question, language=brain_language,
+                student_class=student_class, history=history,
+                lang_request=lang_request)
+        except Exception:
+            brain_instruction = None
     stream_legs = (
         ("gemini", stream_gemini_answer, ai_lang),
         ("groq", stream_groq_answer, ai_lang),
@@ -136,7 +151,12 @@ def stream_ai_events(question, hindi, lang_request=None):
             pieces = []
             status, shaped = "error", None
             try:
-                gen = leg_fn(question, lang)
+                if brain_instruction:
+                    gen = leg_fn(
+                        question, lang,
+                        brain_instruction=brain_instruction)
+                else:
+                    gen = leg_fn(question, lang)
                 while True:
                     try:
                         item = next(gen)

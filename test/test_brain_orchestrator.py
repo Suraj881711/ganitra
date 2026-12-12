@@ -160,3 +160,13 @@ def test_provider_prompt_places_shared_brain_contract_before_student_question():
         "Student's question:")
     assert prompt.endswith("2x + 5 = 15")
     assert "Roman Hindi" in prompt
+
+
+def test_context_builder_reads_per_chat_turn_log_shape():
+    from brain.orchestrator import build_ai_context_instruction
+
+    prompt = build_ai_context_instruction(
+        "iska answer batao", language="hinglish",
+        history=[{"q": "2 + 2", "a": "4"}])
+    assert "Previous student message: 2 + 2" in prompt
+    assert "Previous Ganitra answer: 4" in prompt

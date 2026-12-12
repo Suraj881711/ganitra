@@ -181,7 +181,8 @@ def _post_sse(url, payload, api_key, timeout):
     return urllib.request.urlopen(request, timeout=timeout)
 
 
-def stream_openrouter_answer(question, lang=None):
+def stream_openrouter_answer(question, lang=None,
+                             brain_instruction=None):
     """The streamed twin of try_openrouter_answer (Wave 131,
     transport only): same prompt, same payload plus
     "stream": true, same shaping
@@ -207,7 +208,9 @@ def stream_openrouter_answer(question, lang=None):
     payload = {
         "model": MODEL,
         "messages": [{"role": "user",
-                      "content": _build_prompt(question, lang)}],
+                      "content": _build_prompt(
+                          question, lang,
+                          brain_instruction=brain_instruction)}],
         "temperature": 0.2,
         "max_tokens": MAX_TOKENS,
         "stream": True,

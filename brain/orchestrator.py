@@ -32,7 +32,7 @@ def _recent_context(history: Any) -> list[dict[str, str]]:
             continue
         question = _safe_text(item.get("question") or item.get("q"), 500)
         result = item.get("result")
-        answer = item.get("answer")
+        answer = item.get("answer") or item.get("a")
         if isinstance(result, dict):
             answer = result.get("answer") or answer
         answer = _safe_text(answer, 500)
