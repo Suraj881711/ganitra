@@ -111,3 +111,34 @@ def test_teacher_instruction_has_hinglish_and_class_contract():
     assert "Class 10" in instruction
     assert "Do not silently change numbers" in instruction
     assert "Never invent a verification claim" in instruction
+
+
+def test_verifier_rejects_wrong_spelled_out_simple_interest_claim():
+    question = (
+        "Find the simple interest on rupees five thousand "
+        "at six percent per annum for three years"
+    )
+    result = {
+        "answer": "Answer: 901",
+        "steps": ["SI = (5000 × 6 × 3) / 100 = 901"],
+    }
+    assert aiverify.deterministic_check(question, result) == (
+        "fail", "simple_interest"
+    )
+
+
+def test_verifier_checks_total_amount_not_just_interest():
+    question = (
+        "Find the total amount on rupees five thousand "
+        "at six percent per annum for three years"
+    )
+    result = {
+        "answer": "Answer: 1100",
+        "steps": [
+            "SI = (5000 × 6 × 3) / 100 = 900",
+            "Amount = 5000 + 900 = 1100",
+        ],
+    }
+    assert aiverify.deterministic_check(question, result) == (
+        "pass", "simple_interest"
+    )
