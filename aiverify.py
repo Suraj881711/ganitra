@@ -1,3 +1,4 @@
+import ast
 """Wave 133: AI-answer verification — "jawab ki jaanch".
 
 Suraj's order (17 Nov 2026): "Bade AI galat ans de dete hai
@@ -1037,10 +1038,46 @@ def _numeric_side(text):
         return None
     try:
         expr = _try_parse(t.replace("%", "/100"))
-        if expr is None or expr.free_symbols:
-            return None
-        return float(expr.evalf())
+        if expr is not None and not expr.free_symbols:
+            return float(expr.evalf())
     except Exception:
+        pass
+
+    # Keep a tiny, non-eval arithmetic parser as a fallback for plain
+    # numeric equalities. SymPy's guarded student-expression parser can
+    # legitimately decline a simple provider-generated fragment; that
+    # must not silently make "2+2=5" look uncheckable.
+    try:
+        node = ast.parse(t.replace("^", "**"), mode="eval").body
+
+        def _number(n):
+            if isinstance(n, ast.Constant) and type(n.value) in (int, float):
+                return float(n.value)
+            if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.UAdd, ast.USub)):
+                value = _number(n.operand)
+                return value if isinstance(n.op, ast.UAdd) else -value
+            if isinstance(n, ast.BinOp) and isinstance(
+                    n.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow, ast.Mod)):
+                left, right = _number(n.left), _number(n.right)
+                if left is None or right is None:
+                    return None
+                if isinstance(n.op, ast.Add):
+                    return left + right
+                if isinstance(n.op, ast.Sub):
+                    return left - right
+                if isinstance(n.op, ast.Mult):
+                    return left * right
+                if isinstance(n.op, ast.Div):
+                    return left / right if right else None
+                if isinstance(n.op, ast.Mod):
+                    return left % right if right else None
+                if abs(right) > 12 or abs(left) > 1e12:
+                    return None
+                return left ** right
+            return None
+
+        return _number(node)
+    except (SyntaxError, ValueError, TypeError, ZeroDivisionError, OverflowError):
         return None
 
 
