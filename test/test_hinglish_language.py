@@ -3,6 +3,7 @@ import pytest
 
 from langdetect_local import (
     detect_language_confident,
+    normalize_hinglish_text,
     normalize_hinglish_tokens,
 )
 
@@ -29,6 +30,13 @@ def test_spelling_variants_normalise_to_same_language_markers():
     assert tokens == [
         "mujhe", "nahi", "samjhao", "batao", "pichhle", "wale"
     ]
+
+
+def test_normalizer_preserves_math_and_canonicalises_chat_spelling():
+    source = "muje 2x + 5 = 15 nhi samjao"
+    assert normalize_hinglish_text(source) == (
+        "mujhe 2x + 5 = 15 nahi samjhao"
+    )
 
 
 def test_english_question_does_not_become_hinglish():

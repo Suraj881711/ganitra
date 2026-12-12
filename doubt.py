@@ -42,6 +42,8 @@ How it works (fully deterministic — no AI calls):
 
 import re
 
+from langdetect_local import normalize_hinglish_text
+
 from i18n import result_is_plain
 
 __all__ = ["parse_followup", "working_steps", "eligible_result",
@@ -263,7 +265,7 @@ def parse_followup(question):
     "next"|"prev"|"last"|None, "op_hint": (op, number)|None}.
     An all-None ref means "unspecified" — the caller explains the
     last working step."""
-    text = " " + str(question or "").lower().strip() + " "
+    text = " " + normalize_hinglish_text(question).lower().strip() + " "
     words = _words(text)
     if not words:
         return None

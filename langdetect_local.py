@@ -214,7 +214,7 @@ _HINGLISH_SPELLING_ALIASES = {
     "kaisei": "kaise", "kese": "kaise", "kaisey": "kaise",
     "kya": "kya", "ky": "kya", "kyo": "kyun",
     "kr": "kar", "kro": "karo", "krr": "kar",
-    "h": "hai", "he": "hai", "hain": "hain",
+    "hain": "hain",
     "pichle": "pichhle", "pichlay": "pichhle",
     "waly": "wale", "walay": "wale", "vala": "wala",
     "maine": "maine", "mene": "maine", "meine": "maine",
@@ -240,6 +240,21 @@ def normalize_hinglish_tokens(text):
     """Return Roman tokens with common WhatsApp spellings canonicalised."""
     return [_HINGLISH_SPELLING_ALIASES.get(token, token)
             for token in re.findall(r"[a-z]+", str(text or "").lower())]
+
+
+def normalize_hinglish_text(text):
+    """Canonicalise common Roman-Hindi spellings without changing maths.
+
+    Only whole alphabetic tokens in a conservative alias table are
+    rewritten; operators, digits, identifiers and ordinary English words
+    remain untouched. Use this on detector/parser input, not display text.
+    """
+    return re.sub(
+        r"[A-Za-z]+",
+        lambda match: _HINGLISH_SPELLING_ALIASES.get(
+            match.group(0).lower(), match.group(0)),
+        str(text or ""),
+    )
 
 
 def _roman_tokens(text):
