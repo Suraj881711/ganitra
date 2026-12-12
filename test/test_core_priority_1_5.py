@@ -192,6 +192,14 @@ def test_roman_hindi_number_words_do_not_rewrite_plain_commands():
     assert digitise("ek example do") == "ek example do"
 
 
+def test_mensuration_unit_helper_does_not_append_units_to_prose():
+    from solver.geometry import _wave140_with_unit
+
+    question = "A right triangle has legs 6 cm and 8 cm"
+    answer = "Yes, it is a right-angled triangle"
+    assert _wave140_with_unit(question, "pythagoras_converse", answer) == answer
+
+
 def test_negative_term_ap_sum_is_not_misread_as_plain_arithmetic():
     from api import _solve_friendly
 
