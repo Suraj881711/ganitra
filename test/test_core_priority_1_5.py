@@ -281,3 +281,13 @@ def test_ap_sum_with_negative_common_difference_uses_sequence_formula():
     assert result.get("op") == "ap_sum"
     assert result.get("answer") == "-145"
     assert any("S_n" in step for step in result.get("steps", []))
+
+
+def test_triangle_side_ratio_answer_keeps_length_unit():
+    from solver.geometry import _wave140_with_unit
+
+    question = (
+        "The sides of a triangle are in the ratio 3:4:5 and its "
+        "perimeter is 36 cm. Find the longest side"
+    )
+    assert _wave140_with_unit(question, "triangle_ratio", "15") == "15 cm"
