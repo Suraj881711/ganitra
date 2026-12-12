@@ -201,3 +201,15 @@ def test_line_through_intersection_with_parallel_constraint_is_solved():
     )
     assert result.get("answer") == "3x + y - 6 = 0"
     assert len(result.get("steps") or []) >= 2
+
+
+
+def test_cuboid_lateral_surface_area_does_not_route_as_total_surface_area():
+    from solver.router import solve_question
+
+    result = solve_question(
+        "Find the lateral surface area of a cuboid of length 5 m, "
+        "breadth 4 m and height 3 m"
+    )
+    assert result.get("op") == "cuboid lsa"
+    assert result.get("answer") == "54"
