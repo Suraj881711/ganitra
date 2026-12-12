@@ -2410,6 +2410,24 @@ def advice_for(result, lang):
     rtype = result.get("type", "") or ""
     rop = result.get("op", "") or ""
     key = f"{rtype}:{rop}"
+    # Wave 370: applied-path equation/speed/mensuration results
+    # were falling to the generic "applied" unitary tip — a
+    # linear equation is NOT a unitary sum. Route by op family
+    # to the advice that actually matches the question.
+    if rtype == "applied":
+        if "equation" in rop:
+            key = "algebra:equation"
+        elif "speed" in rop or rop in ("train_crossing",
+                                       "two_trains_crossing",
+                                       "train_pole_time",
+                                       "train_pole_length",
+                                       "train_length",
+                                       "train_bridge",
+                                       "time_from_speed"):
+            key = "applied:speed"
+        elif "mensuration" in rop or "circle" in rop \
+                or "area" in rop:
+            key = "geometry"
     if key == "algebra:equation":
         steps_text = " ".join(result.get("steps") or []).lower()
         if "discriminant" in steps_text or "quadratic" in steps_text:
@@ -4686,9 +4704,20 @@ _ADVICE_W13 = {
         "junior": "For little learners: count slowly, use your "
                   "fingers or draw the objects — a picture makes "
                   "every story sum easy.",
-        "applied": "Applied sums always start from what one unit "
-                   "is worth — find the value of 1 first, then "
-                   "scale up.",
+        "applied": "Write what is given and what is asked, pick "
+                   "the formula that connects them, and keep the "
+                   "units with every number till the end.",
+        "applied:speed": "Speed = distance ÷ time. First make "
+                         "the units match (km with hours, m with "
+                         "seconds), then divide — and write the "
+                         "unit (km/h or m/s) with the answer.",
+        "applied:unitary_cost": "Unitary sums start from what "
+                                "one unit is worth — find the "
+                                "value of 1 first, then scale up.",
+        "applied:hinglish_unitary": "Unitary sums start from "
+                                    "what one unit is worth — "
+                                    "find the value of 1 first, "
+                                    "then scale up.",
         "word_problem": "Read the story twice: once for the "
                         "story, once to underline the numbers and "
                         "what is being asked.",
@@ -4697,8 +4726,20 @@ _ADVICE_W13 = {
         "junior": "छोटे छात्रों के लिए: धीरे-धीरे गिनो, उंगलियों "
                   "का उपयोग करो या वस्तुएँ बनाकर देखो — तस्वीर से "
                   "हर कहानी वाला सवाल आसान हो जाता है।",
-        "applied": "ऐसे सवाल हमेशा एक इकाई के मान से शुरू होते "
-                   "हैं — पहले 1 का मान निकालो, फिर बढ़ाओ।",
+        "applied": "जो दिया है और जो पूछा है, दोनों लिखो, "
+                   "उन्हें जोड़ने वाला सूत्र चुनो, और हर संख्या "
+                   "के साथ इकाई अंत तक रखो।",
+        "applied:speed": "चाल = दूरी ÷ समय। पहले इकाइयाँ "
+                         "मिलाओ (km के साथ घंटे, m के साथ "
+                         "सेकंड), फिर भाग दो — और उत्तर के "
+                         "साथ इकाई (km/h या m/s) लिखो।",
+        "applied:unitary_cost": "ऐकिक सवाल एक इकाई के मान से "
+                                "शुरू होते हैं — पहले 1 का मान "
+                                "निकालो, फिर बढ़ाओ।",
+        "applied:hinglish_unitary": "ऐकिक सवाल एक इकाई के "
+                                    "मान से शुरू होते हैं — "
+                                    "पहले 1 का मान निकालो, "
+                                    "फिर बढ़ाओ।",
         "word_problem": "कहानी को दो बार पढ़ो: एक बार कहानी के "
                         "लिए, दूसरी बार संख्याओं और पूछी गई बात "
                         "को रेखांकित करने के लिए।",

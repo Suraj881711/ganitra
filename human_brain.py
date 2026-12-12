@@ -38,8 +38,6 @@ message that carries NO fresh maths payload of its own.
 
 import re
 
-from langdetect_local import normalize_hinglish_text
-
 __all__ = ["normalize_human_text", "parse_human_followup",
            "intro_line"]
 
@@ -248,7 +246,7 @@ def normalize_human_text(text):
     raises; never returns an empty string for a non-empty input."""
     if not text:
         return text
-    out = normalize_hinglish_text(text.strip())
+    out = text.strip()
     out = _words_to_digits(out)
     # Fraction words the solver knows in one spelling only:
     # "50 ka half" / "50 ka adha" mean "50 ka aadha" (op half).
@@ -278,7 +276,8 @@ _REDO_PHRASES = (
 )
 
 _EXPLAIN_PHRASES = (
-    "samjhao", "samjha do", "samjhaao", "samajh nahi aaya",
+    "samjhao", "samajhao", "samajhaao", "samjha do", "samjhaao",
+    "samajh nahi aaya",
     "samajh nahi aya", "samajh nahi aaya mujhe", "explain karo",
     "explain kar do", "explain", "samjha", "nahi samjha",
     "samajh me nahi aaya",
@@ -332,7 +331,12 @@ def parse_human_followup(text):
     residue = t
     for word in ("mujhe", "please", "pls", "na", "toh", "zara",
                  "ek baar", "phir", "bhai", "yaar", "sir", "mam",
-                 "teacher", "aap", "tum"):
+                 "teacher", "aap", "tum",
+                 # Wave 370: language-switch words — "hindi mai
+                 # samajhao" is a bare explain of the last
+                 # answer in Hindi, not a fresh question.
+                 "hindi", "english", "hinglish", "mai", "me",
+                 "mein", "in", "language", "bhasha"):
         residue = re.sub(r"\b" + word + r"\b", " ", residue)
     residue = re.sub(r"\s+", " ", residue).strip()
     for phrase in _EXPLAIN_PHRASES:

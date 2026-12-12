@@ -42,8 +42,6 @@ How it works (fully deterministic — no AI calls):
 
 import re
 
-from langdetect_local import normalize_hinglish_text
-
 from i18n import result_is_plain
 
 __all__ = ["parse_followup", "working_steps", "eligible_result",
@@ -156,6 +154,13 @@ _FILLER = _EXPLAIN_WORDS | _STEP_WORDS | _LAST_WORDS | _NEXT_WORDS \
         "वाले", "फिर", "से", "मुझे", "एक", "बार", "और", "का",
         "की", "को", "में", "है", "चरण", "बताओ",
         "no", "number", "num", "wala", "step",
+        # Wave 370: a bare language-switch explain ("hindi mai
+        # samajhao", "explain in english") is about the SAME
+        # answer — language words carry no new payload, so
+        # they must not veto the weak path (it fell through to
+        # a fresh solve and served an incomplete answer).
+        "hindi", "english", "hinglish", "mai", "in", "language",
+        "bhasha", "हिंदी", "हिन्दी", "अंग्रेजी", "अंग्रेज़ी",
     }
 
 _OP_HINT_PATTERNS = (
@@ -265,7 +270,7 @@ def parse_followup(question):
     "next"|"prev"|"last"|None, "op_hint": (op, number)|None}.
     An all-None ref means "unspecified" — the caller explains the
     last working step."""
-    text = " " + normalize_hinglish_text(question).lower().strip() + " "
+    text = " " + str(question or "").lower().strip() + " "
     words = _words(text)
     if not words:
         return None
@@ -668,7 +673,12 @@ def build_doubt_response(question, ref, prev_result, lang=None,
         "type": "doubt",
         "op": "explain_step",
         "steps": lines,
-        "answer": body,
+        # Wave 370: the card's Answer must be the COMPLETE
+        # final answer, never a mid-working step body
+        # ("Answer: 3·x = 15" read as a finished, wrong
+        # answer). The step body itself is quoted in lines.
+        "answer": str(prev_result.get("answer") or "").strip()
+                  or body,
         "doubt": True,
         "step_number": index + 1,
         "of_steps": total,
