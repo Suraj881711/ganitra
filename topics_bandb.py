@@ -2241,7 +2241,7 @@ TOPICS_10 += [
         'total-surface-area-of-a-cone-problems', 'Total Surface Area of a Cone: Problems',
         'surface-areas-and-volumes',
         'Find the total surface area of a cone with radius 6 cm and slant height 10 cm',
-        '301.593 cm²',
+        '96·pi ≈ 301.593 cm²',
         'TSA = pi r (l + r) = pi x 6 x 16 = 96 pi ≈ 301.59.',
         ['l + r = 10 + 6 = 16',
          'Multiply: pi x 6 x 16 = 96 pi',
