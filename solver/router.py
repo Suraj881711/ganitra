@@ -4596,12 +4596,12 @@ def _solve_question_uncached(question: str):
                 _cuboid_lsa = solve_geometry(working)
         except Exception:
             _cuboid_lsa = None
-        if isinstance(_cuboid_lsa, dict) and \\
-                _cuboid_lsa.get("op") == "cuboid lsa" and \\
-                _cuboid_lsa.get("answer"):
-            if was_translated:
-                _cuboid_lsa["interpreted_as"] = translated
-            return _cuboid_lsa
+        if isinstance(_cuboid_lsa, dict):
+            if (_cuboid_lsa.get("op") == "cuboid lsa"
+                    and _cuboid_lsa.get("answer")):
+                if was_translated:
+                    _cuboid_lsa["interpreted_as"] = translated
+                return _cuboid_lsa
 
     # Hindi differential-equation solve requests must reach the
     # strict, checkodesol-verified Wave-125 schema before the
