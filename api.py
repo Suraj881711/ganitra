@@ -622,12 +622,28 @@ def _chat_key(data):
 
 
 def _ctx_turns(chat_key):
-    """This chat's solved-turn log (oldest first)."""
+    """This chat's solved-turn log (oldest first), restored from account memory."""
     store = session.get("ctx_turns")
-    if not isinstance(store, dict):
-        return []
-    turns = store.get(chat_key)
-    return turns if isinstance(turns, list) else []
+    if isinstance(store, dict) and isinstance(store.get(chat_key), list):
+        turns = store[chat_key]
+        if turns:
+            return turns
+    # Session cookies are intentionally small and can expire. Restore only
+    # this signed-in student's own compact turns from the persistent store.
+    user_id = session.get("user_id")
+    if user_id:
+        try:
+            import student_intelligence
+            remembered = student_intelligence.get_context(
+                user_id, chat_id=chat_key, limit=_CTX_TURNS_PER_CHAT)
+            restored = [make_turn(item.get("question", ""),
+                                  {"answer": item.get("answer", "")})
+                        for item in remembered if item.get("question")]
+            if restored:
+                return restored
+        except Exception:
+            pass
+    return []
 
 
 def _ctx_record(chat_key, question, result):
@@ -655,6 +671,18 @@ def _ctx_record(chat_key, question, result):
     while len(store) > _CTX_CHATS_KEPT:
         store.pop(next(iter(store)))
     session["ctx_turns"] = store
+    # Persist a compact, account-scoped copy so contextual follow-ups survive
+    # cookie expiry and can be restored on another device. Anonymous sessions
+    # retain the existing session-only behaviour.
+    user_id = session.get("user_id")
+    if user_id:
+        try:
+            import student_intelligence
+            student_intelligence.record_turn(
+                user_id, question, result, chat_id=chat_key,
+                student_class=session.get("saathi_class"))
+        except Exception:
+            pass
 
 
 @api_bp.post("/solve")
