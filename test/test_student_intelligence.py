@@ -1,0 +1,66 @@
+"""Regression coverage for persistent student memory and adaptive practice."""
+import accounts
+import student_intelligence as si
+
+
+def _db(tmp_path, monkeypatch):
+    path = tmp_path / "student-memory.sqlite3"
+    monkeypatch.setattr(accounts, "db_path", lambda: str(path))
+    return path
+
+
+def test_memory_persists_across_calls_and_is_account_scoped(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    assert si.record_turn(
+        "student-a", "Solve 2x + 3 = 9",
+        {"answer": "x = 3", "steps": ["verified"]},
+        chat_id="chat-1", student_class=8, now=10)
+    memory = si.get_context("student-a", chat_id="chat-1")
+    assert memory[-1]["topic"] == "algebra"
+    assert memory[-1]["answer"] == "x = 3"
+    assert memory[-1]["student_class"] == 8
+    assert si.get_context("student-b") == []
+
+
+def test_context_memory_is_bounded_and_prefers_current_chat(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    for i in range(3):
+        si.record_turn("s1", f"What is triangle area {i}?", {"answer": str(i)},
+                       chat_id="old", now=i + 1)
+    si.record_turn("s1", "What is circle area?", {"answer": "154"},
+                   chat_id="current", now=9)
+    memory = si.get_context("s1", chat_id="current", limit=2)
+    assert len(memory) == 2
+    assert memory[-1]["question"] == "What is circle area?"
+
+
+def test_weak_area_uses_only_explicit_assessment_outcomes(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    # Ordinary bot answers must not be misrepresented as student scores.
+    si.record_turn("s1", "Triangle area", {"answer": "154"})
+    si.record_assessment("s1", "Triangle area of circle", is_correct=False)
+    si.record_assessment("s1", "Find area of triangle", is_correct=False)
+    si.record_assessment("s1", "Find area of triangle", is_correct=True)
+    profile = si.learning_profile("s1")
+    geometry = next(row for row in profile["topics"]
+                    if row["topic"] == "geometry")
+    assert geometry["attempts"] == 3
+    assert geometry["accuracy"] == 1 / 3
+    assert geometry in profile["weak_topics"]
+
+
+def test_recommendations_are_class_aware_and_explain_why(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    si.record_assessment("s1", "Solve linear equation", is_correct=False)
+    si.record_assessment("s1", "Solve polynomial equation", is_correct=False)
+    recs = si.recommend_practice("s1", student_class=9, count=3)
+    assert recs[0]["topic"] == "algebra"
+    assert recs[0]["student_class"] == 9
+    assert "accuracy" in recs[0]["reason"]
+
+
+def test_no_assessment_returns_diagnostic_not_fake_weakness(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    recs = si.recommend_practice("new-student", student_class=6)
+    assert recs[0]["topic"] == "general_maths"
+    assert "diagnostic" in recs[0]["reason"]
