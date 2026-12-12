@@ -1,5 +1,6 @@
 """Focused regression tests for Ganitra core priorities 1–5."""
 import aiverify
+import pytest
 from solver.router import normalize_hinglish, solve_question
 
 
@@ -328,3 +329,51 @@ def test_two_dice_sum_nine_uses_four_of_thirty_six_outcomes():
     result = _solve_friendly(question)
     assert result.get("answer") == "1/9 ≈ 0.1111"
     assert any("4" in str(step) for step in result.get("steps") or [])
+
+
+
+@pytest.mark.parametrize("question", [
+    "What is 7 + 8?",
+    "7 + 8 kya hai?",
+    "7 + 8 क्या है?",
+])
+def test_wrong_final_answer_is_blocked_in_english_hinglish_and_hindi(
+        monkeypatch, question):
+    monkeypatch.delenv("GANITRA_AIVERIFY", raising=False)
+    # The working is internally balanced, but the final claim is wrong.
+    # The deterministic question-level check must veto it.
+    candidate = {
+        "answer": "Answer: 16",
+        "steps": ["7 + 8 = 15"],
+    }
+    assert aiverify.deterministic_check(question, candidate) == (
+        "fail", "arithmetic_chain"
+    )
+    served = aiverify.verify_chain(
+        question, [("provider", lambda: candidate)]
+    )
+    assert served is None
+
+
+def test_deterministic_verifier_exception_fails_closed(monkeypatch):
+    def broken_check(_question, _claim):
+        raise RuntimeError("simulated deterministic verifier failure")
+
+    monkeypatch.setattr(aiverify, "_CHECKS", (broken_check,))
+    assert aiverify.deterministic_check(
+        "What is 7 + 8?", {"answer": "15"}
+    ) == ("fail", "verification_check_error")
+
+
+def test_alternative_linear_equation_method_agrees_with_primary():
+    from api import _solve_friendly
+    from solver.methods import alternate_methods
+
+    question = "Solve 2*x + 3 = 7"
+    primary = _solve_friendly(question)
+    alternatives = alternate_methods(question, primary)
+    assert primary.get("answer") in ("2", "x = 2")
+    assert alternatives
+    assert all(item.get("answer") == primary.get("answer")
+               for item in alternatives)
+    assert all(item.get("steps") for item in alternatives)
