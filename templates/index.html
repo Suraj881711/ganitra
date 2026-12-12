@@ -1127,14 +1127,23 @@ html.chat-restoring .chat-empty{display:none!important}
         }
       }
 
-      /* ---------- Tabs state (Suraj, 11 Dec 2026) ----------
-         Chat page ke upar wali tab patti hata di gayi hai.
-         Khule tabs ka state sessionStorage me rehta hai taaki
-         sidebar ke My Tabs / New Tab aur Recents chalte rahe.
-         New chat sidebar ke option se banta hai: chat page par
-         ganitra:new-chat event, baaki pages se /?new=1. */
-      var openTabs = [];  // [{id, title}]
-      var TABS_KEY = "ganitra-open-tabs";
+      /* ---------- Tabs state (Suraj, 12 Dec 2026) ----------
+         Tab SIRF tab add hoga jab user khud New Tab dabaye
+         (ya band tab restore kare). Chat khulna, Recents se
+         purani chat kholna, home par latest chat auto-khulna
+         ya New chat dabana — inme se kuch bhi My Tabs me
+         apne aap tab nahi jodega.
+         Purani auto-add hui tabs saaf: nayi v2 key, purani
+         ganitra-open-tabs / ganitra-closed-tabs delete. */
+      var openTabs = [];  // [{id, title, userAdded}]
+      var TABS_KEY = "ganitra-open-tabs-v2";
+      try {
+        window.sessionStorage.removeItem("ganitra-open-tabs");
+        window.sessionStorage.removeItem("ganitra-closed-tabs");
+      } catch (e) { /* ignore */ }
+      try {
+        window.localStorage.removeItem("ganitra-open-tabs");
+      } catch (e) { /* ignore */ }
 
       function persistTabs() {
         try {
@@ -1156,15 +1165,18 @@ html.chat-restoring .chat-empty{display:none!important}
           var list = raw ? JSON.parse(raw) : [];
           if (Array.isArray(list)) {
             openTabs = list.filter(function (t) {
-              return t && t.id;
+              /* Sirf user ke khud add kiye tab hi rahenge. */
+              return t && t.id && t.userAdded;
             }).map(function (t) {
               return { id: t.id,
                        title: t.title || (L.chats_new || "New chat"),
-                       pinned: !!t.pinned };
+                       pinned: !!t.pinned, userAdded: true };
             });
           }
         } catch (e) { openTabs = []; }
       }
+      /* Sirf user ke New Tab / restore click se bulao —
+         chat khulne par kabhi nahi. */
       function ensureTab(id, title) {
         id = Number(id);
         for (var i = 0; i < openTabs.length; i++) {
@@ -1173,7 +1185,7 @@ html.chat-restoring .chat-empty{display:none!important}
             persistTabs(); renderTabs(); return;
           }
         }
-        openTabs.push({ id: id,
+        openTabs.push({ id: id, userAdded: true,
                         title: title || (L.chats_new || "New chat") });
         persistTabs(); renderTabs();
       }
@@ -1195,12 +1207,15 @@ html.chat-restoring .chat-empty{display:none!important}
       function goToChat(id) {
         window.location.href = "/?chat=" + id;
       }
-      function createChatTab() {
+      function createChatTab(addTab) {
         return fetch("/api/chats", { method: "POST" })
           .then(function (r) { return r.json(); })
           .then(function (d) {
             if (d && d.ok && d.chat) {
-              ensureTab(d.chat.id, L.chats_new || "New chat");
+              /* New chat = tab nahi; New Tab = tab add. */
+              if (addTab) {
+                ensureTab(d.chat.id, L.chats_new || "New chat");
+              }
               try {
                 window.sessionStorage.setItem(
                   "ganitra-fresh-chat", String(d.chat.id));
@@ -1217,7 +1232,12 @@ html.chat-restoring .chat-empty{display:none!important}
       document.addEventListener("ganitra:new-chat", function () {
         if (!SIGNED_IN) { window.location.href = "/"; return; }
         if (saveTimer) window.clearTimeout(saveTimer);
-        saveThread().then(createChatTab);
+        saveThread().then(function () { createChatTab(false); });
+      });
+      document.addEventListener("ganitra:new-tab", function () {
+        if (!SIGNED_IN) { window.location.href = "/"; return; }
+        if (saveTimer) window.clearTimeout(saveTimer);
+        saveThread().then(function () { createChatTab(true); });
       });
 
       function initChats() {
@@ -1227,18 +1247,20 @@ html.chat-restoring .chat-empty{display:none!important}
         catch (e) { /* ignore */ }
         var wanted = params ? params.get("chat") : null;
         var wantNew = params ? params.get("new") : null;
+        var wantNewTab = params ? params.get("newtab") : null;
         if (!SIGNED_IN || !window.fetch) {
           finishChatRestore();
-          if (wantNew) {
+          if (wantNew || wantNewTab) {
             try {
               var clean = new URL(window.location.href);
               clean.searchParams.delete("new");
+              clean.searchParams.delete("newtab");
               window.history.replaceState(null, "", clean);
             } catch (e) { /* ignore */ }
           }
           return;
         }
-        function openChat(id, title) {
+        function openChat(id, title, addTab) {
           return fetch("/api/chats/" + id).then(function (r) {
             return r.json();
           }).then(function (d) {
@@ -1255,6 +1277,7 @@ html.chat-restoring .chat-empty{display:none!important}
               var url = new URL(window.location.href);
               url.searchParams.set("chat", String(id));
               url.searchParams.delete("new");
+              url.searchParams.delete("newtab");
               window.history.replaceState(null, "", url);
             } catch (e) { /* ignore */ }
             var msgs = d.chat.messages || [];
@@ -1264,8 +1287,15 @@ html.chat-restoring .chat-empty{display:none!important}
                 firstUser = m.text;
               }
             });
-            ensureTab(chatId, title || firstUser
-                      || (L.chats_new || "New chat"));
+            /* Chat khulna tab add nahi karta — sirf user ka
+               New Tab (addTab) jodta hai. Pehle se tab hai toh
+               sirf title taaza hoga. */
+            if (addTab) {
+              ensureTab(chatId, title || firstUser
+                        || (L.chats_new || "New chat"));
+            } else {
+              setTabTitle(chatId, title || firstUser);
+            }
             loadThread(msgs);
             renderTabs();
             return true;
@@ -1274,11 +1304,13 @@ html.chat-restoring .chat-empty{display:none!important}
             return false;
           });
         }
-        function newChat() {
+        function newChat(addTab) {
           return fetch("/api/chats", { method: "POST" })
             .then(function (r) { return r.json(); })
             .then(function (d) {
-              if (d && d.ok && d.chat) return openChat(d.chat.id);
+              if (d && d.ok && d.chat) {
+                return openChat(d.chat.id, null, !!addTab);
+              }
               finishChatRestore();
               return false;
             }).catch(function () {
@@ -1286,7 +1318,8 @@ html.chat-restoring .chat-empty{display:none!important}
               return false;
             });
         }
-        if (wantNew) { newChat(); return; }
+        if (wantNewTab) { newChat(true); return; }
+        if (wantNew) { newChat(false); return; }
         fetch("/api/chats").then(function (r) {
           return r.json();
         }).then(function (d) {
