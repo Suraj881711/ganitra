@@ -43,10 +43,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SIGNUP = {"name": "W165 Tester", "class": "10",
+SIGNUP = {"name": "W165 Tester", "username": "w165.tester",
+          "email": "w165.tester@example.test", "class": "10",
           "board": "CBSE", "goal": "Doctor",
           "hobby": "Cricket", "favourite": "Pizza",
-          "password": "w165-test-pass"}
+          "password": "w165-test-pass", "confirm": "w165-test-pass"}
 
 
 @pytest.fixture()
