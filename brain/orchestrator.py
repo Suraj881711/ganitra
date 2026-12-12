@@ -64,10 +64,12 @@ def _classify_intent(message: str) -> str:
         return "study_material"
     if re.search(r"\b(what is|define|meaning of|kya hota|kise kahte|samjha do)\b", text):
         return "learn_concept"
-    if re.search(r"\b(explain|samjhao|samjha|why|kyun|kaise)\b", text):
-        return "understand"
+    # A fresh mathematical payload takes priority over words such as
+    # "samjhao" or "explain" attached to that same question.
     if re.search(r"\d|[=+*/^×÷√]", text):
         return "solve"
+    if re.search(r"\b(explain|samjhao|samjha|why|kyun|kaise)\b", text):
+        return "understand"
     if len(text.split()) >= 2:
         return "question"
     return "clarify"
