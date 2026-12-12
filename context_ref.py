@@ -96,7 +96,8 @@ _REF_LAST = {
 }
 # Positionals pointing BEFORE the latest turn.
 _REF_PREV = {
-    "pichla", "pichle", "pichhla", "pehle", "previous", "earlier",
+    "pichla", "pichle", "pichhla", "pichhle", "pichhli",
+    "pehle", "previous", "earlier",
     "पिछला", "पिछले", "पहले",
 }
 _PREV_PHRASES = ("pehle wala", "pehle wale", "usse pehle",
