@@ -3739,6 +3739,20 @@ def solve_question(question: str):
     # earlier solver version must never mask a newly verified
     # checkodesol solution for the same question.
     q_text = str(question or "")
+    # Congruent-triangle perimeter is an exact transfer property.
+    # Keep it ahead of the general solver/cache so the text wrapper
+    # cannot be salvaged into a different, flagged perimeter answer.
+    if (re.search(r"\\bcongruent\\b", q_text, re.I)
+            and re.search(r"\\btriangles?\\b", q_text, re.I)
+            and re.search(r"\\bperimeter\\b", q_text, re.I)):
+        try:
+            congruent = solve_geometry(q_text)
+        except Exception:
+            congruent = None
+        if isinstance(congruent, dict) and congruent.get("op") == "perimeter":
+            congruent = _zoo_leak_guard(q_text, congruent)
+            put_cached(question, congruent)
+            return congruent
     # A cached generic TSA answer must never override an explicit
     # cuboid LSA request. This operation has a narrow deterministic
     # path below; run it before cache lookup so stale entries cannot
