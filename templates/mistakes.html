@@ -30,7 +30,7 @@
       {% else %}
         <p class="muted">{{ t.mistakes_empty }}</p>
       {% endif %}
-      <p><a class="board-opt" href="/practice">Practice start karo</a>
+      <p><a class="board-opt" href="/practice">{% if lang == "hi" %}Practice start karo{% else %}Start practice{% endif %}</a>
       <a class="board-opt" href="/weak-topics">{{ t.weak_heading }}</a></p>
     {% endif %}
   </div>

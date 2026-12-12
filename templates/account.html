@@ -158,7 +158,12 @@
         <div class="profile-row">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 4l3 3M14 7l3 3"/></svg>
           <label class="profile-label" for="settings-new-password">{{ t.field_new_password }}</label>
-          <input id="settings-new-password" type="password" name="new_password" class="profile-input" autocomplete="new-password" />
+          <input id="settings-new-password" type="password" name="new_password" class="profile-input" autocomplete="new-password" required />
+        </div>
+        <div class="profile-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <label class="profile-label" for="settings-confirm-password">Confirm new password</label>
+          <input id="settings-confirm-password" type="password" name="confirm_password" class="profile-input" autocomplete="new-password" required />
         </div>
         <div class="profile-row profile-action">
           <button type="submit" class="profile-btn">{{ t.acct_change_btn }}</button>
