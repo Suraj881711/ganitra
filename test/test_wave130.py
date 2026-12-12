@@ -177,7 +177,7 @@ def test_relanguage_result_solver_family():
     assert out is not result
     assert out["answer"] == "x = 2, x = 3"
     assert out["steps"][0].startswith("मानक रूप में लिखिए:")
-    assert out["steps"][4] == "हल: x = 2, x = 3"
+    assert out["steps"][7] == "हल: x = 2, x = 3"
     # the input (which the solver cache may share) is untouched
     assert result["steps"] == QUAD_STEPS_PLAIN
 

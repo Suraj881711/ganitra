@@ -17,9 +17,11 @@ CLEAN_PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8"
     "z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
 
-SIGNUP = {"name": "W367 Tester", "class": "8", "board": "CBSE",
-          "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-          "password": "w367-pass"}
+# Current signup fields (name/username/email/password/confirm);
+# purana goal/hobby/favourite payload ab 200 deta hai, 302 nahi.
+SIGNUP = {"name": "W367 Tester", "username": "w367tester",
+          "email": "w367@test.example", "class": "8", "board": "CBSE",
+          "password": "w367-pass", "confirm": "w367-pass"}
 
 PROFILE = {"name": "W367 Tester", "class": "9", "board": "CBSE",
            "dob": "2010-06-06", "medium": "Hindi"}
