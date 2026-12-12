@@ -2,6 +2,8 @@
 {% block content %}
   <div class="card parent-report" id="parent-report"
        data-history-count="{{ history_count }}"
+       {% if asked_count is not none %}data-asked="{{ asked_count }}"
+       data-answered="{{ answered_count }}"{% endif %}
        data-mistakes-count="{{ mistakes_count }}"
        data-total-stars="{{ total_stars }}">
     <h2>{{ t.parent_heading }}</h2>
@@ -13,13 +15,28 @@
     {% endif %}
 
     <div class="parent-grid">
+      {% if asked_count is not none %}
+      {# Signed-in: bilkul My Progress jaise do card, wahi
+         labels, wahi order — asked pehle, answered baad me,
+         aur percent Progress wali saaf line me ("kitne %
+         sawalon ka jawab mila"), taaki woh "kitne % sahi
+         hue" na padhe. #}
       <section class="report-card">
-        <h3>{% if asked_count is not none %}{{ t.progress_answered_label }}{% else %}{{ t.parent_solved_label }}{% endif %}</h3>
-        <p class="report-number" id="parent-session-count">{{ history_count }}</p>
-        {% if asked_count is not none %}
-        <p class="muted">{{ t.progress_asked_label }}: {{ asked_count }} · {{ answered_pct }}%</p>
-        {% endif %}
+        <h3>{{ t.progress_asked_label }}</h3>
+        <p class="report-number" id="parent-asked-count">{{ asked_count }}</p>
       </section>
+
+      <section class="report-card">
+        <h3>{{ t.progress_answered_label }}</h3>
+        <p class="report-number" id="parent-session-count">{{ answered_count }}</p>
+        <p class="muted">{{ t.progress_rate_text.format(pct=answered_pct) }}</p>
+      </section>
+      {% else %}
+      <section class="report-card">
+        <h3>{{ t.parent_solved_label }}</h3>
+        <p class="report-number" id="parent-session-count">{{ history_count }}</p>
+      </section>
+      {% endif %}
 
       <section class="report-card">
         <h3>{{ t.parent_mistakes_heading }}</h3>
@@ -72,12 +89,17 @@
       var REPORT = {
         name: {{ (saathi_name or "") | tojson }},
         sessionSolved: {{ history_count | tojson }},
+        asked: {{ asked_count | tojson }},
+        answered: {{ answered_count | tojson }},
         lastScore: {{ (last_score_text or t.parent_last_test_none) | tojson }},
         stars: {{ total_stars | tojson }},
         labels: {
           heading: {{ t.parent_heading | tojson }},
           student: {{ t.parent_student_label | tojson }},
-          solved: {{ (t.progress_answered_label if asked_count is not none else t.parent_solved_label) | tojson }},
+          asked: {{ t.progress_asked_label | tojson }},
+          answered: {{ t.progress_answered_label | tojson }},
+          rate: {{ (t.progress_rate_text.format(pct=answered_pct) if asked_count is not none else "") | tojson }},
+          solved: {{ t.parent_solved_label | tojson }},
           lastScore: {{ t.parent_last_test_label | tojson }},
           starsCount: {{ t.parent_stars_count | tojson }}
         }
@@ -86,8 +108,18 @@
       if (REPORT.name) {
         lines.push(REPORT.labels.student + ": " + REPORT.name);
       }
-      lines.push(REPORT.labels.solved + ": "
-        + String(REPORT.sessionSolved));
+      if (REPORT.asked !== null && REPORT.asked !== undefined) {
+        /* Signed-in share bhi page/Progress jaisa: asked,
+           answered aur saaf rate line — sirf answered nahi. */
+        lines.push(REPORT.labels.asked + ": "
+          + String(REPORT.asked));
+        lines.push(REPORT.labels.answered + ": "
+          + String(REPORT.answered));
+        lines.push(REPORT.labels.rate);
+      } else {
+        lines.push(REPORT.labels.solved + ": "
+          + String(REPORT.sessionSolved));
+      }
       lines.push(REPORT.labels.lastScore + ": " + REPORT.lastScore);
       lines.push(REPORT.labels.starsCount.replace(
         "{stars}", String(REPORT.stars)));
