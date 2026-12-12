@@ -96,6 +96,13 @@ _BREAK_RUNS = {
     "of", "an", "in", "on", "at", "by", "to", "do", "if", "it",
     "he", "we", "me", "my", "no", "so", "up", "am", "as", "be",
     "or", "is", "rs", "mr", "dr", "vs",
+    # Wave 374: Roman-Hindi two-letter words.  Without these,
+    # "x ko 5 se guna karo" texified "ko5se" as maths and the
+    # Hindi words rendered as italic math variables (Suraj's
+    # screenshot).  Prose safety wins over s*e / k*a readings.
+    "se", "ko", "ka", "ki", "ke", "ho", "jo", "ye", "wo", "vo",
+    "ab", "na", "ni", "hi", "ek", "ja", "lo", "pe", "ya", "us",
+    "un", "aa", "le", "de", "tu",
 }
 _ORDINAL_SUFFIXES = {"th", "st", "nd", "rd"}
 
