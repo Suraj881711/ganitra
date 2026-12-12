@@ -1654,7 +1654,7 @@ TOPICS_10 += [
         'how-many-terms-for-a-given-sum', 'How Many Terms Give a Given Sum?',
         'arithmetic-progressions',
         'How many terms of the AP 9, 17, 25, ... must be taken to give a sum of 636?',
-        '12',
+        '12 terms',
         'Set S_n = 636: (n/2)[18 + (n - 1)8] = 636 simplifies to 4n^2 + 5n - 636 = 0. Its discriminant is 25 + 10176 = 10201 = 101^2, giving n = (-5 + 101)/8 = 12.',
         ['Write S_n with a = 9, d = 8 and set it equal to 636',
          'Simplify to 4n^2 + 5n - 636 = 0 and solve the quadratic',
