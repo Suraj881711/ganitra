@@ -879,6 +879,23 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
         return !!(window.MathJax && window.MathJax.typesetPromise);
       }
 
+      /* Dynamic answer bubbles are appended after MathJax's
+         initial page scan. Wait for MathJax startup, clear any
+         stale typesetting state for this new node, then typeset
+         the inserted answer subtree. */
+      function typesetInsertedMath(element) {
+        var mj = window.MathJax;
+        if (!element || !mj || !mj.typesetPromise) {
+          return Promise.resolve();
+        }
+        var ready = (mj.startup && mj.startup.promise)
+          ? mj.startup.promise : Promise.resolve();
+        return ready.then(function () {
+          if (mj.typesetClear) mj.typesetClear([element]);
+          return mj.typesetPromise([element]);
+        }).catch(function () {});
+      }
+
       function scrollLog(force) {
         // Wave 7: the thread area (.chat-scroll) is the scroller now;
         // land on the newest message so the answer is never
@@ -3758,11 +3775,7 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
            keeps the classic bottom landing. */
         var w118Live = liveAnswerPending;
         if (!w118Live) scrollLog();
-        var w118Typeset = null;
-        if (window.MathJax && window.MathJax.typesetPromise) {
-          w118Typeset = window.MathJax.typesetPromise([div])
-            .catch(function () {});
-        }
+        var w118Typeset = typesetInsertedMath(div);
         if (w118Live) alignLiveAnswer(wrap, w118Typeset);
         /* Wave 122: the streaming reveal — live turns only
            (replays and restored chats land whole, above). */
