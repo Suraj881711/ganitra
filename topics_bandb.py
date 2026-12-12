@@ -2196,7 +2196,7 @@ TOPICS_10 += [
         'frustum-total-surface-area', 'Total Surface Area of a Frustum',
         'surface-areas-and-volumes',
         'Find the total surface area of a frustum of a cone with radii 4 cm and 2 cm and slant height 5 cm',
-        '157.08 cm²',
+        '50·pi ≈ 157.08 cm²',
         'TSA = curved part + both circular ends = pi(R + r)l + pi R^2 + pi r^2 = 30 pi + 16 pi + 4 pi = 50 pi ≈ 157.08.',
         ['Curved part: pi (4 + 2) x 5 = 30 pi',
          'Two ends: pi x 16 + pi x 4 = 20 pi',
