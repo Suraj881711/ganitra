@@ -2944,7 +2944,7 @@ def solve_cylinder_csa(question):
     """Strict curved-surface-area schema for cylinders."""
     q = str(question or "").lower()
     if not (re.search(r"\b(?:curved\s+surface\s+area|csa)\b", q)
-            and re.search(r"\\bcylinder\\b", q)):
+            and re.search(r"\bcylinder\b", q)):
         return None
     r = _param_flex(q, ["radius", "r"])
     h = _param_flex(q, ["height", "h"])
