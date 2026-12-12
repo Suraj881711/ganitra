@@ -157,7 +157,44 @@ body.chat-page .mascot-pop{align-items:flex-start!important;justify-content:flex
 body.chat-page .mascot-pop.show{pointer-events:none!important}
 body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
 @media(max-width:560px){body.chat-page .mascot-pop{padding-top:102px!important}body.chat-page .mascot-pop img{width:80px!important;height:80px!important}}
+/* Chat restore loading (12 Dec 2026): purani chat khulte time
+   pehle greeting flash hota tha, phir history aati thi — lagta
+   tha chat kho gayi. Restore ke dauran greeting chhupa rahega,
+   sirf chhota loading dikhega; history aate hi woh hat jayega. */
+#chat-loading{display:none;text-align:center;padding:28px 12px;color:#5b6b82;font-size:14.5px}
+html.chat-restoring #chat-loading{display:block}
+html.chat-restoring .chat-empty{display:none!important}
+#chat-loading .chat-loading-dots{display:inline-flex;gap:5px;margin-bottom:8px}
+#chat-loading .chat-loading-dots span{width:8px;height:8px;border-radius:50%;background:#0f766e;opacity:.35;animation:chatLoadingDot 1s infinite}
+#chat-loading .chat-loading-dots span:nth-child(2){animation-delay:.15s}
+#chat-loading .chat-loading-dots span:nth-child(3){animation-delay:.3s}
+@keyframes chatLoadingDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){#chat-loading .chat-loading-dots span{animation:none}}
 </style>
+<script>
+/* Paint se pehle faisla: signed-in user purani chat par aa raha
+   hai (?chat= ya pichhli chat yaad hai) toh greeting mat dikhao,
+   loading dikhao. Nayi/guest visit par greeting pehle jaisa.
+   Safety: 8 second me kuch bhi ho, greeting wapas aa jayega —
+   page kabhi khaali atka nahi rahega. */
+(function () {
+  try {
+    var signedIn = {{ (user_name or "") | tojson }} !== "";
+    if (!signedIn) return;
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("new")) return;
+    var wanted = params.get("chat");
+    var last = null;
+    try { last = window.sessionStorage.getItem("ganitra-current-chat"); }
+    catch (e) { /* ignore */ }
+    if (!wanted && !last) return;
+    document.documentElement.classList.add("chat-restoring");
+    window.setTimeout(function () {
+      document.documentElement.classList.remove("chat-restoring");
+    }, 8000);
+  } catch (e) { /* greeting pehle jaisa dikhega */ }
+})();
+</script>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has
      to wait on a download.
@@ -261,6 +298,10 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
     </div>
     <div class="chat-scroll" id="chat-scroll">
       <div class="chat-log" id="chat-log" aria-live="polite">
+        <div id="chat-loading" role="status">
+          <span class="chat-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <div>{{ t.chat_thinking }}</div>
+        </div>
         <div class="chat-empty" id="chat-empty">
           {# Wave 23: Logo Jungle — the empty-state logo area is a
              little stage where jungle friends come to play with
@@ -548,8 +589,9 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
  }
  function unplace(){if(wrap&&wrap.style){wrap.classList.remove("mkb-open-wrap");wrap.style.bottom="";wrap.style.marginBottom="";}}
  function closeKb(){if(!panel.hidden){panel.hidden=true;unplace();}}
- btn.addEventListener("click",function(ev){ev.stopPropagation();if(panel.hidden){panel.hidden=false;render();place();}else closeKb();});
- var eb=document.getElementById("gs-emoji-btn");if(eb)eb.addEventListener("click",function(ev){ev.stopPropagation();cur="emoji";panel.hidden=false;render();place();});
+ function closeAttach(){var am=document.getElementById("attach-menu");if(am&&!am.hidden){am.hidden=true;var fb=document.getElementById("file-btn");if(fb)fb.setAttribute("aria-expanded","false");}}
+ btn.addEventListener("click",function(ev){ev.stopPropagation();if(panel.hidden){closeAttach();panel.hidden=false;render();place();}else closeKb();});
+ var eb=document.getElementById("gs-emoji-btn");if(eb)eb.addEventListener("click",function(ev){ev.stopPropagation();closeAttach();cur="emoji";panel.hidden=false;render();place();});
  document.addEventListener("click",function(ev){if(panel.hidden)return;if(panel.contains(ev.target)||btn.contains(ev.target)||ev.target===ta)return;closeKb();});
  document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeKb();});
  window.addEventListener("resize",function(){if(!panel.hidden)place();});
@@ -934,7 +976,13 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
         }
       }
 
+      function finishChatRestore() {
+        document.documentElement.classList.remove("chat-restoring");
+        var loading = document.getElementById("chat-loading");
+        if (loading) loading.remove();
+      }
       function hideEmpty() {
+        finishChatRestore();
         var empty = document.getElementById("chat-empty");
         if (empty) empty.remove();
         // Wave 11: the empty state also carried the greeting — as
@@ -1026,6 +1074,8 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
           hideEmpty();
           thread.slice().forEach(renderRecord);
           scrollLog(true);
+        } else {
+          finishChatRestore();
         }
       }
 
@@ -1118,6 +1168,7 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
         var wanted = params ? params.get("chat") : null;
         var wantNew = params ? params.get("new") : null;
         if (!SIGNED_IN || !window.fetch) {
+          finishChatRestore();
           if (wantNew) {
             try {
               var clean = new URL(window.location.href);
@@ -1131,7 +1182,10 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
           return fetch("/api/chats/" + id).then(function (r) {
             return r.json();
           }).then(function (d) {
-            if (!(d && d.ok && d.chat)) return false;
+            if (!(d && d.ok && d.chat)) {
+              finishChatRestore();
+              return false;
+            }
             chatId = Number(id);
             try {
               window.sessionStorage.setItem(
@@ -1155,15 +1209,22 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
             loadThread(msgs);
             renderTabs();
             return true;
-          }).catch(function () { return false; });
+          }).catch(function () {
+            finishChatRestore();
+            return false;
+          });
         }
         function newChat() {
           return fetch("/api/chats", { method: "POST" })
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (d && d.ok && d.chat) return openChat(d.chat.id);
+              finishChatRestore();
               return false;
-            }).catch(function () { return false; });
+            }).catch(function () {
+              finishChatRestore();
+              return false;
+            });
         }
         if (wantNew) { newChat(); return; }
         fetch("/api/chats").then(function (r) {
@@ -1194,6 +1255,7 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
           }
         }).catch(function () {
           if (wanted) openChat(wanted);
+          else finishChatRestore();
         });
       }
 
@@ -4421,6 +4483,9 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
             !attachMenu.contains(ev.target)) {
           closeAttachMenu();
         }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") closeAttachMenu();
       });
       var photoForm = document.getElementById("photo-form");
       var photoQuestion = document.getElementById("photo-question");
