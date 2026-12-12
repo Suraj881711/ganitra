@@ -2479,3 +2479,47 @@ def api_learning_recommendations():
             "ok": False,
             "message": "Learning insights are temporarily unavailable.",
         }), 503
+
+
+@api_bp.route("/learning/notes", methods=["GET", "POST"])
+def api_learning_notes():
+    """List/create notes privately scoped to the signed-in student."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "message": "Sign in to access your notes."}), 401
+    try:
+        import student_intelligence
+        if request.method == "GET":
+            return jsonify({"ok": True,
+                            "notes": student_intelligence.list_notes(user_id)})
+        data = _json_object()
+        if data is None:
+            return jsonify({"ok": False, "error": "invalid-json"}), 400
+        title = data.get("title", "")
+        body = data.get("body", "")
+        if not isinstance(title, str) or not isinstance(body, str):
+            return jsonify({"ok": False, "error": "invalid-note"}), 400
+        if len(title) > 120 or len(body) > 12000:
+            return jsonify({"ok": False, "error": "note-too-large"}), 413
+        note_id = student_intelligence.create_note(user_id, title, body)
+        if note_id is None:
+            return jsonify({"ok": False, "error": "title-and-body-required"}), 400
+        return jsonify({"ok": True, "note_id": note_id}), 201
+    except Exception:
+        return jsonify({"ok": False, "message": "Notes are temporarily unavailable."}), 503
+
+
+@api_bp.delete("/learning/notes/<int:note_id>")
+def api_delete_learning_note(note_id):
+    """Delete only a note owned by the currently signed-in account."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "message": "Sign in to access your notes."}), 401
+    try:
+        import student_intelligence
+        deleted = student_intelligence.delete_note(user_id, note_id)
+        if not deleted:
+            return jsonify({"ok": False, "error": "note-not-found"}), 404
+        return jsonify({"ok": True})
+    except Exception:
+        return jsonify({"ok": False, "message": "Notes are temporarily unavailable."}), 503
