@@ -80,20 +80,14 @@ below is guarded end to end, a logging failure is a silent
 no-op, and no answer changes in any way (proven byte-for-byte
 in test_wave90, logging on and off).
 
-Wave 158 (Suraj, 18 Nov 2026): "Aisa nhi bolna — nhi aa
-rha; ans kahi se bhi de, ans bs chahiye, chahe kisi AI se
-leke de" — with his quality bar: "ans 101% sahi hona
-chahiye." For a GENUINE maths question the chain no longer
-ends at the not-found line when an AI leg did answer:
-after Wave 133's verification and Wave 134's method
-transfer have both failed, the best rejected AI answer is
-served as the last resort (majority-agreed value first,
-then the first leg — see _last_resort_ai_answer), marked
-ai_verification="last_resort" so it stays a pending Live
-Bank row and is never promoted or store-served. The
-not-found line survives only where it was always honest:
-no leg produced any answer (pure gibberish / nonsense),
-and the maths-only guards are untouched.
+Wave 158 originally proposed a last-resort rejected-AI answer.
+The later verification audit tightened this: a candidate rejected
+by deterministic checking, step validation, sanity checks, or
+consensus is never served, even if multiple providers repeat the
+same wrong value. A verified deterministic answer or a valid
+cross-provider consensus is returned by aiverify.verify_chain;
+otherwise the student receives the explicit unverified response.
+The maths-only guards remain unchanged.
 
 Wave 204 (Suraj, 20 Nov 2026): "user toh kuch bhi puch
 leta hai toh uska kuch naa kuch ans hona chahiye; aisa bhi
@@ -6176,14 +6170,11 @@ def _with_fallback_chain(question, result, lang=None,
         # collapse to the one-line not-found (a similar
         # example or the general guide — the concept card is
         # a real answer and keeps its as-is serve below).
-        # When any leg DID answer, serve the best of those
-        # answers instead of not-found (see
-        # _last_resort_ai_answer for the strict preference).
-        # Wave 226 narrowed the resort to MAJORITY only
-        # (BUG-001): with no majority the honest unverified
-        # reply stands instead of a single leg's unchecked
-        # answer. An empty bundle — every leg silent —
-        # changes nothing: the honest collapse below stands.
+        # A rejected candidate is never resurrected here.
+        # Deterministic failures, failed steps, sanity
+        # rejections and missing consensus all remain
+        # unverified; only verify_chain may serve a maths
+        # answer after its checks pass.
         if rejected_sink and result_out.get(
                 "fallback_kind") in ("similar", "guide"):
             last = _last_resort_ai_answer(
