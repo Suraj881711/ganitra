@@ -328,9 +328,9 @@ def _solve_friendly(question, lang=None, student_class=None,
         and re.search(r"\bcuboid\b", question, re.I)
     )
     _explicit_ap_sum = (
-        re.search(r"\\bsum\\s+of\\s+(?:the\\s+)?first\\s+\\d+\\s+terms\\b",
+        re.search(r"\bsum\s+of\s+(?:the\s+)?first\s+\d+\s+terms\b",
                   question, re.I)
-        and re.search(r"\\bAP\\b|arithmetic progression", question, re.I)
+        and re.search(r"\bAP\b|arithmetic progression", question, re.I)
     )
     if _explicit_ap_sum:
         # A stated AP series and term count is a deterministic sequence
