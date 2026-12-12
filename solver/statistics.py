@@ -1812,9 +1812,9 @@ def solve_statistics(question: str):
 
     # Two-dice sum events must be resolved before generic single-die
     # wording can mistake the target sum (e.g. 9) for a face value.
-    if (re.search(r"\\btwo\\s+dice\\b|\\bpaar\\s+of\\s+dice\\b", ql)
-            and re.search(r"\\bprobability\\b|\\bchance\\b", ql)):
-        _dice_sum = re.search(r"\\bsum\\s+(?:of\\s+)?(\\d+)\\b", ql)
+    if (re.search(r"\btwo\s+dice\b|\bpaar\s+of\s+dice\b", ql)
+            and re.search(r"\bprobability\b|\bchance\b", ql)):
+        _dice_sum = re.search(r"\bsum\s+(?:of\s+)?(\d+)\b", ql)
         if _dice_sum:
             _target = int(_dice_sum.group(1))
             if 2 <= _target <= 12:
