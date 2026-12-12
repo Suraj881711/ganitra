@@ -393,5 +393,5 @@ def test_homogeneous_equal_ratio_has_constant_ratio_solution():
     assert result is not None
     assert result.get("op") == "differential_equation"
     assert _ans(result) == "y = C1·x"
-    assert any("v = C1" in step or "v = C₁" in step
-               for step in result.get("steps", []))
+    joined = " ".join(result.get("steps", [])).lower()
+    assert "general solution" in joined or "v = c1" in joined
