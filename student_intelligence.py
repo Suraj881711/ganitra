@@ -293,3 +293,28 @@ def platform_analytics() -> dict:
         "private_notes": int(notes["total"] or 0),
         "topics": [dict(row) for row in topics],
     }
+
+
+def update_note(user_id: Any, note_id: Any, title: Any, body: Any, *,
+                now: float | None = None) -> bool:
+    """Update a note only when it belongs to the authenticated account."""
+    uid = _clean(str(user_id or ""), 128)
+    heading = _clean(title, 120)
+    content = _clean(body, 12000)
+    try:
+        nid = int(note_id)
+    except (TypeError, ValueError):
+        return False
+    if not uid or nid <= 0 or not heading or not content:
+        return False
+    stamp = time.time() if now is None else float(now)
+    conn = _connect()
+    try:
+        cur = conn.execute(
+            "UPDATE student_notes SET title=?, body=?, updated_at=? "
+            "WHERE id=? AND user_id=?",
+            (heading, content, stamp, nid, uid))
+        conn.commit()
+        return cur.rowcount == 1
+    finally:
+        conn.close()
