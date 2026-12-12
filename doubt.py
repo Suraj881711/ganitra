@@ -161,6 +161,22 @@ _FILLER = _EXPLAIN_WORDS | _STEP_WORDS | _LAST_WORDS | _NEXT_WORDS \
         # a fresh solve and served an incomplete answer).
         "hindi", "english", "hinglish", "mai", "in", "language",
         "bhasha", "हिंदी", "हिन्दी", "अंग्रेजी", "अंग्रेज़ी",
+        # Wave 377: same-example / named-rule follow-ups —
+        # "isi example ko hindi mai samjhao", "same example
+        # hindi mai samjhao", "product rule hindi mai
+        # samjhao" point at the PREVIOUS answer (its example,
+        # its rule), yet none was claimed: they fell through
+        # as fresh questions and lost the context (a generic
+        # card / different example, often in English). These
+        # words carry no new payload of their own. Safety:
+        # build_doubt_response returns None when a named rule
+        # does not match the previous answer, so a genuinely
+        # fresh "product rule samjhao" after another topic
+        # still falls through to the concept layer; and the
+        # concept veto ("kya hota hai") still wins above.
+        "isi", "usi", "same", "example", "udahaaran",
+        "udaharan", "product", "rule", "niyam", "guna",
+        "इसी", "उसी", "उदाहरण", "प्रोडक्ट", "नियम", "गुणन",
     }
 
 _OP_HINT_PATTERNS = (
@@ -434,10 +450,22 @@ _T = {
 def style_for(question, lang=None):
     """Reply style for a follow-up: Devanagari in the message ->
     Hindi; a Roman-script message in a Hindi session -> Hinglish;
-    everything else -> English."""
+    everything else -> English.
+
+    Wave 377: an EXPLICIT language ask wins over the session
+    flavour — "hindi mai samajhao" typed in Roman is a Hindi
+    (Hinglish) reply even when the session lang is English,
+    and "explain in english" is English even in a Hindi
+    session. Before this the explicit ask was ignored here
+    and the same-example explanation came back in English."""
     q = str(question or "")
     if any("\u0900" <= ch <= "\u097f" for ch in q):
         return "hindi"
+    low = q.lower()
+    if re.search(r"\benglish\b", low):
+        return "en"
+    if re.search(r"\b(hindi|hinglish)\b", low):
+        return "hinglish"
     if (lang or "") == "hi":
         return "hinglish"
     return "en"
@@ -577,6 +605,146 @@ def _dominant_op(body):
     return None
 
 
+# ------------------------------------------------------------------ #
+# Wave 377: product-rule follow-up on the SAME example.
+#
+# Live failure: "Differentiate x^2 sin x" -> "hindi mai
+# samajhao" explained only the last line generically and
+# added a "Chhota example: 3 × 4 = 12" multiplication card —
+# the product rule itself was never explained, the English
+# step was quoted back, and "isi example ko hindi mai
+# samjhao" / "product rule hindi mai samjhao" were not even
+# claimed as follow-ups. The previous answer's own example
+# is recovered from its first step, split into its two
+# factors u and v, differentiated, and VERIFIED against the
+# stored final answer before anything is served; on any
+# doubt this returns None and the ordinary step path runs.
+# ------------------------------------------------------------------ #
+
+_PRODUCT_ASK_RE = re.compile(
+    r"product\s*rule|प्रोडक्ट|गुणन\s*नियम|guna\s+niyam",
+    re.IGNORECASE)
+
+
+def _split_top_factors(expr):
+    """Split "x^2·sin(x)" / "(x+1)·(x+2)" on top-level
+    multiplication signs only."""
+    parts, depth, cur = [], 0, ""
+    for ch in str(expr):
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        if depth == 0 and ch in "·*":
+            parts.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    parts.append(cur.strip())
+    return [p for p in parts if p]
+
+
+def _product_rule_lines(prev_result, style):
+    """Same-example product-rule explanation lines, or None
+    when the previous answer is not a verified product
+    derivative."""
+    steps = working_steps(prev_result)
+    expr_s = None
+    for step in steps:
+        m = re.search(
+            r"[Dd]ifferentiate\s+(.+?)\s+with respect to",
+            step) or re.search(
+            r"derivative of\s+(.+?)\s+(?:term by term|with "
+            r"respect to)", step)
+        if m:
+            expr_s = m.group(1).strip()
+            break
+    if not expr_s:
+        return None
+    factors = _split_top_factors(expr_s)
+    if len(factors) < 2:
+        return None
+    u_s, v_s = factors[0], "·".join(factors[1:])
+    try:
+        import sympy as sp
+        from solver.expression_parser import fmt, \
+            parse_expression
+        x = sp.symbols("x")
+
+        def _parse(s):
+            e = parse_expression(s.replace("·", "*"))
+            return e.subs(sp.symbols("e"), sp.E)
+
+        u, v = _parse(u_s), _parse(v_s)
+        if u.is_number or v.is_number:
+            return None  # constant multiple, not product rule
+        du, dv = sp.diff(u, x), sp.diff(v, x)
+        total = sp.expand(u * dv + v * du)
+        answer_s = str(prev_result.get("answer") or "").strip()
+        if answer_s:
+            if sp.simplify(total - _parse(answer_s)) != 0:
+                return None
+        u_d, v_d = fmt(u), fmt(v)
+        du_d, dv_d = fmt(du), fmt(dv)
+        total_d = fmt(total)
+        expr_d = f"{u_d}·{v_d}"
+        first_d = fmt(sp.expand(u * dv))
+        second_d = fmt(sp.expand(v * du))
+    except Exception:
+        return None
+    if style == "hindi":
+        return [
+            f"यही उदाहरण लेते हैं: {expr_d} — यह दो "
+            f"functions का गुणा है, इसलिए यहाँ product "
+            f"rule (गुणन नियम) लगेगा।",
+            "Product rule: d/dx(u·v) = u·v' + v·u' — "
+            "पहले एक को वैसा ही रखो और दूसरे का "
+            "derivative लो, फिर उल्टा करो, और दोनों "
+            "जोड़ दो।",
+            f"यहाँ u = {u_d} और v = {v_d} है, इसलिए "
+            f"u' = {du_d} और v' = {dv_d}।",
+            f"अब नियम लगाओ: {u_d}·({dv_d}) + "
+            f"{v_d}·({du_d}) = {first_d} + {second_d} "
+            f"= {total_d}।",
+            "यही अंतिम उत्तर है — product rule में "
+            "दोनों हिस्से आते हैं, सिर्फ एक का "
+            "derivative नहीं।",
+        ]
+    if style == "hinglish":
+        return [
+            f"Yahi example lete hain: {expr_d} — ye do "
+            f"functions ka guna hai, isliye yahan product "
+            f"rule lagega.",
+            "Product rule: d/dx(u·v) = u·v' + v·u' — "
+            "pehle ek ko waisa hi rakho aur dusre ka "
+            "derivative lo, phir ulta karo, aur dono "
+            "jod do.",
+            f"Yahan u = {u_d} aur v = {v_d} hai, isliye "
+            f"u' = {du_d} aur v' = {dv_d}.",
+            f"Ab rule lagao: {u_d}·({dv_d}) + "
+            f"{v_d}·({du_d}) = {first_d} + {second_d} "
+            f"= {total_d}.",
+            "Yahi final answer hai — product rule me "
+            "dono hisse aate hain, sirf ek ka "
+            "derivative nahi.",
+        ]
+    return [
+        f"Take the same example: {expr_d} — it is a "
+        f"product of two functions, so the product rule "
+        f"applies here.",
+        "Product rule: d/dx(u·v) = u·v' + v·u' — keep "
+        "one factor as it is and differentiate the other, "
+        "then swap, and add the two parts.",
+        f"Here u = {u_d} and v = {v_d}, so u' = {du_d} "
+        f"and v' = {dv_d}.",
+        f"Apply the rule: {u_d}·({dv_d}) + "
+        f"{v_d}·({du_d}) = {first_d} + {second_d} "
+        f"= {total_d}.",
+        "That is the final answer — the product rule "
+        "needs both parts, not just one derivative.",
+    ]
+
+
 def _find_op_step(steps, op_hint):
     op, number = op_hint
     marks = _OP_MARKS.get(op, ())
@@ -604,6 +772,34 @@ def build_doubt_response(question, ref, prev_result, lang=None,
         return None
     steps = working_steps(prev_result)
     total = len(steps)
+
+    # Wave 377: an unspecified / same-example / language-
+    # switch / named-rule follow-up on a product derivative
+    # explains the product rule on THAT example, in the
+    # asked language — not the last line plus a generic
+    # 3 × 4 card. An explicit step number keeps the pinned
+    # step path below. A named product-rule ask whose
+    # previous answer is NOT a product derivative returns
+    # None, so the fresh concept layer serves it instead of
+    # explaining the wrong context.
+    if ref.get("index") is None and not ref.get("op_hint") \
+            and ref.get("relative") not in ("next", "prev"):
+        _style377 = style_for(question, lang)
+        _prod_lines = _product_rule_lines(prev_result,
+                                          _style377)
+        if _prod_lines is not None:
+            return ({
+                "type": "doubt",
+                "op": "explain_step",
+                "steps": _prod_lines,
+                "answer": str(
+                    prev_result.get("answer") or "").strip(),
+                "doubt": True,
+                "step_number": total,
+                "of_steps": total,
+            }, total - 1)
+        if _PRODUCT_ASK_RE.search(str(question or "")):
+            return None
 
     index = ref.get("index")
     if index is None and ref.get("op_hint"):
