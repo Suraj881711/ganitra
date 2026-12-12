@@ -400,14 +400,12 @@ def test_prose_answer_to_prose_question_serves_as_before(db):
     assert calls == ["gemini"]  # no consensus burn on prose
 
 
-def test_kill_switch_restores_pre_wave_chain(db, monkeypatch):
+def test_kill_switch_fails_closed(db, monkeypatch):
     monkeypatch.setenv("GANITRA_AIVERIFY", "0")
-    legs = _legs(gemini=_ai("gemini", "12"),  # wrong, but the
-                 groq=_ai("groq", "36"),      # old chain served
-                 openrouter=None)             # the first answer
-    out = aiverify.verify_chain(HCF_Q, legs)
-    assert out["answer"] == "12"
-    assert "ai_verification" not in out
+    legs = _legs(gemini=_ai("gemini", "12"),
+                 groq=_ai("groq", "36"),
+                 openrouter=None)
+    assert aiverify.verify_chain(HCF_Q, legs) is None
 
 
 # ---------------------------------------------------------------------------
