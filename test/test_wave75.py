@@ -23,6 +23,8 @@ concrete problems that must still solve numerically and must
 never be captured by the concept layer, including ones
 carrying the words "formula" and "difference" with numbers.
 """
+import re
+
 import pytest
 
 from api import _solve_friendly
@@ -163,6 +165,14 @@ CONCEPT_ASKS = [
 @pytest.mark.parametrize("question,slug", CONCEPT_ASKS)
 def test_concept_asks_answered_from_topics(question, slug):
     res = _solve_friendly(question)
+    # Wave 383 introduced the exact-formula path. A direct
+    # formula request is now answered by the dedicated verified
+    # formula registry, rather than the older topic teaching card.
+    if re.search(r"formula|सूत्र|फॉर्मूला|फार्मूला", question, re.I):
+        assert res.get("op") == "formula_req", res
+        assert res.get("fallback_kind") == "formula_req"
+        assert any(line.strip() for line in res.get("steps") or [])
+        return
     assert res.get("source") == "topics", res.get("answer")
     assert res.get("topic_slug") == slug, res.get("topic_slug")
     assert res.get("fallback_kind") == "concept"
