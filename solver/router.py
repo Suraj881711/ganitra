@@ -3750,7 +3750,7 @@ def solve_question(question: str):
         return solve_arithmetic(f"{_hm.group(1)} + {_hm.group(2)}")
     _hm = re.search(
         r'\b(\d+(?:\.\d+)?)\s+ko\s+(\d+(?:\.\d+)?)\s+se\s+'
-        r'(?:multiply|guna|gunaa)\s+(?:karo|kijiye|karो)\b',
+        r'(?:multiply|guna|gunaa)\s+(?:karo|kijiye)\b',
         q_text, re.I)
     if _hm:
         return solve_arithmetic(f"{_hm.group(1)} * {_hm.group(2)}")
