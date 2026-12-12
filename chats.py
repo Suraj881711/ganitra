@@ -88,7 +88,8 @@ def _user_turns(messages):
     """How many stored turns in a thread are the student's own
     (role == "user") — the number accounts.questions_count sums."""
     return sum(1 for m in messages or []
-               if isinstance(m, dict) and m.get("role") == "user")
+               if isinstance(m, dict) and m.get("role") == "user"
+               and str(m.get("text") or "").strip())
 
 
 def _solved_turns(messages):
@@ -199,7 +200,7 @@ def _row_to_chat(row, with_messages=False):
         for msg in messages:
             role = msg.get("role")
             if role == "user" and not first_q:
-                first_q = str(msg.get("text", ""))
+                first_q = str(msg.get("text", "")).strip()
             elif role == "bot":
                 data = msg.get("data") or {}
                 result = data.get("result") or {}
@@ -211,8 +212,9 @@ def _row_to_chat(row, with_messages=False):
         # menu shows the latest activity, not the first.
         last_q = ""
         for msg in reversed(messages):
-            if msg.get("role") == "user" and msg.get("text"):
-                last_q = str(msg.get("text", ""))
+            if (msg.get("role") == "user"
+                    and str(msg.get("text") or "").strip()):
+                last_q = str(msg.get("text", "")).strip()
                 break
         chat["last_question"] = last_q
         chat["first_answer"] = first_a

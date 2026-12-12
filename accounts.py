@@ -645,7 +645,8 @@ def questions_count(user_id):
     if fast is not None:
         return fast
     return sum(1 for thread in _chat_rows(user_id) for msg in thread
-               if isinstance(msg, dict) and msg.get("role") == "user")
+               if isinstance(msg, dict) and msg.get("role") == "user"
+               and str(msg.get("text") or "").strip())
 
 
 def solved_count(user_id):
@@ -692,4 +693,6 @@ def chats_count(user_id):
         pass
     return sum(1 for thread in _chat_rows(user_id)
                if any(isinstance(m, dict)
-                      and m.get("role") == "user" for m in thread))
+                      and m.get("role") == "user"
+                      and str(m.get("text") or "").strip()
+                      for m in thread))

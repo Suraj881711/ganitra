@@ -113,7 +113,8 @@ def weekly_series(threads, now=None):
         if start in counts:
             counts[start] += sum(
                 1 for m in messages
-                if isinstance(m, dict) and m.get("role") == "user")
+                if isinstance(m, dict) and m.get("role") == "user"
+                and str(m.get("text") or "").strip())
     busiest = max(counts.values()) if counts else 0
     series = []
     for start in starts:
@@ -137,23 +138,41 @@ def format_date(ts):
 
 def collect_progress(user_id, now=None):
     """The full account-side progress record for ONE student:
-    totals, answered share and the weekly series. Asked is
-    accounts.questions_count itself; answered is the same
-    canonical predicate (accounts.is_answered_result) the
-    menu's "questions solved" counter sums, so this page's
-    answered number and the menu line can never disagree."""
+    totals, answered share and the weekly series, all from
+    ONE parse of the student's own threads. Answered uses the
+    canonical predicate (accounts.is_answered_result); the
+    Parent Report and stats endpoint read this same record,
+    so no surface can show a different number."""
+    # Ek hi snapshot se saare count: asked/answered/chats/weeks
+    # kabhi alag-alag source (fast counter vs thread parse) se
+    # aakar disagree nahi karenge. Khaali user turn sawal nahi
+    # hai — Recents me bhi wahi chat dikhti hai jisme asal
+    # (non-empty) sawal ho, isliye chats bhi wahi gina jata hai.
     threads = _thread_rows(user_id)
-    asked = accounts.questions_count(user_id)
-    answered = 0
+    asked = answered = chats = 0
     for messages, _created, _updated in threads:
-        answered += sum(
+        thread_asked = sum(
             1 for m in messages
-            if isinstance(m, dict) and m.get("role") == "bot"
-            and is_answered(m.get("data")))
+            if isinstance(m, dict) and m.get("role") == "user"
+            and str(m.get("text") or "").strip())
+        asked += thread_asked
+        if thread_asked:
+            chats += 1
+        # Bina asal sawal wali (khaali/whitespace) chat ka bot
+        # turn answered me nahi — warna asked=0, answered=1
+        # jaisa ulta count dikhta hai.
+        if thread_asked:
+            answered += sum(
+                1 for m in messages
+                if isinstance(m, dict) and m.get("role") == "bot"
+                and is_answered(m.get("data")))
     return {
         "asked": asked,
         "answered": answered,
-        "chats": accounts.chats_count(user_id),
-        "answered_pct": round(100 * answered / asked) if asked else 0,
+        "chats": chats,
+        # Guided/follow-up bot answers asked se zyada ho sakte
+        # hai; rate kabhi 100% se upar nahi dikhna chahiye.
+        "answered_pct": (min(100, round(100 * answered / asked))
+                         if asked else 0),
         "weeks": weekly_series(threads, now=now),
     }

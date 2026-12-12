@@ -579,7 +579,15 @@ def create_app():
                  for r in rows if not r["correct"]]
         if wrong:
             notebook = session.get("mistakes", [])
-            session["mistakes"] = (wrong + notebook)[:_MISTAKE_LIMIT]
+            seen, merged = set(), []
+            for entry in wrong + notebook:
+                key = (str(entry.get("question", "")).strip().lower(),
+                       str(entry.get("expected", "")).strip().lower())
+                if key in seen or not key[0]:
+                    continue
+                seen.add(key)
+                merged.append(entry)
+            session["mistakes"] = merged[:_MISTAKE_LIMIT]
 
     def _copycheck(rows, score, total, topic_labels, chapter=None):
         """Wave 5e: build the board-style copy-check card data and
@@ -1070,15 +1078,33 @@ def create_app():
     def about_page():
         return render_template("about.html")
 
+    def _notebook_entries():
+        entries, seen = [], set()
+        for e in session.get("mistakes", []):
+            if not isinstance(e, dict):
+                continue
+            question = str(e.get("question") or "").strip()
+            expected = e.get("expected")
+            if not question or expected is None:
+                continue
+            key = (question.lower(),
+                   str(expected).strip().lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            entries.append({
+                "question": question,
+                "expected": display_answer(expected),
+                "source": e.get("source", "")})
+        return entries
+
     @app.get("/saved")
     def saved_page():
-        # Saved Questions apna page hai (heading bhi wahi) —
-        # galat/saved sawal yahi notebook me save hote hai.
-        entries = [{"question": e["question"],
-                    "expected": display_answer(e["expected"]),
-                    "source": e.get("source", "")}
-                   for e in session.get("mistakes", [])]
-        return render_template("mistakes.html", entries=entries,
+        # Saved Questions: practice ke liye save hue sawal
+        # (Mistake Notebook wale hi entries, lekin page apna —
+        # heading/intro/empty/clear sab Saved ke hisaab se).
+        return render_template("mistakes.html",
+                               entries=_notebook_entries(),
                                saved_view=True)
 
     @app.get("/account")
@@ -1213,14 +1239,15 @@ def create_app():
         if not user:
             return jsonify({"ok": False,
                             "error": "login-required"}), 401
+        record = progress_mod.collect_progress(user["id"])
         return jsonify({
             "ok": True,
             # Wave 233: the menu line reads "{count} questions
             # solved" — it is fed by solved_count (served
             # answers in the student's own chats), not by the
             # asked-turns count it used before.
-            "questions": accounts.solved_count(user["id"]),
-            "chats": accounts.chats_count(user["id"]),
+            "questions": record["answered"],
+            "chats": record["chats"],
         })
 
     # ------------------------------------------------- wave 233 errors
@@ -2321,8 +2348,8 @@ def create_app():
         # Signed-in student ke liye Parent Report aur My
         # Progress ka number ek hi ho (account record se).
         if session.get("user_id"):
-            history_count = accounts.solved_count(
-                session["user_id"])
+            history_count = progress_mod.collect_progress(
+                session["user_id"])["answered"]
         mistakes = session.get("mistakes", [])
         topics, seen = [], set()
         for entry in mistakes:
@@ -2415,7 +2442,7 @@ def create_app():
         /chats: anonymous visitors go back to the sign-in
         gate at /."""
         if not session.get("user_id"):
-            return redirect(url_for("index"))
+            return redirect("/?mode=login")
         return render_template("progress.html",
                                **_progress_page_data())
 
@@ -2425,7 +2452,7 @@ def create_app():
         (standalone, like the papers print view) — share it
         as a printout or a browser-saved PDF."""
         if not session.get("user_id"):
-            return redirect(url_for("index"))
+            return redirect("/?mode=login")
         return render_template("progress_print.html",
                                **_progress_page_data())
 
@@ -4006,11 +4033,8 @@ def create_app():
     # -------------------------------------------------- mistake notebook
     @app.get("/mistakes")
     def mistakes():
-        entries = [{"question": e["question"],
-                    "expected": display_answer(e["expected"]),
-                    "source": e.get("source", "")}
-                   for e in session.get("mistakes", [])]
-        return render_template("mistakes.html", entries=entries)
+        return render_template("mistakes.html",
+                               entries=_notebook_entries())
 
     @app.get("/mistakes/practice")
     def mistakes_practice():
@@ -4049,6 +4073,9 @@ def create_app():
     @app.post("/mistakes/clear")
     def mistakes_clear():
         session.pop("mistakes", None)
+        # Saved page se clear kiya toh wapas Saved par hi jao.
+        if request.form.get("next") == "/saved":
+            return redirect("/saved")
         return redirect(url_for("mistakes"))
 
     # ------------------------------------------------ weak topics
