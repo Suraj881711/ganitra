@@ -901,7 +901,7 @@ TOPICS_9 += [
         'lateral-surface-area-of-a-cuboid', 'Lateral Surface Area of a Cuboid',
         'surface-areas-and-volumes',
         'Find the lateral surface area of a cuboid of length 5 m, breadth 4 m and height 3 m',
-        '54',
+        '54 m²',
         'The lateral surface is the four side walls only (no top or bottom): LSA = 2h(l + b) = 2 x 3 x 9 = 54.',
         ['Add length and breadth: 5 + 4 = 9',
          'Multiply by twice the height: 2 x 3 x 9 = 54',
