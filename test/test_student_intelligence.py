@@ -143,3 +143,19 @@ def test_authenticated_practice_check_records_trusted_grade(client, tmp_path, mo
     profile = si.learning_profile("practice-student")
     assert profile["assessed"] == 1
     assert profile["topics"][0]["topic"] == "algebra"
+
+
+def test_admin_analytics_requires_explicit_allowlist(client, tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    with client.session_transaction() as sess:
+        sess["user_id"] = "ordinary-student"
+    monkeypatch.setenv("GANITRA_ADMIN_USER_IDS", "trusted-admin")
+    assert client.get("/api/admin/analytics").status_code == 403
+    with client.session_transaction() as sess:
+        sess["user_id"] = "trusted-admin"
+    response = client.get("/api/admin/analytics")
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload["ok"] is True
+    assert "students_with_learning_events" in payload["analytics"]
+    assert "user_id" not in str(payload["analytics"])
