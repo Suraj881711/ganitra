@@ -30,6 +30,13 @@ body .mkb-open-wrap{background:#080b25!important;background-image:none!important
 .answer-figure{position:relative;z-index:0;clear:both;display:block;margin:12px auto 4px;max-width:100%}
 .answer-figure svg{display:block;margin:0 auto;max-width:min(100%,340px);height:auto}
 img.graph{position:relative;z-index:0;clear:both;display:block;max-width:100%;height:auto;margin:10px auto 0}
+/* Keyboard layout fix (12 Dec 2026): keyboard khule toh page
+   ke neeche keyboard+chatbox jitni jagah reserve — last post
+   scroll karke pura dikhega, overlap nahi hoga. */
+body.mkb-open{padding-bottom:var(--mkb-reserve,0px)!important}
+#mkb-gs-msg,body .mkb-open-wrap{width:min(700px,98vw)!important;max-width:98vw!important}
+@media(min-width:901px){#mkb-gs-msg,body .mkb-open-wrap{width:min(700px,calc(100vw - 284px))!important}}
+
 </style>
 <style>
   .gs-feed { background: #ece5dd; padding: 12px; border-radius: 12px;
@@ -305,15 +312,24 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
   });
  }
  document.body.appendChild(panel); var wrap=ta.closest(".composer-wrap")||ta.closest(".gs-composer")||ta.closest("form")||ta;
- function place(){
+ function place(opening){
   panel.style.bottom="0px";panel.style.top="auto";
-  if(wrap&&wrap.style){wrap.classList.add("mkb-open-wrap");wrap.style.bottom=(panel.getBoundingClientRect().height+4)+"px";wrap.style.top="auto";}
-  requestAnimationFrame(function(){if(!panel.hidden&&wrap&&wrap.style)wrap.style.bottom=(panel.getBoundingClientRect().height+4)+"px";});
+  function fit(){
+   if(panel.hidden||!wrap||!wrap.style)return;
+   wrap.classList.add("mkb-open-wrap");wrap.style.top="auto";
+   var kh=panel.getBoundingClientRect().height;
+   wrap.style.bottom=(kh+4)+"px";
+   document.body.classList.add("mkb-open");
+   document.body.style.setProperty("--mkb-reserve",(kh+wrap.getBoundingClientRect().height+12)+"px");
+   if(opening)requestAnimationFrame(function(){window.scrollTo(0,document.body.scrollHeight);});
+  }
+  fit();requestAnimationFrame(fit);
  }
- function unplace(){if(wrap&&wrap.style){wrap.classList.remove("mkb-open-wrap");wrap.style.bottom="";wrap.style.marginBottom="";}}
+ function unplace(){document.body.classList.remove("mkb-open");document.body.style.removeProperty("--mkb-reserve");if(wrap&&wrap.style){wrap.classList.remove("mkb-open-wrap");wrap.style.bottom="";wrap.style.marginBottom="";}}
+ ta.addEventListener("input",function(){if(!panel.hidden)place();});
  function closeKb(){if(!panel.hidden){panel.hidden=true;unplace();}}
- btn.addEventListener("click",function(ev){ev.stopPropagation();if(panel.hidden){panel.hidden=false;render();place();}else closeKb();});
- var eb=document.getElementById("gs-emoji-btn");if(eb)eb.addEventListener("click",function(ev){ev.stopPropagation();cur="emoji";panel.hidden=false;render();place();});
+ btn.addEventListener("click",function(ev){ev.stopPropagation();if(panel.hidden){panel.hidden=false;render();place(true);}else closeKb();});
+ var eb=document.getElementById("gs-emoji-btn");if(eb)eb.addEventListener("click",function(ev){ev.stopPropagation();cur="emoji";panel.hidden=false;render();place(true);});
  document.addEventListener("click",function(ev){if(panel.hidden)return;if(panel.contains(ev.target)||btn.contains(ev.target)||ev.target===ta)return;closeKb();});
  document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeKb();});
  window.addEventListener("resize",function(){if(!panel.hidden)place();});

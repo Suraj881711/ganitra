@@ -87,16 +87,17 @@ body.chat-page.chat-active .chat-scroll{overflow-y:auto!important;overflow-x:hid
    ∑, mic, call aur send — sab ek hi size, ek hi baseline.
    Send par Solve text nahi, sirf paper-plane icon, baaki
    icons jaisa plain (koi alag bada gol/pill nahi). */
-body.chat-page .chat-bar{align-items:flex-end!important;flex-wrap:nowrap!important}
+body.chat-page .chat-bar{align-items:flex-end!important;flex-wrap:nowrap!important;padding:4px 8px!important;border-radius:22px!important}
 body.chat-page .chat-bar .chat-bar-tools{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:0!important;margin:0!important;padding:0!important}
 body.chat-page .chat-bar .composer-btn,
-body.chat-page .chat-bar .send-btn{flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-end!important;background:transparent!important;color:#0f766e!important;font-size:20px!important;line-height:1!important;opacity:1!important;visibility:visible!important;box-shadow:none!important;position:relative!important;transform:none!important;vertical-align:middle!important}
+body.chat-page .chat-bar .send-btn{flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-end!important;background:transparent!important;color:#0f766e!important;font-size:20px!important;line-height:1!important;opacity:1!important;visibility:visible!important;box-shadow:none!important;position:relative!important;transform:none!important;vertical-align:middle!important}
 body.chat-page .chat-bar .composer-btn svg,
-body.chat-page .chat-bar .send-btn svg{flex:none!important;width:20px!important;height:20px!important;display:block!important;margin:0!important;opacity:1!important;visibility:visible!important;color:#0f766e!important;stroke:#0f766e!important;fill:none!important}
-body.chat-page .chat-bar textarea{align-self:center!important;box-sizing:border-box!important;min-height:38px!important;margin:0!important}
+body.chat-page .chat-bar .send-btn svg{flex:none!important;width:19px!important;height:19px!important;display:block!important;margin:0!important;opacity:1!important;visibility:visible!important;color:#0f766e!important;stroke:#0f766e!important;fill:none!important}
+body.chat-page .chat-bar textarea{align-self:center!important;box-sizing:border-box!important;min-height:32px!important;margin:0!important;padding:5px 8px!important;line-height:1.4!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 body.chat-page .mkb-open-wrap .chat-bar .composer-btn,
-body.chat-page .mkb-open-wrap .chat-bar .send-btn{flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important}
-body.chat-page .mkb-open-wrap .chat-bar textarea{min-height:34px!important}
+body.chat-page .mkb-open-wrap .chat-bar .send-btn{flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-width:30px!important;max-height:30px!important}
+body.chat-page .mkb-open-wrap .chat-bar{padding:3px 7px!important;border-radius:20px!important}
+body.chat-page .mkb-open-wrap .chat-bar textarea{min-height:30px!important;padding:4px 7px!important}
 /* Full solution / Learn step by step — normal text jaisa
    (Suraj, 11 Dec 2026): bada gold pill aur safed border
    wala button nahi, bas aam text ki line. Panel ka card
@@ -157,6 +158,27 @@ body.chat-page .mascot-pop{align-items:flex-start!important;justify-content:flex
 body.chat-page .mascot-pop.show{pointer-events:none!important}
 body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
 @media(max-width:560px){body.chat-page .mascot-pop{padding-top:102px!important}body.chat-page .mascot-pop img{width:80px!important;height:80px!important}}
+/* Keyboard layout fix (Suraj, 12 Dec 2026): keyboard khulte
+   hi chat area keyboard+chatbox ki height jitna CHOTA ho
+   jata hai — chatbox/keyboard answer ke upar kabhi nahi
+   aayenge, last answer scroll karke pura dikhega. Robot
+   header me hi rehta hai, answer par nahi aata. */
+body.chat-page.mkb-open main.chat-main{height:calc(100dvh - 112px - var(--mkb-reserve,0px))!important}
+@media(max-width:560px){body.chat-page.mkb-open main.chat-main{height:calc(100dvh - 96px - var(--mkb-reserve,0px))!important}}
+body.chat-page.mkb-open .chat-scroll{overflow-y:auto!important;min-height:0!important}
+body.chat-page.mkb-open:not(.chat-active) .chat-scroll{overflow:hidden!important}
+body.chat-page.mkb-open:not(.chat-active) .scene-stage{height:76px!important}
+body.chat-page.mkb-open:not(.chat-active) .empty-sub{display:none!important}
+body.chat-page.mkb-open .chat-log{padding-bottom:10px!important}
+@media(max-height:760px){
+  body.chat-page.mkb-open .chat-header{min-height:68px!important}
+  body.chat-page.mkb-open .chat-header .mascot-buddy{width:60px!important;height:60px!important;top:4px!important}
+  body.chat-page.mkb-open main.chat-main{height:calc(100dvh - 68px - var(--mkb-reserve,0px))!important}
+}
+/* Chatbox aur keyboard ek hi chaudi, ek hi centre line par. */
+#mkb-q,body.chat-page .mkb-open-wrap{width:min(700px,98vw)!important;max-width:98vw!important}
+@media(min-width:901px){#mkb-q,body.chat-page .mkb-open-wrap{width:min(700px,calc(100vw - 284px))!important}}
+
 /* Chat restore loading (12 Dec 2026): purani chat khulte time
    pehle greeting flash hota tha, phir history aati thi — lagta
    tha chat kho gayi. Restore ke dauran greeting chhupa rahega,
@@ -534,7 +556,7 @@ html.chat-restoring .chat-empty{display:none!important}
 #mkb-q .mkb-tab{flex:1;border:0;border-radius:999px;padding:4px 2px!important;margin:0!important;min-height:28px!important;background:#ddd2ff;color:#2e1065;font-weight:700;font-size:12px!important;cursor:pointer;white-space:nowrap;min-width:0}
 #mkb-q .mkb-tab.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.4)}
 #mkb-q .mkb-row{display:flex;gap:4px;margin:4px 0}
-#mkb-q .mkb-key{flex:1;min-width:0;border:0;border-radius:9px;background:#fff;color:#1e1b4b;padding:0 1px!important;margin:0!important;min-height:34px!important;height:34px;font-size:15px!important;font-weight:600;box-shadow:0 1px 3px rgba(76,29,149,.18);cursor:pointer;white-space:nowrap;overflow:hidden}
+#mkb-q .mkb-key{flex:1;min-width:0;border:0;border-radius:9px;background:#fff;color:#1e1b4b;padding:0 1px!important;margin:0!important;min-height:32px!important;height:32px;font-size:15px!important;font-weight:600;box-shadow:0 1px 3px rgba(76,29,149,.18);cursor:pointer;white-space:nowrap;overflow:hidden}
 #mkb-q .mkb-key:active{background:#ddd2ff}
 #mkb-q .mkb-wide{font-size:12px!important}
 #mkb-q .mkb-bottom{display:flex;gap:4px;margin-top:5px}
@@ -542,7 +564,7 @@ html.chat-restoring .chat-empty{display:none!important}
 #mkb-q .mkb-enter{flex:0 0 54px;background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important}
 #mkb-q .mkb-abcbtn{flex:0 0 52px;background:#ddd2ff!important}
 @media(max-width:560px){ #mkb-q{padding:5px 5px 6px}#mkb-q .mkb-key{height:32px;min-height:32px!important;font-size:14px!important}#mkb-q .mkb-tab{font-size:11px!important}}
-#mkb-q .mkb-tab[data-mkb-tab="emoji"]{flex:0 0 46px!important}.mkb-open-wrap{position:fixed!important;top:auto!important;display:block!important;visibility:visible!important;opacity:1!important;background:#fff8ec!important;border-radius:22px;left:50%!important;transform:translateX(-50%);width:min(700px,98vw)!important;z-index:10000!important;margin:0!important;padding:4px 6px!important;box-sizing:border-box}.mkb-open-wrap .chat-bar{padding:5px 9px!important;border-radius:20px!important}.mkb-open-wrap textarea{min-height:20px!important;font-size:15px!important;padding:4px 6px!important}.mkb-open-wrap .composer-btn,.mkb-open-wrap .send-btn{width:32px!important;height:32px!important;min-height:32px!important}.mkb-open-wrap input[type="text"]{padding:6px 9px!important;font-size:15px!important}#mkb-q .mkb-close{flex:0 0 38px!important;background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important;font-size:15px!important}</style>
+#mkb-q .mkb-tab[data-mkb-tab="emoji"]{flex:0 0 46px!important}.mkb-open-wrap{position:fixed!important;top:auto!important;display:block!important;visibility:visible!important;opacity:1!important;background:#fff8ec!important;border-radius:22px;left:50%!important;transform:translateX(-50%);width:min(700px,98vw)!important;z-index:10000!important;margin:0!important;padding:4px 6px!important;box-sizing:border-box}.mkb-open-wrap .chat-bar{padding:3px 7px!important;border-radius:20px!important}.mkb-open-wrap textarea{min-height:30px!important;font-size:15px!important;padding:4px 7px!important}.mkb-open-wrap .composer-btn,.mkb-open-wrap .send-btn{width:30px!important;height:30px!important;min-height:30px!important}.mkb-open-wrap input[type="text"]{padding:6px 9px!important;font-size:15px!important}#mkb-q .mkb-close{flex:0 0 38px!important;background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important;font-size:15px!important}</style>
 <style>#mkb-q .mkb-emoji-scroll{height:152px;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:2px 4px 2px 0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin}#mkb-q .mkb-emoji-key{font-size:20px!important;line-height:1}@media(max-width:560px){ #mkb-q .mkb-emoji-scroll{height:144px;grid-template-columns:repeat(8,1fr)}}.mkb-open-wrap textarea,.mkb-open-wrap input[type="text"]{color:#1e1b4b!important;-webkit-text-fill-color:#1e1b4b!important;background:#fff!important;caret-color:#5b21b6!important;opacity:1!important;visibility:visible!important}</style>
 <div id="mkb-q" hidden>
  <div class="mkb-tabs"><button type="button" class="mkb-tab" data-mkb-tab="abc">ABC</button><button type="button" class="mkb-tab" data-mkb-tab="basic">Basic</button><button type="button" class="mkb-tab" data-mkb-tab="algebra">Algebra</button><button type="button" class="mkb-tab" data-mkb-tab="greek">Greek</button><button type="button" class="mkb-tab" data-mkb-tab="complete">Complete</button><button type="button" class="mkb-tab" data-mkb-tab="emoji" title="Emoji" style="flex:0 0 46px;font-size:17px!important">😀</button><button type="button" class="mkb-tab mkb-close" data-mkb-close="1" title="Close keyboard" aria-label="Close keyboard">✕</button></div>
@@ -582,16 +604,27 @@ html.chat-restoring .chat-empty{display:none!important}
   });
  }
  document.body.appendChild(panel); var wrap=ta.closest(".composer-wrap")||ta.closest(".gs-composer")||ta.closest("form")||ta;
- function place(){
+ function place(opening){
   panel.style.bottom="0px";panel.style.top="auto";
-  if(wrap&&wrap.style){wrap.classList.add("mkb-open-wrap");wrap.style.bottom=(panel.getBoundingClientRect().height+4)+"px";wrap.style.top="auto";}
-  requestAnimationFrame(function(){if(!panel.hidden&&wrap&&wrap.style)wrap.style.bottom=(panel.getBoundingClientRect().height+4)+"px";});
+  function fit(){
+   if(panel.hidden||!wrap||!wrap.style)return;
+   wrap.classList.add("mkb-open-wrap");wrap.style.top="auto";
+   var kh=panel.getBoundingClientRect().height;
+   wrap.style.bottom=(kh+4)+"px";
+   /* Chat area ke liye keyboard+chatbox jitni jagah reserve:
+      answer kabhi chatbox/keyboard ke peeche nahi chhupega. */
+   document.body.classList.add("mkb-open");
+   document.body.style.setProperty("--mkb-reserve",(kh+wrap.getBoundingClientRect().height+12)+"px");
+   if(opening){var sc=document.getElementById("chat-scroll");if(sc)requestAnimationFrame(function(){sc.scrollTop=sc.scrollHeight;});}
+  }
+  fit();requestAnimationFrame(fit);
  }
- function unplace(){if(wrap&&wrap.style){wrap.classList.remove("mkb-open-wrap");wrap.style.bottom="";wrap.style.marginBottom="";}}
+ function unplace(){document.body.classList.remove("mkb-open");document.body.style.removeProperty("--mkb-reserve");if(wrap&&wrap.style){wrap.classList.remove("mkb-open-wrap");wrap.style.bottom="";wrap.style.marginBottom="";}}
+ ta.addEventListener("input",function(){if(!panel.hidden)place();});
  function closeKb(){if(!panel.hidden){panel.hidden=true;unplace();}}
  function closeAttach(){var am=document.getElementById("attach-menu");if(am&&!am.hidden){am.hidden=true;var fb=document.getElementById("file-btn");if(fb)fb.setAttribute("aria-expanded","false");}}
- btn.addEventListener("click",function(ev){ev.stopPropagation();if(panel.hidden){closeAttach();panel.hidden=false;render();place();}else closeKb();});
- var eb=document.getElementById("gs-emoji-btn");if(eb)eb.addEventListener("click",function(ev){ev.stopPropagation();closeAttach();cur="emoji";panel.hidden=false;render();place();});
+ btn.addEventListener("click",function(ev){ev.stopPropagation();if(panel.hidden){closeAttach();panel.hidden=false;render();place(true);}else closeKb();});
+ var eb=document.getElementById("gs-emoji-btn");if(eb)eb.addEventListener("click",function(ev){ev.stopPropagation();closeAttach();cur="emoji";panel.hidden=false;render();place(true);});
  document.addEventListener("click",function(ev){if(panel.hidden)return;if(panel.contains(ev.target)||btn.contains(ev.target)||ev.target===ta)return;closeKb();});
  document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeKb();});
  window.addEventListener("resize",function(){if(!panel.hidden)place();});
