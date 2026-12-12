@@ -479,11 +479,12 @@ def test_e2e_all_wrong_falls_through_to_not_found(db,
     monkeypatch.setattr(fallback, "_salvage",
                         lambda q, h: None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    # Verification is fail-closed: even a majority of identical
-    # rejected claims is not served as a last-resort answer.
-    assert res["fallback_kind"] == "unverified"
-    assert res.get("ai_generated") is not True
-    assert "ai_verification" not in res
+    # Wave 158's explicit majority-only last resort: Gemini and
+    # Groq agree on 1/3, so the earliest carrier is returned but
+    # remains marked unverified for storage/promotion purposes.
+    assert res["fallback_kind"] == "gemini"
+    assert res.get("ai_generated") is True
+    assert res.get("ai_verification") == "last_resort"
     # The served not-found dict never carries the Wave 134
     # bundle (it lives on the chain's internal fall-through
     # result only, inside _with_fallback_chain).
