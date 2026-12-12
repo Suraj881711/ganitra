@@ -805,7 +805,9 @@ def _check_simple_interest(question, claim):
 
 def _check_two_numbers(question, claim):
     q = str(question or "")
-    if not re.search(r"two\s+numbers|दो\s+संख्याएँ|do\s+numbers",
+    # digitise() turns the English word "two" into "2";
+    # accept both forms so normalisation cannot disable this check.
+    if not re.search(r"(?:two|2)\s+numbers|दो\s+संख्याएँ|do\s+numbers",
                      q, re.I):
         return "none", "two_numbers"
     m_sum = re.search(r"sum\s+(?:of\s+(?:the\s+)?(?:two\s+)?"
