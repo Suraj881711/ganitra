@@ -5941,18 +5941,18 @@ def _with_fallback_chain(question, result, lang=None,
     # value in words ("side is nine cm"). It is still a fresh
     # computation, not a request for the generic area lesson.
     _spoken_area_problem = (
-        bool(re.search(r"(?i)\\barea\\b", str(question or "")))
-        and bool(re.search(r"(?i)\\b(?:square|rectangle)\\b", str(question or "")))
-        and bool(re.search(r"(?i)\\b(?:side|length|breadth|width)\\b", str(question or "")))
-        and bool(re.search(r"(?i)\\b(?:what is|find|calculate|nikalo|kitna|kya hai)\\b", str(question or "")))
-        and not bool(re.search(r"\\d", str(question or "")))
-        and bool(re.search(r"(?i)\\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\\b", str(question or "")))
+        bool(re.search(r"(?i)\barea\b", str(question or "")))
+        and bool(re.search(r"(?i)\b(?:square|rectangle)\b", str(question or "")))
+        and bool(re.search(r"(?i)\b(?:side|length|breadth|width)\b", str(question or "")))
+        and bool(re.search(r"(?i)\b(?:what is|find|calculate|nikalo|kitna|kya hai)\b", str(question or "")))
+        and not bool(re.search(r"\d", str(question or "")))
+        and bool(re.search(r"(?i)\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b", str(question or "")))
     )
     if _spoken_area_problem:
         options_bearing = True
     concept = None
     _who_knowledge_ask = bool(re.search(
-        r"(?i)\\bwho\\b|\\bkaun\\b|\\bkisne\\b|कौन|किसने",
+        r"(?i)\bwho\b|\bkaun\b|\bkisne\b|कौन|किसने",
         str(question or "")))
     _known_maths_person_ask = (
         _who_knowledge_ask and any(name in str(question or "").lower()
@@ -5982,8 +5982,8 @@ def _with_fallback_chain(question, result, lang=None,
             # answer content while restoring the public concept kind.
             if (concept is not None
                     and concept.get("op") == "formula_req"
-                    and not re.search(r"\\d", str(question or ""))
-                    and re.search(r"(?i)\\bwhat is\\b|\\bkya hai\\b|\\bkya hota\\b|क्या है|क्या होता", str(question or ""))):
+                    and not re.search(r"\d", str(question or ""))
+                    and re.search(r"(?i)\bwhat is\b|\bkya hai\b|\bkya hota\b|क्या है|क्या होता", str(question or ""))):
                 concept = dict(concept)
                 concept["fallback_kind"] = "concept"
                 concept["op"] = "concept"
