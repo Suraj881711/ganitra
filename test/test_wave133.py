@@ -347,12 +347,14 @@ def test_consensus_same_wrong_answer_is_the_documented_limit(db):
     assert out["ai_verification"] == "consensus"
 
 
-def test_single_available_leg_is_the_degraded_path(db):
+def test_single_available_leg_fails_closed(db):
     legs = _legs(gemini=_ai("gemini", AGES_RIGHT),
                  groq=None, openrouter=None)
     out = aiverify.verify_chain(AGES_Q, legs)
-    assert out["answer"] == AGES_RIGHT
-    assert out["ai_verification"] == "single"
+    assert out is None
+    rows = aiverify.all_rejections()
+    assert len(rows) == 1
+    assert rows[0]["check_name"] == "single_unverified"
 
 
 def test_sanity_rejection_then_deterministic_pass(db):
@@ -374,10 +376,11 @@ def test_no_claim_for_a_value_question_is_rejected(db):
         groq=_ai("groq", "216 sq m"),
         openrouter=None)
     out = aiverify.verify_chain(GARDEN_Q, legs)
-    assert out["answer"] == "216 sq m"
-    assert out["ai_verification"] == "single"
+    assert out is None
     rows = aiverify.all_rejections()
-    assert len(rows) == 1 and rows[0]["check_name"] == "no_claim"
+    assert len(rows) == 2
+    assert {r["check_name"] for r in rows} == {
+        "no_claim", "single_unverified"}
 
 
 def test_prose_answer_to_prose_question_serves_as_before(db):
@@ -484,7 +487,9 @@ def test_e2e_all_wrong_falls_through_to_not_found(db,
     # bundle (it lives on the chain's internal fall-through
     # result only, inside _with_fallback_chain).
     assert "_ai_rejected" not in res
-    assert len(aiverify.all_rejections()) == 3
+    # The rejection log deduplicates repeated identical claims
+    # from the two agreeing legs, so the persisted count is two.
+    assert len(aiverify.all_rejections()) == 2
 
 
 def test_wave134_seam_receives_the_rejected_bundle(db,
