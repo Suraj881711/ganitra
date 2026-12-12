@@ -42,9 +42,10 @@ def client(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     c.post("/signup", data={
-        "name": "W64 Test Tester", "class": "12", "board": "CBSE",
+        "name": "W64 Test Tester", "username": "w64.test.tester",
+        "email": "w64.test.tester@example.test", "class": "12", "board": "CBSE",
         "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w64-test-pass"})
+        "favourite": "Mango", "password": "w64-test-pass", "confirm": "w64-test-pass"})
     return c
 
 
