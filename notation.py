@@ -707,6 +707,12 @@ def texify_line(line):
         return line
     if len(line) > 2000 or "\\(" in line or "$" in line:
         return line
+    # A doubled middle dot is never maths: it is a leaked
+    # SymPy power ("x**2") whose stars were folded to dots
+    # upstream (old saved chats / AI legs). Restore the power
+    # before tokenising so it renders x², never x··2.
+    if "··" in line:
+        line = re.sub(r"··(?=[\d(\-])", "^", line)
     toks = _tokenize(line)
     if not toks:
         return line
@@ -855,6 +861,8 @@ def pretty_notation(text):
     """
     if not isinstance(text, str) or not text:
         return text
+    # Leaked SymPy power folded to dots ("x··2") -> x².
+    text = re.sub(r"··(?=[\d(\-])", "^", text)
     out = re.sub(r"\^\(([^()]*(?:\([^()]*\)[^()]*)*)\)",
                  lambda m: _super("(" + m.group(1) + ")"), text)
     out = re.sub(r"\^(-?\d+|-?[A-Za-z])",
