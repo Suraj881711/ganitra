@@ -90,3 +90,15 @@ def test_benchmark_scoring():
         lambda q: {"answer": "Answer: 16", "steps": ["7+8=16"]},
         cases=[CASES[0]])
     assert bad["accuracy"] == 0.0 and bad["step_score"] == 0.0
+
+
+def test_value_question_detection_covers_english_hinglish_and_devanagari():
+    # Spoken Hindi numbers must enter the value-verification gate too.
+    assert aiverify._expects_value("What is 2 + 3?")
+    assert aiverify._expects_value("do aur teen jodo")
+    assert aiverify._expects_value("२ और ३ जोड़ो")
+
+
+def test_spoken_number_word_problem_is_not_treated_as_prose():
+    assert aiverify._expects_value(
+        "paanch aam aur saat aam milakar kitne aam honge?")
