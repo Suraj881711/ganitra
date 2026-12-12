@@ -310,3 +310,17 @@ def test_probability_of_two_dice_sum_nine_counts_four_outcomes():
     assert result.get("answer") == "1/9 ≈ 0.1111"
     assert any("Outcomes with sum 9: 4" in step
                for step in result.get("steps", []))
+
+def test_two_dice_sum_nine_uses_four_of_thirty_six_outcomes():
+    from api import _solve_friendly
+    from solver.statistics import solve_statistics
+
+    question = (
+        "What is the probability of getting a sum of 9 "
+        "when two dice are thrown?"
+    )
+    native = solve_statistics(question)
+    assert native.get("answer") == "1/9 ≈ 0.1111"
+    result = _solve_friendly(question)
+    assert result.get("answer") == "1/9 ≈ 0.1111"
+    assert any("4" in str(step) for step in result.get("steps") or [])
