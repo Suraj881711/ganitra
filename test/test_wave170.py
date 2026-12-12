@@ -184,8 +184,8 @@ def test_circle_hides_with_top_wrapper_on_chat_active():
 # --- 6. Pins ------------------------------------------------------------
 
 def test_pins_v58_v35():
-    assert "filename='style.css', v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "filename='style.css', v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW
     assert "v='53'" not in BASE
     assert "ganitra-static-v30" not in SW
