@@ -136,7 +136,12 @@ body.chat-page .empty-greeting{margin:6px 0 4px!important}
 body.chat-page .empty-sub{font-size:14.5px!important;line-height:1.45!important}
 body.chat-page:not(.chat-active) .composer-wrap{margin-top:auto!important;margin-bottom:7vh!important}
 @media(max-height:700px){body.chat-page .scene-stage{height:104px!important}body.chat-page .scene-stage .empty-logo,body.chat-page .empty-logo-img{width:min(190px,54vw)!important;max-width:min(190px,54vw)!important}body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:12px!important}}
-body.chat-page .answer-actions{position:relative;z-index:2;clear:both;margin-top:10px!important}
+body.chat-page .answer-actions{position:relative;z-index:2;clear:both;margin-top:10px!important;margin-bottom:6px!important}
+/* Answer actions composer ke peeche na chhupe (12 Dec 2026):
+   chat ke aakhir me itni jagah ki scroll ke end par bhi
+   Copy/Listen/Reply wali row composer se upar saaf dikhe. */
+body.chat-page.chat-active .chat-scroll{scroll-padding-bottom:36px!important}
+body.chat-page.chat-active .chat-log{padding-bottom:36px!important}
 body.chat-page .answer-actions .act-btn{min-width:38px;min-height:38px}
 @media(max-width:560px){body.chat-page main.chat-main{height:calc(100dvh - 96px)!important}body.chat-page .chat-header{min-height:96px!important}body.chat-page .chat-header .mascot-buddy{width:84px!important;height:84px!important}}
 @media(max-width:700px){body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:10vh}}
@@ -1953,6 +1958,8 @@ html.chat-restoring .chat-empty{display:none!important}
          rides the /api/solve payload — the server answers
          scoped to the selection. */
       var ICON_EDIT = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 114 4L7.5 20.5 2 22l1.5-5.5z"/></svg>';
+      var ICON_MSG_COPY = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+      var ICON_MSG_CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
       var ICON_REPLY = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg>';
       var lastEditBtn = null;
       var pendingEditBubble = null;
@@ -2016,8 +2023,47 @@ html.chat-restoring .chat-empty{display:none!important}
         p.textContent = text;
         div.appendChild(p);
         if (cls === "user") {
-          /* Wave 212 (item 9): the pencil on the student's
-             own latest question. */
+          /* Suraj (12 Dec 2026, screenshot): bubble faltu bada
+             khali dikhta tha aur pencil akela neeche latka tha.
+             Ab text ke theek neeche ek chhoti row: Copy (har
+             apni chat par) + Edit pencil (sirf latest question
+             par, Wave 212 — purana edit pair-replace todta).
+             Bubble CSS se text jitna compact (style.css). */
+          var actions = document.createElement("div");
+          actions.className = "msg-actions";
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "msg-copy-btn";
+          copyBtn.setAttribute("aria-label", CHAT.copyBtn);
+          copyBtn.title = CHAT.copyBtn;
+          copyBtn.innerHTML = ICON_MSG_COPY;
+          copyBtn.addEventListener("click", function () {
+            function done() {
+              copyBtn.innerHTML = ICON_MSG_CHECK;
+              copyBtn.setAttribute("aria-label", CHAT.copied);
+              copyBtn.title = CHAT.copied;
+              window.setTimeout(function () {
+                copyBtn.innerHTML = ICON_MSG_COPY;
+                copyBtn.setAttribute("aria-label", CHAT.copyBtn);
+                copyBtn.title = CHAT.copyBtn;
+              }, 1500);
+            }
+            if (navigator.clipboard &&
+                navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, done);
+            } else {
+              var ta = document.createElement("textarea");
+              ta.value = text;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand("copy"); } catch (e) {}
+              ta.remove();
+              done();
+            }
+          });
+          actions.appendChild(copyBtn);
           if (lastEditBtn) {
             lastEditBtn.remove();
             lastEditBtn = null;
@@ -2031,8 +2077,9 @@ html.chat-restoring .chat-empty{display:none!important}
           editBtn.addEventListener("click", function () {
             startEditQuestion(div, text);
           });
-          div.appendChild(editBtn);
+          actions.appendChild(editBtn);
           lastEditBtn = editBtn;
+          div.appendChild(actions);
         }
         log.appendChild(div);
         scrollLog();
