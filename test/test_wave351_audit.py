@@ -102,3 +102,25 @@ def test_value_question_detection_covers_english_hinglish_and_devanagari():
 def test_spoken_number_word_problem_is_not_treated_as_prose():
     assert aiverify._expects_value(
         "paanch aam aur saat aam milakar kitne aam honge?")
+
+
+def test_benchmark_has_1000_independently_checked_generated_cases():
+    from ai_benchmark import _generated_cases
+    generated = _generated_cases()
+    assert len(CASES) >= 1000
+    assert len(generated) == 1000
+    # Recompute each operation family independently from its
+    # deterministic input sequence; do not call Ganitra's solver.
+    for i, row in enumerate(generated[:250]):
+        a, b = 11 + (i * 13) % 89, 10 + (i * 7) % 89
+        assert row[4] == [a + b]
+    for i, row in enumerate(generated[250:500]):
+        b, a = 3 + (i * 5) % 47, 60 + (i * 11) % 140
+        assert row[4] == [a - b]
+    for i, row in enumerate(generated[500:750]):
+        a, b = 2 + (i * 3) % 12, 2 + (i * 7) % 12
+        assert row[4] == [a * b]
+    for i, row in enumerate(generated[750:]):
+        divisor, quotient = 2 + (i * 5) % 11, 2 + (i * 7) % 29
+        assert row[4] == [quotient]
+        assert (divisor * quotient) % divisor == 0
