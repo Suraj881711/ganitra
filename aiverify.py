@@ -1041,7 +1041,11 @@ def deterministic_check(question, result):
         try:
             verdict, name = check(checked_question, claim)
         except Exception:
-            continue
+            # A deterministic verifier crash is not evidence that the
+            # answer is correct or that this check is irrelevant. Fail
+            # closed so verify_chain rejects this AI candidate and
+            # tries another leg / the caller's trusted fallback.
+            return "fail", "verification_check_error"
         if verdict != "none":
             return verdict, name
     return "none", None
