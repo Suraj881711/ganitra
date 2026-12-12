@@ -5297,6 +5297,7 @@ def _with_fallback_chain(question, result, lang=None,
     except Exception:
         _knowledge_miss = False
     if (_knowledge_miss and not _w159_pb
+            and not re.search(r"\\d", str(question or ""))
             and isinstance(result, dict)
             and result.get("op") in ("formula_req", "concept_formula")):
         result = None
