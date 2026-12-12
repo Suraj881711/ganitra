@@ -159,10 +159,10 @@ body.chat-page .answer-figure svg{display:block;margin:0 auto;max-width:min(100%
 body.chat-page img.graph{position:relative;z-index:0;clear:both;display:block;max-width:100%;height:auto;margin:10px auto 0}
 /* Bada robot pop bhi diagram/answer na dhake: chhota, corner
    me, click bhi paar ho jayega (auto-band pehle jaisa). */
-body.chat-page .mascot-pop{align-items:flex-start!important;justify-content:flex-end!important;padding:118px 14px 0!important;pointer-events:none!important}
+body.chat-page .mascot-pop{align-items:flex-start!important;justify-content:flex-end!important;padding:8px 14px 0!important;pointer-events:none!important}
 body.chat-page .mascot-pop.show{pointer-events:none!important}
 body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
-@media(max-width:560px){body.chat-page .mascot-pop{padding-top:102px!important}body.chat-page .mascot-pop img{width:80px!important;height:80px!important}}
+@media(max-width:560px){body.chat-page .mascot-pop{padding-top:8px!important}body.chat-page .mascot-pop img{width:80px!important;height:80px!important}}
 /* Keyboard layout fix (Suraj, 12 Dec 2026): keyboard khulte
    hi chat area keyboard+chatbox ki height jitna CHOTA ho
    jata hai — chatbox/keyboard answer ke upar kabhi nahi
@@ -197,6 +197,27 @@ html.chat-restoring .chat-empty{display:none!important}
 #chat-loading .chat-loading-dots span:nth-child(3){animation-delay:.3s}
 @keyframes chatLoadingDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){#chat-loading .chat-loading-dots span{animation:none}}
+/* Wave 378 critical layout (Suraj, 12 Dec 2026): stylesheet
+   slow/fail/stale ho toh bhi composer aur robot apni jagah
+   rahenge. Jad yahi thi: .visually-hidden-input sirf
+   style.css me tha; sheet na mile toh teenon file inputs
+   native "Choose File" boxes bankar flex me ghus jate the,
+   textarea sliver reh jata tha aur send pill se bahar
+   dhakel jata tha. Ye rules page ke andar hain, isliye
+   sheet ki haalat kuch bhi ho, layout nahi tootega.
+   Design/icons/menu bilkul same. */
+body.chat-page .chat-bar{display:flex!important;flex-wrap:nowrap!important;align-items:flex-end!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}
+body.chat-page .chat-bar textarea{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+body.chat-page .chat-bar-tools{position:relative!important;display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:center!important;min-width:0!important;margin:0!important;padding:0!important}
+body.chat-page .chat-bar .visually-hidden-input{position:absolute!important;left:0!important;top:0!important;width:1px!important;height:1px!important;min-width:1px!important;max-width:1px!important;margin:-1px!important;padding:0!important;border:0!important;opacity:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;pointer-events:none!important}
+body.chat-page #mkb-q[hidden],body.chat-page .attach-menu[hidden]{display:none!important}
+body.chat-page .chat-header .mascot-buddy{overflow:hidden!important;pointer-events:none!important}
+body.chat-page .chat-header .mascot-buddy img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:cover!important}
+body.chat-page .mascot-pop{position:fixed!important;inset:0!important;z-index:60!important;display:flex!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+body.chat-page .mascot-pop.show{visibility:visible!important;opacity:1!important;pointer-events:none!important}
+body.chat-page .mascot-pop img{display:block!important;max-width:96px!important;max-height:96px!important;object-fit:cover!important}
+@media(max-width:560px){body.chat-page .mascot-pop img{max-width:80px!important;max-height:80px!important}}
+html:not(.chat-restoring) #chat-loading{display:none!important}
 </style>
 <script>
 /* Paint se pehle faisla: signed-in user purani chat par aa raha
@@ -228,6 +249,8 @@ html.chat-restoring .chat-empty{display:none!important}
     document.documentElement.classList.add("chat-restoring");
     window.setTimeout(function () {
       document.documentElement.classList.remove("chat-restoring");
+      var loading = document.getElementById("chat-loading");
+      if (loading) loading.remove();
     }, 8000);
   } catch (e) { /* greeting pehle jaisa dikhega */ }
 })();
@@ -337,7 +360,7 @@ html.chat-restoring .chat-empty{display:none!important}
       <div class="chat-log" id="chat-log" aria-live="polite">
         <div id="chat-loading" role="status">
           <span class="chat-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-          <div>{{ t.chat_thinking }}</div>
+          <div>{{ t.chat_loading }}</div>
         </div>
         <div class="chat-empty" id="chat-empty">
           {# Wave 23: Logo Jungle — the empty-state logo area is a
