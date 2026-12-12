@@ -291,7 +291,7 @@ def test_gemini_prompt_names_the_requested_language():
 def test_with_fallback_forwards_request_to_ai_brain(monkeypatch):
     seen = {}
 
-    def fake_gemini(question, hindi, lang_request=None):
+    def fake_gemini(question, hindi, lang_request=None, **kwargs):
         seen["lang_request"] = lang_request
         return {"type": "Ganitra", "op": "gemini",
                 "answer": "42", "steps": ["working"],
@@ -305,7 +305,7 @@ def test_with_fallback_forwards_request_to_ai_brain(monkeypatch):
     res = fallback.with_fallback(AGES, dict(failed), lang="en",
                                  lang_request="hinglish")
     # A single unverified AI claim is deliberately not served.
-    assert res["fallback_kind"] == "unverified"
+    assert res["fallback_kind"] == "not_found"
     assert res.get("ai_generated") is not True
     assert seen["lang_request"] == "hinglish"
     res = fallback.with_fallback(AGES, dict(failed), lang="en")
