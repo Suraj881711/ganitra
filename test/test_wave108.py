@@ -312,12 +312,11 @@ def three_spies(monkeypatch):
 def test_openrouter_used_only_after_gemini_and_groq_none(three_spies):
     order, _state = three_spies
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "openrouter", result
-    assert result.get("op") == "openrouter"
-    assert result.get("ai_generated") is True
-    assert result.get("fallback") is True
-    assert result.get("answer") == (
-        "Son is 9 years old and father is 36 years old")
+    # OpenRouter is correctly called last, but a lone claim with no
+    # deterministic proof or second-leg agreement is not served.
+    assert result.get("fallback_kind") == "unverified", result
+    assert result.get("op") == "unverified"
+    assert result.get("ai_generated") is not True
     # Full order: Gemini first, Groq second, OpenRouter third.
     assert order == ["gemini", "groq", "openrouter"]
 
