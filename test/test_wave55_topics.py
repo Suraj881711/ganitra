@@ -122,5 +122,5 @@ def test_legacy_subject_cards_kept_their_methods(client):
     html = client.get("/topics").get_data(as_text=True)
     # legacy cards now carry a method line and an example each
     assert "Method: Work step by step" in html
-    assert "Example: Find the Taylor series of e^x" in html
+    assert "Example: Find the Taylor series of eˣ" in html
     assert "Example: Convert 5 km into metres" in html
