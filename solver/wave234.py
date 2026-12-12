@@ -573,6 +573,15 @@ _UNDEF_CUES = {
     "nahi", "the", "value", "of", "is", "it", "find",
     "calculate", "please", "answer", "jawab", "hoga",
     "hote", "kyu", "bataiye", "hua", "kabhi",
+    # Wave 377: simplify/evaluate dresses of the same atom
+    # ("simplify x/0", "simplify 1/0") and the infinity
+    # misconception ("x/0 infinity hota hai kya") are the
+    # same undefined question, not a simplify job — SymPy
+    # answered them "zoo*x" / "zoo", contradicting the
+    # numeric a/0 undefined answer above.
+    "simplify", "evaluate", "infinity", "infinite",
+    "anant", "karo", "kar", "do", "se", "ko", "divide",
+    "divided", "by", "bhaag", "paribhashit",
 }
 
 
@@ -623,9 +632,84 @@ def _undefined_why(question):
                  "So log 0 has no answer — it is "
                  "undefined."])
         return None
+    # Wave 377: symbolic numerator over zero — "x/0",
+    # "(x+1)/0", "x^2/0", "(sin x)/0", "x divided by 0",
+    # "x ko 0 se divide karo", and a denominator that IS
+    # zero ("x/(x-x)", "1/(2-2)"). The numeric branch below
+    # never claimed these, so they fell to the simplify
+    # paths and SymPy's internal "zoo" leaked as the answer
+    # ("zoo*x") — contradicting "5/0 is undefined" in the
+    # same chat. A symbolic numerator can itself be zero
+    # for some value, so the honest reason covers both:
+    # nonzero numerator -> 0 × c can never make it; zero
+    # numerator -> 0/0 fits every c. Either way there is
+    # no single answer: undefined, never infinity, never zoo.
+    q_atom = re.sub(r"=\s*\?\s*$", "", q.strip())
+    _num_atom = (r"(?:\([^()]+\)"
+                 r"|(?:sin|cos|tan|cot|sec|cosec|log|ln)"
+                 r"\s*\(?\s*[A-Za-z]\s*\)?"
+                 r"|[A-Za-z](?:\s*\^\s*\d+)?"
+                 r"|\d+(?:\.\d+)?)")
+    _sym_patterns = (
+        # x/0 , (x+1)/0 , x^2/0 , (sin x)/0
+        r"(" + _num_atom + r")\s*/\s*0(?!\d)(?!\.\d)",
+        # x/(x-x) , 1/(2-2) — denominator identically zero
+        r"(" + _num_atom + r")\s*/\s*\(\s*"
+        r"([A-Za-z]|\d+(?:\.\d+)?)\s*-\s*\2\s*\)",
+        # x divided by 0
+        r"([A-Za-z](?:\s*\^\s*\d+)?)\s+divided\s+by\s+0\b",
+        # x ko 0 se divide karo
+        r"([A-Za-z](?:\s*\^\s*\d+)?)\s+ko\s+0\s+se\s+"
+        r"(?:divide|bhaag)(?:\s+(?:karo|kar\s+do|do))?",
+    )
+    for _pat in _sym_patterns:
+        m = re.search(_pat, q_atom, flags=re.I)
+        if not m:
+            continue
+        # A purely numeric numerator keeps the established
+        # numeric wording below (byte-identical serves).
+        if re.fullmatch(r"\d+(?:\.\d+)?", m.group(1).strip()) \
+                and "/(" not in m.group(0).replace(" ", ""):
+            break
+        residue = q_atom[:m.start()] + " " + q_atom[m.end():]
+        if not _undef_residue_ok(residue):
+            continue
+        num_s = re.sub(r"\s*\^\s*", "^",
+                       re.sub(r"\s+", " ",
+                              m.group(1)).strip())
+        shown = f"{num_s}/0"
+        if hing or re.search(
+                r"\b(ko|se|karo|kitna|hota|hai|kya)\b",
+                q_atom.lower()):
+            return _result(
+                "undefined_why",
+                f"{shown} undefined hai.",
+                [f"0 se bhaag paribhashit nahi hota: agar "
+                 f"{shown} = c hota, to 0 × c = {num_s} "
+                 f"hona chahiye tha.",
+                 f"Lekin 0 × koi bhi number = 0 hota hai — "
+                 f"agar {num_s} nonzero hai to woh kabhi "
+                 f"banta hi nahi, aur agar {num_s} = 0 ho "
+                 f"jaye to 0/0 me har number c sahi baith "
+                 f"jata hai.",
+                 f"Dono haal me koi EK jawab nahi hai — "
+                 f"isliye {shown} undefined hai, infinity "
+                 f"bhi nahi."])
+        return _result(
+            "undefined_why",
+            f"{shown} is undefined.",
+            [f"Division by zero is not defined: if "
+             f"{shown} = c, then 0 × c would have to "
+             f"equal {num_s}.",
+             f"But 0 × any number = 0 — if {num_s} is "
+             f"nonzero it can never be made, and if "
+             f"{num_s} = 0 then 0/0 fits every c.",
+             f"Either way there is no single answer — "
+             f"so {shown} is undefined, not infinity."])
     # a / 0 or a by 0
-    m = re.search(r"(\d+(?:\.\d+)?)\s*/\s*0(?!\d)", q) or \
-        re.search(r"(\d+(?:\.\d+)?)\s+by\s+0\b", q)
+    m = re.search(r"(\d+(?:\.\d+)?)\s*/\s*0(?!\d)", q_atom) or \
+        re.search(r"(\d+(?:\.\d+)?)\s+by\s+0\b", q_atom)
+    q = q_atom
     if not m:
         return None
     residue = q[:m.start()] + " " + q[m.end():]

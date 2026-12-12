@@ -3643,6 +3643,87 @@ def _append_check_step(question, result):
     return result
 
 
+_ZOO_LEAK_RE = re.compile(
+    r"(?<![A-Za-z])zoo(?![A-Za-z])"
+    r"|(?<![A-Za-z])nan(?![A-Za-z])"
+    r"|\\tilde\{\\infty\}", re.IGNORECASE)
+
+
+def _zoo_leak_guard(question, result):
+    """Wave 377: SymPy's internal complex-infinity ``zoo``
+    (and ``nan``) must NEVER reach a student. The numeric
+    atom "5/0" correctly served "undefined" while the
+    symbolic dress "x/0" served "zoo*x" — two contradictory
+    answers in one chat — and larger shapes ("x/0 + 2",
+    "solve x/0 = 5") leaked zoo inside their steps. The
+    wave234 gate now owns the bare symbolic atom; this
+    guard is the jad-level backstop at the one public
+    entry point, so ANY path that still produces zoo/nan
+    is replaced by the honest undefined answer instead of
+    leaking an internal symbol. A question that itself
+    names zoo/nan (asking about the symbol) is untouched."""
+    if not isinstance(result, dict):
+        return result
+    if _ZOO_LEAK_RE.search(str(question or "")):
+        return result
+    blob = " ".join(
+        [str(result.get("answer") or ""),
+         str(result.get("expression") or ""),
+         str(result.get("latex") or "")]
+        + [str(s) for s in (result.get("steps") or [])])
+    if not _ZOO_LEAK_RE.search(blob):
+        return result
+    q = str(question or "")
+    hing = bool(re.search(
+        r"\b(kitna|hota|hai|kya|karo|batao|samjhao|ko|se)\b",
+        q.lower())) or any(
+            "ऀ" <= ch <= "ॿ" for ch in q)
+    # An equation whose side is undefined has no solution —
+    # saying only "undefined" would dodge the ask.
+    if "=" in q and result.get("op") in (
+            "equation", "simplify", "evaluate", "error"):
+        if hing:
+            return {"type": "wave234", "op": "undefined_why",
+                    "answer": "Koi hal nahi hai — 0 se bhaag "
+                              "undefined hota hai.",
+                    "steps": [
+                        "Is equation me 0 se bhaag aa raha "
+                        "hai, aur 0 se bhaag paribhashit "
+                        "nahi hota.",
+                        "Jis side me 0 se bhaag hai uski koi "
+                        "value hi nahi hai, isliye equation "
+                        "ka koi hal nahi ho sakta."]}
+        return {"type": "wave234", "op": "undefined_why",
+                "answer": "No solution — division by zero "
+                          "is undefined.",
+                "steps": [
+                    "This equation contains division by "
+                    "zero, which is not defined.",
+                    "The side with division by zero has no "
+                    "value at all, so the equation can have "
+                    "no solution."]}
+    if hing:
+        return {"type": "wave234", "op": "undefined_why",
+                "answer": "Undefined hai — 0 se bhaag "
+                          "paribhashit nahi hota.",
+                "steps": [
+                    "Is expression me 0 se bhaag aa raha "
+                    "hai.",
+                    "0 × koi bhi number = 0 hota hai, "
+                    "isliye 0 se bhaag ka koi EK jawab "
+                    "nahi hota — ye undefined hai, "
+                    "infinity bhi nahi."]}
+    return {"type": "wave234", "op": "undefined_why",
+            "answer": "Undefined — division by zero is "
+                      "not defined.",
+            "steps": [
+                "This expression contains division by "
+                "zero.",
+                "0 × any number = 0, so division by zero "
+                "has no single answer — it is undefined, "
+                "not infinity."]}
+
+
 def solve_question(question: str):
     """Cached entry point (Kami audit 2c-1): repeat questions are
     served from the in-memory answer cache at zero CPU cost; the
@@ -3653,7 +3734,7 @@ def solve_question(question: str):
     budget — see SOLVE_BUDGET_SECONDS above."""
     cached = get_cached(question)
     if cached is not None:
-        return cached
+        return _zoo_leak_guard(question, cached)
     # Wave 97 (speed): an identical string that failed a moment
     # ago fails identically now (the solver is deterministic) —
     # serve the memoised error instead of re-walking the whole
@@ -3662,7 +3743,7 @@ def solve_question(question: str):
     # memo for the TTL/graph/deep-copy rules.
     failed = get_failure(question)
     if failed is not None:
-        return failed
+        return _zoo_leak_guard(question, failed)
     reason = _dangerous_shape(question)
     if reason is not None:
         log.warning("solve pre-guard refused %r (%s)",
@@ -3677,6 +3758,7 @@ def solve_question(question: str):
     except Exception:
         _sub = None
     if _sub is not None:
+        _sub = _zoo_leak_guard(question, _sub)
         put_cached(question, _sub)
         return _sub
     result = _solve_with_budget(question)
@@ -3727,6 +3809,7 @@ def solve_question(question: str):
                         _unit + r"\1", _last)
                     result["steps"] = _steps
     result = _append_check_step(question, result)
+    result = _zoo_leak_guard(question, result)
     put_cached(question, result)
     put_failure(question, result)
     return result
