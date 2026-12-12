@@ -3740,6 +3740,20 @@ def solve_question(question: str):
     # earlier solver version must never mask a newly verified
     # checkodesol solution for the same question.
     q_text = str(question or "")
+    # Compact Roman-Hinglish arithmetic patterns must be normalized
+    # before topic routing. Otherwise "ko ... se multiply karo" and
+    # "aur ... kitne hote hain" can fall through as concept prompts.
+    _hm = re.search(
+        r'\b(\d+(?:\.\d+)?)\s+aur\s+(\d+(?:\.\d+)?)\s+'
+        r'(?:kitne|kitna)\s+(?:hote|hota)\b', q_text, re.I)
+    if _hm:
+        return solve_arithmetic(f"{_hm.group(1)} + {_hm.group(2)}")
+    _hm = re.search(
+        r'\b(\d+(?:\.\d+)?)\s+ko\s+(\d+(?:\.\d+)?)\s+se\s+'
+        r'(?:multiply|guna|gunaa)\s+(?:karo|kijiye|karो)\b',
+        q_text, re.I)
+    if _hm:
+        return solve_arithmetic(f"{_hm.group(1)} * {_hm.group(2)}")
     # HCF/LCM's inverse product relation is a complete number-theory
     # schema. Route it before generic token classification can mistake
     # the three stated numbers for a raw arithmetic list.
