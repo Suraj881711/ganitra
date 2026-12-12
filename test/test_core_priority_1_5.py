@@ -192,6 +192,16 @@ def test_roman_hindi_number_words_do_not_rewrite_plain_commands():
     assert digitise("ek example do") == "ek example do"
 
 
+def test_negative_term_ap_sum_is_not_misread_as_plain_arithmetic():
+    from api import _solve_friendly
+
+    result = _solve_friendly(
+        "Find the sum of the first 10 terms of the AP 8, 3, -2, ..."
+    )
+    assert result.get("answer") == "-145"
+    assert result.get("op") == "ap_sum"
+
+
 def test_cylinder_csa_uses_227_when_radius_implies_diameter_7():
     from api import _solve_friendly
 
