@@ -40,7 +40,10 @@
 .left-sidebar-toggle{display:none;position:fixed;top:12px;left:12px;z-index:10053;width:38px;height:38px;min-height:38px;margin:0;padding:0;border:0;border-radius:50%;background:#0B1F3B!important;color:#fff!important;filter:none!important;font-size:18px;font-weight:700;line-height:1;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(11,31,59,.28)}
 .left-sidebar-backdrop{display:none;position:fixed;inset:0;z-index:10054;background:rgba(11,31,59,.45)}
 @media(min-width:901px){
-  body{padding-left:var(--left-sidebar-w)}
+  /* Wave 381: sidebar ki jagah pakki — koi baad wali sheet
+     body ka left padding override karke chat ko sidebar ke
+     neeche nahi dhakel sakti. */
+  body{padding-left:var(--left-sidebar-w)!important}
   .left-sidebar{transform:none!important}
 }
 @media(max-width:900px){

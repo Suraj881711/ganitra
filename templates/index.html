@@ -218,6 +218,21 @@ body.chat-page .mascot-pop.show{visibility:visible!important;opacity:1!important
 body.chat-page .mascot-pop img{display:block!important;max-width:96px!important;max-height:96px!important;object-fit:cover!important}
 @media(max-width:560px){body.chat-page .mascot-pop img{max-width:80px!important;max-height:80px!important}}
 html:not(.chat-restoring) #chat-loading{display:none!important}
+/* Wave 381 (Suraj, 12 Dec 2026): send ke baad answer left
+   shift hokar sidebar ke neeche chala jata tha, reload par
+   sahi. Jad: chaudi formula/table/line chat-scroll ko
+   horizontally scroll kar deti thi (overflow-x:hidden wala
+   box bhi focus/scrollIntoView se scrollLeft le leta hai),
+   reload par scrollLeft reset ho jata tha. Ab chat area
+   horizontal scroll karega hi nahi (clip), har bubble apni
+   column ke andar rahega, chaudi cheez apne andar scroll
+   hogi. Design/icons/menu bilkul same. */
+@media(min-width:901px){body.chat-page{padding-left:var(--left-sidebar-w,260px)!important}}
+body.chat-page .chat-scroll{overflow-x:clip!important}
+body.chat-page .chat-log,body.chat-page .chat-log>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+body.chat-page .answer-wrap,body.chat-page .bubble{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:break-word}
+body.chat-page .bubble mjx-container,body.chat-page .bubble table,body.chat-page .bubble pre{max-width:100%!important;overflow-x:auto!important}
+body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
 </style>
 <script>
 /* Paint se pehle faisla: signed-in user purani chat par aa raha
@@ -871,6 +886,11 @@ html:not(.chat-restoring) #chat-loading{display:none!important}
         // the student has scrolled up on purpose.
         if (!force && !stickBottom) return;
         function go() {
+          /* Wave 381: chat kabhi side me nahi khiskegi —
+             horizontal scroll hamesha zero (answer sidebar
+             ke neeche left shift nahi hoga). */
+          if (scroller) scroller.scrollLeft = 0;
+          if (log) log.scrollLeft = 0;
           if (scroller) {
             /* Wave 49: glide to the newest answer on short
                hops; jump instantly when the target is far
@@ -1004,6 +1024,8 @@ html:not(.chat-restoring) #chat-loading{display:none!important}
              positions read exactly like a student scroll.
              The card's own rise animation carries the
              smoothness of the arrival. */
+          scroller.scrollLeft = 0;  // Wave 381: side shift band
+          if (log) log.scrollLeft = 0;
           if (er.height > scroller.clientHeight * 0.92) {
             var ar = anchor.getBoundingClientRect();
             var target = scroller.scrollTop
@@ -2277,7 +2299,12 @@ html:not(.chat-restoring) #chat-loading{display:none!important}
       function scrollIntoViewSafe(el) {
         try {
           if (el && el.scrollIntoView) {
-            el.scrollIntoView({ block: "nearest" });
+            /* Wave 381: sirf upar-neeche; side me kabhi nahi
+               (warna answer sidebar ke neeche khisak jata). */
+            el.scrollIntoView({ block: "nearest",
+                                inline: "nearest" });
+            if (scroller) scroller.scrollLeft = 0;
+            if (log) log.scrollLeft = 0;
           }
         } catch (e) { /* older browsers: stay put */ }
       }
