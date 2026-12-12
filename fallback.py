@@ -5925,8 +5925,13 @@ def _with_fallback_chain(question, result, lang=None,
     _who_knowledge_ask = bool(re.search(
         r"(?i)\\bwho\\b|\\bkaun\\b|\\bkisne\\b|कौन|किसने",
         str(question or "")))
+    _known_maths_person_ask = (
+        _who_knowledge_ask and any(name in str(question or "").lower()
+            for name in ("euler", "gauss", "newton", "leibniz",
+                         "hilbert", "riemann", "cantor", "noether",
+                         "poincare", "hardy")))
     if (not options_bearing and not _w159_pb
-            and not (_meta_miss
+            and not (_meta_miss or _known_maths_person_ask
                      or (_knowledge_miss and _who_knowledge_ask))):
         # Wave 159: the concept layers yield to a concrete
         # problem the same way they yield to options-bearing
@@ -5965,7 +5970,8 @@ def _with_fallback_chain(question, result, lang=None,
             # incomplete prompt. Route it to the AI guide leg.
             try:
                 from maths_meta import is_knowledge_shaped, is_meta_shaped
-                _knowledge_intent = (is_knowledge_shaped(question)
+                _knowledge_intent = (_known_maths_person_ask
+                                     or is_knowledge_shaped(question)
                                      or is_meta_shaped(question))
             except Exception:
                 _knowledge_intent = False
