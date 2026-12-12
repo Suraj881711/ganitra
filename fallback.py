@@ -4695,7 +4695,8 @@ def _verified_ai_answer(question, hindi, lang_request,
     # Route the shared AI Brain contract and bounded conversation context
     # to every maths provider. Verification still receives the untouched
     # current question, never the prompt/context wrapper.
-    if not general:
+    if not general and (history or detail or lang_request
+                       or student_class is not None):
         brain_language = lang_request or {
             "dev": "hi", "roman": "hinglish", "en": "en"
         }.get(_flavour(question), "en")
@@ -5299,7 +5300,10 @@ def _with_fallback_chain(question, result, lang=None,
         _knowledge_miss = is_knowledge_shaped(question)
     except Exception:
         _meta_miss = _knowledge_miss = False
-    _no_numeric_payload = not re.search(r"\d", str(question or ""))
+    _number_word = r"\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|crore)\b"
+    _no_numeric_payload = not (
+        re.search(r"\d", str(question or ""))
+        or re.search(_number_word, str(question or ""), re.I))
     if (not _w159_pb and _no_numeric_payload and (
             _meta_miss
             or (_knowledge_miss and isinstance(result, dict)
@@ -6065,6 +6069,10 @@ def _with_fallback_chain(question, result, lang=None,
             is_knowledge_shaped(question) or is_meta_shaped(question))
     except Exception:
         _knowledge_question = False
+    _word_number_payload = bool(
+        re.search(r"\d", str(question or ""))
+        or re.search(_number_word, str(question or ""), re.I))
+    _knowledge_question = _knowledge_question and not _word_number_payload
 
     if (result_out.get("fallback_kind") in _GEMINI_KINDS + ("gibberish",)
             and not _knowledge_question):
