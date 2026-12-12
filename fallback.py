@@ -4393,7 +4393,7 @@ def _ai_lang(hindi, lang_request):
 
 def _gemini_answer(question, hindi, lang_request=None,
                    detail=False, general=False,
-                   student_class=None):
+                   student_class=None, brain_instruction=None):
     """Ask Gemini for the student's own question. Lazy import
     so the module (and its env key) stays fully optional; ANY
     failure returns None and the honest Wave-18 fallback is
@@ -4410,6 +4410,8 @@ def _gemini_answer(question, hindi, lang_request=None,
         _kw = {"general": True} if general else {}
         if student_class is not None:
             _kw["student_class"] = student_class
+        if brain_instruction:
+            _kw["brain_instruction"] = brain_instruction
         return try_gemini_answer(question,
                                  _ai_lang(hindi, lang_request),
                                  detail=detail, **_kw)
@@ -4436,7 +4438,7 @@ def _bank_answer(question):
 
 def _groq_answer(question, hindi, lang_request=None,
                  detail=False, general=False,
-                 student_class=None):
+                 student_class=None, brain_instruction=None):
     """Wave 41: ask Groq for the student's own question —
     only ever called when Gemini returned None. Same contract
     as _gemini_answer: lazy import, ANY failure returns None
@@ -4450,6 +4452,8 @@ def _groq_answer(question, hindi, lang_request=None,
         _kw = {"general": True} if general else {}
         if student_class is not None:
             _kw["student_class"] = student_class
+        if brain_instruction:
+            _kw["brain_instruction"] = brain_instruction
         return try_groq_answer(question,
                                _ai_lang(hindi, lang_request),
                                detail=detail, **_kw)
@@ -4459,7 +4463,7 @@ def _groq_answer(question, hindi, lang_request=None,
 
 def _openrouter_answer(question, hindi, lang_request=None,
                        detail=False, general=False,
-                       student_class=None):
+                       student_class=None, brain_instruction=None):
     """Wave 108: ask OpenRouter for the student's own
     question — only ever called when Gemini AND Groq both
     returned None. Same contract as _gemini_answer: lazy
@@ -4473,6 +4477,8 @@ def _openrouter_answer(question, hindi, lang_request=None,
         _kw = {"general": True} if general else {}
         if student_class is not None:
             _kw["student_class"] = student_class
+        if brain_instruction:
+            _kw["brain_instruction"] = brain_instruction
         return try_openrouter_answer(question,
                                      _ai_lang(hindi, lang_request),
                                      detail=detail, **_kw)
