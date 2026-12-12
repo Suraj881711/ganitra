@@ -19,7 +19,7 @@ from .complex_numbers import solve_complex
 from .distributions import solve_distributions
 from .exponents_logs import solve_exponents_logs
 from .expression_parser import wants_circumference
-from .geometry import solve_geometry, _wave140_with_unit
+from .geometry import solve_geometry, solve_cuboid_lsa, _wave140_with_unit
 from .junior import solve_junior
 from .linear_algebra import solve_linear_algebra
 from .vectors import solve_vectors
@@ -4602,6 +4602,19 @@ def _solve_question_uncached(question: str):
                 if was_translated:
                     _cuboid_lsa["interpreted_as"] = translated
                 return _cuboid_lsa
+
+    # Lateral cuboid area is a distinct formula from total
+    # surface area. Route the explicit phrase before any generic
+    # mensuration adapter can silently apply TSA instead of LSA.
+    if (re.search(r"\blateral\s+surface\s+area\b", original, re.I)
+            and re.search(r"\bcuboid\b", original, re.I)):
+        try:
+            cuboid_lsa = solve_cuboid_lsa(original)
+        except Exception:
+            cuboid_lsa = None
+        if isinstance(cuboid_lsa, dict) and \
+                cuboid_lsa.get("op") == "surface_area":
+            return cuboid_lsa
 
     # Hindi differential-equation solve requests must reach the
     # strict, checkodesol-verified Wave-125 schema before the
