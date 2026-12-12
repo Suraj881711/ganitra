@@ -274,7 +274,7 @@ def test_chain_forwards_detail_and_keeps_old_call_shape(
               "steps": []}
     res = fallback.with_fallback(AGES_Q, dict(failed),
                                  lang="en", detail=True)
-    assert res["fallback_kind"] == "gemini"
+    assert res["fallback_kind"] == "unverified"
     assert seen["kwargs"] == {"detail": True}
 
     def strict_gemini(question, hindi, lang_request=None):
@@ -334,11 +334,11 @@ def test_ai_path_end_to_end_with_detail(monkeypatch):
     monkeypatch.setattr(gemini_fallback, "_post_json",
                         fake_post)
     res = _solve_friendly(AGES_Q + " in detail", detail=True)
-    assert res.get("fallback_kind") == "gemini", res
+    assert res.get("fallback_kind") == "unverified", res
     assert "DETAILED answer" in seen["content"]
     cache.clear_cache()
     res = _solve_friendly(AGES_Q)
-    assert res.get("fallback_kind") == "gemini", res
+    assert res.get("fallback_kind") == "unverified", res
     assert "DETAILED answer" not in seen["content"]
 
 
