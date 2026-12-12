@@ -4627,7 +4627,7 @@ def _solve_question_uncached(question: str):
 
     # Explicit cylinder CSA is a strict schema too: do not let a
     # generic total-surface-area adapter or a stale cache change it.
-    if (re.search(r"\\b(?:curved\\s+surface\\s+area|csa)\\b",
+    if (re.search(r"\b(?:curved\s+surface\s+area|csa)\b",
                   original, re.I)
             and re.search(r"\\bcylinder\\b", original, re.I)):
         try:
