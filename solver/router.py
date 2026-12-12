@@ -4577,7 +4577,7 @@ def _solve_question_uncached(question: str):
     # three-line schema an early, narrowly gated opportunity.
     if re.search(r"intersection\s+of\s+the\s+lines?", working,
                  re.I) and re.search(
-            r"\\b(?:parallel|perpendicular)\s+to\s+the\s+line\\b",
+            r"\b(?:parallel|perpendicular)\s+to\s+the\s+line\b",
             working, re.I):
         try:
             w115_early = solve_rekha(original)
