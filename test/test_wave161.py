@@ -104,6 +104,6 @@ def test_home_circle_holds_only_the_wave_pose_still():
 # --- Pins -----------------------------------------------------------
 
 def test_pins_current():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW

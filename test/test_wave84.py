@@ -151,5 +151,5 @@ def test_voice_language_fallback_chain():
 
 
 def test_wave84_pins():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
