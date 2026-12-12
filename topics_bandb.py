@@ -2259,7 +2259,7 @@ TOPICS_10 += [
         'sphere-volume-variant', 'Volume of a Sphere: More Practice',
         'surface-areas-and-volumes',
         'Find the volume of a sphere of radius 5.25 cm',
-        '≈ 606.1310 cm³',
+        '3087/16·pi ≈ 606.1310 cm³',
         'V = (4/3) pi r^3 with r = 5.25: about 606.13 cubic cm.',
         ['Cube the radius: 5.25^3 = 144.703125',
          'Multiply by (4/3) pi',
