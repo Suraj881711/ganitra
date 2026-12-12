@@ -1399,9 +1399,9 @@ def parse_formula_request(text):
     # formula ("Which of the following is the quadratic
     # formula used for? (A) ..."). Let the MCQ solver own it;
     # otherwise this layer can answer the keyword, not the ask.
-    if re.search(r"\\bwhich\\s+of\\s+the\\s+following\\b|"
-                 r"\\bchoose\\s+the\\s+correct\\b", t, re.I) and \
-            re.search(r"\\(\\s*[a-d]\\s*\\)", t, re.I):
+    if re.search(r"\bwhich\s+of\s+the\s+following\b|"
+                 r"\bchoose\s+the\s+correct\b", t, re.I) and \
+            re.search(r"\(\s*[a-d]\s*\)", t, re.I):
         return None
     # Vetoes: a concrete problem is never a formula ask.
     if "=" in t and any(ch.isdigit() for ch in t):
