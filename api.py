@@ -315,7 +315,7 @@ def _solve_friendly(question, lang=None, student_class=None,
                   question, re.I)
             and re.search(r"\bcuboid\b", question, re.I)):
         solver_question = question
-    if isinstance(_brain_turn, dict) and \
+    elif isinstance(_brain_turn, dict) and \
             question == _brain_turn.get("original_text"):
         # The Roman-Hinglish normaliser must not rewrite native
         # Devanagari maths text. The solver router owns its Hindi
