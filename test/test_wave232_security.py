@@ -111,7 +111,7 @@ def test_csrf_form_field_token_is_accepted():
     client.get("/logout")
     token = _token(client, "/?mode=login")
     resp = client.post(
-        "/login", data={"name": "Csrf Field Kid",
+        "/login", data={"name": "csrf.field.kid",
                         "password": "topsecret1",
                         "csrf_token": token},
         headers=ORIGIN)
@@ -176,7 +176,7 @@ def test_csrf_token_rotates_when_the_account_session_starts():
     client.get("/logout")
     before = _token(client, "/?mode=login")
     resp = client.post(
-        "/login", data={"name": "Csrf Rotate Kid",
+        "/login", data={"name": "csrf.rotate.kid",
                         "password": "topsecret1",
                         "csrf_token": before},
         headers=ORIGIN)
@@ -298,14 +298,14 @@ def test_ip_throttle_counts_failures_only(monkeypatch):
             "name": "Mixed Miss %d" % i, "password": "guess123"})
     # A success in between neither counts nor clears the slate.
     resp = client.post("/login", data={
-        "name": "Throttle Mixed", "password": "topsecret1"})
+        "name": "throttle.mixed", "password": "topsecret1"})
     assert resp.status_code == 302
     client.get("/logout")
     client.post("/login", data={"name": "Mixed Miss 9",
                                 "password": "guess123"})
     # That was failure number five — the next attempt waits.
     resp = client.post("/login", data={
-        "name": "Throttle Mixed", "password": "topsecret1"})
+        "name": "throttle.mixed", "password": "topsecret1"})
     assert resp.status_code == 200
     assert "Too many tries" in resp.get_data(as_text=True)
 
@@ -317,17 +317,17 @@ def test_name_lockout_behaviour_is_unchanged():
     client.get("/logout")
     for _i in range(8):
         client.post("/login", data={
-            "name": "Lockout Kid", "password": "wrongpass"})
+            "name": "lockout.kid", "password": "wrongpass"})
     # The Wave-17b rule exactly: that NAME waits, even with the
     # right password...
     resp = client.post("/login", data={
-        "name": "Lockout Kid", "password": "topsecret1"})
+        "name": "lockout.kid", "password": "topsecret1"})
     assert resp.status_code == 200
     assert "Too many tries" in resp.get_data(as_text=True)
     # ...while everyone else signs in as normal (8 failures is
     # nowhere near the IP budget of 100).
     resp = client.post("/login", data={
-        "name": "Lockout Bystander", "password": "topsecret1"})
+        "name": "lockout.bystander", "password": "topsecret1"})
     assert resp.status_code == 302
 
 
@@ -360,7 +360,7 @@ def test_retired_favourite_reset_redirects_to_email_otp():
     _signup(client, "Reset Kid")
     client.get("/logout")
     resp = client.post("/login-favourite", data={
-        "name": "Reset Kid", "favourite": "Pizza",
+        "name": "reset.kid", "favourite": "Pizza",
         "new_password": "abc45"})
     assert resp.status_code == 302
     assert resp.headers["Location"].endswith("/forgot")
