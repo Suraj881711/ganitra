@@ -64,3 +64,21 @@ def test_no_assessment_returns_diagnostic_not_fake_weakness(tmp_path, monkeypatc
     recs = si.recommend_practice("new-student", student_class=6)
     assert recs[0]["topic"] == "general_maths"
     assert "diagnostic" in recs[0]["reason"]
+
+
+
+def test_recommendations_api_requires_account_and_returns_profile(client, tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    response = client.get("/api/learning/recommendations")
+    assert response.status_code == 401
+    with client.session_transaction() as sess:
+        sess["user_id"] = "student-api"
+        sess["saathi_class"] = 10
+    si.record_assessment("student-api", "Solve linear equation", is_correct=False)
+    si.record_assessment("student-api", "Solve polynomial equation", is_correct=False)
+    response = client.get("/api/learning/recommendations")
+    payload = response.get_json()
+    assert response.status_code == 200
+    assert payload["ok"] is True
+    assert payload["recommendations"][0]["topic"] == "algebra"
+    assert payload["recommendations"][0]["student_class"] == 10
