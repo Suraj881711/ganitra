@@ -361,7 +361,10 @@ def test_openrouter_timeout_chain_still_settles_cleanly(three_spies):
     assert result.get("fallback_kind") in ("similar", "concept",
                                            "guide", "not_found")
     assert result.get("ai_generated") is not True
-    assert order == ["gemini", "groq", "openrouter"]
+    # The verified-only terminal brain gets one final, separately
+    # prompted attempt after the first fallback chain has no safe claim.
+    assert order == ["gemini", "groq", "openrouter",
+                     "groq", "gemini", "openrouter"]
 
 
 def test_openrouter_key_absent_chain_unchanged(three_spies,
@@ -374,7 +377,9 @@ def test_openrouter_key_absent_chain_unchanged(three_spies,
                                            "guide", "not_found")
     # Gemini and Groq were consulted; OpenRouter's HTTP layer
     # was never touched without a key.
-    assert order == ["gemini", "groq"]
+    # The terminal brain retries the two configured legs, but
+    # the missing OpenRouter key still prevents its HTTP call.
+    assert order == ["gemini", "groq", "groq", "gemini"]
 
 
 def test_science_question_reaches_no_provider(three_spies):
