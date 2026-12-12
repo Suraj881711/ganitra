@@ -309,6 +309,12 @@ def _solve_friendly(question, lang=None, student_class=None,
     # parsers above and for fallback relevance checks. The central
     # planner's canonical copy is used only for the native solve.
     solver_question = question
+    # Preserve explicit LSA intent through brain normalisation. The
+    # original phrasing is authoritative for this geometry operation.
+    if (re.search(r"\b(?:lateral\s+surface\s+area|LSA)\b",
+                  question, re.I)
+            and re.search(r"\bcuboid\b", question, re.I)):
+        solver_question = question
     if isinstance(_brain_turn, dict) and \
             question == _brain_turn.get("original_text"):
         # The Roman-Hinglish normaliser must not rewrite native
