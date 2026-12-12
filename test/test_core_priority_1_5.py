@@ -1,6 +1,6 @@
 """Focused regression tests for Ganitra core priorities 1–5."""
 import aiverify
-from solver.router import normalize_hinglish
+from solver.router import normalize_hinglish, solve_question
 
 
 def test_mixed_hinglish_question_is_canonicalised():
@@ -156,3 +156,21 @@ def test_verifier_checks_two_numbers_after_word_normalization():
     assert aiverify.deterministic_check(question, bad) == (
         "fail", "two_numbers"
     )
+
+
+def test_sum_difference_word_problems_reach_applied_solver():
+    for question, expected in (
+        (
+            "The sum of two numbers is 100 and their difference is 20. "
+            "Find the numbers",
+            "60 and 40",
+        ),
+        (
+            "Find two numbers whose sum is 27 and whose difference is 5",
+            "16 and 11",
+        ),
+    ):
+        result = solve_question(question)
+        assert result.get("op") == "sum_difference"
+        assert result.get("answer") == expected
+        assert len(result.get("steps", [])) >= 2
