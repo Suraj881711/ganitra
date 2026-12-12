@@ -639,7 +639,7 @@ TOPICS_9 += [
     _t(
         'rhs-congruence-criterion', 'RHS Congruence Criterion', 'triangles',
         'A right triangle has legs 6 cm and 8 cm. Find the hypotenuse',
-        '10',
+        '10 cm',
         'RHS: two right-angled triangles are congruent when the hypotenuse and one side match. The hypotenuse itself comes from Pythagoras: sqrt(6^2 + 8^2) = 10.',
         ['Square the legs: 36 and 64',
          'Add: 100, and take the square root',
