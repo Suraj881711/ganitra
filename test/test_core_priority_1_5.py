@@ -174,3 +174,30 @@ def test_sum_difference_word_problems_reach_applied_solver():
         assert result.get("op") == "sum_difference"
         assert result.get("answer") == expected
         assert len(result.get("steps", [])) >= 2
+
+
+
+def test_roman_hindi_number_words_are_digitised_in_arithmetic_context():
+    from deep_solve import digitise
+
+    assert digitise("paanch aur teen ko jodo") == "5 aur 3 ko jodo"
+    assert digitise("bees mein se saat ghatao") == "20 mein se 7 ghatao"
+    assert digitise("paanch sau rupaye") == "500 rupaye"
+
+
+def test_roman_hindi_number_words_do_not_rewrite_plain_commands():
+    from deep_solve import digitise
+
+    assert digitise("answer do") == "answer do"
+    assert digitise("ek example do") == "ek example do"
+
+
+def test_line_through_intersection_with_parallel_constraint_is_solved():
+    from api import _solve_friendly
+
+    result = _solve_friendly(
+        "Find the equation of the line through the intersection "
+        "of x + y = 2 and 2x - y = 4 and parallel to 3x + y = 5"
+    )
+    assert result.get("answer") == "3x + y - 6 = 0"
+    assert len(result.get("steps") or []) >= 2
