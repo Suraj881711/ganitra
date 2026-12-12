@@ -2187,7 +2187,7 @@ TOPICS_10 += [
         'frustum-curved-surface-area', 'Curved Surface Area of a Frustum',
         'surface-areas-and-volumes',
         'Find the curved surface area of a frustum of a cone with radii 4 cm and 2 cm and slant height 5 cm',
-        '94.2478 cm²',
+        '30·pi ≈ 94.2478 cm²',
         'CSA of a frustum = pi (R + r) l = pi x 6 x 5 = 30 pi ≈ 94.25.',
         ['Add the radii: 4 + 2 = 6',
          'Multiply by slant height and pi: pi x 6 x 5',
