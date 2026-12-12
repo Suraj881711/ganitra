@@ -126,7 +126,7 @@
       {% if user_name %}<div class="menu-recents-list" id="menu-recents-list"></div>{% endif %}
       <div class="menu-divider"></div>
       <div class="menu-section">WORKSPACE</div>
-      <a href="/" id="menu-my-tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>My Tabs <span class="menu-tabs-count" id="menu-tabs-count">0</span></a>
+      <a href="/" id="menu-my-tabs" aria-expanded="false" aria-controls="menu-tabs-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>My Tabs <span class="menu-tabs-count" id="menu-tabs-count">0</span></a>
       <div class="menu-recents-list" id="menu-tabs-list" hidden></div>
       <a href="/?new=1" class="menu-new-chat" id="menu-new-chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>New Tab</a>
       <div class="menu-divider"></div>
@@ -168,6 +168,10 @@
 .left-sidebar .menu-logout{color:#fff!important}
 .left-sidebar .menu-recents-list{padding:2px 0 4px}
 .left-sidebar .menu-recents-list.closed{display:none}
+/* My Tabs list default band — sirf My Tabs click par khule
+   (Suraj, 12 Dec 2026). Upar wala display:block [hidden] ko
+   override kar raha tha, isliye list hamesha dikhti thi. */
+.left-sidebar #menu-tabs-list[hidden]{display:none!important}
 /* Recents ChatGPT jaisa: muted heading + chevron, title-only
    full-width rows, active par dark grey pill. Text menu jitna. */
 .left-sidebar .menu-items>a#menu-recents-head{font-size:13.5px;font-weight:500;color:#b4b4b4!important;padding:12px 10px 4px!important;min-height:0;gap:5px}
@@ -248,7 +252,11 @@
       a.addEventListener("click", function (ev) {
         ev.preventDefault(); setOpen(true);
         var box = document.getElementById("menu-tabs-list");
-        if (box) box.hidden = !box.hidden;
+        if (box) {
+          box.hidden = !box.hidden;
+          a.setAttribute("aria-expanded",
+            box.hidden ? "false" : "true");
+        }
       });
       return;
     }
