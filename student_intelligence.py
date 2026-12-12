@@ -151,7 +151,7 @@ def learning_profile(user_id: Any, *, limit: int = 200) -> dict:
         n = counts["correct"] + counts["incorrect"]
         rate = counts["correct"] / n if n else 0.0
         topics.append({"topic": topic, **counts, "attempts": n,
-                       "accuracy": round(rate, 3)})
+                       "accuracy": rate})
     topics.sort(key=lambda item: (item["accuracy"], -item["attempts"], item["topic"]))
     assessed = sum(item["attempts"] for item in topics)
     weak = [item for item in topics if item["attempts"] >= 2
