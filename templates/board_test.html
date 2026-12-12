@@ -8,7 +8,7 @@
       {{ t["quiz_topic_" + test.topic] }}</p>
     <p class="muted">{{ t.quiz_intro }}</p>
 
-    <div class="quiz-timer">{{ t.time_left }} <span id="timer">{{ time_limit }}</span>s</div>
+    <div class="quiz-timer" id="quiz-start">{{ t.time_left }} <span id="timer">{{ time_limit }}</span>s</div>
     {% if test.questions %}
     <form method="post" action="/board/test/submit" id="quiz-form">
       <input type="hidden" name="time_taken" id="time-taken" value="" />
@@ -27,23 +27,39 @@
     <script>
       (function () {
         var left = {{ time_limit }};
-        var start = Date.now();
+        var start = 0;
+        var tick = null;
         var el = document.getElementById("timer");
-        var tick = setInterval(function () {
-          left -= 1;
-          if (el) el.textContent = Math.max(left, 0);
-          if (left <= 0) {
-            clearInterval(tick);
-            document.getElementById("time-taken").value =
-              Math.round((Date.now() - start) / 1000);
-            document.getElementById("quiz-form").submit();
-          }
-        }, 1000);
-        document.getElementById("quiz-form").addEventListener(
-          "submit", function () {
-            document.getElementById("time-taken").value =
-              Math.round((Date.now() - start) / 1000);
+        var form = document.getElementById("quiz-form");
+        function beginTimer() {
+          if (tick !== null || !form) return;
+          start = Date.now();
+          tick = setInterval(function () {
+            left -= 1;
+            if (el) el.textContent = Math.max(left, 0);
+            if (left <= 0) {
+              clearInterval(tick);
+              document.getElementById("time-taken").value =
+                Math.round((Date.now() - start) / 1000);
+              form.submit();
+            }
+          }, 1000);
+        }
+        if (form) {
+          form.addEventListener("submit", function () {
+            document.getElementById("time-taken").value = start
+              ? Math.round((Date.now() - start) / 1000) : 0;
           });
+        }
+        /* Start par pehle questions screen par lao; timer tabhi
+           chalega jab quiz dikh jaye, usse pehle nahi. */
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            var anchor = document.getElementById("quiz-start");
+            if (anchor) anchor.scrollIntoView({block: "start"});
+            beginTimer();
+          });
+        });
       })();
     </script>
   </div>

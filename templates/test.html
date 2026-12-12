@@ -63,6 +63,7 @@
       }
 
       function startTimer() {
+        if (tick) return;
         startedAt = Date.now();
         timerEl.textContent = fmtTime(left);
         tick = setInterval(function () {
@@ -193,7 +194,14 @@
               });
               setup.hidden = true;
               paper.hidden = false;
-              startTimer();
+              /* Start par pehle questions screen par lao; timer
+                 tabhi chalega jab paper dikh jaye. */
+              requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                  paper.scrollIntoView({block: "start"});
+                  startTimer();
+                });
+              });
             })
             .catch(function () {
               document.getElementById(
