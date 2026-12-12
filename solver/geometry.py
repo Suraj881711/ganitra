@@ -2940,11 +2940,44 @@ def _wave140_with_unit(question, op, answer):
     return f"{a} {unit}{power}"
 
 
+def _congruent_triangle_perimeter(q):
+    """Perimeter of the second congruent triangle from the first
+    triangle's three explicitly stated side lengths."""
+    if not (re.search(r"\bcongruent\b", q, re.I)
+            and re.search(r"\btriangles?\b", q, re.I)
+            and re.search(r"\bperimeter\b", q, re.I)):
+        return None
+    m = re.search(
+        r"sides?\s+of\s+(?:the\s+)?(?:one|first|a)\s+triangle\s+"
+        r"(?:are|is)\s+([^.;]+)", q, re.I)
+    if not m:
+        return None
+    pairs = re.findall(
+        r"(\d+(?:\.\d+)?)\s*(cm|mm|km|m)\b", m.group(1), re.I)
+    if len(pairs) != 3:
+        return None
+    units = {unit.lower() for _, unit in pairs}
+    if len(units) != 1:
+        return None
+    values = [float(value) for value, _ in pairs]
+    total = sum(values)
+    unit = pairs[0][1].lower()
+    shown = " + ".join(fmt_num(v) for v in values)
+    steps = [
+        "Congruent triangles have equal corresponding sides, so "
+        "the other triangle has the same three side lengths.",
+        f"Perimeter = {shown} = {fmt_num(total)} {unit}.",
+    ]
+    return "perimeter", f"{fmt_num(total)} {unit}", steps
+
+
 def solve_geometry(question: str):
     q = question.lower()
     # Wave 57 (merge-3): Devanagari mensuration first, as in
     # the Wave 57 tree; disjoint from Wave 56's vectors.
-    out = _mensuration_hindi(q)
+    out = _congruent_triangle_perimeter(q)
+    if out is None:
+        out = _mensuration_hindi(q)
     if out is None:
         out = _wave65_geometry(q)
     if out is None:
