@@ -327,7 +327,23 @@ def _solve_friendly(question, lang=None, student_class=None,
                   question, re.I)
         and re.search(r"\bcuboid\b", question, re.I)
     )
-    if _explicit_cuboid_lsa:
+    _explicit_ap_sum = (
+        re.search(r"\\bsum\\s+of\\s+(?:the\\s+)?first\\s+\\d+\\s+terms\\b",
+                  question, re.I)
+        and re.search(r"\\bAP\\b|arithmetic progression", question, re.I)
+    )
+    if _explicit_ap_sum:
+        # A stated AP series and term count is a deterministic sequence
+        # problem; don't let generic arithmetic extract only the first
+        # two visible values and add them.
+        try:
+            from solver.sequences import solve_sequences
+            result = solve_sequences(question)
+        except Exception:
+            result = None
+        if not isinstance(result, dict) or result.get("op") != "ap_sum":
+            result = solve_question(solver_question)
+    elif _explicit_cuboid_lsa:
         # This is a narrow, deterministic schema. Use its dedicated
         # formula directly rather than allowing a generic TSA adapter or
         # a later fallback retry to reinterpret the requested surface.
