@@ -3661,6 +3661,17 @@ def is_knowledge_shaped(question):
     q = str(question or "").lower()
     if not q.strip() or _has_fresh_problem(q):
         return False
+    # Voice-typed surname questions sometimes omit the exact
+    # WHO marker ("Hilbert kaun the?"). Keep this explicit
+    # person-name + who-phrase path deterministic.
+    _maths_people = (
+        "euler", "gauss", "newton", "leibniz", "hilbert",
+        "riemann", "cantor", "noether", "poincare", "hardy",
+    )
+    if any(name in q for name in _maths_people) and any(
+            marker in q for marker in (
+                "kaun", "who", "kisne", "कौन", "किसने")):
+        return True
     # Wave 183: a contribution shape ("Brahmagupta ne kya
     # diya tha") is a knowledge shape in its own right —
     # with the topic gate below unchanged, so it cannot
