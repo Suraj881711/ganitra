@@ -2918,4 +2918,15 @@ def solve_geometry(question: str):
         }
     op, answer, steps = out
     answer = _wave140_with_unit(question, op, answer)
+    # The closing step carries the answer's unit too:
+    # "= 154" -> "= 154 cm²", "= 44" -> "= 44 cm" (only a
+    # step ending in a bare "= number", only when the
+    # answer itself carries a length unit).
+    _um = re.search(r"\s(cm|mm|km|m)([²³])?\s*$", str(answer))
+    if _um and steps:
+        _unit = _um.group(1) + (_um.group(2) or "")
+        if re.search(r"(?:=|≈)\s*-?\d+(?:\.\d+)?\s*$",
+                     str(steps[-1])):
+            steps = list(steps)
+            steps[-1] = f"{steps[-1]} {_unit}"
     return {"type": "geometry", "op": op, "answer": answer, "steps": steps}

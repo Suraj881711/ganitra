@@ -219,16 +219,49 @@ def _asks_joined(text, hits):
     return True
 
 
+_STEP_UNIT = re.compile(
+    r"\s(cm|mm|km|m)([²³])?\s*$")
+
+
+def _step_with_unit(step, answer):
+    """A part's closing step carries the same unit as its
+    answer: "= 154" under an answer of "154 cm²" reads
+    "= 154 cm²" (likewise "= 44" -> "= 44 cm"). Only a step
+    ENDING in a bare "= number" is touched, and only when
+    the answer itself carries a length unit."""
+    m = _STEP_UNIT.search(str(answer or ""))
+    if not m:
+        return step
+    unit = m.group(1) + (m.group(2) or "")
+    if re.search(r"(?:=|≈)\s*-?\d+(?:\.\d+)?\s*$", step):
+        return f"{step} {unit}"
+    return step
+
+
 def _assemble(op, solved_parts, part_texts):
     """Wave 100 multipart format: steps grouped under
     (a)/(b) labels, the answer line naming every part."""
     steps = []
     answer_bits = []
+    seen_pi_notes = set()
     for i, result in enumerate(solved_parts):
         label = _LABELS[i]
         answer_bits.append(f"({label}) {result.get('answer')}")
         part_steps = [str(s) for s in result.get("steps") or []]
+        # The pi-choice note ("Take pi = 22/7 here — radius 7
+        # is a multiple of 7...") is stated ONCE for the whole
+        # question, not repeated under every part.
+        kept = []
+        for st in part_steps:
+            if st.startswith("Take pi ="):
+                if st in seen_pi_notes:
+                    continue
+                seen_pi_notes.add(st)
+            kept.append(st)
+        part_steps = kept
         if part_steps:
+            part_steps[-1] = _step_with_unit(
+                part_steps[-1], result.get("answer"))
             steps.append(f"({label}) {part_steps[0]}")
             steps.extend(part_steps[1:])
         else:
@@ -252,7 +285,16 @@ def _assemble(op, solved_parts, part_texts):
 
 def _unit_near(text, fallback=""):
     m = re.search(r"\b(cm|mm|km|m)\b", text)
-    return f" {m.group(1)}" if m else fallback
+    if m:
+        return f" {m.group(1)}"
+    # Devanagari units ride into the part text too, or a
+    # Hindi two-ask ("त्रिज्या 7 सेमी ... क्षेत्रफल और परिधि")
+    # loses its unit in both parts.
+    for word, unit in (("सेमी", "cm"), ("मिमी", "mm"),
+                       ("किमी", "km"), ("मीटर", "m")):
+        if word in text:
+            return f" {unit}"
+    return fallback
 
 
 def _mensuration_parts(q):
