@@ -118,6 +118,11 @@ def test_notes_api_is_private_and_owner_scoped(client, tmp_path, monkeypatch):
                           json={"title": "Formulae", "body": "Area = pi r squared"})
     assert created.status_code == 201
     note_id = created.get_json()["note_id"]
+    updated = client.put("/api/learning/notes",
+                         json={"note_id": note_id, "title": "Updated",
+                               "body": "Updated formula"})
+    assert updated.status_code == 200
+    assert client.get("/api/learning/notes").get_json()["notes"][0]["title"] == "Updated"
     with client.session_transaction() as sess:
         sess["user_id"] = "other"
     assert client.get("/api/learning/notes").get_json()["notes"] == []
