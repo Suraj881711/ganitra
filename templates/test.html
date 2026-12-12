@@ -32,6 +32,9 @@
     <div class="quiz-timer">{{ t.time_left }}
       <span id="test-timer">--:--</span></div>
     <div id="test-questions"></div>
+    <p class="bad" id="test-submit-error" hidden>Ye test expire
+      ho gaya hai — naya test start karo, tumhare jawab galat
+      set par check nahi honge.</p>
     <button type="button" id="test-submit-btn">
       {{ t.submit_answers }}</button>
   </div>
@@ -56,6 +59,7 @@
       var timerEl = document.getElementById("test-timer");
       var questionsEl = document.getElementById("test-questions");
       var tick = null, left = 0, startedAt = 0, total = 0;
+      var testId = "";
 
       function fmtTime(s) {
         var m = Math.floor(s / 60), r = s % 60;
@@ -90,6 +94,7 @@
           method: "POST",
           headers: {"Content-Type": "application/json"},
           body: JSON.stringify({answers: collectAnswers(),
+                                test_id: testId,
                                 time_taken: taken})
         }).then(function (r) { return r.json(); })
           .then(showResult)
@@ -97,7 +102,11 @@
       }
 
       function showResult(d) {
-        if (!d || !d.ok) return;
+        if (!d || !d.ok) {
+          document.getElementById(
+            "test-submit-error").hidden = false;
+          return;
+        }
         paper.hidden = true;
         result.hidden = false;
         document.getElementById("test-score").textContent =
@@ -168,6 +177,7 @@
                   "test-setup-error").hidden = false;
                 return;
               }
+              testId = d.test_id || "";
               total = d.questions.length;
               left = d.time_limit_seconds;
               document.getElementById("test-meta").textContent =

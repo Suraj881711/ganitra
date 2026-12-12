@@ -12,6 +12,7 @@
     {% if test.questions %}
     <form method="post" action="/board/test/submit" id="quiz-form">
       <input type="hidden" name="time_taken" id="time-taken" value="" />
+      <input type="hidden" name="test_id" value="{{ test.test_id }}" />
       {% for item in test.questions %}
         <div class="practice-q">
           <p><strong>Q{{ loop.index }}.</strong> {{ item.question }}</p>
