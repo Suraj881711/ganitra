@@ -2552,7 +2552,10 @@ def create_app():
                                f"{last_report.get('total', 0)}")
         return {
             "progress": progress_mod.collect_progress(uid),
-            "account_name": user["name"] if user else "",
+            "account_name": (
+                (user["display_name"] if "display_name" in user.keys()
+                 and user["display_name"] else user["name"])
+                if user else ""),
             "class_num": user["class_num"] if user else None,
             "board_text": user["board_text"] if user else "",
             "since_text": progress_mod.format_date(
