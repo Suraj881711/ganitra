@@ -396,3 +396,16 @@ def test_upgrade_ignores_ordinary_results():
         "Find the equation of the perpendicular bisector "
         "of the line segment joining (2, 3) and (6, 7).",
         res2) is None
+
+
+def test_parallel_line_through_intersection_schema():
+    question = (
+        "Find the equation of the line through the intersection "
+        "of the lines x + y = 2 and 2x - y = 4 and parallel "
+        "to the line 3x + y = 5."
+    )
+    result = solve_rekha(question)
+    assert result is not None
+    assert result["answer"] == "3x + y - 6 = 0"
+    assert len(result["steps"]) >= 2
+    assert _ans(question) == "3x + y - 6 = 0"
