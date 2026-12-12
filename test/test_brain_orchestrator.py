@@ -170,3 +170,15 @@ def test_context_builder_reads_per_chat_turn_log_shape():
         history=[{"q": "2 + 2", "a": "4"}])
     assert "Previous student message: 2 + 2" in prompt
     assert "Previous Ganitra answer: 4" in prompt
+
+
+def test_context_instruction_accepts_explicit_hinglish_request():
+    prompt = build_ai_context_instruction(
+        "iska next step samjhao", language="hinglish",
+        student_class=8,
+        history=[{"question": "2x + 5 = 15",
+                  "result": {"answer": "x = 5"}}],
+        lang_request="hinglish",
+    )
+    assert "2x + 5 = 15" in prompt
+    assert "Roman Hindi/Hinglish" in prompt
