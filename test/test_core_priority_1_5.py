@@ -18,6 +18,14 @@ def test_numeric_step_equations_are_checked():
     assert reason == "step_unbalanced"
 
 
+def test_two_dice_sum_nine_uses_four_ordered_outcomes():
+    result = solve_question(
+        "What is the probability of getting a sum of 9 when two dice are thrown?"
+    )
+    assert result["answer"] == "1/9 ≈ 0.1111"
+    assert "4/36" in result["steps"][-1]
+
+
 def test_verifier_disabled_fails_closed(monkeypatch):
     monkeypatch.setenv("GANITRA_AIVERIFY", "0")
     called = []
