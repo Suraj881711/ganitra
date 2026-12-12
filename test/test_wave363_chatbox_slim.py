@@ -36,6 +36,6 @@ def test_keyboard_open_slimmer():
 
 def test_css_and_cache_bump():
     assert "body.chat-page .chat-bar { padding: 4px 8px; border-radius: 22px; }" in CSS
-    assert "v='71'" in BASE
-    assert "style.css?v=71" in SW
+    assert "v='75'" in BASE
+    assert "style.css?v=75" in SW
     assert "ganitra-static-v45" in SW

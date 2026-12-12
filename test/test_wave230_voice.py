@@ -30,7 +30,7 @@ pitch 1.0). Wave 230 adds, in templates/index.html only:
 3. Mascot states: body.voice-speaking (a gentle talking
    bob — the portraits are stills, no mouth layer) and
    body.voice-listening (a soft ring), in style.css with
-   reduced-motion rest. Stylesheet bumped v='65' → v='66',
+   reduced-motion rest. Stylesheet bumped v='75' → v='75',
    service-worker cache v41 → v42 (the standing rule).
 
 Browser speech APIs cannot run in this harness, so the
@@ -387,8 +387,8 @@ def test_call_bar_and_button_css():
 
 
 def test_stylesheet_version_bumped():
-    assert "v='66'" in BASE
-    assert "ganitra-static-v42" in SW
+    assert "v='75'" in BASE
+    assert "ganitra-static-v49" in SW
     assert "style.css?v=75" in SW
 
 

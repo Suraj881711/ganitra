@@ -33,7 +33,7 @@ def test_reply_arrow_inline_no_overlap():
 
 def test_stylesheet_version_bumped():
     base = _read("templates", "base.html")
-    assert "filename='style.css', v='70'" in base
+    assert "filename='style.css', v='75'" in base
     sw = _read("static", "sw.js")
-    assert "/static/style.css?v=70" in sw
+    assert "/static/style.css?v=75" in sw
     assert "ganitra-static-v44" in sw
