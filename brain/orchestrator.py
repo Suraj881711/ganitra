@@ -96,6 +96,30 @@ def prepare_turn(message: Any, *, language: str | None = None,
         pass
     normalized = _safe_text(normalized, _MAX_MESSAGE) or original
     context = _recent_context(history)
+    intent = _classify_intent(normalized)
+    plans = {
+        "solve": ["understand", "extract_given_data", "choose_math_method",
+                  "solve_deterministically", "verify", "teach"],
+        "question": ["understand", "resolve_topic", "retrieve_knowledge",
+                     "verify_facts", "explain"],
+        "learn_concept": ["identify_concept", "retrieve_knowledge",
+                          "check_example", "teach_at_class_level"],
+        "understand": ["retrieve_recent_context", "locate_confusing_step",
+                       "simplify_explanation", "check_understanding"],
+        "explain": ["retrieve_recent_context", "identify_requested_detail",
+                    "re_explain_with_smaller_steps"],
+        "redo": ["retrieve_recent_context", "re_solve_independently",
+                 "verify_again", "explain_correction"],
+        "check_work": ["parse_student_work", "compare_each_step",
+                       "locate_first_error", "teach_correction"],
+        "practice": ["identify_topic_and_level", "generate_questions",
+                     "verify_each_question_and_answer", "adapt_difficulty"],
+        "study_material": ["identify_topic", "retrieve_verified_material",
+                           "organise_for_class_level"],
+        "clarify": ["identify_missing_information",
+                    "ask_one_focused_question"],
+        "empty": ["request_a_question"],
+    }
     try:
         class_number = int(str(student_class).strip())
         if not 1 <= class_number <= 12:
@@ -105,7 +129,9 @@ def prepare_turn(message: Any, *, language: str | None = None,
     return {
         "original_text": original,
         "normalized_text": normalized,
-        "intent": _classify_intent(normalized),
+        "intent": intent,
+        "plan": list(plans.get(intent, ["understand", "retrieve_context",
+                                         "reason", "verify", "respond"])),
         "language": language or "en",
         "language_request": lang_request,
         "student_class": class_number,
