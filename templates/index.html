@@ -2086,6 +2086,43 @@ html.chat-restoring .chat-empty{display:none!important}
         return div;
       }
 
+      /* Wave 374 (Suraj, 12 Dec 2026): a failed turn (server
+         slow / offline / error card) carries a Retry button,
+         and retrying must NEVER duplicate the question: the
+         old paths put the question back in the box and the
+         submit handler appended a second identical user
+         bubble + a second stored user record.  pendingRetry
+         marks the resubmit as a retry of the SAME turn — the
+         handler then removes the failure bubble and skips
+         addBubble/recordTurn for the user side.  lastFailed
+         covers the student re-typing the same question by
+         hand right after a failure: that is a retry too. */
+      var pendingRetry = null;
+      var lastFailed = null;
+      function armRetry(question, bubble) {
+        if (solving) return;
+        pendingRetry = { question: question, bubble: bubble };
+        box.value = question;
+        box.dispatchEvent(new Event("input"));
+        form.requestSubmit();
+      }
+      function addFailureBubble(question, text, retryFn) {
+        var div = addBubble("bot", text);
+        div.classList.add("failure-bubble");
+        var retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "hero-solve retry-btn";
+        retry.textContent = CHAT.errorRetry || "↻ Try again";
+        retry.addEventListener("click", function () {
+          if (retryFn) retryFn(div);
+          else armRetry(question, div);
+        });
+        div.appendChild(retry);
+        lastFailed = { question: question, bubble: div };
+        scrollLog();
+        return div;
+      }
+
       /* Wave 181 (Suraj, 19 Nov 2026): the mascot FULL
          moments. showMascotPop(kind) floats the new
          rendered robot's portrait — "kiss" or "laugh" —
@@ -2458,7 +2495,7 @@ html.chat-restoring .chat-empty{display:none!important}
          the last solution (followups.py). The flow mirrors
          the composer's submit handler — typing bubble, the
          same render dispatch, the same thread recording. */
-      function sendFollowup(kind, label, contextQuestion) {
+      function sendFollowup(kind, label, contextQuestion, isRetry) {
         if (solving || !window.fetch) return;
         if (w122Reveal) w122Reveal.finish();
         clearFollowupChips();
@@ -2468,8 +2505,10 @@ html.chat-restoring .chat-empty{display:none!important}
         liveAnswerPending = true;  // this turn aligns + reveals
         liveScrollAway = false;
         liveTurnMaxTop = scroller ? scroller.scrollTop : 0;
-        addBubble("user", label);
-        recordTurn({ role: "user", text: label });
+        if (!isRetry) {
+          addBubble("user", label);
+          recordTurn({ role: "user", text: label });
+        }
         var typing = addTyping();
         fetch("/api/solve", {
           method: "POST",
@@ -2503,9 +2542,13 @@ html.chat-restoring .chat-empty{display:none!important}
         }).catch(function () {
           typing.remove();
           solving = false;
-          addBubble("bot", CHAT.offlineNote
+          addFailureBubble(label, CHAT.offlineNote
             || "Internet is not available right now — "
-               + "please check your connection and try again.");
+               + "please check your connection and try again.",
+            function (div) {
+              div.remove();
+              sendFollowup(kind, label, contextQuestion, true);
+            });
           box.focus();
         });
       }
@@ -3647,9 +3690,7 @@ html.chat-restoring .chat-empty{display:none!important}
           retry.className = "hero-solve retry-btn";
           retry.textContent = (err && err.retry_label) || CHAT.errorRetry;
           retry.addEventListener("click", function () {
-            box.value = question;
-            box.dispatchEvent(new Event("input"));
-            if (!solving) form.requestSubmit();
+            armRetry(question, div);
           });
           div.appendChild(retry);
         }
@@ -3855,10 +3896,28 @@ html.chat-restoring .chat-empty{display:none!important}
           }
           scheduleSave();
         }
-        addBubble("user", question);
-        // Wave 11: the user turn joins the account thread now;
-        // the bot turn is appended when the answer lands.
-        recordTurn({ role: "user", text: question });
+        /* Wave 374: retry of a failed turn (Retry button, or
+           the same question re-sent by hand while its failure
+           bubble still stands) reuses the existing user
+           bubble + stored record — no duplicate question. */
+        var isRetryTurn = false;
+        if (pendingRetry && pendingRetry.question === question) {
+          isRetryTurn = true;
+          if (pendingRetry.bubble) pendingRetry.bubble.remove();
+          pendingRetry = null;
+        } else if (lastFailed && lastFailed.question === question
+                   && lastFailed.bubble
+                   && lastFailed.bubble.isConnected) {
+          isRetryTurn = true;
+          lastFailed.bubble.remove();
+        }
+        if (isRetryTurn) lastFailed = null;
+        if (!isRetryTurn) {
+          addBubble("user", question);
+          // Wave 11: the user turn joins the account thread now;
+          // the bot turn is appended when the answer lands.
+          recordTurn({ role: "user", text: question });
+        }
         var typing = addTyping();
         // Wave 7: if the answer takes a while (free server waking
         // up), swap the thinking line for the calm waking-up note
@@ -3917,6 +3976,7 @@ html.chat-restoring .chat-empty{display:none!important}
           // chat re-renders identically).
           if (data) data._q = question;
           if (data && data.ok) {
+            lastFailed = null;
             addAnswerBubble(question, data);
           } else if (data && data.unsolvable) {
             addErrorBubble(question, data.error);
@@ -3933,7 +3993,7 @@ html.chat-restoring .chat-empty{display:none!important}
           voiceCallAfterTurn(data);
           box.focus();
         }
-        function solveClassic() {
+        function solveClassic(retried) {
           fetch("/api/solve", fetchOpts).then(function (resp) {
             /* Wave 145: a response whose body is not JSON (the
                host's 502/503 error page, a proxy error page) is a
@@ -3945,7 +4005,41 @@ html.chat-restoring .chat-empty{display:none!important}
               bad.ganitraServerError = true;
               throw bad;
             });
-          }).then(handleSolveData).catch(function () {
+          }).then(handleSolveData).catch(function (err) {
+          /* Wave 374 (Suraj): "Server is slow" par ek baar
+             auto-retry — a 502/non-JSON server failure or a
+             dropped request while the browser is ONLINE gets
+             ONE automatic second attempt (fresh timeout,
+             typing line stays) before any failure line is
+             shown.  Never retried: a genuine offline browser
+             (the offline evaluator below owns that), the
+             45 s abort (the student already waited), or a
+             question the offline evaluator can answer. */
+          var browserOff374 = (typeof navigator !== "undefined"
+            && navigator.onLine === false);
+          var aborted374 = err && err.name === "AbortError";
+          if (!retried && !browserOff374 && !aborted374) {
+            var off374 = null;
+            try {
+              if (window.GanitraOffline) {
+                off374 = window.GanitraOffline.solve(question);
+              }
+            } catch (e) { off374 = null; }
+            if (!off374) {
+              if (solveTimer) window.clearTimeout(solveTimer);
+              if (window.AbortController) {
+                solveCtl = new AbortController();
+                fetchOpts.signal = solveCtl.signal;
+                solveTimer = window.setTimeout(function () {
+                  try { solveCtl.abort(); } catch (e) {}
+                }, 45000);
+              }
+              window.setTimeout(function () {
+                solveClassic(true);
+              }, 1500);
+              return;
+            }
+          }
           // Network/API trouble (or the Wave-98 timeout):
           // the server could not answer, so the browser's
           // own basic evaluator gets ONE chance — basic sums
@@ -3987,11 +4081,11 @@ html.chat-restoring .chat-empty{display:none!important}
             var browserOffline = (typeof navigator !== "undefined"
               && navigator.onLine === false);
             if (browserOffline) {
-              addBubble("bot", CHAT.offlineNote
+              addFailureBubble(question, CHAT.offlineNote
                 || "Internet is not available right now — "
                    + "please check your connection and try again.");
             } else {
-              addBubble("bot", CHAT.serverSlow
+              addFailureBubble(question, CHAT.serverSlow
                 || "Server is slow right now — "
                    + "please try again in a moment.");
             }
