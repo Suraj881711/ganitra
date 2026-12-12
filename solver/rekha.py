@@ -1238,6 +1238,23 @@ def _line_through_intersection(q):
     if not re.search(_EQ_WORD, q, re.I):
         return None
     lines = _find_lines(q)
+    # A full sentence such as "the intersection of lines L1 and
+    # L2 and parallel to line L3" can make the broad equation
+    # scanner miss one of the three equations when prose sits
+    # between them. Parse the three explicitly delimited line
+    # clauses as a fallback; each clause must independently
+    # contain exactly one complete line equation.
+    if len(lines) < 3:
+        clauses = re.search(
+            r"intersection\\s+of\\s+the\\s+lines?\\s+(.+?)"
+            r"\\s+and\\s+(.+?)\\s+and\\s+"
+            r"(parallel|perpendicular)\\s+to\\s+the\\s+"
+            r"line\\s+(.+?)(?:[?.]|$)", q, re.I)
+        if clauses:
+            parsed = [_find_lines(clauses.group(i))
+                      for i in (1, 2, 4)]
+            if all(len(part) == 1 for part in parsed):
+                lines = [part[0] for part in parsed]
     if len(lines) < 2:
         return None
     (a1, b1, c1), (a2, b2, c2) = lines[0], lines[1]
