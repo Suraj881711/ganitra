@@ -377,3 +377,10 @@ def test_alternative_linear_equation_method_agrees_with_primary():
     assert all(item.get("answer") == primary.get("answer")
                for item in alternatives)
     assert all(item.get("steps") for item in alternatives)
+
+
+def test_alternative_method_answer_check_rejects_numeric_substring_match():
+    from solver.methods import _answer_check
+
+    assert not _answer_check("2", "12")
+    assert _answer_check("0.5", "1/2")
