@@ -3,6 +3,19 @@ import accounts
 import student_intelligence as si
 
 
+import pytest
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "student-api.sqlite3"))
+    monkeypatch.setenv("MPLCONFIGDIR", "/tmp/mplconfig")
+    from app import create_app
+    application = create_app()
+    application.config["TESTING"] = True
+    return application.test_client()
+
+
 def _db(tmp_path, monkeypatch):
     path = tmp_path / "student-memory.sqlite3"
     monkeypatch.setattr(accounts, "db_path", lambda: str(path))
