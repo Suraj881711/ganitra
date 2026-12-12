@@ -3367,8 +3367,9 @@ ADVICE = [
 # advice gate's maths signal — a physics-flavoured advice
 # ask must not pass on "newton" alone.
 _WHO_CONTEXT_WORDS = (
-    "euler", "gauss", "newton", "leibniz", "mathematician",
-    "ganitagya", "गणितज्ञ",
+    "euler", "gauss", "newton", "leibniz",
+    "hilbert", "riemann", "cantor", "noether", "poincare",
+    "mathematician", "ganitagya", "गणितज्ञ",
 )
 
 # Broad advice shapes for the wide net (is_meta_shaped):
