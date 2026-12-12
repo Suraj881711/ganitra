@@ -26,7 +26,8 @@ def _recent_context(history: Any) -> list[dict[str, str]]:
     if not isinstance(history, (list, tuple)):
         return []
     out = []
-    for item in list(history)[-_MAX_HISTORY:]:
+    # Session history is newest-first; expose the selected window to the tutor oldest-first.
+    for item in reversed(list(history)[:_MAX_HISTORY]):
         if not isinstance(item, dict):
             continue
         question = _safe_text(item.get("question") or item.get("q"), 500)
