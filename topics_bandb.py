@@ -2159,7 +2159,7 @@ TOPICS_10 += [
         'sector-area-word-problem', 'Sector Area: Word Problem',
         'areas-related-to-circles',
         'Find the area of a sector of a circle with radius 6 cm and angle 60 degrees',
-        '18.8496 cm²',
+        '6·pi ≈ 18.8496 cm²',
         'A 60 degree sector is one-sixth of the circle: (1/6) x pi x 36 = 6 pi ≈ 18.85.',
         ['Fraction: 60/360 = 1/6',
          'Full area: pi x 36',
