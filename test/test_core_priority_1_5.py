@@ -299,3 +299,14 @@ def test_triangle_side_ratio_answer_keeps_length_unit():
         "perimeter is 36 cm. Find the longest side"
     )
     assert _wave140_with_unit(question, "triangle_ratio", "15") == "15 cm"
+
+
+def test_probability_of_two_dice_sum_nine_counts_four_outcomes():
+    from api import _solve_friendly
+
+    result = _solve_friendly(
+        "What is the probability of getting a sum of 9 when two dice are thrown?"
+    )
+    assert result.get("answer") == "1/9 ≈ 0.1111"
+    assert any("Outcomes with sum 9: 4" in step
+               for step in result.get("steps", []))
