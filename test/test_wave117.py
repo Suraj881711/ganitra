@@ -158,7 +158,7 @@ def test_ai_answer_pending_and_never_served(db, monkeypatch):
                                  lang="en")
     # An unverified claim is not served and therefore is not
     # written to the Live Bank, even as a pending answer.
-    assert res["fallback_kind"] == "not_found"
+    assert res["fallback_kind"] == "unverified"
     rows = _rows()
     assert rows == []
     # The store itself refuses to serve a pending row...
