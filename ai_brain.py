@@ -148,7 +148,7 @@ def brain_answer(
             cls = f" The student is in Class {c}; teach at Class {c} level."
         except Exception:
             pass
-        prompt_parts.append("Instruction: Understand the student intent (solve, practice questions, follow-up, concept). Answer in the student's own language and script, short and teacher-like, maths correct. Never say Answer not found or Samajh nahi aaya; if truly incomplete, say exactly what is missing. Finish a solved question with exactly one last line: Answer: <final answer>." + cls)
+        prompt_parts.append("Instruction: Understand the student intent (solve, practice questions, follow-up, concept). Answer in the student's own language and script, short and teacher-like, maths correct. For a maths solve request, teach the method in clear numbered steps: identify the given information, show the operation/formula, substitute values, calculate carefully, and explain the key move in simple words. Do not skip essential working or invent missing values. Never say Answer not found or Samajh nahi aaya; if truly incomplete, say exactly what is missing. Finish a solved question with exactly one last line: Answer: <final answer>." + cls)
         prompt_parts.append(f"Student: {question}")
         prompt = "\n".join(prompt_parts)
         banned = ["answer not found", "samajh nahi aaya",
