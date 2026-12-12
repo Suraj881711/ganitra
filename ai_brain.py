@@ -145,12 +145,17 @@ def brain_answer(
             student_class=student_class, history=history)
         question = _brain_turn["normalized_text"]
         prompt_parts = []
-        if history:
-            for turn in reversed(list(history)[:8]):
-                q = turn.get("question", "")
-                a = (turn.get("result") or {}).get("answer", "") or turn.get("answer", "")
-                if q:
-                    prompt_parts.append(f"Student: {q}\nTutor: {a}")
+        for turn in _brain_turn["recent_context"]:
+            q = turn.get("question", "")
+            a = turn.get("answer", "")
+            if q:
+                prompt_parts.append(f"Earlier student turn: {q}\nEarlier tutor answer: {a}")
+        if _brain_turn["needs_context"] and _brain_turn["recent_context"]:
+            prompt_parts.append(
+                "The current message refers to earlier work. Resolve that "
+                "reference from the recent context before answering; do not "
+                "invent a different question."
+            )
         cls = ""
         try:
             c = int(str(student_class).strip())
@@ -159,7 +164,7 @@ def brain_answer(
             pass
         instruction = build_teacher_instruction(
             language=_script_language, student_class=student_class,
-            intent=_brain_turn["intent"])
+            intent=_brain_turn["intent"], plan=_brain_turn["plan"])
         prompt_parts.append(
             "Instruction: " + instruction +
             " Keep the response age-appropriate, concise and supportive. "
