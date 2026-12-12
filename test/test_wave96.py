@@ -39,9 +39,14 @@ BASE_Q = "solve 3x + 5 = 20"
 STEP1_BODY = "3·x = 15"
 STEP2_BODY = "x = 5"
 
-SIGNUP = {"name": "W96 User", "class": "8", "board": "CBSE",
-          "goal": "Doctor", "hobby": "Cricket",
-          "favourite": "Pizza", "password": "w96-pass"}
+# Current signup fields (name/username/email/password/confirm);
+# purana goal/hobby/favourite payload signup fail kar deta tha,
+# session banta nahi tha aur /api/chats 401 (bina "chat" key)
+# deta tha — wahi KeyError: 'chat' ki jad thi.
+SIGNUP = {"name": "W96 User", "username": "w96user",
+          "email": "w96@test.example", "class": "8",
+          "board": "CBSE", "password": "w96-pass",
+          "confirm": "w96-pass"}
 
 
 @pytest.fixture()
@@ -250,8 +255,11 @@ def test_gibberish_still_one_line(client):
 # --- 5. DB persistence: steps survive in the saved chat --------
 
 def test_steps_recoverable_from_saved_chat_payload(client):
-    client.post("/signup", data=SIGNUP)
-    chat = client.post("/api/chats").get_json()["chat"]
+    signup = client.post("/signup", data=SIGNUP)
+    assert signup.status_code == 302  # logged in, chat page par
+    created = client.post("/api/chats")
+    assert created.status_code == 201, created.get_json()
+    chat = created.get_json()["chat"]
     first = solve_base(client)
     messages = [
         {"role": "user", "text": BASE_Q},
