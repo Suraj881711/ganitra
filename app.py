@@ -1205,7 +1205,9 @@ def create_app():
             accounts.delete_photo(user["id"])
         fresh = accounts.get_user_by_id(user["id"])
         _set_account_session(fresh)
-        return redirect(url_for("account_page", saved=1))
+        # Suraj (12 Dec 2026): Save changes karte hi direct
+        # chat page open ho — profile par wapas nahi.
+        return redirect(url_for("index"))
 
     @app.post("/account/favourite/<field>")
     def account_favourite(field):
