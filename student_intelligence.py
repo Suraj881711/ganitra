@@ -30,6 +30,16 @@ CREATE INDEX IF NOT EXISTS idx_student_learning_user_time
 ON student_learning_events(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_student_learning_user_topic
 ON student_learning_events(user_id, topic, created_at DESC);
+CREATE TABLE IF NOT EXISTS student_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_student_notes_user_updated
+ON student_notes(user_id, updated_at DESC);
 """
 
 _TOPIC_RULES = (
@@ -117,12 +127,21 @@ def get_context(user_id: Any, *, chat_id: Any = "", limit: int = 5) -> list[dict
     limit = max(1, min(int(limit), 10))
     conn = _connect()
     try:
-        rows = conn.execute(
-            "SELECT topic,question,answer,student_class,outcome,created_at "
-            "FROM student_learning_events WHERE user_id=? "
-            "ORDER BY CASE WHEN chat_id=? THEN 0 ELSE 1 END, created_at DESC "
-            "LIMIT ?", (uid, _clean(str(chat_id or ""), 80), limit)
-        ).fetchall()
+        # Chat context is a privacy boundary: never borrow turns
+        # from another chat, even when the account is the same.
+        if chat_id:
+            rows = conn.execute(
+                "SELECT topic,question,answer,student_class,outcome,created_at "
+                "FROM student_learning_events WHERE user_id=? AND chat_id=? "
+                "ORDER BY created_at DESC LIMIT ?",
+                (uid, _clean(str(chat_id), 80), limit)
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT topic,question,answer,student_class,outcome,created_at "
+                "FROM student_learning_events WHERE user_id=? "
+                "ORDER BY created_at DESC LIMIT ?", (uid, limit)
+            ).fetchall()
         return [dict(row) for row in reversed(rows)]
     finally:
         conn.close()
@@ -185,3 +204,58 @@ def recommend_practice(user_id: Any, *, student_class: Any = None,
         "student_class": cls,
         "question_count": max(1, min(int(count), 10)),
     } for item in targets[:max(1, min(int(count), 10))]]
+
+
+def create_note(user_id: Any, title: Any, body: Any, *,
+                now: float | None = None) -> int | None:
+    """Create a private note owned by one authenticated account."""
+    uid = _clean(str(user_id or ""), 128)
+    heading = _clean(title, 120)
+    content = _clean(body, 12000)
+    if not uid or not heading or not content:
+        return None
+    stamp = time.time() if now is None else float(now)
+    conn = _connect()
+    try:
+        cur = conn.execute(
+            "INSERT INTO student_notes(user_id,title,body,created_at,updated_at) "
+            "VALUES(?,?,?,?,?)", (uid, heading, content, stamp, stamp))
+        conn.commit()
+        return int(cur.lastrowid)
+    finally:
+        conn.close()
+
+
+def list_notes(user_id: Any, *, limit: int = 100) -> list[dict]:
+    uid = _clean(str(user_id or ""), 128)
+    if not uid:
+        return []
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT id,title,body,created_at,updated_at FROM student_notes "
+            "WHERE user_id=? ORDER BY updated_at DESC LIMIT ?",
+            (uid, max(1, min(int(limit), 200)))
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+def delete_note(user_id: Any, note_id: Any) -> bool:
+    uid = _clean(str(user_id or ""), 128)
+    try:
+        nid = int(note_id)
+    except (TypeError, ValueError):
+        return False
+    if not uid or nid <= 0:
+        return False
+    conn = _connect()
+    try:
+        cur = conn.execute(
+            "DELETE FROM student_notes WHERE id=? AND user_id=?",
+            (nid, uid))
+        conn.commit()
+        return cur.rowcount == 1
+    finally:
+        conn.close()
