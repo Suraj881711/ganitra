@@ -5278,6 +5278,19 @@ def _with_fallback_chain(question, result, lang=None,
     if meta is not None:
         return meta
 
+    # A knowledge-shaped miss is not a successful arithmetic solve.
+    # Generic symbol parsing can mistake a mathematician/concept
+    # question ("Euler kaun the?", "Pythagoras theorem kya hai?")
+    # for a formula request and prematurely return that fragment.
+    # Let the concept layer or verified AI fallback handle it instead.
+    try:
+        from maths_meta import is_knowledge_shaped
+        _knowledge_miss = is_knowledge_shaped(question)
+    except Exception:
+        _knowledge_miss = False
+    if _knowledge_miss and not _w159_pb:
+        result = None
+
     # Wave 154: the normal-baat + maths GUIDANCE layer
     # (guidance.py) — small talk beyond the greeting
     # layer's exact matches ("bore ho raha hai", "tum
