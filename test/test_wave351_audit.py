@@ -90,3 +90,28 @@ def test_benchmark_scoring():
         lambda q: {"answer": "Answer: 16", "steps": ["7+8=16"]},
         cases=[CASES[0]])
     assert bad["accuracy"] == 0.0 and bad["step_score"] == 0.0
+
+
+
+def test_disabled_verifier_fails_closed(monkeypatch):
+    # A configuration switch must never turn an unchecked provider
+    # response into a trusted answer.
+    monkeypatch.setenv("GANITRA_AIVERIFY", "0")
+    called = []
+    out = aiverify.verify_chain(
+        "What is 2+2?",
+        [("provider", lambda: called.append(True) or {
+            "answer": "Answer: 4", "steps": ["2+2=4"]})])
+    assert out is None
+    assert called == []
+
+
+def test_step_check_exception_fails_closed(monkeypatch):
+    def broken_parser(_text):
+        raise RuntimeError("simulated verifier failure")
+
+    monkeypatch.setattr(aiverify, "_numeric_side", broken_parser)
+    ok, reason = aiverify.step_check({
+        "steps": ["2+2=4"], "answer": "Answer: 4"})
+    assert not ok
+    assert reason == "step_check_error"
