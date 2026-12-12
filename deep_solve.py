@@ -400,8 +400,18 @@ def _digitise_hi(sentence):
             nxt = lw[k] if k < len(lw) else ""
             chained = len(seq) >= 2 or \
                 any(w in _HI_SCALES for w in seq)
+            prev = lw[j - 1] if j > 0 else ""
+            operand_context = (
+                arithmetic_context
+                and (
+                    nxt in {"aur", "mein", "se", "ko", "ka", "ki", "ke"}
+                    or prev in {"aur", "mein", "se", "ko", "ka", "ki", "ke"}
+                    or nxt in _HI_ARITHMETIC_CUES
+                    or prev in _HI_ARITHMETIC_CUES
+                )
+            )
             cued = nxt in _HI_CUES_AFTER
-            if chained or cued or arithmetic_context:
+            if chained or cued or operand_context:
                 spans.append((j, k, _seq_value(
                     seq, _HI_ONES, {}, _HI_SCALES)))
             j = k
