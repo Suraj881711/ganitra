@@ -140,11 +140,26 @@ def _csrf_text(key, fallback):
 
 def _csrf_failure():
     """The clean 403: JSON for API paths, a short friendly page
-    for form posts. Never a 500, never a stack trace."""
+    for form posts. Never a 500, never a stack trace.
+
+    Wave 384: the API 403 also carries this session's CURRENT
+    token. A page restored from the service-worker cache (or
+    left open across a login in another tab, which rotates the
+    token) holds a stale token, and "reload the page" just
+    serves the same stale shell again — the student was stuck
+    in a loop (live screenshot: "diff ki formula chahiye" ->
+    "could not be verified", twice). base.html's fetch wrapper
+    adopts the token from this body and retries the request
+    once, so the student never sees the failure. Disclosing it
+    here is safe: only same-origin script can read this JSON
+    body (a cross-origin attacker gets an opaque response),
+    and the page meta already hands the token to same-origin
+    script on every render."""
     if request.path.startswith("/api/"):
         return jsonify({
             "ok": False,
             "error": "csrf_failed",
+            "csrf_token": issue_csrf_token(),
             "message": _csrf_text(
                 "csrf_not_verified",
                 "This request could not be verified. "
