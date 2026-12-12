@@ -209,7 +209,7 @@ def test_generic_two_independent_questions():
         "Find the perimeter of a square with side 6 cm.")
     assert r is not None
     assert r["type"] == "Multipart"
-    assert r["answer"] == "(a) 36 cm²; (b) 24"
+    assert r["answer"] == "(a) 36 cm²; (b) 24 cm"
 
 
 def test_generic_dependent_part_declines():
@@ -279,7 +279,7 @@ def test_single_ask_answers_unchanged():
     r = solve_question(
         "Find the perimeter of a rectangle whose length is "
         "8 cm and breadth is 5 cm")
-    assert r["answer"] == "26"
+    assert r["answer"] == "26 cm"
     r = solve_question("Find the sum of 25 and 13")
     assert r["answer"] == "38"
 

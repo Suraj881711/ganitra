@@ -42,7 +42,7 @@ def test_decimal_not_eaten():
 # --- Hindi patterns + junk ------------------------------------
 def test_hindi_rectangle_area():
     assert _ans("एक आयत की लंबाई 15 cm और चौड़ाई 10 cm है। "
-                "इसका क्षेत्रफल ज्ञात कीजिए।") == "150"
+                "इसका क्षेत्रफल ज्ञात कीजिए।") == "150 cm²"
 
 
 def test_hindi_simple_interest():
@@ -282,7 +282,7 @@ def test_concentric_chord():
     assert _ans("Two concentric circles have radii 5 cm "
                 "and 3 cm. Find the length of the chord of "
                 "the larger circle which touches the "
-                "smaller circle.") == "8"
+                "smaller circle.") == "8 cm"
 
 
 def test_ring_area_control():

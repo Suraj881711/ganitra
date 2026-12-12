@@ -168,7 +168,7 @@ def test_geometry_equilateral_perimeter_still_serves():
                        "triangle is 9 cm. Find its "
                        "perimeter.")
     assert r and r.get("op") == "equilateral_perimeter"
-    assert r.get("answer") == "27"
+    assert r.get("answer") == "27 cm"
 
 
 def test_geometry_equilateral_side_still_serves():
@@ -176,7 +176,7 @@ def test_geometry_equilateral_side_still_serves():
                        "triangle is 24 cm. Find the side.")
     assert r and r.get("op") == \
         "equilateral_side_from_perimeter"
-    assert r.get("answer") == "8"
+    assert r.get("answer") == "8 cm"
 
 
 def test_geometry_diagonal_given_not_a_diagonals_ask():

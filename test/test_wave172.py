@@ -38,7 +38,7 @@ def _route(q):
 def test_bug_question_serves_sector_area_not_circle_area():
     out = _route(BUG_Q)
     assert out["op"] == "w169_sector_arc_area", out
-    assert out["answer"] == "77/20", out
+    assert out["answer"] == "77/20 cm²", out
     assert abs(out["value"] - 3.85) < 1e-9, out
 
 
@@ -46,28 +46,28 @@ def test_sector_variant_radius6_arc11():
     out = _route("Find the area of a sector of a circle with "
                  "radius 6 cm and arc length 11 cm")
     assert out["op"] == "w169_sector_arc_area", out
-    assert out["answer"] == "33", out  # 1/2 x 6 x 11
+    assert out["answer"] == "33 cm²", out  # 1/2 x 6 x 11
 
 
 def test_sector_variant_radius14_arc22():
     out = _route("Find the area of a sector of a circle with "
                  "radius 14 cm and length of arc 22 cm")
     assert out["op"] == "w169_sector_arc_area", out
-    assert out["answer"] == "154", out  # 1/2 x 14 x 22
+    assert out["answer"] == "154 cm²", out  # 1/2 x 14 x 22
 
 
 def test_sector_variant_whose_arc_is():
     out = _route("Find the area of the sector of a circle "
                  "whose radius is 4 cm and arc is 5 cm")
     assert out["op"] == "w169_sector_arc_area", out
-    assert out["answer"] == "10", out  # 1/2 x 4 x 5
+    assert out["answer"] == "10 cm²", out  # 1/2 x 4 x 5
 
 
 def test_sector_variant_decimal_radius_arc():
     out = _route("Find the area of the sector of a circle of "
                  "radius 2.8 cm with arc length 1.1 cm")
     assert out["op"] == "w169_sector_arc_area", out
-    assert out["answer"] == "77/50", out  # 1/2 x 2.8 x 1.1
+    assert out["answer"] == "77/50 cm²", out  # 1/2 x 2.8 x 1.1
 
 
 def test_sector_without_of_a_circle_still_native():
@@ -76,7 +76,7 @@ def test_sector_without_of_a_circle_still_native():
     out = _route("Find the area of the sector with radius "
                  "5 cm and length of arc 10 cm")
     assert out["op"] == "w169_sector_arc_area", out
-    assert out["answer"] == "25", out
+    assert out["answer"] == "25 cm²", out
 
 
 # --- never displaced: correct serves stand -------------------
@@ -103,7 +103,7 @@ def test_sector_with_angle_geometry_serve_unchanged():
     out = _route("Find the area of a sector of a circle with "
                  "radius 7 cm and angle 90 degrees")
     assert out["op"] == "sector area", out
-    assert out["answer"] == "38.5", out
+    assert out["answer"] == "38.5 cm²", out
 
 
 def test_sector_perimeter_serve_unchanged():
@@ -126,7 +126,7 @@ def test_ring_area_unchanged():
     out = _route("Find the area of a ring with outer radius "
                  "10 cm and inner radius 6 cm")
     assert out["op"] == "ring area", out
-    assert out["answer"] == "201.062 square units", out
+    assert out["answer"] == "201.062 cm²", out
 
 
 def test_circumference_unchanged():

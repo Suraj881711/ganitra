@@ -246,7 +246,7 @@ def test_between_three_endpoints_declines():
 
 def test_sector_whose_arc_is():
     assert ans("What is the area of a sector whose radius is "
-               "14 mm and whose arc is 50 mm?") == "350"
+               "14 mm and whose arc is 50 mm?") == "350 mm²"
 
 
 def test_sector_of_a_circle_direct():
@@ -255,7 +255,7 @@ def test_sector_of_a_circle_direct():
     # pre-route sits outside the Wave 171 gate area — a known
     # leftover, flagged in the wave notes, not pinned here).
     assert ans("Find the area of the sector of a circle with "
-               "radius 3.5 cm and length of arc 2.2 cm.") == "77/20"
+               "radius 3.5 cm and length of arc 2.2 cm.") == "77/20 cm²"
 
 
 def test_line_axis_parallel_units_to_left():
@@ -370,4 +370,4 @@ def test_gate_sector_fragment_repaired_through_router():
                          "radius is 14 mm and whose arc is "
                          "50 mm?")
     assert out["op"] == "w169_sector_arc_area"
-    assert out["answer"] == "350"
+    assert out["answer"] == "350 mm²"

@@ -203,9 +203,13 @@ def test_circle_and_rectangle_area_units():
                 "breadth 3 cm") == "15 cm²"
 
 
-def test_perimeter_not_suffixed():
-    # Lengths are out of this wave's scope: unchanged.
-    assert _ans("perimeter of a square with side 5 cm") == "20"
+def test_perimeter_carries_unit():
+    # Wave 350: length answers carry the plain unit too
+    # (circumference "44 cm" beside area "154 cm²"); a
+    # question with no unit stays plain.
+    assert _ans("perimeter of a square with side 5 cm") == \
+        "20 cm"
+    assert _ans("perimeter of a square with side 5") == "20"
 
 
 # --- Defect 5: root wording -------------------------------

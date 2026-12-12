@@ -43,22 +43,22 @@ def declines(q):
 def test_sector_area_from_radius_and_arc():
     assert ans("Radius of a sector of a circle is 3.5 cm and length "
                "of its arc is 2.2 cm. Find the area of the sector.") \
-        == "77/20"                     # (1/2) x 2.2 x 3.5 = 3.85
+        == "77/20 cm²"                     # (1/2) x 2.2 x 3.5 = 3.85
 
 
 def test_sector_area_from_arc_and_radius_reversed_order():
     assert ans("Find the area of a sector whose length of the arc "
-               "is 50 mm and radius is 14 mm") == "350"
+               "is 50 mm and radius is 14 mm") == "350 mm²"
 
 
 def test_sector_area_from_perimeter_and_arc():
     assert ans("Find the area of a sector whose perimeter is 64 cm "
-               "and length of the arc is 44 cm") == "220"
+               "and length of the arc is 44 cm") == "220 cm²"
 
 
 def test_sector_perimeter_from_radius_and_area():
     assert ans("A sector of radius 4.2 cm has an area 9.24 cm2. "
-               "Find its perimeter") == "64/5"
+               "Find its perimeter") == "64/5 cm"
 
 
 def test_sector_from_circle_area_and_angle():
@@ -71,7 +71,7 @@ def test_sector_from_circle_area_and_angle():
 def test_sector_area_from_circle_area_and_sector_perimeter():
     assert ans("The perimeter of a sector of the circle of area "
                "25 π sq.cm is 20 cm. Find the area of the sector.") \
-        == "25"
+        == "25 cm²"
 
 
 def test_sector_circle_area_non_square_declines():
@@ -92,13 +92,13 @@ def test_sector_figure_question_declines():
 def test_annular_from_diameter_and_width():
     assert ans("Diameter of the circular garden is 42 m. There is "
                "a 3.5 m wide road around the garden. Find the area "
-               "of the road.") == "1001/2"      # 22/7 x 159.25
+               "of the road.") == "1001/2 m²"      # 22/7 x 159.25
 
 
 def test_annular_from_radius_and_width():
     assert ans("The radius of a circular flower garden is 21 m. "
                "A circular path of 14 m wide is laid around the "
-               "garden. Find the area of the circular path") == "2464"
+               "garden. Find the area of the circular path") == "2464 m²"
 
 
 def test_annular_from_outer_inner_radii():
@@ -437,7 +437,7 @@ def test_gate_serves_sector_through_router():
                          "perimeter is 64 cm and length of the "
                          "arc is 44 cm")
     assert out["op"] == "w169_sector_perimeter_arc"
-    assert out["answer"] == "220"
+    assert out["answer"] == "220 cm²"
 
 
 def test_gate_never_displaces_a_real_answer():

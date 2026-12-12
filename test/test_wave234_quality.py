@@ -335,16 +335,18 @@ def test_hexagon_angle_sum_pin():
 # 4f. Hypotenuse dresses
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("q", [
-    "hypotenuse of right triangle with sides 5 and 12",
-    "Find the hypotenuse of a right triangle with sides "
-    "5 and 12",
-    "In a right triangle, the two sides are 5 cm and "
-    "12 cm. Find the hypotenuse.",
-    "right triangle me karn nikalo, sides 5 aur 12",
+@pytest.mark.parametrize("q,expected", [
+    ("hypotenuse of right triangle with sides 5 and 12",
+     "13"),
+    ("Find the hypotenuse of a right triangle with sides "
+     "5 and 12", "13"),
+    # cm in the question -> cm in the answer (unit pin)
+    ("In a right triangle, the two sides are 5 cm and "
+     "12 cm. Find the hypotenuse.", "13 cm"),
+    ("right triangle me karn nikalo, sides 5 aur 12", "13"),
 ])
-def test_hypotenuse_5_12(q):
-    assert ans(q).strip() == "13"
+def test_hypotenuse_5_12(q, expected):
+    assert ans(q).strip() == expected
 
 
 # ---------------------------------------------------------------------------

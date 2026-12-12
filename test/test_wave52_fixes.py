@@ -123,9 +123,9 @@ def test_hindi_mensuration():
     assert _op("एक वर्ग की भुजा 12 cm है। इसका परिमाप ज्ञात "
                "कीजिए।") == "hindi_square_perimeter"
     assert _ans("एक वर्ग की भुजा 12 cm है। इसका परिमाप ज्ञात "
-                "कीजिए।") == "48"
+                "कीजिए।") == "48 cm"
     assert _ans("एक आयत की लंबाई 15 cm और चौड़ाई 10 cm है। "
-                "इसका क्षेत्रफल ज्ञात कीजिए।") == "150"
+                "इसका क्षेत्रफल ज्ञात कीजिए।") == "150 cm²"
     assert "314.159" in _ans(
         "एक वृत्त की त्रिज्या 10 cm है। इसका क्षेत्रफल ज्ञात "
         "कीजिए।")
@@ -154,9 +154,9 @@ def test_hindi_mensuration():
         "एक अर्धगोले की त्रिज्या 7 cm है। इसका आयतन ज्ञात "
         "कीजिए।")
     assert _ans("9 cm भुजा वाले घन का आयतन ज्ञात कीजिए।") \
-        == "729"
+        == "729 cm³"
     assert _ans("त्रिभुज का क्षेत्रफल ज्ञात कीजिए जिसका "
-                "आधार 10 cm और ऊंचाई 12 cm है।") == "60"
+                "आधार 10 cm और ऊंचाई 12 cm है।") == "60 cm²"
 
 
 def test_hindi_si_percentage_angles_equation():
@@ -316,11 +316,11 @@ def test_integral_euler_swap():
         assert "Piecewise" not in str(r.get("answer")), q
         assert "log(e)" not in str(r.get("answer")), q
     assert _ans("Integrate e^(2x) with respect to x.") \
-        == "exp(2·x)/2 + C"
+        == "e^(2·x)/2 + C"  # Wave 231: e^ notation (was exp)
     assert _ans("Find the integral of e^(3x).") \
-        == "exp(3·x)/3 + C"
+        == "e^(3·x)/3 + C"  # Wave 231: e^ notation (was exp)
     # neighbours unchanged
     assert _ans("Integrate x^3 with respect to x.") \
         == "x^4/4 + C"
     assert _ans("Find the derivative of e^(3x).") \
-        == "3·exp(3·x)"
+        == "3·e^(3·x)"  # Wave 231: e^ notation (was exp)

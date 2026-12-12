@@ -170,18 +170,18 @@ def test_empirical_probability_unchanged():
 # ---------------------------------------------------------- 4a. pythagoras
 def test_pythagoras_hypotenuse_and_leg():
     assert _ans("Find the hypotenuse of a right triangle "
-                "with legs 9 cm and 12 cm.") == "15"
+                "with legs 9 cm and 12 cm.") == "15 cm"
     assert _ans("Find the hypotenuse of a right triangle "
-                "with legs 5 cm and 12 cm.") == "13"
+                "with legs 5 cm and 12 cm.") == "13 cm"
     assert _ans("A right triangle has hypotenuse 25 cm and "
-                "one leg 7 cm. Find the other leg.") == "24"
+                "one leg 7 cm. Find the other leg.") == "24 cm"
     assert _ans("A right triangle has hypotenuse 10 cm and "
-                "one leg 6 cm. Find the other leg.") == "8"
+                "one leg 6 cm. Find the other leg.") == "8 cm"
 
 
 def test_pythagoras_diagonals():
     assert _ans("Find the diagonal of a rectangle with "
-                "length 12 cm and breadth 5 cm.") == "13"
+                "length 12 cm and breadth 5 cm.") == "13 cm"
     assert _ans("Find the diagonal of a square with side "
                 "5 cm.").startswith("√50")
 
@@ -200,8 +200,10 @@ def test_integrate_with_respect_to():
         == "x^4/4 + C"
     assert _ans("Integrate sin x with respect to x.") \
         == "-cos(x) + C"
+    # Wave 226 (external audit): the school answer for
+    # ∫ 1/x dx is ln|x| + C, not SymPy's "log(x) + C".
     assert _ans("Integrate 1/x with respect to x.") \
-        == "log(x) + C"
+        == "ln|x| + C"
 
 
 def test_integral_of_phrasing():
@@ -269,10 +271,10 @@ def test_complex_basics():
     assert _ans("Find the modulus of 1 + i.") \
         == "sqrt(2) ≈ 1.4142"
     assert _ans("Multiply (1 + i) by (1 - i).") == "2"
-    assert _ans("Express 1/i in the form a + ib.") == "-I"
+    assert _ans("Express 1/i in the form a + ib.") == "-i"  # Wave 231: i notation (was -I, the audit's exact example)
     assert _op("Simplify (2 + 3i) + (4 - 5i).") == "evaluate"
-    assert _ans("Simplify (2 + 3i) + (4 - 5i).") == "6 - 2·I"
-    assert _ans("Find the conjugate of 3 - 2i.") == "3 + 2·I"
+    assert _ans("Simplify (2 + 3i) + (4 - 5i).") == "6 - 2·i"  # Wave 231: i notation (was I)
+    assert _ans("Find the conjugate of 3 - 2i.") == "3 + 2·i"  # Wave 231: i notation (was I)
 
 
 # ---------------------------------------------------------- 5. langdetect

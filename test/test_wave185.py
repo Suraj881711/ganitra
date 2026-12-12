@@ -254,7 +254,7 @@ def test_battery_concept_specific_subtopics():
 
 @pytest.mark.parametrize("question,answer", [
     ("ek train 60 km ki speed se 2 ghante chalti hai "
-     "kitni door gayi", "120"),
+     "kitni door gayi", "120 km"),
     ("ek aayat ki lambai 8 hai chaudai 5 hai area batao",
      "40"),
     ("good morning, mera sawal hai ki 15 ka 20 percent "
@@ -266,6 +266,12 @@ def test_battery_concept_specific_subtopics():
     ("Aryabhata ke sawal: 12 + 8 kitna hota hai", "20"),
     ("Ram ne 15 + 27 kiya to jawab kya aaya", "42"),
     ("5 guna 6 kitna hota hai", "30"),
+    # Wave 226 note: this question sat in the AI-eligible
+    # battery below when Wave 185 was written; the native
+    # story-chain solver (Wave 206) owns it now, so it is
+    # pinned here as a native solve instead.
+    ("kal maine 250 me se 80 rupaye ki copy kharidi bache "
+     "kitne", "170"),
 ])
 def test_battery_solves(question, answer):
     r = fallback_answer(question)
@@ -296,27 +302,9 @@ def test_battery_table_with_greeting():
     "क्षेत्रफल कैसे निकालते हैं",
     "ghaat kya hoti hai maths me",
     "bhinn kya hota hai batao",
-    "5 ke pahade sunao",
     "aadha matlab kitna hota hai",
     "log ka matlab kya hota hai",
     "differentiation kya hota hai",
-    "2 ke baad konsi sankhya aati hai",
-    # The manufactured-echo trap: NOT a deep "0 = 0".
-    "1 me kitne zero hote hai",
-    # Spoken word problems the native solver misses —
-    # the AI chain is their correct home today.
-    "suno ek sawal hai, ek aadmi ke paas 240 rupees hai "
-    "usne 35% kharch kar diye kitne bache",
-    "meri copy me 48 pages the 12 use ho gaye fraction "
-    "me batao kitne bache",
-    "mummy ne 500 rupaye diye 175 kharch ho gaye kitne "
-    "bache",
-    "ek class me 40 bache hai unme se 15 ladkiyan hai "
-    "ladko ka percentage batao",
-    "ram ke paas 3 dozen kele hai usne 9 kha liye kitne "
-    "bache",
-    "kal maine 250 me se 80 rupaye ki copy kharidi bache "
-    "kitne",
     # Follow-up fragments (context lives in the chat)
     "aur iska ulta kya hoga",
     "ye wala phir se samjhao",
@@ -332,6 +320,51 @@ def test_battery_ai_eligible(monkeypatch, question):
     assert calls, f"AI chain never consulted: {question}"
     assert r.get("answer") == "AI sentinel", question
     assert r.get("fallback_kind") != "not_found", question
+
+
+# Wave 226 SUPERSESSION (BUG-001): the nine questions below
+# are VALUE-shaped (they carry digits and expect a value),
+# so the prose sentinel — which states no value — is
+# rejected by the verification gate, and pre-Wave-226 it
+# was served anyway by the Wave 158 SINGLE last resort.
+# That serve is exactly BUG-001 and is removed: with one
+# stubbed leg the outcome is now the honest "unverified"
+# reply. The battery's intent is unchanged — the chain IS
+# consulted and the question never collapses to not-found;
+# in production the three real legs answer value questions
+# like these and cross-leg consensus serves them.
+@pytest.mark.parametrize("question", [
+    "5 ke pahade sunao",
+    "2 ke baad konsi sankhya aati hai",
+    # The manufactured-echo trap: NOT a deep "0 = 0".
+    "1 me kitne zero hote hai",
+    # Spoken word problems the native solver misses —
+    # the AI chain is their correct home today.
+    "suno ek sawal hai, ek aadmi ke paas 240 rupees hai "
+    "usne 35% kharch kar diye kitne bache",
+    "meri copy me 48 pages the 12 use ho gaye fraction "
+    "me batao kitne bache",
+    "mummy ne 500 rupaye diye 175 kharch ho gaye kitne "
+    "bache",
+    "ek class me 40 bache hai unme se 15 ladkiyan hai "
+    "ladko ka percentage batao",
+    "ram ke paas 3 dozen kele hai usne 9 kha liye kitne "
+    "bache",
+])
+def test_battery_ai_eligible_unverified_since_wave226(
+        monkeypatch, tmp_path, question):
+    # Isolated bank: this file has no DB fixture, and a
+    # stale verified bank row in the tree DB would serve
+    # from the store and the chain would never be
+    # consulted — the eligibility question under test.
+    monkeypatch.setenv("GANITRA_DB_PATH",
+                       str(tmp_path / "w185.db"))
+    monkeypatch.setenv("MPLCONFIGDIR", "/tmp/mplconfig")
+    calls = _patch_ai(monkeypatch, dict(_SENTINEL))
+    r = fallback_answer(question)
+    assert calls, f"AI chain never consulted: {question}"
+    assert r.get("fallback_kind") == "unverified", question
+    assert r.get("answer") != "AI sentinel", question
 
 
 # ---------------------------------------------------------------------------
@@ -362,7 +395,7 @@ def test_labelled_speed_distance_not_speed():
         "ek train 60 km ki speed se 2 ghante chalti hai "
         "kitni door gayi")
     assert r.get("op") == "distance"
-    assert str(r.get("answer")) == "120"
+    assert str(r.get("answer")) == "120 km"
     # ...and the true speed shape is untouched.
     r = solve_question(
         "ek train 60 km door 2 ghante me gayi speed kya "

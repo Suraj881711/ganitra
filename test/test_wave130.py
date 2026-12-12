@@ -262,11 +262,11 @@ def test_hindi_question_english_request_steps_english(client):
 def test_hindi_circle_english_request(client):
     req = _ask(client, "त्रिज्या 7 cm वाले वृत्त का क्षेत्रफल "
                        "निकालो। Answer in English")["result"]
-    assert req["answer"] == "154"
+    assert req["answer"] == "154 cm²"
     assert req["steps"][0] == (
         "Take pi = 22/7 here, so the answer comes out exact.")
     assert req["steps"][1] == "Area of the circle = π × radius²"
-    assert req["steps"][2] == "= π × 7² = 154"
+    assert req["steps"][2] == "= π × 7² = 154 cm²"
 
 
 def test_methods_follow_hindi_request(client):
