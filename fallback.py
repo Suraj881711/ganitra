@@ -2162,8 +2162,8 @@ def _is_nonmaths(question):
     # A maths-knowledge ask with a named maths person/topic
     # must not be rejected by the broad subject-word guard.
     try:
-        from maths_meta import is_knowledge_shaped
-        if is_knowledge_shaped(question):
+        from maths_meta import is_meta_shaped
+        if is_meta_shaped(question):
             return False
     except Exception:
         pass
