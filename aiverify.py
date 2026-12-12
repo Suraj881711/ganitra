@@ -1263,8 +1263,25 @@ def _expects_value(question):
     states NO value has not answered it and cannot be
     verified."""
     q = str(question or "")
-    if not any(ch.isdigit() for ch in _dev_to_ascii(q)) \
-            and not _NUMBER_WORDS.search(q):
+    # Match the solver's spoken-number normalisation before deciding
+    # whether this is a value-seeking maths ask. Without this, Roman
+    # Hindi such as "do aur teen jodo" contains no ASCII digit or
+    # English number word, so the prose path could bypass verification.
+    try:
+        from human_brain import normalize_human_text
+        q = normalize_human_text(q)
+    except Exception:
+        pass
+    try:
+        from deep_solve import digitise
+        q = digitise(q)
+    except Exception:
+        pass
+    has_numeric_input = (
+        any(ch.isdigit() for ch in _dev_to_ascii(q))
+        or bool(_NUMBER_WORDS.search(q))
+    )
+    if not has_numeric_input:
         return False
     try:
         from maths_meta import is_meta_shaped
