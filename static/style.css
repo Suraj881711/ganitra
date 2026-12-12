@@ -3131,3 +3131,28 @@ body.chat-page .mascot-pop img {
   }
 }
 html:not(.chat-restoring) #chat-loading { display: none; }
+
+/* Wave 381 (Suraj, 12 Dec 2026): send ke baad answer left
+   shift hokar sidebar ke neeche — index.html ke inline
+   rules ka stylesheet twin. Chat area horizontal scroll
+   nahi karega, bubble apni column me rahega, chaudi
+   formula/table apne andar scroll hogi. Design same. */
+@media (min-width: 901px) {
+  body.chat-page { padding-left: var(--left-sidebar-w, 260px) !important; }
+}
+body.chat-page .chat-scroll { overflow-x: clip !important; }
+body.chat-page .chat-log, body.chat-page .chat-log > * {
+  min-width: 0 !important; max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+body.chat-page .answer-wrap, body.chat-page .bubble {
+  min-width: 0 !important; max-width: 100% !important;
+  box-sizing: border-box !important; overflow-wrap: break-word;
+}
+body.chat-page .bubble mjx-container,
+body.chat-page .bubble table, body.chat-page .bubble pre {
+  max-width: 100% !important; overflow-x: auto !important;
+}
+body.chat-page .bubble img, body.chat-page .bubble svg {
+  max-width: 100% !important;
+}

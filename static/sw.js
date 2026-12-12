@@ -108,7 +108,7 @@
 /* Wave 380: cache v48, stylesheet ?v=74 — purana cache
    activate par saaf, precache/navigation hamesha network
    se revalidate (purana composer shell replay band). */
-var GANITRA_CACHE = "ganitra-static-v48";
+var GANITRA_CACHE = "ganitra-static-v49";
 
 /* Wave 98: the chat shell, precached on install. Each URL
    is added on its own so one failure (e.g. a sprite the
@@ -119,7 +119,7 @@ var GANITRA_CACHE = "ganitra-static-v48";
    (which keys on the full URL) hits it offline. */
 var GANITRA_SHELL = [
   "/",
-  "/static/style.css?v=74",
+  "/static/style.css?v=75",
   "/static/offline.js",
   "/static/logo-mark-t.png",
   "/static/logo-full-t.png",
