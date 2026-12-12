@@ -1609,7 +1609,7 @@ TOPICS_10 += [
     _t(
         'which-term-of-an-ap', 'Which Term of an AP?', 'arithmetic-progressions',
         'Which term of the AP 3, 8, 13, 18, ... is 78?',
-        'The 16th term',
+        '16th term',
         'Set a_n = 78: 3 + (n - 1) x 5 = 78 gives (n - 1) = 15, so n = 16.',
         ['Write 78 = 3 + (n - 1) x 5',
          'Then (n - 1) x 5 = 75, so n - 1 = 15',
