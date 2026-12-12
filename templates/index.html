@@ -2443,6 +2443,32 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
             if (displayTex) displayTex.pop();
           }
         }
+        /* Duplicate-step guard (user check, 12 Dec 2026): a
+           step repeated back-to-back, or the pi-choice note
+           ("Take pi = 22/7 here — …") stated again under a
+           later part in different words, shows ONCE. Only
+           consecutive repeats and repeat pi-notes drop — a
+           line legitimately reused in a later part (its
+           (a)/(b) label differs) stays. steps_tex mirrors. */
+        (function () {
+          var keptSteps = [], keptTex = displayTex ? [] : null;
+          var seenPiNote = false;
+          displaySteps.forEach(function (step, idx) {
+            var text = String(step || "").trim();
+            var bare = text.replace(/^\([a-z]\)\s*/i, "");
+            var isPiNote = /^take\s+(pi|π)\s*=/i.test(bare);
+            var prev = keptSteps.length
+              ? String(keptSteps[keptSteps.length - 1]).trim()
+              : null;
+            if (text && text === prev) return;
+            if (isPiNote && seenPiNote) return;
+            if (isPiNote) seenPiNote = true;
+            keptSteps.push(step);
+            if (keptTex) keptTex.push(displayTex[idx]);
+          });
+          displaySteps = keptSteps;
+          displayTex = keptTex;
+        })();
         /* Wave 68: the opening framing line. The server
            sends data.intro — the solver's own givens/framing
            first step for word problems — and the card shows
@@ -2459,7 +2485,8 @@ body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
            the intro typesets exactly like the step it was. */
         var introTex = null;
         if (introText && boardSteps.length > 1
-            && boardSteps[0] === introText) {
+            && String(boardSteps[0]).trim()
+               === introText.trim()) {
           if (boardTex) introTex = boardTex[0];
           boardSteps = boardSteps.slice(1);
           if (boardTex) boardTex = boardTex.slice(1);
