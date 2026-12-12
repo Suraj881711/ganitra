@@ -4629,7 +4629,7 @@ def _solve_question_uncached(question: str):
     # generic total-surface-area adapter or a stale cache change it.
     if (re.search(r"\b(?:curved\s+surface\s+area|csa)\b",
                   original, re.I)
-            and re.search(r"\\bcylinder\\b", original, re.I)):
+            and re.search(r"\bcylinder\b", original, re.I)):
         try:
             cylinder_csa = solve_cylinder_csa(original)
         except Exception:
