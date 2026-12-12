@@ -148,12 +148,12 @@ def _solve_friendly(question, lang=None, student_class=None,
     # safe message preparation before mistake-checking, deterministic
     # solving and AI fallback. The student's original display/history text
     # remains owned by the route; only this internal working copy changes.
+    _brain_turn = None
     try:
         from brain.orchestrator import prepare_turn
         _brain_turn = prepare_turn(
             question, language=lang, student_class=student_class,
             history=history, lang_request=lang_request)
-        question = _brain_turn["normalized_text"]
     except Exception:
         # A planning-layer fault must not take down the established solver.
         pass
@@ -305,7 +305,14 @@ def _solve_friendly(question, lang=None, student_class=None,
     cached = get_negative(question, variant=neg_variant)
     if cached is not None:
         return cached
-    result = solve_question(question)
+    # Preserve the student's original text for mistake / follow-up
+    # parsers above and for fallback relevance checks. The central
+    # planner's canonical copy is used only for the native solve.
+    solver_question = question
+    if isinstance(_brain_turn, dict) and \
+            question == _brain_turn.get("original_text"):
+        solver_question = _brain_turn.get("normalized_text") or question
+    result = solve_question(solver_question)
     if solve_failed(question, result):
         # Wave 212: the hint re-ask is a second full solver
         # budget (10 s) — it is skipped when the first
@@ -340,10 +347,13 @@ def _solve_friendly(question, lang=None, student_class=None,
         _fallback212.set_solve_deadline(_w212_t0 + 38.0)
     except Exception:
         pass
+    fallback_context = {}
+    if history is not None:
+        fallback_context["history"] = history
     result = with_fallback(question, result, lang=lang,
                            student_class=student_class,
                            lang_request=lang_request,
-                           history=history, **extra)
+                           **fallback_context, **extra)
     if detail:
         # Wave 136: expand AFTER the fallback layer (so the
         # Live Bank, recorded inside with_fallback, stores
