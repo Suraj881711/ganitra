@@ -1421,7 +1421,11 @@ def parse_formula_request(text):
         return {"topic": topic}
     # One named formula, by name.
     named = _named_of(t, has_formula)
-    if named and (has_formula or asks):
+    # A named theorem/concept question ("Pythagoras theorem
+    # kya hai?") is not a formula-list request. Only capture a
+    # named formula when the student explicitly asks for a
+    # formula/sutra; the concept and solver layers own the rest.
+    if named and has_formula:
         return {"named": named}
     if topic and has_formula:
         return {"topic": topic}
