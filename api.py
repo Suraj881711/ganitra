@@ -2453,3 +2453,29 @@ def api_solve_method():
                             "method": annotate_method(method),
                             "teach": teach_for(primary, lang)})
     return jsonify({"ok": False, "error": "method-unavailable"})
+
+
+@api_bp.get("/learning/recommendations")
+def api_learning_recommendations():
+    """Return the signed-in student's evidence-based learning profile."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "message": "Sign in to view learning recommendations."}), 401
+    try:
+        import student_intelligence
+        student_class = session.get("saathi_class")
+        profile = student_intelligence.learning_profile(user_id)
+        recommendations = student_intelligence.recommend_practice(
+            user_id, student_class=student_class)
+        return jsonify({
+            "ok": True,
+            "profile": profile,
+            "recommendations": recommendations,
+        })
+    except Exception:
+        # Learning insights are supplementary; a storage issue must not
+        # interfere with solving or other student-facing routes.
+        return jsonify({
+            "ok": False,
+            "message": "Learning insights are temporarily unavailable.",
+        }), 503
