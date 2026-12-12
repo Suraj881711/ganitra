@@ -1018,6 +1018,15 @@ def deterministic_check(question, result):
     checks so an English / Roman-Hindi / Devanagari question
     is verified from the same numeric data the solver sees."""
     checked_question = str(question or "")
+    # Use the same conservative spoken-number normaliser as the solver
+    # before the verifier extracts givens. This closes a dangerous gap:
+    # "rupees five thousand ... six percent ... three years" must be
+    # checked against 5000, 6 and 3, not treated as an unrecognised query.
+    try:
+        from human_brain import normalize_human_text
+        checked_question = normalize_human_text(checked_question)
+    except Exception:
+        pass
     try:
         from deep_solve import digitise
         checked_question = digitise(checked_question)
