@@ -3027,3 +3027,26 @@ body.chat-page .bubble ol.steps mjx-container { padding: 1px 0; }
 body.chat-page .step-reply-btn {
   min-width: 24px; min-height: 24px; padding: 0 2px;
 }
+
+/* Wave 363 (Suraj, 12 Dec 2026, screenshot): chatbox itna
+   chota karo — shuru me patla pill. Bar padding 9 -> 4,
+   icons/textarea 38 -> 32 (sab ek line, ek size: paperclip,
+   sigma, mic, call, send), textarea ke andar wala alag
+   border-pill hata (outer pill hi ek hai). Likhne par
+   auto-grow pehle jaisa (JS scrollHeight, max 128px).
+   Keyboard open par aur patla: 30px. Design/menu same. */
+body.chat-page .chat-bar { padding: 4px 8px; border-radius: 22px; }
+body.chat-page .chat-bar textarea {
+  min-height: 32px; padding: 5px 8px; line-height: 1.4;
+  border: 0; background: transparent; box-shadow: none;
+}
+body.chat-page .chat-bar .composer-btn,
+body.chat-page .chat-bar .send-btn {
+  width: 32px; height: 32px; min-height: 32px;
+}
+body.chat-page .mkb-open-wrap .chat-bar { padding: 3px 7px; border-radius: 20px; }
+body.chat-page .mkb-open-wrap .chat-bar textarea { min-height: 30px; padding: 4px 7px; }
+body.chat-page .mkb-open-wrap .chat-bar .composer-btn,
+body.chat-page .mkb-open-wrap .chat-bar .send-btn {
+  width: 30px; height: 30px; min-height: 30px;
+}
