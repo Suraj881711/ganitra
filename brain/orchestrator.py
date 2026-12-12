@@ -62,7 +62,7 @@ def _classify_intent(message: str) -> str:
     # A reference to an earlier turn is a conversation action, not a
     # fresh concept ask merely because it contains the word "samjhao".
     if not _has_math_payload(text) and re.search(
-        r"\\b(it|that|this|previous|pichhle|pichla|uska|iska|same|"
+        r"\b(it|that|this|previous|pichhle|pichla|uska|iska|same|"
         r"again|phir|dobara|wahi|ye wala|us wale|last one)\\b",
         text,
     ):
