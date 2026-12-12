@@ -323,25 +323,26 @@ _RULES = [
        hi="हानि = {rest}",
        hinglish="Loss = {rest}"),
     # ---- mensuration / geometry labels ------------------------------
-    _R(r"^(?P<p>\([a-z]\) )?Take pi = (?P<a>.+)$",
-       hi=lambda g, t: "%spi = %s लीजिए" % (g["p"] or "", g["a"]),
-       hinglish=lambda g, t: "%spi = %s lo" % (g["p"] or "", g["a"])),
     _R(r"^(?P<p>\([a-z]\) )(?P<label>Area|Circumference|Perimeter|Volume) = (?P<rest>.+)$",
        hi=lambda g, t: "%s%s = %s" % (g["p"], {"Area": "क्षेत्रफल", "Circumference": "परिधि", "Perimeter": "परिमाप", "Volume": "आयतन"}[g["label"]], g["rest"]),
        hinglish=lambda g, t: "%s%s = %s" % (g["p"], g["label"], g["rest"])),
-    _R(r"^Take pi = (?P<a>.+?) here — (?P<reason>.+?), so the "
-       r"answer comes out exact\.$",
-       hi=lambda g, t: "यहाँ pi = %s लीजिए — %s, इसलिए उत्तर "
+    _R(r"^(?P<p>\([a-z]\) )?Take pi = (?P<a>.+?) here — "
+       r"(?P<reason>.+?), so the answer comes out exact\.$",
+       hi=lambda g, t: "%sयहाँ pi = %s लीजिए — %s, इसलिए उत्तर "
            "ठीक-ठीक आएगा।" % (
-               g["a"],
+               g["p"] or "", g["a"],
                _sub_en_words(
                    g["reason"].replace(
                        "is a multiple of", "का गुणज है").replace(
                        "are multiples of", "के गुणज हैं"),
                    {"radius": "त्रिज्या", "diameter": "व्यास",
                     "circumference": "परिधि"})),
-       hinglish="Yahan pi = {a} lo — {reason}, isliye answer "
-                "exact aayega."),
+       hinglish=lambda g, t: "%sYahan pi = %s lo — %s, isliye "
+                "answer exact aayega." % (
+                    g["p"] or "", g["a"], g["reason"])),
+    _R(r"^(?P<p>\([a-z]\) )?Take pi = (?P<a>.+)$",
+       hi=lambda g, t: "%spi = %s लीजिए" % (g["p"] or "", g["a"]),
+       hinglish=lambda g, t: "%spi = %s lo" % (g["p"] or "", g["a"])),
     _R(r"^Area = (?P<rest>.+)$",
        hi="क्षेत्रफल = {rest}",
        hinglish="Area = {rest}"),
