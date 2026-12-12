@@ -830,7 +830,7 @@ TOPICS_9 += [
         'area-of-a-triangular-field', 'Area of a Triangular Field',
         'herons-formula',
         'Find the area of a triangle with sides 25 m, 17 m and 12 m',
-        '90.0000 m²',
+        '90 m²',
         'Surveyors use Heron for triangular plots because only the three sides need measuring — no height. s = 27 and the area is sqrt(27 x 2 x 10 x 15) = sqrt(8100) = 90.',
         ['Semi-perimeter: s = (25 + 17 + 12)/2 = 27',
          'Differences: 2, 10, 15',
