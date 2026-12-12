@@ -3661,6 +3661,12 @@ def is_knowledge_shaped(question):
     q = str(question or "").lower()
     if not q.strip() or _has_fresh_problem(q):
         return False
+    # "Kaun sa formula?" means WHICH formula, not WHO made it.
+    # Keep the common spoken which-forms out of the knowledge
+    # net so the existing concept/formula card retains ownership.
+    if re.search(r"(?i)\\bkaun\\s+(?:sa|si|se)\\b", q) or any(
+            phrase in q for phrase in ("कौन सा", "कौन सी", "कौन से")):
+        return False
     # Voice-typed surname questions sometimes omit the exact
     # WHO marker ("Hilbert kaun the?"). Keep this explicit
     # person-name + who-phrase path deterministic.
