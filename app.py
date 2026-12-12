@@ -4203,9 +4203,23 @@ def create_app():
                             "error": "no-question"}), 400
         data = request.get_json(silent=True) or {}
         given = str(data.get("answer", ""))
+        correct = _pm_check(state, given)
+        # Only the deterministic generator/checker is trusted to
+        # create assessment outcomes. Persist the student's attempt,
+        # never the model's explanation or the expected answer as a score.
+        if session.get("user_id"):
+            try:
+                import student_intelligence
+                student_intelligence.record_assessment(
+                    session["user_id"], state.get("question", ""),
+                    is_correct=correct,
+                    student_class=state.get("class_num"),
+                    chat_id="practice-mode")
+            except Exception:
+                app.logger.exception("Practice assessment recording failed")
         return jsonify({
             "ok": True,
-            "correct": _pm_check(state, given),
+            "correct": correct,
             "given": given,
             "expected": state["answer"],
             "steps": _pm_steps(state),
@@ -4341,6 +4355,16 @@ def create_app():
             given = request.form.get(f"answer_{i}", "")
             ok = weak_practice.check_weak_answer(item, given)
             flags.append(ok)
+            if session.get("user_id"):
+                try:
+                    import student_intelligence
+                    student_intelligence.record_assessment(
+                        session["user_id"], item["question"],
+                        is_correct=ok,
+                        student_class=session.get("saathi_class"),
+                        chat_id="weak-topics")
+                except Exception:
+                    app.logger.exception("Weak-topic assessment recording failed")
             rows.append({
                 "question": item["question"],
                 "expected": display_answer(item["answer"]),
