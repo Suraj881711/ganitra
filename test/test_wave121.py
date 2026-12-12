@@ -108,66 +108,61 @@ def test_signed_out_gate_has_no_bar(tmp_path, monkeypatch):
     "/board/10", "/history", "/parent-report", "/progress",
     "/practice", "/practice-mode", "/test", "/mistakes",
 ])
-def test_back_button_is_a_bare_arrow(client, path):
+def test_inner_pages_use_menu_navigation_without_back_button(client, path):
     body = client.get(path).get_data(as_text=True)
-    text, tag = _button_text(body)
-    assert text == "←", (path, text)
-    assert 'aria-label="' in tag  # the word survives for AT
+    assert 'class="nav-menu"' in body, path
+    assert 'class="backnav-btn"' not in body, path
 
 
-def test_paper_attempt_intro_fallback_is_the_paper(client):
+
+def test_paper_attempt_intro_uses_menu_navigation(client):
     pid = papers_data.PAPERS[0]["id"]
-    body = client.get(f"/papers/{pid}/attempt").get_data(
-        as_text=True)
-    assert f'data-fallback="/papers/{pid}"' in body
-    text, _ = _button_text(body)
-    assert text == "←"
+    body = client.get(f"/papers/{pid}/attempt").get_data(as_text=True)
+    assert 'class="nav-menu"' in body
+    assert 'class="backnav-btn"' not in body
 
 
-def test_classic_practice_fallback_is_practice(client):
+
+def test_classic_practice_uses_menu_navigation(client):
     body = client.get("/practice/classic").get_data(as_text=True)
-    assert 'data-fallback="/practice"' in body
+    assert 'class="nav-menu"' in body
+    assert 'class="backnav-btn"' not in body
 
 
-def test_board_test_override_button_is_bare_arrow(client):
+
+def test_board_test_override_uses_menu_navigation(client):
     body = client.post("/board/test/start", data={
-        "class_num": "10",
-        "slug": "quadratic-equations"}).get_data(as_text=True)
-    text, _ = _button_text(body)
-    assert text == "←"
-    assert 'data-fallback="/board/10/quadratic-equations"' in body
+        "class_num": "10", "slug": "quadratic-equations"
+    }).get_data(as_text=True)
+    assert 'class="nav-menu"' in body
+    assert 'class="backnav-btn"' not in body
 
 
-def test_full_paper_attempt_override_button_is_bare_arrow(client):
+
+def test_full_paper_attempt_override_uses_menu_navigation(client):
     pid = papers_data.PAPERS[0]["id"]
     client.get(f"/papers/{pid}/attempt")
-    body = client.post(
-        f"/papers/{pid}/attempt/start").get_data(as_text=True)
-    text, _ = _button_text(body)
-    assert text == "←"
-    assert f'data-fallback="/papers/{pid}"' in body
+    body = client.post(f"/papers/{pid}/attempt/start").get_data(as_text=True)
+    assert 'class="nav-menu"' in body
+    assert 'class="backnav-btn"' not in body
 
 
-def test_answer_page_button_is_bare_arrow(client):
-    body = client.post(
-        "/solve", data={"question": "2 + 2"}).get_data(as_text=True)
-    text, _ = _button_text(body)
-    assert text == "←"
+
+def test_answer_page_uses_menu_navigation(client):
+    body = client.post("/solve", data={"question": "2 + 2"}).get_data(as_text=True)
+    assert 'class="nav-menu"' in body
+    assert 'class="backnav-btn"' not in body
 
 
-def test_weak_practice_fallback_is_weak_topics(client):
-    # Record a real mistake (a wrong chapter-test answer), then
-    # start weak practice: its bar must parent to /weak-topics.
-    client.post("/test/start", json={
-        "class_num": 10, "topic": "arithmetic"})
+
+def test_weak_practice_uses_menu_navigation(client):
+    client.post("/test/start", json={"class_num": 10, "topic": "arithmetic"})
     client.post("/test/submit", json={
         "answers": ["definitely-wrong"] * 10, "time_taken": 42})
     body = client.post("/weak-topics/start").get_data(as_text=True)
-    if 'class="backnav-btn"' in body:  # a set was built
-        assert 'data-fallback="/weak-topics"' in body
+    assert 'class="backnav-btn"' not in body
 
 
-# --- CSS: bare arrow, mirrored identically -----------------------
 
 def _backnav_btn_rule(text):
     m = re.search(r"\.backnav-btn\s*\{(.*?)\}", text, re.S)
@@ -175,19 +170,12 @@ def _backnav_btn_rule(text):
     return re.sub(r"\s+", " ", m.group(1)).strip()
 
 
-def test_backnav_css_is_bare_arrow_and_mirrored():
+def test_old_back_button_styles_are_not_shipped():
     css = (ROOT / "static" / "style.css").read_text(encoding="utf-8")
-    base = (ROOT / "templates" / "base.html").read_text(
-        encoding="utf-8")
-    rule_css = _backnav_btn_rule(css)
-    rule_base = _backnav_btn_rule(base)
-    assert rule_css == rule_base
-    for decl in ("background: none", "border: 0",
-                 "box-shadow: none", "min-height: 44px",
-                 "width: 44px"):
-        assert decl in rule_css, decl
-    assert "999px" not in rule_css  # no pill
-    assert "#fff" not in rule_css   # no filled disc/box
+    base = (ROOT / "templates" / "base.html").read_text(encoding="utf-8")
+    assert ".backnav-btn" not in css
+    assert ".backnav-btn" not in base
+
 
 
 def test_templates_carry_no_visible_back_word():
@@ -200,17 +188,12 @@ def test_templates_carry_no_visible_back_word():
 
 # --- print views: bare arrow too ---------------------------------
 
-def test_print_views_way_back_is_a_bare_arrow(client):
+def test_print_views_do_not_ship_retired_back_links(client):
     client.post("/solve", data={"question": "2 + 2"})
     body = client.get("/solution/print").get_data(as_text=True)
-    m = re.search(
-        r'<a class="print-back" href="/"[^>]*>(.*?)</a>', body, re.S)
-    assert m and m.group(1).strip() == "←"
+    assert 'class="print-back"' not in body
     body = client.get("/progress/print").get_data(as_text=True)
-    m = re.search(
-        r'<a class="print-back" href="/progress"[^>]*>(.*?)</a>',
-        body, re.S)
-    assert m and m.group(1).strip() == "←"
+    assert 'class="print-back"' not in body
 
 
 # --- pins ----------------------------------------------------------
@@ -219,5 +202,5 @@ def test_delivery_pins_bumped_for_new_css():
     base = (ROOT / "templates" / "base.html").read_text(
         encoding="utf-8")
     sw = (ROOT / "static" / "sw.js").read_text(encoding="utf-8")
-    assert "v='61'" in base
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in sw
+    assert "v='75'" in base
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in sw
