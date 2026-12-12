@@ -1,0 +1,187 @@
+"""Persistent, account-scoped student memory and adaptive maths guidance.
+
+Stores only compact learning signals (topic, question, answer, outcome and
+class); never stores provider prompts, credentials, or arbitrary chat payloads.
+The API is deliberately small so chat routes and background jobs can share it.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+import time
+from typing import Any
+
+import accounts
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS student_learning_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    chat_id TEXT NOT NULL DEFAULT '',
+    topic TEXT NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL DEFAULT '',
+    student_class INTEGER,
+    outcome TEXT NOT NULL DEFAULT 'answered',
+    created_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_student_learning_user_time
+ON student_learning_events(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_student_learning_user_topic
+ON student_learning_events(user_id, topic, created_at DESC);
+"""
+
+_TOPIC_RULES = (
+    ("fractions", r"fraction|\bbhaag\b|\bansh\b|\bhar\b"),
+    ("algebra", r"algebra|equation|\bsamikaran\b|variable|polynomial|\bx\s*[=+\-]"),
+    ("geometry", r"geometry|triangle|circle|angle|area|perimeter|volume|\btrikon\b|\bvratt\b"),
+    ("trigonometry", r"trigonometry|\bsin\b|\bcos\b|\btan\b|\btrig\b"),
+    ("statistics", r"statistics|mean|median|mode|average|probability|\bdata\b"),
+    ("number_system", r"integer|rational|irrational|decimal|\bnumber line\b|\bsankhya\b"),
+    ("calculus", r"calculus|derivative|differentiat|integrat|limit|\b अवकलन\b"),
+    ("arithmetic", r"add|addition|subtract|multiply|divide|plus|minus|jod|ghata|guna|bhaag|\d\s*[+×÷*/-]\s*\d"),
+)
+
+
+def _connect():
+    conn = sqlite3.connect(accounts.db_path(), timeout=10)
+    conn.row_factory = sqlite3.Row
+    conn.executescript(_SCHEMA)
+    return conn
+
+
+def infer_topic(question: Any) -> str:
+    text = str(question or "").lower()
+    for topic, pattern in _TOPIC_RULES:
+        if re.search(pattern, text, re.I):
+            return topic
+    return "general_maths"
+
+
+def _clean(value: Any, limit: int = 800) -> str:
+    if not isinstance(value, str):
+        return ""
+    return re.sub(r"\s+", " ", value).strip()[:limit]
+
+
+def record_turn(user_id: Any, question: Any, result: Any, *,
+                chat_id: Any = "", student_class: Any = None,
+                outcome: str = "answered", now: float | None = None) -> bool:
+    """Persist one student's completed learning turn. Anonymous turns are ignored."""
+    uid = _clean(str(user_id or ""), 128)
+    q = _clean(question)
+    if not uid or not q or not isinstance(result, dict):
+        return False
+    answer = _clean(result.get("answer"), 1200)
+    if not answer or result.get("op") == "error":
+        return False
+    try:
+        cls = int(student_class) if student_class is not None else None
+        if cls is not None and not 1 <= cls <= 12:
+            cls = None
+    except (TypeError, ValueError):
+        cls = None
+    allowed = {"answered", "correct", "incorrect", "needs_help"}
+    status = outcome if outcome in allowed else "answered"
+    conn = _connect()
+    try:
+        conn.execute(
+            "INSERT INTO student_learning_events"
+            "(user_id,chat_id,topic,question,answer,student_class,outcome,created_at) "
+            "VALUES(?,?,?,?,?,?,?,?)",
+            (uid, _clean(str(chat_id or ""), 80), infer_topic(q), q,
+             answer, cls, status, time.time() if now is None else float(now)))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def record_assessment(user_id: Any, question: Any, *, is_correct: bool,
+                      student_class: Any = None, chat_id: Any = "",
+                      now: float | None = None) -> bool:
+    """Record an explicit student attempt result; do not infer correctness from a bot reply."""
+    status = "correct" if is_correct else "incorrect"
+    return record_turn(
+        user_id, question, {"answer": "Student attempt recorded"},
+        chat_id=chat_id, student_class=student_class,
+        outcome=status, now=now)
+
+
+def get_context(user_id: Any, *, chat_id: Any = "", limit: int = 5) -> list[dict]:
+    """Return recent memory for this account, preferring this chat, then same-user history."""
+    uid = _clean(str(user_id or ""), 128)
+    if not uid:
+        return []
+    limit = max(1, min(int(limit), 10))
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT topic,question,answer,student_class,outcome,created_at "
+            "FROM student_learning_events WHERE user_id=? "
+            "ORDER BY CASE WHEN chat_id=? THEN 0 ELSE 1 END, created_at DESC "
+            "LIMIT ?", (uid, _clean(str(chat_id or ""), 80), limit)
+        ).fetchall()
+        return [dict(row) for row in reversed(rows)]
+    finally:
+        conn.close()
+
+
+def learning_profile(user_id: Any, *, limit: int = 200) -> dict:
+    """Summarise only explicit assessment outcomes; bot answers are not student scores."""
+    uid = _clean(str(user_id or ""), 128)
+    if not uid:
+        return {"assessed": 0, "topics": [], "weak_topics": []}
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT topic, outcome, COUNT(*) AS n FROM student_learning_events "
+            "WHERE user_id=? AND outcome IN ('correct','incorrect') "
+            "GROUP BY topic,outcome", (uid,)
+        ).fetchall()
+    finally:
+        conn.close()
+    totals = {}
+    for row in rows:
+        bucket = totals.setdefault(row["topic"], {"correct": 0, "incorrect": 0})
+        bucket[row["outcome"]] = int(row["n"])
+    topics = []
+    for topic, counts in totals.items():
+        n = counts["correct"] + counts["incorrect"]
+        rate = counts["correct"] / n if n else 0.0
+        topics.append({"topic": topic, **counts, "attempts": n,
+                       "accuracy": round(rate, 3)})
+    topics.sort(key=lambda item: (item["accuracy"], -item["attempts"], item["topic"]))
+    assessed = sum(item["attempts"] for item in topics)
+    weak = [item for item in topics if item["attempts"] >= 2
+            and item["accuracy"] < 0.7]
+    return {"assessed": assessed, "topics": topics, "weak_topics": weak}
+
+
+def recommend_practice(user_id: Any, *, student_class: Any = None,
+                       count: int = 5) -> list[dict]:
+    """Return transparent, class-aware practice targets ordered by observed weakness."""
+    profile = learning_profile(user_id)
+    try:
+        cls = int(student_class) if student_class is not None else None
+        if cls is not None and not 1 <= cls <= 12:
+            cls = None
+    except (TypeError, ValueError):
+        cls = None
+    targets = profile["weak_topics"] or [
+        {"topic": item["topic"], "accuracy": item["accuracy"]}
+        for item in profile["topics"][:3]
+    ]
+    if not targets:
+        return [{"topic": "general_maths", "reason": "No assessed topic yet; start with a short diagnostic set.",
+                 "student_class": cls, "question_count": max(1, min(int(count), 10))}]
+    return [{
+        "topic": item["topic"],
+        "reason": ("Needs revision: observed accuracy is "
+                   + str(round(item["accuracy"] * 100)) + "%.")
+                  if item["topic"] in {x["topic"] for x in profile["weak_topics"]}
+                  else "Keep this topic active with spaced practice.",
+        "student_class": cls,
+        "question_count": max(1, min(int(count), 10)),
+    } for item in targets[:max(1, min(int(count), 10))]]
