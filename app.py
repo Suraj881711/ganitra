@@ -1025,8 +1025,35 @@ def create_app():
         return accounts.get_user_by_id(uid) if uid else None
 
     def _account_page(user, error=None):
+        # Prefill jad: signup (name/username/email) class/board
+        # nahi leta, isliye class_text/board_text khaali rehte hai
+        # jabki class_num/board slug/session me jaankari hoti hai.
+        # Saved value pehle, phir wahi jaankari dusri jagah se —
+        # form khaali nahi dikhega, design waisa hi.
+        keys = user.keys()
+        class_prefill = (user["class_text"] or "").strip()
+        if not class_prefill and user["class_num"]:
+            class_prefill = str(user["class_num"])
+        if not class_prefill and session.get("saathi_class"):
+            class_prefill = str(session["saathi_class"])
+        board_prefill = (user["board_text"] or "").strip()
+        if not board_prefill:
+            slug = session.get("board") or user["board"]
+            # "other-state-board" signup ka default hai, asal
+            # chunaav nahi — use prefill mat banao.
+            if slug and slug != "other-state-board":
+                board_prefill = BOARD_NAMES.get(slug, "")
+        medium_prefill = ""
+        if "medium" in keys and user["medium"]:
+            medium_prefill = str(user["medium"]).strip().title()
+        if medium_prefill not in ("Hindi", "English"):
+            medium_prefill = {"hi": "Hindi", "en": "English"}.get(
+                _lang(), "")
         return render_template(
             "account.html", account=user, error=error,
+            class_prefill=class_prefill,
+            board_prefill=board_prefill,
+            medium_prefill=medium_prefill,
             has_photo=bool(accounts.get_photo(user["id"])),
             saved=request.args.get("saved") == "1" and not error)
 
@@ -1134,7 +1161,7 @@ def create_app():
                 return _account_page(
                     user, strings["auth_err_name_taken"])
         dob = request.form.get("dob", "").strip()
-        medium = request.form.get("medium", "").strip()
+        medium = request.form.get("medium", "").strip().title()
         if medium not in ("", "Hindi", "English"):
             medium = ""
         if dob and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", dob):
