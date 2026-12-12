@@ -4569,6 +4569,28 @@ def _solve_question_uncached(question: str):
     was_translated = translated.strip().lower() != question.strip().lower()
     working = translated if was_translated else question
 
+    # Wave 115 repair: a line through the intersection of two
+    # given lines and parallel/perpendicular to a third is a
+    # strict construction ask. The generic solver can classify
+    # the sentence as a terminal non-answer before the late
+    # failure-only Rekha gate is reached, so give this complete
+    # three-line schema an early, narrowly gated opportunity.
+    if re.search(r"intersection\\s+of\\s+the\\s+lines?", working,
+                 re.I) and re.search(
+            r"\\b(?:parallel|perpendicular)\\s+to\\s+the\\s+line\\b",
+            working, re.I):
+        try:
+            w115_early = solve_rekha(original)
+            if w115_early is None and working != original:
+                w115_early = solve_rekha(working)
+        except Exception:
+            w115_early = None
+        if w115_early is not None and w115_early.get("op") == \
+                "w115_intersection_line":
+            if was_translated:
+                w115_early.setdefault("interpreted_as", translated)
+            return w115_early
+
     # Explicit unit conversion ("convert 5 km to miles", temperatures):
     # try it directly first; solve_units returns None when it is not a
     # conversion, and we then fall through to normal routing.
