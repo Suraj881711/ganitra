@@ -175,13 +175,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Ganitra AI answer benchmark")
     parser.add_argument("--live", action="store_true",
                         help="call the configured live AI provider chain")
+    parser.add_argument("--solver", action="store_true",
+                        help="benchmark the real in-process Ganitra solve pipeline without provider calls")
     parser.add_argument("--json", default="",
                         help="optional path for a machine-readable report")
     args = parser.parse_args()
-    if args.live:
-        from ai_brain import brain_answer
-        report = run_benchmark(
-            lambda q: brain_answer(q, verify_question=q))
+    if args.live and args.solver:
+        parser.error("--live and --solver are mutually exclusive")
+    if args.live or args.solver:
+        if args.live:
+            from ai_brain import brain_answer
+            solve = lambda q: brain_answer(q, verify_question=q)
+        else:
+            from api import _solve_friendly
+            solve = _solve_friendly
+        report = run_benchmark(solve)
         summary = {key: report[key] for key in (
             "cases", "scored", "answered", "coverage", "accuracy",
             "step_score", "by_class", "by_language")}
