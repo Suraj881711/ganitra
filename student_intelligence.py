@@ -44,7 +44,7 @@ ON student_notes(user_id, updated_at DESC);
 
 _TOPIC_RULES = (
     ("fractions", r"fraction|\bbhaag\b|\bansh\b|\bhar\b"),
-    ("algebra", r"algebra|equation|\bsamikaran\b|variable|polynomial|\bx\s*[=+\-]"),
+    ("algebra", r"algebra|equation|\bsamikaran\b|variable|polynomial|\d\s*x\s*[=+\-]|\bx\s*[=+\-]"),
     ("geometry", r"geometry|triangle|circle|angle|area|perimeter|volume|\btrikon\b|\bvratt\b"),
     ("trigonometry", r"trigonometry|\bsin\b|\bcos\b|\btan\b|\btrig\b"),
     ("statistics", r"statistics|mean|median|mode|average|probability|\bdata\b"),
