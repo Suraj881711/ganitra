@@ -2972,14 +2972,17 @@ body.chat-page .answer-actions .act-btn { padding: 13px 8px; }
 }
 .msg-edit-btn:hover { opacity: 1; }
 .step-reply-btn {
-  /* No float: a floated arrow on the last step overlapped
-     the answer box below it. Inline after the step text,
-     with a real tap size, it can never cover anything. */
+  /* No float / no absolute: a floated arrow on the last
+     step overlapped the answer box below it, and a row of
+     them read as a diagonal staircase down the card.
+     Inline after the step text, compact, it sits in the
+     line's own flow and can never cover anything. */
   background: none; border: none; cursor: pointer;
-  color: inherit; opacity: 0.45; padding: 4px;
+  color: inherit; opacity: 0.4; padding: 2px;
   display: inline-flex; align-items: center;
   justify-content: center; vertical-align: middle;
-  margin-left: 8px; min-width: 32px; min-height: 32px;
+  margin-left: 6px; min-width: 28px; min-height: 28px;
+  flex: none;
 }
 .step-reply-btn:hover { opacity: 1; }
 .composer-context {
