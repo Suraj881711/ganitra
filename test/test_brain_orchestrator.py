@@ -183,3 +183,19 @@ def test_context_instruction_accepts_explicit_hinglish_request():
     )
     assert "2x + 5 = 15" in prompt
     assert "Roman Hindi/Hinglish" in prompt
+
+
+def test_class_number_is_not_misread_as_a_math_calculation():
+    assert prepare_turn(
+        "Class 10 ke liye algebra samjhao",
+        student_class=10)["intent"] == "learn_concept"
+    assert prepare_turn(
+        "10th class ke liye fraction samjhao",
+        student_class=10)["intent"] == "learn_concept"
+
+
+def test_numeric_word_problem_without_operator_is_still_a_solve():
+    assert prepare_turn("Find HCF of 12 and 18")["intent"] == "solve"
+    assert prepare_turn(
+        "Find the area of a rectangle with length 5 cm and width 3 cm"
+    )["intent"] == "solve"
