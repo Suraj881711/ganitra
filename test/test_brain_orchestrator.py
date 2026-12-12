@@ -138,3 +138,25 @@ def test_verified_ai_chain_passes_brain_context_to_provider_without_changing_ver
     assert "brain_instruction" in captured
     assert "2x + 5 = 15" in captured["brain_instruction"]
     assert "Roman Hindi/Hinglish" in captured["brain_instruction"]
+
+
+def test_contextual_followup_is_not_misclassified_as_a_new_concept():
+    turn = prepare_turn(
+        "iska next step samjhao", language="hinglish",
+        history=[{"question": "2x + 5 = 15",
+                  "result": {"answer": "x = 5"}}])
+    assert turn["intent"] == "understand"
+    assert turn["needs_context"] is True
+
+
+def test_provider_prompt_places_shared_brain_contract_before_student_question():
+    from gemini_fallback import _build_prompt
+
+    prompt = _build_prompt(
+        "2x + 5 = 15", "hinglish",
+        student_class=8,
+        brain_instruction="Ganitra reasoning contract: verify every step.")
+    assert prompt.index("Ganitra reasoning contract") < prompt.index(
+        "Student's question:")
+    assert prompt.endswith("2x + 5 = 15")
+    assert "Roman Hindi" in prompt

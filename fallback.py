@@ -4694,8 +4694,11 @@ def _verified_ai_answer(question, hindi, lang_request,
     if not general:
         try:
             from brain.orchestrator import build_ai_context_instruction
+            brain_language = lang_request or {
+                "dev": "hi", "roman": "hinglish", "en": "en"
+            }.get(_flavour(question), "en")
             extra["brain_instruction"] = build_ai_context_instruction(
-                question, language=_ai_lang(hindi, lang_request),
+                question, language=brain_language,
                 student_class=student_class, history=history,
                 lang_request=lang_request)
         except Exception:
