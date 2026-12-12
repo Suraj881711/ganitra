@@ -140,9 +140,9 @@ def test_reduced_motion_stills_mascot():
 
 
 def test_pins_and_scene_flag():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW
     assert "SCENE_ENABLED = False" in APP
 
 

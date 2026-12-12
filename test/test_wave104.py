@@ -153,6 +153,6 @@ def test_menu_items_and_order_untouched():
 
 
 def test_pins_bumped_for_this_css_change():
-    assert "filename='style.css', v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "filename='style.css', v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW
