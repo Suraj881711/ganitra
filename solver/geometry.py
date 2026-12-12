@@ -2915,6 +2915,19 @@ def _wave140_with_unit(question, op, answer):
         a.strip())
     if _wrong and (_wrong.group(3) or "") != power:
         return f"{_wrong.group(1)} {_wrong.group(2)}{power}"
+    # An answer already ENDING in a length/area unit (any
+    # unit, not just the question's) is complete — a
+    # conversion answer carries its TARGET unit, so
+    # appending the question's source unit served double
+    # units ("5 m cm", "10000 cm2 m²", "2.5 metre cm").
+    if re.search(r"(?:cm|mm|km|m)(?:[²³23])?\s*$", a.strip()) \
+            or re.search(
+                r"\b(?:metres?|meters?|centimetres?|"
+                r"centimeters?|millimetres?|millimeters?|"
+                r"kilometres?|kilometers?|inches|inch|feet|"
+                r"foot|yards?|miles?|hectares?|acres?)\s*$",
+                a.strip(), re.I):
+        return answer
     if (power and power in a):
         return answer
     m = re.search(r"\d+(?:\.\d+)?\s*(cm|mm|km|m)(?![a-z])",

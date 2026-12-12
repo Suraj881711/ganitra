@@ -3576,8 +3576,13 @@ def solve_question(question: str):
     # Idempotent: an answer already carrying its unit (or
     # a question with no unit) is returned untouched, and
     # multipart answers keep their per-part units.
+    # Conversion results (type "units") already carry the
+    # TARGET unit — pinning the question's SOURCE unit on
+    # top served double units: "Convert 500 cm to m" ->
+    # "5 m cm", "5 km to miles" -> "3.10686 miles km"
+    # (and corrupted the closing step the same way).
     if isinstance(result, dict) and result.get("answer") \
-            is not None:
+            is not None and result.get("type") != "units":
         _unit_ans = _wave140_with_unit(
             question, result.get("op"), result.get("answer"))
         if _unit_ans != result.get("answer"):
