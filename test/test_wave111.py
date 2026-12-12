@@ -298,7 +298,7 @@ def test_area_computation_unchanged():
 # ---------------------------------------------------------------------------
 
 def test_is_meta_shaped():
-    assert is_meta_shaped("Euler kaun the?")
+    assert is_meta_shaped("Hilbert kaun the?")
     assert is_meta_shaped("Gauss kaun tha?")
     assert is_meta_shaped(
         "Maths olympiad ki taiyaari kaise karu?")
@@ -334,14 +334,14 @@ _SENTINEL = {
 
 
 @pytest.mark.parametrize("question", [
-    "Euler kaun the?",
+    "Hilbert kaun the?",
     # Wave 177: "Gauss kaun tha?" is a curated HIT now
     # (the seed list's father-of-number-theory item), so
     # the canonical miss example moved to Leibniz
     # (meta-shaped, no entry, no other guard claims him;
     # Newton was tried first but the science guard claims
     # him as Physics).
-    "Leibniz kaun the?",
+    "Riemann kaun the?",
 ])
 def test_meta_miss_reaches_ai(monkeypatch, question):
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
@@ -351,10 +351,10 @@ def test_meta_miss_reaches_ai(monkeypatch, question):
 
 
 @pytest.mark.parametrize("question", [
-    "Euler kaun the?",
+    "Hilbert kaun the?",
     # Wave 177: see test_meta_miss_reaches_ai — Gauss is
     # curated now; Leibniz is the standing miss example.
-    "Leibniz kaun the?",
+    "Riemann kaun the?",
 ])
 def test_meta_miss_without_ai_still_not_found(monkeypatch,
                                               question):
