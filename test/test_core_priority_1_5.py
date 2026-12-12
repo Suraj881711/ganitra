@@ -213,3 +213,14 @@ def test_cuboid_lateral_surface_area_does_not_route_as_total_surface_area():
     )
     assert result.get("op") == "cuboid lsa"
     assert result.get("answer") == "54"
+
+
+def test_lateral_cuboid_surface_area_does_not_use_total_area():
+    question = (
+        "Find the lateral surface area of a cuboid of length 5 m, "
+        "breadth 4 m and height 3 m"
+    )
+    result = solve_question(question)
+    assert result.get("op") == "surface_area"
+    assert result.get("answer") == "54 m²"
+    assert "2h(l + b)" in " ".join(result.get("steps", []))
