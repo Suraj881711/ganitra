@@ -235,7 +235,8 @@ _SKEL_TARGETS.update({"ghnt": "ghante", "ktn": "kitna",
 # the maths defaults explicitly (the story words themselves
 # are canon, so they are never skeleton-folded).
 _SKEL_TARGETS.update({"bt": "batao", "lmb": "lambai",
-                      "dhr": "aadhar", "sl": "saal"})
+                      "dhr": "aadhar", "sl": "saal",
+                      "st": "ausat"})
 
 _JOIN_VOCAB = frozenset(
     "rectangle circumference probability triangle square circle "
