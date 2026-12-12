@@ -19,7 +19,7 @@ from .complex_numbers import solve_complex
 from .distributions import solve_distributions
 from .exponents_logs import solve_exponents_logs
 from .expression_parser import wants_circumference
-from .geometry import solve_geometry
+from .geometry import solve_geometry, _wave140_with_unit
 from .junior import solve_junior
 from .linear_algebra import solve_linear_algebra
 from .vectors import solve_vectors
@@ -1123,7 +1123,7 @@ def normalize_hinglish(question: str) -> str:
             _ma = re.search(_N + r"\s*(?:degree|°)", ql)
             if _ma:
                 return (f"area of a sector of a circle with "
-                        f"radius {_mr.group(1)} and angle "
+                        f"radius {_mr.group(1)}{_umr} and angle "
                         f"{_ma.group(1)} degrees")
     # Rectangle perimeter / area with the dimensions first.
     _mrect = re.search(r"lambai\s+" + _N + r"[^0-9]{0,30}?"
@@ -3567,6 +3567,47 @@ def solve_question(question: str):
                     str(question)[:80], reason)
         return _too_big_result()
     result = _solve_with_budget(question)
+    # Unit pin (Wave 140/350, completed): several serving
+    # paths bypass solve_geometry (word_problem cuboid TSA,
+    # tierA169 sector area, cylinder TSA) and served bare
+    # numbers for cm questions — "376" not "376 cm²",
+    # sector "33" not "33 cm²". Apply the one unit rule
+    # here, on the ORIGINAL question, for every path.
+    # Idempotent: an answer already carrying its unit (or
+    # a question with no unit) is returned untouched, and
+    # multipart answers keep their per-part units.
+    if isinstance(result, dict) and result.get("answer") \
+            is not None:
+        _unit_ans = _wave140_with_unit(
+            question, result.get("op"), result.get("answer"))
+        if _unit_ans != result.get("answer"):
+            result = dict(result)
+            result["answer"] = _unit_ans
+            _um = re.search(r"\s(cm|mm|km|m)([²³])?\s*$",
+                            str(_unit_ans))
+            _steps = result.get("steps")
+            if _um and _steps:
+                _unit = _um.group(1) + (_um.group(2) or "")
+                _last = str(_steps[-1])
+                _sm = re.search(
+                    r"((?:=|≈)\s*-?\d+(?:\.\d+)?(?:/\d+)?)"
+                    r"(\.?)\s*$",
+                    _last)
+                if _sm and _unit not in _last:
+                    _steps = list(_steps)
+                    _steps[-1] = (
+                        _last[:_sm.start()]
+                        + _sm.group(1) + f" {_unit}"
+                        + _sm.group(2))
+                    result["steps"] = _steps
+                elif _last.rstrip().endswith(
+                        ("square units.", "square units",
+                         "cubic units.", "cubic units")):
+                    _steps = list(_steps)
+                    _steps[-1] = re.sub(
+                        r"(?:square|cubic) units(\.?)\s*$",
+                        _unit + r"\1", _last)
+                    result["steps"] = _steps
     put_cached(question, result)
     put_failure(question, result)
     return result

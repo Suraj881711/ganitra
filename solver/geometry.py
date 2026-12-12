@@ -2856,23 +2856,68 @@ def _wave140_with_unit(question, op, answer):
     cube unit. No unit in the question -> answer untouched;
     an answer already carrying a unit is left alone."""
     opl = str(op or "").lower()
-    if "volume" in opl:
-        power = "³"
-    elif "area" in opl or opl.endswith(("tsa", "csa")):
+    # Ops whose answer is NOT a plain mensuration quantity:
+    # costs, ratios, formulae and multi-part text answers
+    # must never gain a unit suffix here.
+    if any(k in opl for k in ("cost", "ratio", "formula",
+                              "scale", "circle_area")):
+        return answer
+    # Inverse / length-result ops first: "length_from_area"
+    # answers a length (cm), not an area (cm²) — the old
+    # order served "8 cm²" for a rectangle's length. Sector
+    # area-from-perimeter ops answer an AREA despite the
+    # word "perimeter" in the op name, and the sector
+    # area->perimeter op answers a length despite "area".
+    if opl in ("w169_sector_from_perimeter",
+               "w169_sector_perimeter_arc"):
         power = "²"
     elif opl in ("circumference", "perimeter", "diameter",
-                 "radius", "radius_from_circumference"):
+                 "radius", "arc length", "tangent length",
+                 "chord distance", "length", "breadth",
+                 "distance") \
+            or any(k in opl for k in (
+                "from_area", "from_volume", "root_area_side",
+                "root_volume_edge", "other_side", "side_from",
+                "slant_height", "radius_from",
+                "sector_area_perimeter", "semicircle_perimeter",
+                "tangent_length", "circle_diameter",
+                "equilateral_perimeter", "pythagoras_",
+                "concentric chord", "rectangle_perimeter")) \
+            or ("perimeter" in opl
+                and "area_from" not in opl):
         # Length answers carry the plain unit too: radius
         # 7 cm -> circumference "44 cm", not bare "44"
         # (area already carried cm², so a two-part circle
         # answer read "(a) 154 cm²; (b) 44").
         power = ""
+    elif "volume" in opl:
+        power = "³"
+    elif "area" in opl or opl.endswith(("tsa", "csa", "lsa")):
+        power = "²"
     else:
         return answer
     a = str(answer)
-    if (power and power in a) or "units" in a:
+    if "units" in a:
+        # "201.062 square units" for a cm question is the
+        # cm² answer with its unit generalised away; with
+        # no length unit in the question (calculus area)
+        # "square units" is correct and stands.
+        _qm = re.search(r"\d+(?:\.\d+)?\s*(cm|mm|km|m)(?![a-z])",
+                        str(question).lower())
+        if _qm and power:
+            return re.sub(r"(?:square|cubic) units\s*$",
+                          f"{_qm.group(1)}{power}", a.strip())
         return answer
-    m = re.search(r"\d+(?:\.\d+)?\s*(cm|mm|km|m)\b",
+    # A single-number answer carrying the WRONG power
+    # ("8 cm²" for a length) is corrected, not kept.
+    _wrong = re.fullmatch(
+        r"(-?\d+(?:\.\d+)?(?:/\d+)?)\s*(cm|mm|km|m)([²³])?",
+        a.strip())
+    if _wrong and (_wrong.group(3) or "") != power:
+        return f"{_wrong.group(1)} {_wrong.group(2)}{power}"
+    if (power and power in a):
+        return answer
+    m = re.search(r"\d+(?:\.\d+)?\s*(cm|mm|km|m)(?![a-z])",
                   str(question).lower())
     if not m:
         return answer

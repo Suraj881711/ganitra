@@ -1557,5 +1557,17 @@ def solve_tierA169(question):
         except Exception:
             out = None
         if out is not None:
+            # Mensuration schemas served bare numbers for
+            # cm/mm questions (sector area "33", not
+            # "33 cm²"); apply the one unit rule here too.
+            # The router re-applies it idempotently.
+            try:
+                from .geometry import _wave140_with_unit
+                out = dict(out)
+                out["answer"] = _wave140_with_unit(
+                    question, out.get("op"),
+                    out.get("answer"))
+            except Exception:
+                pass
             return out
     return None
