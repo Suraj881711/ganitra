@@ -2360,10 +2360,19 @@ def create_app():
         strings = _t()
         history_count = len(session.get("history", []))
         # Signed-in student ke liye Parent Report aur My
-        # Progress ka number ek hi ho (account record se).
+        # Progress ka number ek hi definition se ho: ek hi
+        # collect_progress record — Parent par answered bada
+        # number aur asked uske neeche, bilkul Progress jaise.
+        # Pehle sirf answered "session history" label ke neeche
+        # aata tha, isliye 20 asked / 15 answered wale Progress
+        # ke saamne Parent ka 15 mismatch lagta tha.
+        asked_count = answered_pct = None
         if session.get("user_id"):
-            history_count = progress_mod.collect_progress(
-                session["user_id"])["answered"]
+            record = progress_mod.collect_progress(
+                session["user_id"])
+            history_count = record["answered"]
+            asked_count = record["asked"]
+            answered_pct = record["answered_pct"]
         mistakes = session.get("mistakes", [])
         topics, seen = [], set()
         for entry in mistakes:
@@ -2391,6 +2400,8 @@ def create_app():
         return render_template(
             "parent_report.html",
             history_count=history_count,
+            asked_count=asked_count,
+            answered_pct=answered_pct,
             mistakes_count=len(mistakes),
             mistake_topics=topics,
             last_report=last_report,

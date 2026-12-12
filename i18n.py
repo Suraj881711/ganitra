@@ -2989,6 +2989,18 @@ _EN_W6 = {
                     "Ganitra.",
     "parent_student_label": "Student",
     "parent_solved_label": "Questions in this session's history",
+    # Signed-in: Parent Report ka count My Progress wala hi hai
+    # (ek definition — asked/answered account record se), session
+    # wala label/note tab galat padta tha (user check 12 Dec).
+    "parent_account_note": "Please note: these counts come from "
+                           "the student's Ganitra account — the "
+                           "same questions-asked and "
+                           "questions-answered counts shown in "
+                           "My Progress.",
+    "parent_account_stars_rule": "How stars are counted: 1 star "
+                                 "for every 5 questions answered, "
+                                 "plus 1 star for each test scored "
+                                 "at 80% or more.",
     "parent_today_heading": "Today on this device",
     "parent_minutes_label": "Minutes studied today",
     "parent_today_questions_label": "Questions solved today",
@@ -3044,6 +3056,14 @@ _HI_W6 = {
     "parent_intro": "आपके बच्चे की Ganitra पर पढ़ाई का शांत सारांश।",
     "parent_student_label": "छात्र",
     "parent_solved_label": "इस सत्र के इतिहास में प्रश्न",
+    "parent_account_note": "कृपया ध्यान दें: ये संख्या छात्र के "
+                           "Ganitra खाते से है — वही पूछे गए और "
+                           "जवाब मिले सवालों की संख्या जो My "
+                           "Progress में दिखती है।",
+    "parent_account_stars_rule": "सितारे ऐसे गिने जाते हैं: हर 5 "
+                                 "जवाब मिले सवालों पर 1 सितारा, "
+                                 "और 80% या अधिक अंक वाली हर "
+                                 "परीक्षा पर 1 सितारा।",
     "parent_today_heading": "आज इस डिवाइस पर",
     "parent_minutes_label": "आज पढ़ाई के मिनट",
     "parent_today_questions_label": "आज हल किए गए प्रश्न",
