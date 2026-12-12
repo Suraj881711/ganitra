@@ -95,3 +95,51 @@ def test_recommendations_api_requires_account_and_returns_profile(client, tmp_pa
     assert payload["ok"] is True
     assert payload["recommendations"][0]["topic"] == "algebra"
     assert payload["recommendations"][0]["student_class"] == 10
+
+
+def test_context_never_crosses_chat_boundary(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    si.record_turn("same-student", "Solve 2x+3=9", {"answer": "x=3"},
+                   chat_id="chat-A", now=1)
+    si.record_turn("same-student", "Find triangle area", {"answer": "24"},
+                   chat_id="chat-B", now=2)
+    assert [x["question"] for x in si.get_context(
+        "same-student", chat_id="chat-A")] == ["Solve 2x+3=9"]
+    assert [x["question"] for x in si.get_context(
+        "same-student", chat_id="chat-B")] == ["Find triangle area"]
+
+
+def test_notes_api_is_private_and_owner_scoped(client, tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    assert client.get("/api/learning/notes").status_code == 401
+    with client.session_transaction() as sess:
+        sess["user_id"] = "owner"
+    created = client.post("/api/learning/notes",
+                          json={"title": "Formulae", "body": "Area = pi r squared"})
+    assert created.status_code == 201
+    note_id = created.get_json()["note_id"]
+    with client.session_transaction() as sess:
+        sess["user_id"] = "other"
+    assert client.get("/api/learning/notes").get_json()["notes"] == []
+    assert client.delete(f"/api/learning/notes/{note_id}").status_code == 404
+    with client.session_transaction() as sess:
+        sess["user_id"] = "owner"
+    assert client.delete(f"/api/learning/notes/{note_id}").status_code == 200
+
+
+def test_authenticated_practice_check_records_trusted_grade(client, tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    with client.session_transaction() as sess:
+        sess["user_id"] = "practice-student"
+        sess["pm_item"] = {
+            "question": "Solve 2x + 3 = 9",
+            "answer": "x = 3",
+            "answer_value": None,
+            "kind": "linear_equation",
+            "params": {"a": 2, "b": 3, "c": 9},
+        }
+    response = client.post("/practice-mode/check", json={"answer": "3"})
+    assert response.status_code == 200
+    profile = si.learning_profile("practice-student")
+    assert profile["assessed"] == 1
+    assert profile["topics"][0]["topic"] == "algebra"
