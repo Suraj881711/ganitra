@@ -6,6 +6,10 @@ def test_record_and_stats(tmp_path, monkeypatch):
     assert sd.queue_stats()["total"] >= 1
 
 def test_learn_and_lookup():
-    sd.learn_verified("7+8 kya hai wave237", "15", "test")
-    assert sd.learned_lookup("7+8 kya hai wave237") == "15"
+    # Wave 351: only verified pairs are banked/served.
+    assert sd.learn_verified("7+8 kya hai", "15", "test")
+    assert sd.learned_lookup("7+8 kya hai") == "15"
+    assert not sd.learn_verified("7+8 kya hai", "16", "test")
+    assert not sd.learn_verified(
+        "capital of France wave237", "Paris", "ai")
     assert sd.learned_lookup("bilkul alag sawal xyz") is None
