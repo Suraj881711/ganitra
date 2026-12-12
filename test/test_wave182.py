@@ -35,9 +35,10 @@ These tests pin:
 """
 import pytest
 
-SIGNUP = {"name": "W182 User", "class": "12", "board": "MP Board",
+SIGNUP = {"name": "W182 User", "username": "w182.user",
+          "email": "w182.user@example.test", "class": "12", "board": "MP Board",
           "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-          "password": "w182-pass"}
+          "password": "w182-pass", "confirm": "w182-pass"}
 
 MP_Q = "Mp board ka maths ka paper chahiye 12th class ka 2025"
 CBSE_Q = "CBSE class 10 maths paper 2025"
