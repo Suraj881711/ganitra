@@ -79,8 +79,8 @@ def test_delivery_pins_bumped_for_new_css():
     base = (root / "templates" / "base.html").read_text(
         encoding="utf-8")
     sw = (root / "static" / "sw.js").read_text(encoding="utf-8")
-    assert "v='69'" in base
-    assert 'GANITRA_CACHE = "ganitra-static-v43"' in sw
+    assert "v='75'" in base
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in sw
 
 
 # --- the exact checker ---------------------------------------------
