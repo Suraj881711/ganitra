@@ -304,10 +304,10 @@ def _solve_friendly(question, lang=None, student_class=None,
     # A two-dice sum is a complete finite sample-space problem.
     # Evaluate it from the untouched student question before the
     # conversation normaliser can narrow it to a single-die example.
-    if (re.search(r"\\bprobability\\b", question, re.I)
-            and re.search(r"\\b(?:two\\s+dice|pair\\s+of\\s+dice)\\b",
+    if (re.search(r"\bprobability\b", question, re.I)
+            and re.search(r"\b(?:two\s+dice|pair\s+of\s+dice)\b",
                           question, re.I)
-            and re.search(r"\\bsum\\b", question, re.I)):
+            and re.search(r"\bsum\b", question, re.I)):
         try:
             from solver.statistics import solve_statistics
             _dice_sum = solve_statistics(question)
