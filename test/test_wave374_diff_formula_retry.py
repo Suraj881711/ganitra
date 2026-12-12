@@ -54,8 +54,8 @@ def test_concrete_problems_never_captured():
               "sin x ka derivative batao",
               "d/dx (x^3) = ?",
               "2x + 3 = 7 solve karo",
-              "integration ke formula list chahiye",
-              "trigonometry ke formula list chahiye"):
+              "integrate x^2 dx",
+              "physics ke formula list chahiye"):
         assert formula_req.handle_message(
             {}, None, None, q) is None, q
 
