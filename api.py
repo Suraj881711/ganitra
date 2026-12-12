@@ -342,8 +342,8 @@ def _solve_friendly(question, lang=None, student_class=None,
         if _target_lang is None and lang == "hi":
             _roman_lang, _roman_solid = detect_language_confident(
                 question)
-            if _roman_solid and _roman_lang == "hi" \
-                    and not re.search(r"[\u0900-\u097f]", question):
+            if (_roman_solid and _roman_lang == "hi"
+                    and not re.search(r"[\u0900-\u097f]", question)):
                 _target_lang = "hinglish"
         if _target_lang in ("hi", "en", "hinglish"):
             result = relanguage_result(result, _target_lang)
