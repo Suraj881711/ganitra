@@ -2536,7 +2536,13 @@ def w212_upgrade(question, result):
                 str(result.get("answer") or ""))[0])
         except Exception:
             return mine
-        if abs(theirs - float(mv)) <= 0.01 * max(
+        # These schemas are deterministic and carry the selected
+        # pi policy. A broad 1% tolerance can preserve a numerically
+        # close but policy-wrong answer (e.g. 439.82 from true pi when
+        # radius 3.5 implies diameter 7 and the required result is
+        # exactly 440 with pi = 22/7). Only keep the standing solver
+        # answer when its numeric value agrees with this schema.
+        if abs(theirs - float(mv)) <= 1e-9 * max(
                 1.0, abs(float(mv))):
             return None
         return mine
