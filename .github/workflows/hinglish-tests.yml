@@ -1,0 +1,18 @@
+name: Hinglish regression tests
+
+on:
+  push:
+    branches:
+      - feature/hinglish-first-class-language
+  workflow_dispatch:
+
+jobs:
+  hinglish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run Hinglish language regression tests
+        run: python -m pytest -q test/test_hinglish_language.py
