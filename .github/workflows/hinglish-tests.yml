@@ -20,6 +20,6 @@ jobs:
       - name: Compile core maths and language modules
         run: python -m py_compile api.py solver/router.py solver/rekha.py ai_brain.py aiverify.py fallback.py maths_meta.py brain/orchestrator.py brain/orchestrator.py
       - name: Run focused maths, language, and verification regressions
-        run: python -m pytest -q test/test_hinglish_language.py test/test_core_priority_1_5.py test/test_brain_orchestrator.py test/test_wave115.py test/test_wave159.py test/test_wave134.py test/test_brain_orchestrator.py test/test_wave351_audit.py
+        run: python -m pytest -q test/test_hinglish_language.py test/test_core_priority_1_5.py test/test_brain_orchestrator.py test/test_wave115.py test/test_wave159.py test/test_wave134.py test/test_brain_orchestrator.py test/test_wave351_audit.py test/test_wave129.py test/test_wave133.py test/test_wave136.py
       - name: Run complete repository test suite
         run: python -m pytest -q test
