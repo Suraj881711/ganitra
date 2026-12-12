@@ -793,8 +793,9 @@ def _check_simple_interest(question, claim):
         return "none", "simple_interest"
     interest = principal * rate * years / 100
     expected = interest
-    if re.search(r"\bamount\b|मिश्रधन|कुल\s+राशि", q, re.I) and \
-            not re.search(r"\binterest\b|ब्याज", q, re.I):
+    if re.search(
+            r"\b(?:total\s+)?amount\b|मिश्रधन|कुल\s+राशि|"
+            r"kul\s+(?:raashi|amount)", q, re.I):
         expected = principal + interest
     if not _claim_or_fail(claim):
         return "fail", "simple_interest"
