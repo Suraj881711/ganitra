@@ -37,8 +37,12 @@ def _start(client, class_num=9, topic="algebra"):
 
 
 def _stored_items(client):
+    # Wave 382: session me items nahi, sirf seed hai — grading
+    # wahi set seed se dobara banati hai, test bhi waisa hi kare.
     with client.session_transaction() as sess:
-        return sess["topic_test"]["items"]
+        stored = sess["topic_test"]
+    return test_mode.generate_test(
+        stored["class_num"], stored["topic"], seed=stored["seed"])
 
 
 # --- generation ---------------------------------------------------
@@ -75,8 +79,8 @@ def test_delivery_pins_bumped_for_new_css():
     base = (root / "templates" / "base.html").read_text(
         encoding="utf-8")
     sw = (root / "static" / "sw.js").read_text(encoding="utf-8")
-    assert "v='61'" in base
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in sw
+    assert "v='69'" in base
+    assert 'GANITRA_CACHE = "ganitra-static-v43"' in sw
 
 
 # --- the exact checker ---------------------------------------------
