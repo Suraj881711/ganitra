@@ -4585,6 +4585,24 @@ def _solve_question_uncached(question: str):
     was_translated = translated.strip().lower() != question.strip().lower()
     working = translated if was_translated else question
 
+    # Explicit cuboid lateral-surface asks must reach the geometry
+    # solver before broad surface-area word-problem routing. The
+    # latter can silently reinterpret LSA as total surface area.
+    if re.search(r"\\b(?:lateral\\s+surface\\s+area|\\bLSA\\b)", working, re.I) and \\
+            re.search(r"\\bcuboid\\b", working, re.I):
+        try:
+            _cuboid_lsa = solve_geometry(original)
+            if _cuboid_lsa is None and working != original:
+                _cuboid_lsa = solve_geometry(working)
+        except Exception:
+            _cuboid_lsa = None
+        if isinstance(_cuboid_lsa, dict) and \\
+                _cuboid_lsa.get("op") == "cuboid lsa" and \\
+                _cuboid_lsa.get("answer"):
+            if was_translated:
+                _cuboid_lsa["interpreted_as"] = translated
+            return _cuboid_lsa
+
     # Hindi differential-equation solve requests must reach the
     # strict, checkodesol-verified Wave-125 schema before the
     # generic calculus parser can treat the Devanagari wrapper
