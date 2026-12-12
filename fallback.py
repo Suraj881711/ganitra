@@ -6320,6 +6320,49 @@ def _record_livebank(question, result, lang, lang_request):
             pass
 
 
+def _clean_repeated_prose(value):
+    """Remove obvious 3+ repeated-word glitches from prose only.
+
+    Formula/LaTeX lines are deliberately returned byte-for-byte:
+    no token normalisation is attempted around operators, equals,
+    TeX commands or math delimiters.
+    """
+    if not isinstance(value, str):
+        return value
+    text = value
+    if any(mark in text for mark in (
+            "$", "\\", "=", "+", "-", "*", "/", "×", "÷",
+            "√", "^", "_", "{", "}", "<", ">")):
+        return text
+    text = re.sub(r"\\b([A-Za-z][A-Za-z']*)"
+                  r"(?:\\s+\\1){2,}\\b",
+                  r"\\1", text, flags=re.IGNORECASE)
+    text = re.sub(r"[ \\t]{2,}", " ", text)
+    text = re.sub(r"\\n{3,}", "\\n\\n", text)
+    return text.strip()
+
+
+def _clean_result_prose(result):
+    """Clean only obvious repeated-word artefacts; preserve maths."""
+    if not isinstance(result, dict):
+        return result
+    out = dict(result)
+    changed = False
+    for key in ("answer", "explanation", "advice"):
+        value = out.get(key)
+        cleaned = _clean_repeated_prose(value)
+        if cleaned != value:
+            out[key] = cleaned
+            changed = True
+    steps = out.get("steps")
+    if isinstance(steps, list):
+        cleaned_steps = [_clean_repeated_prose(x) for x in steps]
+        if cleaned_steps != steps:
+            out["steps"] = cleaned_steps
+            changed = True
+    return out if changed else result
+
+
 def with_fallback(question, result, lang=None, student_class=None,
                   lang_request=None, defer_ai=False,
                   detail=False, history=None,
@@ -6360,6 +6403,9 @@ def with_fallback(question, result, lang=None, student_class=None,
                                defer_ai=defer_ai, detail=detail,
                                history=history,
                                last_paper_text=last_paper_text)
+    # Final display hygiene: collapse only unmistakable repeated
+    # prose tokens. Any line carrying maths/TeX syntax is untouched.
+    out = _clean_result_prose(out)
     # Wave 209: real step-by-step working for differential
     # equations.  The DE producers (depth125's dsolve
     # fallback, calculus's dsolve path) serve verified
