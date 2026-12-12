@@ -5961,7 +5961,8 @@ def _with_fallback_chain(question, result, lang=None,
     if concept is not None:
         result_out = concept
     else:
-        similar = _similar_result(question, hindi)
+        similar = (None if _known_maths_person_ask
+                   else _similar_result(question, hindi))
         if similar is not None:
             result_out = similar
         elif _is_vague(question):
