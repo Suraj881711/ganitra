@@ -1650,7 +1650,7 @@ def _pretty(expr_str):
     the house style: factors joined by the middle dot
     ("(x + 1)*(y + 3)" -> "(x + 1)·(y + 3)", "2*x" ->
     "2·x") — the same convention native's answers use."""
-    return str(expr_str).replace("*", "·")
+    return str(expr_str).replace("**", "^").replace("*", "·")
 
 
 def _is_square_monomial(term):
@@ -1911,7 +1911,7 @@ def _area_family(q, t):
     val = sp.integrate(f, (x, lo, hi))
     if val is None or not val.is_real:
         return None
-    ans = str(sp.simplify(val)).replace("pi", "π")
+    ans = str(sp.simplify(val)).replace("**", "^").replace("*", "·").replace("pi", "π")
     return _res(
         "area_under", ans,
         [f"Area = ∫ f(x) dx from {bm.group(1)} to "

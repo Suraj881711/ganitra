@@ -1965,7 +1965,7 @@ def _trig_triangle_method(working, primary):
     if fns & {"cosec", "sec", "cot"}:
         steps.append(
             "Also: cosec = 1/sin, sec = 1/cos, cot = 1/tan.")
-    display = cleaned.replace("*", "·")
+    display = cleaned.replace("**", "^").replace("*", "·")
     steps.append(
         f"Now substitute these values in the expression: "
         f"{display} = {fmt(value)}")

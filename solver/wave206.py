@@ -129,7 +129,7 @@ def _sympify_span(span, names):
 def _root_str(expr):
     """sympy value -> repo text style (sqrt(161) kept textual,
     multiplication as ·)."""
-    return str(expr).replace("*", "·")
+    return str(expr).replace("**", "^").replace("*", "·")
 
 
 # Words that are pure question furniture (ask verbs, politeness,
@@ -1060,10 +1060,19 @@ def _quad_bare_equation(t, tl):
     for r in roots:
         if sp.simplify(expr.subs(var, r)) != 0:
             return None
-    steps = [
-        f"Solve {_root_str(sp.expand(expr))} = 0",
-        _quad_roots_answer(letters[0], roots),
-    ]
+    steps = [f"Solve {_root_str(sp.expand(expr))} = 0"]
+    # Factor step when it splits over the rationals — this
+    # path jumped from the equation straight to the roots.
+    try:
+        factored = sp.factor(expr)
+        if factored != expr and isinstance(factored, sp.Mul) \
+                and all(r.is_rational for r in roots):
+            steps.append(
+                f"Factorise the left side: "
+                f"{_root_str(factored)} = 0")
+    except Exception:
+        pass
+    steps.append(_quad_roots_answer(letters[0], roots))
     return _res("quad_equation",
                 _quad_roots_answer(letters[0], roots), steps,
                 solutions=[_root_str(r) for r in roots],

@@ -925,7 +925,7 @@ def _trig_evaluate(q):
         else str(val).replace("sqrt", "√")
     if isinstance(val, sp.Expr):
         ans = str(val).replace("**", "^").replace("sqrt", "√")
-        ans = ans.replace("*", "·")
+        ans = ans.replace("**", "^").replace("*", "·")
     steps = [
         "Use sin(A + B) = sin A cos B + cos A sin B and the "
         "complementary-angle values (cos 55° = sin 35°, …) "
@@ -1387,7 +1387,7 @@ def _two_angle_heights(q):
     if not (h.is_real and width.is_real):
         return None
     def nice(v):
-        s = str(v).replace("*", "·")
+        s = str(v).replace("**", "^").replace("*", "·")
         s = re.sub(r"sqrt\((\d+)\)", r"√\1", s)
         return s.replace("sqrt", "√")
     dec = f"{float(h):.4g}"

@@ -130,14 +130,68 @@ def _school_linear_steps(left_expr, right_expr, var):
     return None
 
 
+def _factor_steps(a, b, c, var):
+    """Factorisation steps when the quadratic splits over the
+    rationals (the school method): "Factorise the left side:
+    (x - 2)·(x - 3) = 0" plus one "<factor> = 0 gives
+    <var> = <root>" line per distinct root.  Empty list when
+    the roots are irrational/complex or coefficients are not
+    rational — the discriminant/formula steps then carry the
+    solution alone, exactly as before."""
+    try:
+        if not all(v.is_rational for v in (a, b, c)):
+            return []
+        expr = a * var**2 + b * var + c
+        factored = sp.factor(expr)
+        if factored == expr or not isinstance(
+                factored, (sp.Mul, sp.Pow)):
+            return []
+        if sp.expand(factored) != sp.expand(expr):
+            return []
+        roots = sorted({s for s in sp.solve(expr, var)
+                        if s.is_rational},
+                       key=lambda s: float(s))
+        if not roots:
+            return []
+        steps = [f"Factorise the left side: {fmt(factored)} = 0"]
+        # One line per distinct linear factor, using the
+        # factor as printed — (2x - 1) = 0 gives x = 1/2,
+        # not a rewritten (x - 1/2) the student never saw.
+        seen = set()
+        fac_args = factored.args if isinstance(
+            factored, sp.Mul) else (factored,)
+        for fac in fac_args:
+            base = fac.base if isinstance(fac, sp.Pow) else fac
+            if var not in base.free_symbols or base in seen:
+                continue
+            seen.add(base)
+            sols = [s for s in sp.solve(base, var)
+                    if s.is_rational]
+            if len(sols) != 1:
+                continue
+            steps.append(
+                f"{fmt(base)} = 0 gives {var} = {fmt(sols[0])}")
+        if len(steps) == 1:
+            return []
+        return steps
+    except Exception:
+        return []
+
+
 def _quadratic_steps(a, b, c, var):
     D = b**2 - 4 * a * c
     steps = [
         f"Write in standard form: {fmt(a)}·{var}^2 + {fmt(b)}·{var} + "
         f"{fmt(c)} = 0, so a = {fmt(a)}, b = {fmt(b)}, c = {fmt(c)}",
-        f"Discriminant D = b^2 - 4ac = ({fmt(b)})^2 - 4·{fmt(a)}·{fmt(c)} "
-        f"= {fmt(D)}",
     ]
+    # The factor step a student is taught first — it was
+    # missing, so a factorable quadratic jumped straight to
+    # the discriminant/formula with no (x - 2)(x - 3) line.
+    steps.extend(_factor_steps(a, b, c, var))
+    steps.append(
+        f"Discriminant D = b^2 - 4ac = ({fmt(b)})^2 - 4·{fmt(a)}·{fmt(c)} "
+        f"= {fmt(D)}")
+
     if D > 0:
         steps.append("D > 0, so there are two distinct real roots.")
     elif D == 0:
