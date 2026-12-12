@@ -118,6 +118,9 @@ body.chat-page .chat-header{min-height:112px!important}
 body.chat-page .chat-header .mascot-buddy{width:100px!important;height:100px!important;top:6px!important}
 body.chat-page .chat-shell{width:100%;max-width:860px;margin:0 auto;min-width:0}
 body.chat-page .chat-log,body.chat-page .chat-scroll{min-width:0;max-width:100%}
+/* Side scroll line hatao (Suraj, 12 Dec 2026): chat scroll hoga, par side wali line nahi dikhegi. */
+body.chat-page .chat-scroll,body.chat-page .chat-log{scrollbar-width:none!important;-ms-overflow-style:none!important}
+body.chat-page .chat-scroll::-webkit-scrollbar,body.chat-page .chat-log::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
 body.chat-page .mkb-open-wrap{width:min(700px,98vw)!important}
 /* User-check fix (11 Dec 2026): hero kabhi robot/logo ke
    peeche na chhupe, logo chatbox se na kate. Empty state
