@@ -150,7 +150,7 @@ _AI_RESULT = {
 def test_ai_answer_pending_and_never_served(db, monkeypatch):
     monkeypatch.setattr(
         fallback, "_gemini_answer",
-        lambda q, hindi, lang_request=None: dict(_AI_RESULT))
+        lambda q, hindi, lang_request=None, **kwargs: dict(_AI_RESULT))
     failed = {"op": "error",
               "answer": "Could not solve this one: x",
               "steps": []}
@@ -158,7 +158,7 @@ def test_ai_answer_pending_and_never_served(db, monkeypatch):
                                  lang="en")
     # An unverified claim is not served and therefore is not
     # written to the Live Bank, even as a pending answer.
-    assert res["fallback_kind"] == "unverified"
+    assert res["fallback_kind"] == "not_found"
     rows = _rows()
     assert rows == []
     # The store itself refuses to serve a pending row...
@@ -167,7 +167,7 @@ def test_ai_answer_pending_and_never_served(db, monkeypatch):
     # honest chain outcome — never the stored AI text.
     monkeypatch.setattr(
         fallback, "_gemini_answer",
-        lambda q, hindi, lang_request=None: None)
+        lambda q, hindi, lang_request=None, **kwargs: None)
     res2 = fallback.with_fallback(AGES_Q, dict(failed),
                                   lang="en")
     assert res2["fallback_kind"] == "not_found"
