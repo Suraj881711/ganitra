@@ -113,8 +113,17 @@ def test_shared_ai_context_contract_includes_bounded_prior_turns():
 def test_verified_ai_chain_passes_brain_context_to_provider_without_changing_verify_question(monkeypatch):
     import aiverify
     import fallback
+    import brain.orchestrator as orchestrator
 
     captured = {}
+    def context_builder(question, **kwargs):
+        captured["context_question"] = question
+        captured["context_args"] = kwargs
+        return ("Roman Hindi/Hinglish context: 2x + 5 = 15; "
+                "Ganitra reasoning contract.")
+    monkeypatch.setattr(
+        orchestrator, "build_ai_context_instruction", context_builder)
+
     def provider(question, hindi, lang_request=None, **kwargs):
         captured.update(kwargs)
         return None
