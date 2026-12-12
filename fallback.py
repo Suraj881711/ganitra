@@ -2159,6 +2159,14 @@ _NONMATHS_KEYWORDS = (
 
 def _is_nonmaths(question):
     q = str(question or "").lower()
+    # A maths-knowledge ask with a named maths person/topic
+    # must not be rejected by the broad subject-word guard.
+    try:
+        from maths_meta import is_knowledge_shaped
+        if is_knowledge_shaped(question):
+            return False
+    except Exception:
+        pass
     # Wave 159: a message carrying a concrete solvable
     # problem (>= 2 numbers + a computation ask / schema
     # keyword, any script) is a maths question, whatever
@@ -5288,7 +5296,9 @@ def _with_fallback_chain(question, result, lang=None,
         _knowledge_miss = is_knowledge_shaped(question)
     except Exception:
         _knowledge_miss = False
-    if _knowledge_miss and not _w159_pb:
+    if (_knowledge_miss and not _w159_pb
+            and isinstance(result, dict)
+            and result.get("op") in ("formula_req", "concept_formula")):
         result = None
 
     # Wave 154: the normal-baat + maths GUIDANCE layer
