@@ -30,9 +30,10 @@ def app_env(tmp_path, monkeypatch):
 def _signup(app, name):
     c = app.test_client()
     resp = c.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
+        "name": name, "username": name.lower().replace(" ", "."),
+        "email": name.lower().replace(" ", ".") + "@example.test", "class": "8", "board": "CBSE",
         "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w89-test-pass"})
+        "favourite": "Mango", "password": "w89-test-pass", "confirm": "w89-test-pass"})
     assert resp.status_code in (200, 302)
     with c.session_transaction() as sess:
         uid = sess.get("user_id")
