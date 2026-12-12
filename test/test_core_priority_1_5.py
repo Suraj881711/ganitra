@@ -129,7 +129,7 @@ def test_verifier_rejects_wrong_spelled_out_simple_interest_claim():
 
 def test_verifier_checks_total_amount_not_just_interest():
     question = (
-        "Find the total amount on rupees five thousand "
+        "Find the total amount under simple interest on rupees five thousand "
         "at six percent per annum for three years"
     )
     result = {
