@@ -165,16 +165,12 @@ def test_scene3d_wires_locomotion():
 
 # --- fallback + pins, served ---------------------------------------
 
-def test_served_page_wave62(client):
+def test_served_page_uses_current_menu_shell_not_parked_3d_scene(client):
     page = client.get("/").get_data(as_text=True)
-    assert 'SCENE_ORDER = ["eagle", "tiger", "chase", "lion"]' in page
-    # Wave 70 (Suraj, 16 Nov 2026): the scene is PARKED — the
-    # stage, 3D layer and 2D actors are NOT served (the
-    # director script above stays in the page, inert without
-    # its stage element).
+    # The former 3D scene/director experiment is intentionally not
+    # shipped in the current chat shell.
+    assert "SCENE_ORDER" not in page
     assert 'id="scene-3d"' not in page and 'id="scene-stage"' not in page
-    assert "__ganitraBoyWriter3D" in page
-    # Merge-4: pins reconciled to ?v=43 / ganitra-static-v37.
-    assert "style.css?v=61" in page
-    for n in ("eagle", "tiger", "boy"):
-        assert f'id="scene-{n}"' not in page
+    assert "__ganitraBoyWriter3D" not in page
+    assert "style.css?v=75" in page
+    assert 'class="nav-menu"' in page

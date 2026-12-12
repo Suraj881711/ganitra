@@ -175,14 +175,14 @@ def test_vendored_three_present():
 
 # --- served page ------------------------------------------------------
 
-def test_served_chat_page_carries_3d_layer(client):
+def test_served_chat_page_keeps_the_lightweight_menu_shell(client):
     page = client.get("/").get_data(as_text=True)
-    # Wave 70 (Suraj, 16 Nov 2026): the scene is PARKED — the
-    # 3D layer and stage id are NOT served. The inert import
-    # map stays in the head (nothing is fetched from it).
+    # The 3D experiment is parked and is not part of the current
+    # lightweight chat/menu shell.
     assert 'id="scene-3d"' not in page
     assert 'id="scene-stage"' not in page
-    assert "vendor/three.module.js" in page
+    assert "vendor/three.module.js" not in page
+    assert 'class="nav-menu"' in page
     assert "style.css?v=75" in page
 
 
