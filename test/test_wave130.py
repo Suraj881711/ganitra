@@ -51,6 +51,9 @@ QUAD = "Solve x^2 - 5x + 6 = 0"
 QUAD_STEPS_PLAIN = [
     "Write in standard form: 1·x^2 + -5·x + 6 = 0, "
     "so a = 1, b = -5, c = 6",
+    "Factorise the left side: (x - 3)·(x - 2) = 0",
+    "x - 3 = 0 gives x = 3",
+    "x - 2 = 0 gives x = 2",
     "Discriminant D = b^2 - 4ac = (-5)^2 - 4·1·6 = 1",
     "D > 0, so there are two distinct real roots.",
     "Quadratic formula: x = (-b ± sqrt(D)) / (2a) "
@@ -224,14 +227,14 @@ def test_en_question_hindi_request_steps_hindi(client):
     assert req["answer"] == plain["answer"] == "x = 2, x = 3"
     steps = req["steps"]
     assert steps[0].startswith("मानक रूप में लिखिए:")
-    assert steps[2] == "D > 0 है, इसलिए दो भिन्न वास्तविक मूल हैं।"
-    assert steps[4] == "हल: x = 2, x = 3"
+    assert steps[5] == "D > 0 है, इसलिए दो भिन्न वास्तविक मूल हैं।"
+    assert steps[7] == "हल: x = 2, x = 3"
     joined = " ".join(steps)
     assert "Write in standard form" not in joined
     assert "Quadratic formula:" not in joined
     # formulas byte-identical to the plain answer's
     assert "1·x^2 + -5·x + 6 = 0" in steps[0]
-    assert "(-5)^2 - 4·1·6 = 1" in steps[1]
+    assert "(-5)^2 - 4·1·6 = 1" in steps[4]
 
 
 def test_en_question_hinglish_request_steps_roman(client):

@@ -118,6 +118,9 @@ def test_quadratic_unchanged():
     assert result["steps"] == [
         "Write in standard form: 1·x^2 + -5·x + 6 = 0, "
         "so a = 1, b = -5, c = 6",
+        "Factorise the left side: (x - 3)·(x - 2) = 0",
+        "x - 3 = 0 gives x = 3",
+        "x - 2 = 0 gives x = 2",
         "Discriminant D = b^2 - 4ac = (-5)^2 - 4·1·6 = 1",
         "D > 0, so there are two distinct real roots.",
         "Quadratic formula: x = (-b ± sqrt(D)) / (2a) = "
