@@ -2940,6 +2940,34 @@ def _wave140_with_unit(question, op, answer):
     return f"{a} {unit}{power}"
 
 
+def solve_cuboid_lsa(question):
+    """Strict lateral-surface-area schema for cuboids."""
+    q = str(question or "").lower()
+    if not (re.search(r"\blateral\s+surface\s+area\b", q)
+            and re.search(r"\bcuboid\b", q)):
+        return None
+    L = find_param(q, ["length"])
+    B = find_param(q, ["breadth", "width"])
+    H = find_param(q, ["height"])
+    if L is None or B is None or H is None:
+        return None
+    value = 2 * H * (L + B)
+    shown = fmt_num(value)
+    steps = [
+        "Lateral surface area of a cuboid = 2h(l + b).",
+        f"= 2 × {fmt_num(H)} × ({fmt_num(L)} + "
+        f"{fmt_num(B)}) = {shown}.",
+    ]
+    answer = _wave140_with_unit(question, "surface_area", shown)
+    if answer == shown:
+        unit = re.search(r"\b(cm|mm|km|m)\b", q)
+        if unit:
+            answer = f"{shown} {unit.group(1)}²"
+            steps[-1] = f"{steps[-1]} {unit.group(1)}²"
+    return {"type": "geometry", "op": "surface_area",
+            "answer": answer, "steps": steps, "value": value}
+
+
 def _congruent_triangle_perimeter(q):
     """Perimeter of the second congruent triangle from the first
     triangle's three explicitly stated side lengths."""
