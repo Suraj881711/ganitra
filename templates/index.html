@@ -2593,7 +2593,15 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
           recordTurn({ role: "user", text: label });
         }
         var typing = addTyping();
-        fetch("/api/solve", {
+        /* Wave 380: Learn step by step / chip follow-up bhi
+           main solve jaisa hi — 45s timeout, non-JSON (502)
+           server error, online ho toh ek auto-retry, aur
+           internet wala ilzaam sirf browser offline par.
+           Pehle har failure par "Internet is not available"
+           aata tha, server slow ho tab bhi. */
+        function followupFetch(retried) {
+        var ctl380 = null, timer380 = null;
+        var opts380 = {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2601,9 +2609,22 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
             context_question: contextQuestion || "",
             chat_id: chatId
           })
-        }).then(function (resp) {
-          return resp.json();
+        };
+        if (window.AbortController) {
+          ctl380 = new AbortController();
+          opts380.signal = ctl380.signal;
+          timer380 = window.setTimeout(function () {
+            try { ctl380.abort(); } catch (e) {}
+          }, 45000);
+        }
+        fetch("/api/solve", opts380).then(function (resp) {
+          return resp.json().catch(function () {
+            var bad = new Error("non-JSON response");
+            bad.ganitraServerError = true;
+            throw bad;
+          });
         }).then(function (data) {
+          if (timer380) window.clearTimeout(timer380);
           typing.remove();
           solving = false;
           if (data && data.language_switched) {
@@ -2622,18 +2643,34 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
           }
           if (data) recordTurn({ role: "bot", data: data });
           box.focus();
-        }).catch(function () {
+        }).catch(function (err) {
+          if (timer380) window.clearTimeout(timer380);
+          var off380 = (typeof navigator !== "undefined"
+            && navigator.onLine === false);
+          var abort380 = err && err.name === "AbortError";
+          if (!retried && !off380 && !abort380) {
+            window.setTimeout(function () {
+              followupFetch(true);
+            }, 1500);
+            return;
+          }
           typing.remove();
           solving = false;
-          addFailureBubble(label, CHAT.offlineNote
-            || "Internet is not available right now — "
-               + "please check your connection and try again.",
+          addFailureBubble(label, off380
+            ? (CHAT.offlineNote
+               || "Internet is not available right now — "
+                  + "please check your connection and try again.")
+            : (CHAT.serverSlow
+               || "Server is slow right now — "
+                  + "please try again in a moment."),
             function (div) {
               div.remove();
               sendFollowup(kind, label, contextQuestion, true);
             });
           box.focus();
         });
+        }
+        followupFetch(false);
       }
 
       function addAnswerBubble(question, data) {
