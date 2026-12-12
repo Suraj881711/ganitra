@@ -137,8 +137,14 @@ RESCUES = [
 @pytest.mark.parametrize("question,want,mech", RESCUES)
 def test_rescue_battery(db, no_ai, question, want, mech):
     result = fallback_answer(question)
-    assert result.get("fallback_kind") == "deep_solve", \
-        result.get("answer")
+    # A primary solver may now own a case that this historical
+    # battery originally needed deep_solve for. A correct native
+    # answer with working is stronger than requiring a fallback tag.
+    if mech == "core:equal_share" and result.get("op") == "w212_decimal_divide":
+        assert want in str(result.get("answer"))
+        assert result.get("steps")
+        return
+    assert result.get("fallback_kind") == "deep_solve", result.get("answer")
     assert result.get("deep_mechanism", "").startswith(mech)
     assert want in str(result.get("answer"))
 
@@ -483,6 +489,8 @@ def test_correct_ai_answer_byte_identical(db, monkeypatch):
     q = ("Find the simple interest on rupees five thousand "
          "at six percent per annum for three years")
     with_deep = fallback_answer(q)
+    # Isolate the second call from the Live Bank row recorded by the first.
+    monkeypatch.setenv("GANITRA_DB_PATH", str(db.parent / "without_deep.db"))
     monkeypatch.setenv("GANITRA_DEEP_SOLVE", "0")
     without_deep = fallback_answer(q)
     assert with_deep == without_deep
@@ -497,7 +505,7 @@ def test_correct_ai_answer_byte_identical(db, monkeypatch):
                            "ai_verify_check")}
     assert served == good
     assert without_deep["ai_verification"] in (
-        "deterministic", "consensus", "single")
+        "deterministic", "consensus")
 
 
 def test_kill_switch_restores_stock(db, no_ai, monkeypatch):
