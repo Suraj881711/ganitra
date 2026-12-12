@@ -2972,9 +2972,14 @@ body.chat-page .answer-actions .act-btn { padding: 13px 8px; }
 }
 .msg-edit-btn:hover { opacity: 1; }
 .step-reply-btn {
+  /* No float: a floated arrow on the last step overlapped
+     the answer box below it. Inline after the step text,
+     with a real tap size, it can never cover anything. */
   background: none; border: none; cursor: pointer;
-  color: inherit; opacity: 0.45; padding: 0 2px;
-  float: right;
+  color: inherit; opacity: 0.45; padding: 4px;
+  display: inline-flex; align-items: center;
+  justify-content: center; vertical-align: middle;
+  margin-left: 8px; min-width: 32px; min-height: 32px;
 }
 .step-reply-btn:hover { opacity: 1; }
 .composer-context {
