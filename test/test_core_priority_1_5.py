@@ -235,3 +235,15 @@ def test_lateral_cuboid_surface_area_does_not_use_total_area():
     assert result.get("op") == "cuboid lsa"
     assert result.get("answer") == "54 m²"
     assert "2h(l + b)" in " ".join(result.get("steps", []))
+
+
+def test_cylinder_csa_uses_22_over_7_for_radius_3_5():
+    from api import _solve_friendly
+
+    result = _solve_friendly(
+        "Find the curved surface area of a cylinder of radius 3.5 cm "
+        "and height 20 cm"
+    )
+    assert result.get("op") == "cylinder csa"
+    assert result.get("answer") == "440 cm²"
+    assert any("22/7" in step for step in result.get("steps", []))
