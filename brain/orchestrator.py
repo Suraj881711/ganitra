@@ -48,10 +48,8 @@ def _classify_intent(message: str) -> str:
     try:
         from human_brain import parse_human_followup
         followup = parse_human_followup(text)
-        if isinstance(followup, dict):
-            kind = followup.get("intent")
-            if kind in ("redo", "explain"):
-                return kind
+        if followup in ("redo", "explain"):
+            return followup
     except Exception:
         pass
     if re.search(
