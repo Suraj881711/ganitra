@@ -953,11 +953,12 @@ def _speed_time_quadratic(q):
 
 def _sum_difference(q):
     m = re.search(
-        r"sum\s+of\s+(?:the\s+)?two\s+numbers\s+is\s+(" + _NUM
-        + r")\s+and\s+(?:their\s+)?difference\s+is\s+(" + _NUM
+        r"sum\\s+of\\s+(?:the\\s+)?two\\s+numbers\\s+is\\s+(" + _NUM
+        + r")\\s+and\\s+(?:their\\s+)?difference\\s+is\\s+(" + _NUM
         + r")", q) or re.search(
-            r"sum\s+is\s+(" + _NUM + r")\s+and\s+(?:the\s+)?"
-            r"difference\s+is\s+(" + _NUM + r")", q)
+        r"sum\\s+is\\s+(" + _NUM + r")\\s+and\\s+"
+        r"(?:(?:the|their|whose)\\s+)?difference\\s+is\\s+("
+        + _NUM + r")", q)
     if not m:
         return None
     S, D = _num(m.group(1)), _num(m.group(2))
