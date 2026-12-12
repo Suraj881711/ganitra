@@ -3742,9 +3742,9 @@ def solve_question(question: str):
     # Congruent-triangle perimeter is an exact transfer property.
     # Keep it ahead of the general solver/cache so the text wrapper
     # cannot be salvaged into a different, flagged perimeter answer.
-    if (re.search(r"\\bcongruent\\b", q_text, re.I)
-            and re.search(r"\\btriangles?\\b", q_text, re.I)
-            and re.search(r"\\bperimeter\\b", q_text, re.I)):
+    if (re.search(r"\bcongruent\b, q_text, re.I)
+            and re.search(r"\btriangles?\b, q_text, re.I)
+            and re.search(r"\bperimeter\b, q_text, re.I)):
         try:
             congruent = solve_geometry(q_text)
         except Exception:
