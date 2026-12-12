@@ -192,6 +192,17 @@ def test_roman_hindi_number_words_do_not_rewrite_plain_commands():
     assert digitise("ek example do") == "ek example do"
 
 
+def test_cylinder_csa_uses_227_when_radius_implies_diameter_7():
+    from api import _solve_friendly
+
+    result = _solve_friendly(
+        "Find the curved surface area of a cylinder of radius 3.5 cm "
+        "and height 20 cm"
+    )
+    assert result.get("answer") == "440 cm²"
+    assert any("22/7" in str(step) for step in result.get("steps") or [])
+
+
 def test_line_through_intersection_with_parallel_constraint_is_solved():
     from api import _solve_friendly
 
