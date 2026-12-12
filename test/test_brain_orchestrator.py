@@ -63,3 +63,30 @@ def test_turn_plan_is_specific_to_solve_intent():
         intent=turn["intent"], plan=turn["plan"])
     assert "Current intent: solve" in prompt
     assert "solve_deterministically" in prompt
+
+
+def test_misspelled_hinglish_practice_request_is_not_a_generic_question():
+    turn = prepare_turn(
+        "12th class ke kuch qustin milinge solve karane ke liye")
+    assert turn["intent"] == "practice"
+    assert "verify_each_question_and_answer" in turn["plan"]
+
+
+def test_student_work_check_uses_natural_hinglish_phrasing():
+    for message in (
+        "Maine 10 answer nikala hai, check karo sahi hai kya",
+        "Mera answer 10 hai, sahi hai kya check karo",
+        "meri galti kahan hai",
+    ):
+        assert prepare_turn(message)["intent"] == "check_work"
+
+
+def test_concept_and_calculation_intents_do_not_collide():
+    assert prepare_turn("fraction samjhao")["intent"] == "learn_concept"
+    assert prepare_turn("what is 2 + 2?").get("intent") == "solve"
+    assert prepare_turn("2x + 5 = 15 samjhao")["intent"] == "solve"
+
+
+def test_context_reference_markers_cover_common_followups():
+    assert prepare_turn("ye wala phir se samjhao")["needs_context"] is True
+    assert prepare_turn("last one again").get("needs_context") is True

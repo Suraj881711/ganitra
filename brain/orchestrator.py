@@ -41,8 +41,13 @@ def _recent_context(history: Any) -> list[dict[str, str]]:
     return out
 
 
+def _has_math_payload(text: str) -> bool:
+    """A visible calculation takes precedence over generic explain wording."""
+    return bool(re.search(r"\d|[=+*/^×÷√]", text))
+
+
 def _classify_intent(message: str) -> str:
-    """Conservative intent labels; specialised existing handlers remain owners."""
+    """Conservative intent labels with common Roman-Hindi spelling variants."""
     text = message.lower().strip()
     if not text:
         return "empty"
@@ -53,20 +58,52 @@ def _classify_intent(message: str) -> str:
             return followup
     except Exception:
         pass
-    if re.search(
-        r"\b(meri galti|galti kahan|check my work|check karo|"
-        r"maine .* kiya|my solution)\b", text
-    ):
+
+    # Check-work requests must be identified before ordinary question routing.
+    # These patterns cover natural student phrasing, not only formal English.
+    check_work_patterns = (
+        r"\b(check|verify|review)\s+(my|mera|meri|mere)?\s*"
+        r"(work|solution|answer|jawab|steps?)\b",
+        r"\b(mera|meri|mere)\s+(answer|jawab|solution|working)\b"
+        r".*\b(sahi|galat|check|verify)\b",
+        r"\b(maine|mene)\b.*\b(nikala|nikale|solve|kiya|ki)\b"
+        r".*\b(sahi|galat|check|verify)\b",
+        r"\b(galti|mistake|error)\b.*\b(kahan|where|check|batao|nikalo)\b",
+        r"\b(my solution|check my work|meri galti|galti kahan|"
+        r"check karo|mera solution)\b",
+        r"(मेरी गलती|गलती कहाँ|मेरा उत्तर सही|मेरा जवाब सही|"
+        r"हल सही है|जांच कर)",
+    )
+    if any(re.search(pattern, text) for pattern in check_work_patterns):
         return "check_work"
-    if re.search(r"\b(practice|quiz|test|worksheet|sawal do|questions do)\b", text):
+
+    practice_patterns = (
+        r"\b(practice|quiz|test|worksheet)\b",
+        r"\b(qustion|qustin|question|questions|sawal|sawaal)\w*\b"
+        r".*\b(do|chahiye|batao|dena|milege|milenge|milinge|"
+        r"solve karne ke liye|solve karane ke liye)\b",
+        r"\b(do|chahiye|dena)\b.*\b(sawal|sawaal|questions?)\b",
+        r"(प्रश्न|सवाल).*(दो|चाहिए|दीजिए|देना)",
+    )
+    if any(re.search(pattern, text) for pattern in practice_patterns):
         return "practice"
-    if re.search(r"\b(notes|formula list|formulas|sutra)\b", text):
+
+    if re.search(
+        r"\b(notes|formula list|formulas|sutra)\b|"
+        r"(नोट्स|सूत्रों? की सूची|फॉर्मूला लिस्ट)", text
+    ):
         return "study_material"
-    if re.search(r"\b(what is|define|meaning of|kya hota|kise kahte|samjha do)\b", text):
+
+    # A calculation wrapped in "what is" / "samjhao" is still a solve ask.
+    # Concept wording without a calculation remains a concept-learning ask.
+    if not _has_math_payload(text) and re.search(
+        r"\b(what is|define|meaning of|kya hota|kya hote|kise kahte|"
+        r"kise kehte|matlab|samjha do|samjhao)\b|"
+        r"(क्या है|क्या होता|किसे कहते|किसे कहते हैं|परिभाषा)", text
+    ):
         return "learn_concept"
-    # A fresh mathematical payload takes priority over words such as
-    # "samjhao" or "explain" attached to that same question.
-    if re.search(r"\d|[=+*/^×÷√]", text):
+
+    if _has_math_payload(text):
         return "solve"
     if re.search(r"\b(explain|samjhao|samjha|why|kyun|kaise)\b", text):
         return "understand"
@@ -140,7 +177,8 @@ def prepare_turn(message: Any, *, language: str | None = None,
         "recent_context": context,
         "needs_context": bool(re.search(
             r"\b(it|that|this|previous|pichhle|pichla|uska|iska|"
-            r"same|again|phir|dobara)\b", normalized.lower()
+            r"same|again|phir|dobara|wahi|ye wala|us wale|last one)\b",
+            normalized.lower()
         )),
     }
 
