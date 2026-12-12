@@ -41,6 +41,69 @@ CASES = [
 ]
 
 
+def _generated_cases():
+    """1,000 deterministic arithmetic cases with independently
+    computed integer answers (not produced by Ganitra). The corpus
+    spans four operation families, five school classes and three
+    language styles; every division is exact."""
+    rows = []
+    styles = ("en", "hinglish", "hi")
+    for i in range(250):
+        cls = 3 + (i % 6)
+        lang = styles[i % len(styles)]
+        a, b = 11 + (i * 13) % 89, 10 + (i * 7) % 89
+        if lang == "en":
+            q = f"What is {a} + {b}?"
+        elif lang == "hinglish":
+            q = f"{a} aur {b} jodo, kitna hoga?"
+        else:
+            q = f"{a} + {b} ka yog kya hai?"
+        rows.append((cls, lang, "easy", q, [a + b]))
+
+    for i in range(250):
+        cls = 4 + (i % 6)
+        lang = styles[(i + 1) % len(styles)]
+        b, a = 3 + (i * 5) % 47, 60 + (i * 11) % 140
+        if lang == "en":
+            q = f"Subtract {b} from {a}. Find the difference."
+        elif lang == "hinglish":
+            q = f"{a} me se {b} ghatao."
+        else:
+            q = f"{a} - {b} ka antar batao."
+        rows.append((cls, lang, "easy", q, [a - b]))
+
+    for i in range(250):
+        cls = 4 + (i % 7)
+        lang = styles[(i + 2) % len(styles)]
+        a, b = 2 + (i * 3) % 12, 2 + (i * 7) % 12
+        if lang == "en":
+            q = f"Calculate {a} multiplied by {b}."
+        elif lang == "hinglish":
+            q = f"{a} ko {b} se multiply karo."
+        else:
+            q = f"{a} guna {b} kitna hota hai?"
+        rows.append((cls, lang, "medium", q, [a * b]))
+
+    for i in range(250):
+        cls = 5 + (i % 7)
+        lang = styles[i % len(styles)]
+        divisor, quotient = 2 + (i * 5) % 11, 2 + (i * 7) % 29
+        dividend = divisor * quotient
+        if lang == "en":
+            q = f"Divide {dividend} by {divisor}. What is the quotient?"
+        elif lang == "hinglish":
+            q = f"{dividend} ko {divisor} se divide karo."
+        else:
+            q = f"{dividend} / {divisor} ka bhagfal batao."
+        rows.append((cls, lang, "medium", q, [quotient]))
+    return rows
+
+
+# Generated gold answers are calculated with Python integer arithmetic,
+# independently from the solver and AI answer pipeline.
+CASES.extend(_generated_cases())
+
+
 def _values_of(result, question):
     try:
         from aiverify import extract_claim
