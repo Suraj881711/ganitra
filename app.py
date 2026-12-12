@@ -576,6 +576,16 @@ def create_app():
         security.apply_csp(resp)
         if request.path.startswith("/static/"):
             resp.headers["Cache-Control"] = "public, max-age=86400"
+        elif (request.path.startswith("/api/")
+              or request.path in (
+                  "/chats", "/history", "/progress", "/saved",
+                  "/mistakes", "/weak-topics")):
+            # Personal chat, learning and note data must never be
+            # stored by shared/proxy caches or stale service-worker
+            # shells. Static immutable assets keep their public cache.
+            resp.headers["Cache-Control"] = "private, no-store, max-age=0"
+            resp.headers["Pragma"] = "no-cache"
+            resp.headers["Vary"] = "Cookie"
         return resp
 
     def _mistakes_list():
