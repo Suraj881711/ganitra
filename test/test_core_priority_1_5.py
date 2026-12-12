@@ -142,3 +142,17 @@ def test_verifier_checks_total_amount_not_just_interest():
     assert aiverify.deterministic_check(question, result) == (
         "pass", "simple_interest"
     )
+
+
+def test_verifier_checks_two_numbers_after_word_normalization():
+    question = (
+        "Find two numbers whose sum is 27 and whose difference is 5."
+    )
+    good = {"answer": "16 and 11", "steps": ["16 + 11 = 27", "16 - 11 = 5"]}
+    bad = {"answer": "15 and 12", "steps": ["15 + 12 = 27", "15 - 12 = 5"]}
+    assert aiverify.deterministic_check(question, good) == (
+        "pass", "two_numbers"
+    )
+    assert aiverify.deterministic_check(question, bad) == (
+        "fail", "two_numbers"
+    )
