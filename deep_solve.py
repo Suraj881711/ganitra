@@ -367,6 +367,17 @@ _HI_WORDS.update(_HI_SCALES)
 # "give" ("answer do"), a bare "ek" is the article "a".
 _HI_CUES_AFTER = {"pratishat", "percent", "%", "rupaye",
                   "rs", "rupay", "rupya"}
+# Arithmetic verbs/nouns allow isolated Roman-Hindi number words
+# to be read as quantities: "paanch aur teen ko jodo". Without
+# this sentence-level gate, isolated words such as "do" remain
+# untouched so ordinary commands ("answer do") are not numbers.
+_HI_ARITHMETIC_CUES = {
+    "jod", "jodo", "jodkar", "jodke", "yog", "jama", "jamaa",
+    "ghata", "ghatao", "ghatana", "ghatav", "minus", "plus",
+    "guna", "gunaa", "multiply", "bhaag", "bhag", "divide",
+    "antar", "farq", "difference", "sum", "total", "kitna",
+    "kitne", "kitni", "batao",
+}
 
 
 def _digitise_hi(sentence):
@@ -375,6 +386,9 @@ def _digitise_hi(sentence):
     lw = [tokens[k].lower() for k in word_pos]
     if not any(w in _HI_WORDS for w in lw):
         return sentence
+    arithmetic_context = any(
+        w in _HI_ARITHMETIC_CUES for w in lw
+    ) or any(ch in sentence for ch in "+-*/=×÷")
     spans = []
     j = 0
     while j < len(lw):
@@ -387,7 +401,7 @@ def _digitise_hi(sentence):
             chained = len(seq) >= 2 or \
                 any(w in _HI_SCALES for w in seq)
             cued = nxt in _HI_CUES_AFTER
-            if chained or cued:
+            if chained or cued or arithmetic_context:
                 spans.append((j, k, _seq_value(
                     seq, _HI_ONES, {}, _HI_SCALES)))
             j = k
