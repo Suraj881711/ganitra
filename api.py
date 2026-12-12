@@ -144,6 +144,20 @@ def _solve_friendly(question, lang=None, student_class=None,
     streaming endpoint's solves stop at the AI legs and come
     back with the chain's deferred marker instead of a
     finished answer (see api_solve_stream)."""
+    # Central Brain Orchestrator: every solve entry point uses the same
+    # safe message preparation before mistake-checking, deterministic
+    # solving and AI fallback. The student's original display/history text
+    # remains owned by the route; only this internal working copy changes.
+    try:
+        from brain.orchestrator import prepare_turn
+        _brain_turn = prepare_turn(
+            question, language=lang, student_class=student_class,
+            lang_request=lang_request)
+        question = _brain_turn["normalized_text"]
+    except Exception:
+        # A planning-layer fault must not take down the established solver.
+        pass
+
     # Wave 85: the step checker ("meri galti kahan hai"). A
     # message carrying the student's own working after a
     # Wave 212: the request clock starts here.  The whole
