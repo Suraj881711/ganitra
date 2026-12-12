@@ -20,6 +20,6 @@ jobs:
       - name: Compile core maths and language modules
         run: python -m py_compile api.py solver/router.py solver/rekha.py solver/geometry.py solver/applied.py ai_brain.py aiverify.py fallback.py maths_meta.py brain/orchestrator.py brain/orchestrator.py
       - name: Run focused maths, language, and verification regressions
-        run: python -m pytest -q test/test_hinglish_language.py test/test_core_priority_1_5.py test/test_brain_orchestrator.py test/test_wave115.py test/test_wave159.py test/test_wave134.py test/test_brain_orchestrator.py test/test_wave351_audit.py test/test_wave107.py test/test_wave108.py test/test_wave117.py test/test_wave129.py test/test_wave133.py test/test_wave136.py test/test_wave100.py test/test_wave125.py test/test_wave127.py test/test_topics_bandb.py
+        run: python -m pytest -q test/test_hinglish_language.py test/test_core_priority_1_5.py test/test_brain_orchestrator.py test/test_wave115.py test/test_wave159.py test/test_wave134.py test/test_brain_orchestrator.py test/test_wave351_audit.py test/test_wave107.py test/test_wave108.py test/test_wave111.py test/test_wave117.py test/test_wave129.py test/test_wave133.py test/test_wave136.py test/test_wave100.py test/test_wave125.py test/test_wave127.py test/test_topics_bandb.py
       - name: Run complete repository test suite
         run: python -m pytest -q test
