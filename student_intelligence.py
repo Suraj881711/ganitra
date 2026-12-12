@@ -259,3 +259,37 @@ def delete_note(user_id: Any, note_id: Any) -> bool:
         return cur.rowcount == 1
     finally:
         conn.close()
+
+
+def platform_analytics() -> dict:
+    """Return aggregate platform counters only; never expose student identities."""
+    conn = _connect()
+    try:
+        events = conn.execute(
+            "SELECT COUNT(*) AS total, "
+            "COUNT(DISTINCT user_id) AS students FROM student_learning_events"
+        ).fetchone()
+        assessments = conn.execute(
+            "SELECT COUNT(*) AS total, "
+            "SUM(CASE WHEN outcome='correct' THEN 1 ELSE 0 END) AS correct "
+            "FROM student_learning_events "
+            "WHERE outcome IN ('correct','incorrect')"
+        ).fetchone()
+        notes = conn.execute(
+            "SELECT COUNT(*) AS total FROM student_notes"
+        ).fetchone()
+        topics = conn.execute(
+            "SELECT topic, COUNT(*) AS attempts FROM student_learning_events "
+            "WHERE outcome IN ('correct','incorrect') "
+            "GROUP BY topic ORDER BY attempts DESC LIMIT 20"
+        ).fetchall()
+    finally:
+        conn.close()
+    return {
+        "students_with_learning_events": int(events["students"] or 0),
+        "learning_events": int(events["total"] or 0),
+        "assessments": int(assessments["total"] or 0),
+        "correct_assessments": int(assessments["correct"] or 0),
+        "private_notes": int(notes["total"] or 0),
+        "topics": [dict(row) for row in topics],
+    }
