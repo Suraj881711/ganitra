@@ -115,3 +115,20 @@ def test_step_check_exception_fails_closed(monkeypatch):
         "steps": ["2+2=4"], "answer": "Answer: 4"})
     assert not ok
     assert reason == "step_check_error"
+
+
+def test_value_answer_without_working_is_rejected(monkeypatch):
+    _fake_legs(monkeypatch, {
+        "groq_fallback": "Answer: 4",
+        "gemini_fallback": "Answer: 4",
+        "openrouter_fallback": "Answer: 4",
+    })
+    assert ai_brain.brain_answer("What is 2+2?") is None
+
+
+def test_value_answer_with_working_can_pass(monkeypatch):
+    _fake_legs(monkeypatch, {
+        "groq_fallback": "2+2=4\nAnswer: 4",
+    })
+    out = ai_brain.brain_answer("What is 2+2?")
+    assert out and out.get("ai_verification") == "deterministic"
