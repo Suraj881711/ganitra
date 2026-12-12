@@ -2497,11 +2497,10 @@ def _hcf_lcm(q, t):
 # the most unmistakable signatures run first.
 # ----------------------------------------------------------------------
 
-_SCHEMAS = (_complex_family, _area_family, _coord_family,
-            _triangle_angles, _circle_rd, _angle_kind,
-            _mensuration, _fraction_story, _factor_family,
-            _ap_family,
-            _ratio_part,
+_SCHEMAS = (_ap_family, _complex_family, _area_family,
+            _coord_family, _triangle_angles, _circle_rd,
+            _angle_kind, _mensuration, _fraction_story,
+            _factor_family, _ratio_part,
             _count_ratio, _percent_family,
             _unit_convert,
             _time_calendar, _hcf_lcm, _decimal_story,
