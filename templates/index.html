@@ -139,6 +139,24 @@ body.chat-page .answer-actions{position:relative;z-index:2;clear:both;margin-top
 body.chat-page .answer-actions .act-btn{min-width:38px;min-height:38px}
 @media(max-width:560px){body.chat-page main.chat-main{height:calc(100dvh - 96px)!important}body.chat-page .chat-header{min-height:96px!important}body.chat-page .chat-header .mascot-buddy{width:84px!important;height:84px!important}}
 @media(max-width:700px){body.chat-page:not(.chat-active) .composer-wrap{margin-bottom:10vh}}
+/* Robot overlap fix (Suraj, 12 Dec 2026): robot header ke
+   ANDAR absolute rahega, fixed nahi — scroll karne par woh
+   answer/diagram ke upar kabhi nahi aayega. Header body ke
+   padded hisse me hai, isliye left:50% hi sahi centre hai
+   (purana +130px fixed wala offset yahan nahi lagega). */
+body.chat-page .chat-header{position:relative!important;z-index:5}
+body.chat-page .chat-header .mascot-buddy{position:absolute!important;left:50%!important;top:6px!important;z-index:1!important}
+@media(min-width:901px){body.chat-page .chat-header .mascot-buddy{left:50%!important}}
+/* Diagram apni jagah saaf dikhe — koi float/overlap nahi. */
+body.chat-page .answer-figure{position:relative;z-index:0;clear:both;display:block;margin:12px auto 4px;max-width:100%}
+body.chat-page .answer-figure svg{display:block;margin:0 auto;max-width:min(100%,340px);height:auto}
+body.chat-page img.graph{position:relative;z-index:0;clear:both;display:block;max-width:100%;height:auto;margin:10px auto 0}
+/* Bada robot pop bhi diagram/answer na dhake: chhota, corner
+   me, click bhi paar ho jayega (auto-band pehle jaisa). */
+body.chat-page .mascot-pop{align-items:flex-start!important;justify-content:flex-end!important;padding:118px 14px 0!important;pointer-events:none!important}
+body.chat-page .mascot-pop.show{pointer-events:none!important}
+body.chat-page .mascot-pop img{width:96px!important;height:96px!important}
+@media(max-width:560px){body.chat-page .mascot-pop{padding-top:102px!important}body.chat-page .mascot-pop img{width:80px!important;height:80px!important}}
 </style>
   {# Wave 27 (speed): preload the three Logo Jungle sprites so
      the first scene — now 2-4s after every load — never has

@@ -19,10 +19,17 @@ body .mkb-open-wrap{background:#080b25!important;background-image:none!important
    (_menu.html); desktop par fixed robot/keyboard/chatbox sidebar
    ke right wale hisse ke centre me rahe. */
 @media(min-width:901px){
-  .chat-header .mascot-buddy{left:calc(50% + 130px)!important}
   #mkb-gs-msg{left:calc(50% + 130px)!important}
   .mkb-open-wrap{left:calc(50% + 130px)!important}
 }
+/* Robot overlap fix (Suraj, 12 Dec 2026): robot header ke
+   andar absolute, fixed nahi — group chat/diagram ke upar
+   scroll par nahi aayega. left:50% hi sahi centre hai. */
+.chat-header{position:relative!important;z-index:5}
+.chat-header .mascot-buddy{position:absolute!important;left:50%!important;top:6px!important;transform:translateX(-50%)!important;z-index:1!important}
+.answer-figure{position:relative;z-index:0;clear:both;display:block;margin:12px auto 4px;max-width:100%}
+.answer-figure svg{display:block;margin:0 auto;max-width:min(100%,340px);height:auto}
+img.graph{position:relative;z-index:0;clear:both;display:block;max-width:100%;height:auto;margin:10px auto 0}
 </style>
 <style>
   .gs-feed { background: #ece5dd; padding: 12px; border-radius: 12px;
