@@ -4601,6 +4601,21 @@ def _solve_question_uncached(question: str):
                 w125_hindi.get("op") == "differential_equation":
             return w125_hindi
 
+    # Congruent-triangle perimeter is a complete geometry
+    # construction, not a generic "perimeter" salvage. Route it
+    # directly so the congruence fact and units are preserved.
+    if (re.search(r"\bcongruent\b", original, re.I)
+            and re.search(r"\btriangles?\b", original, re.I)
+            and re.search(r"\bperimeter\b", original, re.I)):
+        try:
+            congruent_perimeter = solve_geometry(original)
+        except Exception:
+            congruent_perimeter = None
+        if isinstance(congruent_perimeter, dict) and \
+                congruent_perimeter.get("op") == "perimeter" and \
+                congruent_perimeter.get("answer"):
+            return congruent_perimeter
+
     # Wave 115 repair: a line through the intersection of two
     # given lines and parallel/perpendicular to a third is a
     # strict construction ask. The generic solver can classify
