@@ -3657,6 +3657,14 @@ _KNOWLEDGE_TOPIC_WORDS = _MATHS_SIGNALS + (
     "vritt", "वृत्त", "square", "cube", "root", "power",
     "ganitagya", "mathematician", "itihas", "history",
     "janak", "जनक", "pita", "father",
+    # Spoken aliases for core school concepts. Without these,
+    # "bhinn", "aadha", "ghaat", and voice-typed Devanagari
+    # mensuration asks were labelled gibberish instead of
+    # reaching the teaching/AI guide path.
+    "bhinn", "भिन्न", "aadha", "आधा", "half",
+    "ghaat", "घात", "exponent", "log", "logarithm",
+    "logarithmic", "differentiation", "differential",
+    "अवकलन", "क्षेत्रफल", "परिमाप", "आयतन",
 )
 
 
