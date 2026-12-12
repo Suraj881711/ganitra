@@ -4588,8 +4588,8 @@ def _solve_question_uncached(question: str):
     # Explicit cuboid lateral-surface asks must reach the geometry
     # solver before broad surface-area word-problem routing. The
     # latter can silently reinterpret LSA as total surface area.
-    if re.search(r"\\b(?:lateral\\s+surface\\s+area|\\bLSA\\b)", working, re.I) and \\
-            re.search(r"\\bcuboid\\b", working, re.I):
+    if re.search(r"\b(?:lateral\s+surface\s+area|LSA)\b", working, re.I) and \\
+            re.search(r"\bcuboid\b", working, re.I):
         try:
             _cuboid_lsa = solve_geometry(original)
             if _cuboid_lsa is None and working != original:
