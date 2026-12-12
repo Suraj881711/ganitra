@@ -2481,7 +2481,7 @@ def api_learning_recommendations():
         }), 503
 
 
-@api_bp.route("/learning/notes", methods=["GET", "POST"])
+@api_bp.route("/learning/notes", methods=["GET", "POST", "PUT"])
 def api_learning_notes():
     """List/create notes privately scoped to the signed-in student."""
     user_id = session.get("user_id")
@@ -2501,6 +2501,13 @@ def api_learning_notes():
             return jsonify({"ok": False, "error": "invalid-note"}), 400
         if len(title) > 120 or len(body) > 12000:
             return jsonify({"ok": False, "error": "note-too-large"}), 413
+        if request.method == "PUT":
+            note_id = data.get("note_id")
+            updated = student_intelligence.update_note(
+                user_id, note_id, title, body)
+            if not updated:
+                return jsonify({"ok": False, "error": "note-not-found"}), 404
+            return jsonify({"ok": True})
         note_id = student_intelligence.create_note(user_id, title, body)
         if note_id is None:
             return jsonify({"ok": False, "error": "title-and-body-required"}), 400
