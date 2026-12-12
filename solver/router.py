@@ -19,7 +19,7 @@ from .complex_numbers import solve_complex
 from .distributions import solve_distributions
 from .exponents_logs import solve_exponents_logs
 from .expression_parser import wants_circumference
-from .geometry import solve_geometry, solve_cuboid_lsa, _wave140_with_unit
+from .geometry import solve_geometry, solve_cuboid_lsa, solve_cylinder_csa, _wave140_with_unit
 from .junior import solve_junior
 from .linear_algebra import solve_linear_algebra
 from .vectors import solve_vectors
@@ -4624,6 +4624,18 @@ def _solve_question_uncached(question: str):
         if isinstance(cuboid_lsa, dict) and \
                 cuboid_lsa.get("op") == "surface_area":
             return cuboid_lsa
+
+    # Explicit cylinder CSA is a strict schema too: do not let a
+    # generic total-surface-area adapter or a stale cache change it.
+    if (re.search(r"\\b(?:curved\\s+surface\\s+area|csa)\\b",
+                  original, re.I)
+            and re.search(r"\\bcylinder\\b", original, re.I)):
+        try:
+            cylinder_csa = solve_cylinder_csa(original)
+        except Exception:
+            cylinder_csa = None
+        if isinstance(cylinder_csa, dict) and cylinder_csa.get("answer"):
+            return cylinder_csa
 
     # Hindi differential-equation solve requests must reach the
     # strict, checkodesol-verified Wave-125 schema before the
