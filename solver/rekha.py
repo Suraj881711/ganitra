@@ -1246,10 +1246,10 @@ def _line_through_intersection(q):
     # contain exactly one complete line equation.
     if len(lines) < 3:
         clauses = re.search(
-            r"intersection\\s+of\\s+the\\s+lines?\\s+(.+?)"
-            r"\\s+and\\s+(.+?)\\s+and\\s+"
-            r"(parallel|perpendicular)\\s+to\\s+the\\s+"
-            r"line\\s+(.+?)(?:[?.]|$)", q, re.I)
+            r"intersection\s+of\s+the\s+lines?\s+(.+?)"
+            r"\s+and\s+(.+?)\s+and\s+"
+            r"(parallel|perpendicular)\s+to\s+the\s+"
+            r"line\s+(.+?)(?:[?.]|$)", q, re.I)
         if clauses:
             parsed = [_find_lines(clauses.group(i))
                       for i in (1, 2, 4)]
