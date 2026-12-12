@@ -3050,3 +3050,27 @@ body.chat-page .mkb-open-wrap .chat-bar .composer-btn,
 body.chat-page .mkb-open-wrap .chat-bar .send-btn {
   width: 30px; height: 30px; min-height: 30px;
 }
+
+/* Wave 373 (Suraj, 12 Dec 2026, screenshot): apni bheji chat
+   ka bubble faltu bada khali dikhta tha — text upar, pencil
+   akela bahut neeche. Bubble ab text ke size jitna compact
+   (fit-content, kam padding, p margin 0), aur text ke theek
+   neeche chhoti copy+edit row. Rang/design wahi gold bubble. */
+body.chat-page .bubble.user {
+  width: fit-content; max-width: 86%;
+  padding: 8px 12px 4px; line-height: 1.45;
+}
+body.chat-page .bubble.user p { margin: 0; }
+body.chat-page .bubble.user .msg-actions {
+  display: flex; justify-content: flex-end; align-items: center;
+  gap: 2px; margin-top: 2px;
+}
+body.chat-page .bubble.user .msg-copy-btn,
+body.chat-page .bubble.user .msg-edit-btn {
+  background: none; border: none; cursor: pointer;
+  color: inherit; opacity: 0.6; padding: 2px; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; min-height: 24px; border-radius: 6px;
+}
+body.chat-page .bubble.user .msg-copy-btn:hover,
+body.chat-page .bubble.user .msg-edit-btn:hover { opacity: 1; }
