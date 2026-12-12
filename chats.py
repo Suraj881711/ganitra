@@ -29,6 +29,7 @@ client-side derivation so list views agree everywhere.
 
 import json
 import os
+import re
 import sqlite3
 import time
 
@@ -159,15 +160,42 @@ def _now():
     return int(time.time())
 
 
+
+# Wave 380: Recents generic na dikhe — "Learn step by step" /
+# chip label jaisi follow-up line chat ka naam nahi hai; asal
+# sawal hi title/preview hoga. Sirf pura message generic ho
+# tabhi skip (sawal ke saath "step by step batao" wala asal
+# sawal kabhi skip nahi hoga).
+_GENERIC_TURN = re.compile(
+    r"^(learn step by step|full solution( page)?|seekh ke solve karo|"
+    r"सीखकर हल करो|ধাপে ধাপে শেখো|पायरीपायरीने शिका|"
+    r"படிப்படியாகக் கற்கவும்|దశలవారీగా నేర్చుకో|"
+    r"give one more example|give a small test on this topic|"
+    r"explain more simply|ek aur example do|isi topic ka chhota test do|"
+    r"aur asaan me samjhao|एक और उदाहरण दो|इसी topic का छोटा test दो|"
+    r"और आसान में समझाओ|samjhao|samjha do|step by step( batao| samjhao)?|"
+    r"hint do|agla step|next step|jawab bata do|answer batao|"
+    r"aur batao|more methods?|teacher'?s advice)[\s?.!।›→-]*$",
+    re.IGNORECASE)
+
+
+def _is_generic_turn(text):
+    return bool(_GENERIC_TURN.match(
+        " ".join(str(text or "").split())))
+
+
 def _title_for(messages):
     """Derive a chat title from its thread: the first user
     question, whitespace-collapsed and trimmed to TITLE_LIMIT."""
+    fallback = ""
     for msg in messages or []:
         if isinstance(msg, dict) and msg.get("role") == "user":
             text = " ".join(str(msg.get("text", "")).split())
-            if text:
+            if text and not fallback:
+                fallback = text
+            if text and not _is_generic_turn(text):
                 return text[:TITLE_LIMIT]
-    return ""
+    return fallback[:TITLE_LIMIT]
 
 
 def _parse_messages(raw):
@@ -200,7 +228,9 @@ def _row_to_chat(row, with_messages=False):
         for msg in messages:
             role = msg.get("role")
             if role == "user" and not first_q:
-                first_q = str(msg.get("text", "")).strip()
+                _t = str(msg.get("text", "")).strip()
+                if _t and not _is_generic_turn(_t):
+                    first_q = _t
             elif role == "bot":
                 data = msg.get("data") or {}
                 result = data.get("result") or {}
@@ -211,11 +241,19 @@ def _row_to_chat(row, with_messages=False):
         # Wave 305 (V2 Recents): last question preview, so the
         # menu shows the latest activity, not the first.
         last_q = ""
+        _generic_q = ""
         for msg in reversed(messages):
             if (msg.get("role") == "user"
                     and str(msg.get("text") or "").strip()):
-                last_q = str(msg.get("text", "")).strip()
+                _t = str(msg.get("text", "")).strip()
+                if _is_generic_turn(_t):
+                    _generic_q = _generic_q or _t
+                    continue
+                last_q = _t
                 break
+        last_q = last_q or _generic_q
+        if not first_q:
+            first_q = last_q
         chat["last_question"] = last_q
         chat["first_answer"] = first_a
     return chat
