@@ -4569,6 +4569,22 @@ def _solve_question_uncached(question: str):
     was_translated = translated.strip().lower() != question.strip().lower()
     working = translated if was_translated else question
 
+    # Hindi differential-equation solve requests must reach the
+    # strict, checkodesol-verified Wave-125 schema before the
+    # generic calculus parser can treat the Devanagari wrapper
+    # as part of the equation or return a fragment.
+    if (re.search(r"अवकल\s+समीकरण", original)
+            and re.search(r"dy\s*/\s*dx", original, re.I)
+            and re.search(r"हल\s*(?:कीजिए|करें|करो|करना)|solve",
+                          original, re.I)):
+        try:
+            w125_hindi = solve_depth125(original)
+        except Exception:
+            w125_hindi = None
+        if isinstance(w125_hindi, dict) and \
+                w125_hindi.get("op") == "differential_equation":
+            return w125_hindi
+
     # Wave 115 repair: a line through the intersection of two
     # given lines and parallel/perpendicular to a third is a
     # strict construction ask. The generic solver can classify
