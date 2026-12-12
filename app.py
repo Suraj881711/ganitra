@@ -2415,12 +2415,13 @@ def create_app():
         # Pehle sirf answered "session history" label ke neeche
         # aata tha, isliye 20 asked / 15 answered wale Progress
         # ke saamne Parent ka 15 mismatch lagta tha.
-        asked_count = answered_pct = None
+        asked_count = answered_count = answered_pct = None
         if session.get("user_id"):
             record = progress_mod.collect_progress(
                 session["user_id"])
             history_count = record["answered"]
             asked_count = record["asked"]
+            answered_count = record["answered"]
             answered_pct = record["answered_pct"]
         mistakes = session.get("mistakes", [])
         topics, seen = [], set()
@@ -2450,6 +2451,7 @@ def create_app():
             "parent_report.html",
             history_count=history_count,
             asked_count=asked_count,
+            answered_count=answered_count,
             answered_pct=answered_pct,
             mistakes_count=len(mistakes),
             mistake_topics=topics,

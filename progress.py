@@ -95,6 +95,41 @@ def _week_start(ts):
     return day - timedelta(days=day.weekday())
 
 
+def _thread_counts(messages):
+    """(asked, answered) for ONE thread, paired question-wise.
+
+    Answered pehle har answered bot turn ginta tha — ek hi
+    sawal ke guided/follow-up/extra bot jawab bhi jud jaate
+    the, isliye answered asked se zyada ho sakta tha aur
+    Parent Report/Progress ka percent "kitne sahi hue" jaisa
+    padhta tha. Ab ek sawal tabhi answered hai jab uske baad
+    (agle sawal se pehle) ek asal jawab aaya ho; ek sawal ke
+    extra bot jawab dobara nahi gine jaate. Server-slow retry
+    se bana wahi sawal ka duplicate user bubble (bina jawab
+    ke, lagataar) bhi ek hi sawal hai. Jawab ke BAAD wahi
+    sawal phir poochhna naya sawal gina jayega."""
+    asked = answered = 0
+    pending_text = None  # jawab ka intezaar karta sawal
+    for m in messages or []:
+        if not isinstance(m, dict):
+            continue
+        if m.get("role") == "user":
+            text = " ".join(
+                str(m.get("text") or "").split()).casefold()
+            if not text:
+                continue
+            if pending_text is not None and text == pending_text:
+                continue  # retry duplicate, naya sawal nahi
+            asked += 1
+            pending_text = text
+        elif m.get("role") == "bot":
+            if pending_text is not None and is_answered(
+                    m.get("data")):
+                answered += 1
+                pending_text = None
+    return asked, answered
+
+
 def weekly_series(threads, now=None):
     """Questions asked per week for the last _WEEKS_SHOWN
     weeks (oldest first, current week last). A thread's user
@@ -111,10 +146,9 @@ def weekly_series(threads, now=None):
     for messages, _created, updated in threads:
         start = _week_start(updated)
         if start in counts:
-            counts[start] += sum(
-                1 for m in messages
-                if isinstance(m, dict) and m.get("role") == "user"
-                and str(m.get("text") or "").strip())
+            # Weekly asked bhi wahi definition jo total asked
+            # ki hai (retry duplicate ek hi sawal).
+            counts[start] += _thread_counts(messages)[0]
     busiest = max(counts.values()) if counts else 0
     series = []
     for start in starts:
@@ -151,27 +185,17 @@ def collect_progress(user_id, now=None):
     threads = _thread_rows(user_id)
     asked = answered = chats = 0
     for messages, _created, _updated in threads:
-        thread_asked = sum(
-            1 for m in messages
-            if isinstance(m, dict) and m.get("role") == "user"
-            and str(m.get("text") or "").strip())
+        thread_asked, thread_answered = _thread_counts(messages)
         asked += thread_asked
+        answered += thread_answered
         if thread_asked:
             chats += 1
-        # Bina asal sawal wali (khaali/whitespace) chat ka bot
-        # turn answered me nahi — warna asked=0, answered=1
-        # jaisa ulta count dikhta hai.
-        if thread_asked:
-            answered += sum(
-                1 for m in messages
-                if isinstance(m, dict) and m.get("role") == "bot"
-                and is_answered(m.get("data")))
     return {
         "asked": asked,
         "answered": answered,
         "chats": chats,
-        # Guided/follow-up bot answers asked se zyada ho sakte
-        # hai; rate kabhi 100% se upar nahi dikhna chahiye.
+        # Answered ab sawal-wise paired hai, asked se zyada ho
+        # hi nahi sakta; min() sirf suraksha ke liye hai.
         "answered_pct": (min(100, round(100 * answered / asked))
                          if asked else 0),
         "weeks": weekly_series(threads, now=now),
