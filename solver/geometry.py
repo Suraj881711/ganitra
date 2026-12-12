@@ -2964,7 +2964,7 @@ def solve_cylinder_csa(question):
         f"= 2 × {pi_text} × {fmt_num(r)} × {fmt_num(h)} "
         f"= {shown}."
     )
-    unit = re.search(r"\\b(cm|mm|km|m)\\b", q)
+    unit = re.search(r"\b(cm|mm|km|m)\b", q)
     answer = f"{shown} {unit.group(1)}²" if unit else shown
     if unit:
         steps[-1] += f" {unit.group(1)}²"
