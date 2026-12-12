@@ -12647,7 +12647,20 @@ def chapter_title(class_num, slug):
 
 
 def paper_total_marks(paper):
+    """Stored-question marks sum (grading denominator: an attempt
+    is scored over every stored question)."""
     return sum(q["marks"] for q in paper["questions"])
+
+
+def paper_display_marks(paper):
+    """Marks printed on the paper itself, for list/intro/attempt
+    headers. Attempt-any papers store more questions than a
+    student answers (BSEB stores 200 marks of questions for a
+    100-mark paper) and a few papers omit unreadable questions,
+    so the stored sum misstates the paper; max_marks is the
+    printed total and wins where present (same rule the typed
+    paper sheet header already uses)."""
+    return paper.get("max_marks") or paper_total_marks(paper)
 
 
 # ---------------------------------------------------------------------------

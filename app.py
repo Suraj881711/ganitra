@@ -39,7 +39,8 @@ from test_mode import (TEST_TIME_LIMIT, TOPIC_LABELS as TEST_TOPICS,
 from solver.answer_cache import get_negative, put_negative
 from solver.router import solve_question
 from fallback import nonmaths_line_for, with_fallback
-from notation import annotate_method, annotate_result
+from notation import annotate_method, annotate_result, \
+    pretty_notation
 from langdetect_local import detect_language_confident, \
     detect_language_request
 import accounts
@@ -1675,6 +1676,12 @@ def create_app():
             for topic in topics_data.topics_for_class(class_num):
                 chapter = get_chapter(class_num, topic["chapter"])
                 row = dict(topic)
+                # Display-only textbook notation (x², √, π) —
+                # stored solver syntax stays untouched.
+                for _f in ("name", "starter", "answer", "idea"):
+                    row[_f] = pretty_notation(row[_f])
+                row["steps"] = [pretty_notation(x)
+                                for x in row["steps"]]
                 row["chapter_title"] = (
                     chapter["title"] if chapter else topic["chapter"])
                 rows.append(row)
@@ -3121,7 +3128,7 @@ def create_app():
                 rows.append({
                     "paper": paper,
                     "question_count": len(paper["questions"]),
-                    "total_marks": papers_data.paper_total_marks(
+                    "total_marks": papers_data.paper_display_marks(
                         paper),
                 })
             groups.append({"class_num": class_num, "papers": rows})
@@ -3242,7 +3249,7 @@ def create_app():
         return render_template(
             "full_paper_intro.html", paper=paper,
             question_count=len(paper["questions"]),
-            total_marks=papers_data.paper_total_marks(paper),
+            total_marks=papers_data.paper_display_marks(paper),
             duration_seconds=duration,
             duration_label=full_paper.duration_label(duration),
             in_progress=attempt.get("paper_id") == paper_id)
@@ -3269,7 +3276,7 @@ def create_app():
             "full_paper_attempt.html", paper=paper,
             view=full_paper.attempt_view(
                 paper, _paper_q_lines, _has_figure),
-            total_marks=papers_data.paper_total_marks(paper),
+            total_marks=papers_data.paper_display_marks(paper),
             duration_seconds=duration,
             remaining_seconds=duration)
 

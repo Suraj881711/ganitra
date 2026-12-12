@@ -59,7 +59,7 @@ import re
 from collections import Counter
 
 __all__ = ["texify_line", "annotate_result", "annotate_method",
-           "values_preserved"]
+           "values_preserved", "pretty_notation"]
 
 
 # ------------------------------------------------------------------
@@ -822,3 +822,46 @@ def annotate_method(method):
         if tex_steps != steps:
             method["steps_tex"] = tex_steps
     return method
+
+
+# ------------------------------------------------------------------
+# Plain-text pretty notation for directory/display pages (Topics):
+# stored topic text uses solver syntax (x^2, sqrt(3), pi, <=, *),
+# which reads like code on a page. Display-only conversion to the
+# notation a textbook prints; never fed back into the solver.
+# ------------------------------------------------------------------
+_SUPER_OUT = str.maketrans({
+    "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵",
+    "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "+": "⁺", "-": "⁻",
+    "−": "⁻", "/": "ᐟ", "(": "⁽", ")": "⁾", " ": " ",
+    "a": "ᵃ", "b": "ᵇ", "c": "ᶜ", "d": "ᵈ", "e": "ᵉ", "f": "ᶠ",
+    "g": "ᵍ", "h": "ʰ", "i": "ⁱ", "j": "ʲ", "k": "ᵏ", "l": "ˡ",
+    "m": "ᵐ", "n": "ⁿ", "o": "ᵒ", "p": "ᵖ", "r": "ʳ", "s": "ˢ",
+    "t": "ᵗ", "u": "ᵘ", "v": "ᵛ", "w": "ʷ", "x": "ˣ", "y": "ʸ",
+    "z": "ᶻ", "T": "ᵀ", "^": "",
+})
+
+
+def _super(text):
+    return text.translate(_SUPER_OUT)
+
+
+def pretty_notation(text):
+    """Solver-syntax -> textbook notation for display only.
+
+    x^2 -> x², 16^(3/4) -> 16⁽³ᐟ⁴⁾, sqrt(3) -> √(3), pi -> π,
+    <=/>=/!= -> ≤/≥/≠, a * b -> a × b, theta -> θ.
+    Text without solver syntax is returned unchanged.
+    """
+    if not isinstance(text, str) or not text:
+        return text
+    out = re.sub(r"\^\(([^()]*(?:\([^()]*\)[^()]*)*)\)",
+                 lambda m: _super("(" + m.group(1) + ")"), text)
+    out = re.sub(r"\^(-?\d+|-?[A-Za-z])",
+                 lambda m: _super(m.group(1)), out)
+    out = re.sub(r"\bsqrt\s*\(", "√(", out)
+    out = re.sub(r"\bpi\b", "π", out)
+    out = re.sub(r"\btheta\b", "θ", out)
+    out = out.replace("<=", "≤").replace(">=", "≥") \
+             .replace("!=", "≠").replace(" * ", " × ")
+    return out
