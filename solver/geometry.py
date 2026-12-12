@@ -2940,6 +2940,38 @@ def _wave140_with_unit(question, op, answer):
     return f"{a} {unit}{power}"
 
 
+def solve_cylinder_csa(question):
+    """Strict curved-surface-area schema for cylinders."""
+    q = str(question or "").lower()
+    if not (re.search(r"\\b(?:curved\\s+surface\\s+area|csa)\\b", q)
+            and re.search(r"\\bcylinder\\b", q)):
+        return None
+    r = _param_flex(q, ["radius", "r"])
+    h = _param_flex(q, ["height", "h"])
+    if r is None or h is None:
+        return None
+    pi, used_227, reason = pi_choice(radius=r)
+    value = 2 * pi * r * h
+    shown = fmt_num(value)
+    steps = []
+    if used_227:
+        steps.append(pi_note(reason))
+    steps.append(
+        "Curved surface area of a cylinder = 2πrh."
+    )
+    pi_text = "22/7" if used_227 else "π"
+    steps.append(
+        f"= 2 × {pi_text} × {fmt_num(r)} × {fmt_num(h)} "
+        f"= {shown}."
+    )
+    unit = re.search(r"\\b(cm|mm|km|m)\\b", q)
+    answer = f"{shown} {unit.group(1)}²" if unit else shown
+    if unit:
+        steps[-1] += f" {unit.group(1)}²"
+    return {"type": "geometry", "op": "cylinder csa",
+            "answer": answer, "steps": steps, "value": value}
+
+
 def solve_cuboid_lsa(question):
     """Strict lateral-surface-area schema for cuboids."""
     q = str(question or "").lower()
