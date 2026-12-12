@@ -100,8 +100,8 @@ def _answer_check(candidate_answer, primary_answer):
 
     # Word-problem answers may add explanatory words, but may not
     # silently change, truncate, or prefix-match their numeric values.
-    cnums = re.findall(r"(?<![a-z])[-+]?\\d+(?:\\.\\d+)?", cand)
-    pnums = re.findall(r"(?<![a-z])[-+]?\\d+(?:\\.\\d+)?", prim)
+    cnums = re.findall(r"(?<![a-z])[-+]?\d+(?:\.\d+)?", cand)
+    pnums = re.findall(r"(?<![a-z])[-+]?\d+(?:\.\d+)?", prim)
     if cnums or pnums:
         return bool(cnums) and sorted(cnums) == sorted(pnums)
     return cand in prim or prim in cand
