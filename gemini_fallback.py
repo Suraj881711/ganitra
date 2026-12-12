@@ -257,6 +257,14 @@ def _build_prompt(question, lang=None, detail=False,
     name = _LANG_NAMES.get(str(lang or "").strip().lower())
     lang_line = (f"\n- The student's language is {name}; "
                  f"answer in {name}." if name else "")
+    if str(lang or "").strip().lower() == "hinglish":
+        lang_line += (
+            "\n- Write the complete explanation in natural Roman Hindi "
+            "(Hinglish), not Devanagari. Keep standard maths terms, "
+            "symbols, equations and variable names in their usual form. "
+            "Understand phonetic spellings and mixed Hindi-English phrasing; "
+            "do not translate the student's question into formal Hindi."
+        )
     lang_line = lang_line + _class_line(student_class)
     if general:
         # Wave 228 (Deploy-71 fix): the group name-call

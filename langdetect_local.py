@@ -200,8 +200,50 @@ def _dominant_script(text):
     return max(counts, key=counts.get)
 
 
+# Roman Hindi is not standardised: the same student may type
+# "nahi/nahin/nhi/ni", "samjhao/samjao/samjhaao", etc.
+# Canonicalise common phonetic/chat spellings before applying the
+# language evidence sets. This is deliberately token based so maths
+# expressions, identifiers and English technical terms stay intact.
+_HINGLISH_SPELLING_ALIASES = {
+    "muje": "mujhe", "mujhey": "mujhe", "mujhe": "mujhe",
+    "nahin": "nahi", "nhi": "nahi", "ni": "nahi", "nai": "nahi",
+    "samjao": "samjhao", "samjhaao": "samjhao",
+    "smajhao": "samjhao", "samjhao": "samjhao",
+    "btao": "batao", "bataao": "batao", "bta": "bata",
+    "kaisei": "kaise", "kese": "kaise", "kaisey": "kaise",
+    "kya": "kya", "ky": "kya", "kyo": "kyun",
+    "kr": "kar", "kro": "karo", "krr": "kar",
+    "h": "hai", "he": "hai", "hain": "hain",
+    "pichle": "pichhle", "pichlay": "pichhle",
+    "waly": "wale", "walay": "wale", "vala": "wala",
+    "maine": "maine", "mene": "maine", "meine": "maine",
+    "nikala": "nikala", "nikle": "nikala",
+    "sahi": "sahi", "shi": "sahi", "bilkul": "bilkul",
+    "padha": "padha", "pda": "padha", "tha": "tha",
+    "topic": "topic", "uska": "uska", "uski": "uski",
+    "jo": "jo", "kal": "kal", "do": "do",
+    "second": "second", "step": "step", "question": "question",
+    "check": "check", "easy": "easy", "tarike": "tarike",
+    "aa": "aa", "raha": "raha", "rahi": "rahi",
+}
+
+_HINGLISH_COMMON_EXTRA = {
+    "maine", "nikala", "sahi", "bilkul", "pichhle", "jo",
+    "kal", "topic", "padha", "tha", "uska", "uski", "do",
+    "second", "check", "tarike", "aa",
+}
+_HI_COMMON.update(_HINGLISH_COMMON_EXTRA)
+
+
+def normalize_hinglish_tokens(text):
+    """Return Roman tokens with common WhatsApp spellings canonicalised."""
+    return [_HINGLISH_SPELLING_ALIASES.get(token, token)
+            for token in re.findall(r"[a-z]+", str(text or "").lower())]
+
+
 def _roman_tokens(text):
-    return re.findall(r"[a-z]+", text.lower())
+    return normalize_hinglish_tokens(text)
 
 
 def detect_language_confident(text):
