@@ -311,7 +311,11 @@ def _solve_friendly(question, lang=None, student_class=None,
     solver_question = question
     if isinstance(_brain_turn, dict) and \
             question == _brain_turn.get("original_text"):
-        solver_question = _brain_turn.get("normalized_text") or question
+        # The Roman-Hinglish normaliser must not rewrite native
+        # Devanagari maths text. The solver router owns its Hindi
+        # translation and needs the student's original script.
+        if not re.search(r"[\\u0900-\\u097f]", question):
+            solver_question = _brain_turn.get("normalized_text") or question
     result = solve_question(solver_question)
     if solve_failed(question, result):
         # Wave 212: the hint re-ask is a second full solver
