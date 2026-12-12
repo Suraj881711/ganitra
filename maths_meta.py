@@ -164,7 +164,16 @@ _W159_SCHEMA_WORDS = (
 def _w159_problem_shapes(q):
     """Wave 159: >= 2 numeric literals plus a computation
     ask or a problem-schema keyword (any script)."""
-    t = str(q or "").translate(_W159_DEV)
+    t = str(q or "")
+    # Keep the meta-layer guard aligned with fallback.py:
+    # spelled-out English / Roman-Hindi / Devanagari numbers
+    # must count as data in a concrete problem.
+    try:
+        from deep_solve import digitise
+        t = digitise(t)
+    except Exception:
+        pass
+    t = t.translate(_W159_DEV)
     if len(re.findall(r"\d+(?:\.\d+)?", t)) < 2:
         return False
     if any(w in t for w in _W159_ASK_WORDS):
