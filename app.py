@@ -578,9 +578,36 @@ def create_app():
             resp.headers["Cache-Control"] = "public, max-age=86400"
         return resp
 
+    def _mistakes_list():
+        """Wave 382: the Mistake Notebook, newest first — DB rows
+        (signed-in student, survive cookie loss / new device)
+        merged over the session copy (anonymous + pre-382 rows),
+        deduped by question + expected."""
+        merged, seen = [], set()
+        stored = []
+        user_id = session.get("user_id")
+        if user_id:
+            try:
+                stored = accounts.list_mistakes(
+                    user_id, _MISTAKE_LIMIT)
+            except Exception:
+                stored = []
+        for entry in stored + list(session.get("mistakes", [])):
+            if not isinstance(entry, dict):
+                continue
+            key = (str(entry.get("question", "")).strip().lower(),
+                   str(entry.get("expected", "")).strip().lower())
+            if key in seen or not key[0]:
+                continue
+            seen.add(key)
+            merged.append(entry)
+        return merged[:_MISTAKE_LIMIT]
+
     def _record_mistakes(rows, source):
-        """Wave 5: save the WRONG rows of a quiz/chapter test into the
-        session Mistake Notebook, newest first."""
+        """Wave 5: save the WRONG rows of a quiz/chapter test into
+        the Mistake Notebook, newest first. Wave 382: a signed-in
+        student's rows ALSO go to the DB — the session cookie alone
+        silently lost them once it crossed the browser size limit."""
         wrong = [{"question": r["question"], "expected": r["expected"],
                   "given": r.get("given", ""), "topic": r.get("topic"),
                   "source": source}
@@ -596,6 +623,14 @@ def create_app():
                 seen.add(key)
                 merged.append(entry)
             session["mistakes"] = merged[:_MISTAKE_LIMIT]
+            user_id = session.get("user_id")
+            if user_id:
+                try:
+                    accounts.save_mistakes(
+                        user_id, wrong, _MISTAKE_LIMIT)
+                except Exception:
+                    app.logger.exception(
+                        "Wave 382: mistake DB save failed")
 
     def _copycheck(rows, score, total, topic_labels, chapter=None):
         """Wave 5e: build the board-style copy-check card data and
@@ -1139,7 +1174,7 @@ def create_app():
 
     def _notebook_entries():
         entries, seen = [], set()
-        for e in session.get("mistakes", []):
+        for e in _mistakes_list():
             if not isinstance(e, dict):
                 continue
             question = str(e.get("question") or "").strip()
@@ -2430,7 +2465,7 @@ def create_app():
             asked_count = record["asked"]
             answered_count = record["answered"]
             answered_pct = record["answered_pct"]
-        mistakes = session.get("mistakes", [])
+        mistakes = _mistakes_list()
         topics, seen = [], set()
         for entry in mistakes:
             source = (entry.get("source") or "").strip()
@@ -2480,7 +2515,7 @@ def create_app():
         uid = session.get("user_id")
         user = accounts.get_user_by_id(uid)
         strings = _t()
-        mistakes = session.get("mistakes", [])
+        mistakes = _mistakes_list()
         counts, order = {}, []
         for entry in mistakes:
             source = (entry.get("source") or "").strip()
@@ -2637,6 +2672,30 @@ def create_app():
             topics=practice_gen.TOPICS, labels=_test_labels(),
             time_limit=TEST_TIME_LIMIT)
 
+    # Wave 382: a chapter test is identified by its own test_id
+    # and stored as just {class/topic/seed} — grading regenerates
+    # the EXACT set that was displayed from the seed. Before, one
+    # session slot held the whole item list, so starting a test in
+    # a second tab (or a double-tap on Start racing two starts)
+    # overwrote it and the first paper was silently graded
+    # against a different set of questions. Up to 5 live tests
+    # per kind ride in the cookie (tiny: seed only, no items).
+    def _stash_test(key, entry):
+        test_id = secrets.token_hex(8)
+        stash = dict(session.get(key) or {})
+        stash[test_id] = entry
+        while len(stash) > 5:
+            stash.pop(next(iter(stash)))
+        session[key] = stash
+        return test_id
+
+    def _pop_test(key, test_id):
+        stash = dict(session.get(key) or {})
+        entry = stash.pop(str(test_id), None)
+        if entry is not None:
+            session[key] = stash
+        return entry
+
     @app.post("/test/start")
     def chapter_test_start():
         data = request.get_json(silent=True) or request.form
@@ -2649,11 +2708,16 @@ def create_app():
                 or topic not in practice_gen.TOPICS):
             return jsonify({"ok": False,
                             "error": "bad_class_or_topic"}), 400
-        items = generate_test(class_num, topic)
+        seed = secrets.randbelow(1 << 30)
+        items = generate_test(class_num, topic, seed=seed)
+        test_id = _stash_test("topic_tests", {
+            "class_num": class_num, "topic": topic, "seed": seed})
         session["topic_test"] = {
-            "class_num": class_num, "topic": topic, "items": items}
+            "class_num": class_num, "topic": topic,
+            "seed": seed, "test_id": test_id}
         return jsonify({
             "ok": True,
+            "test_id": test_id,
             "class_num": class_num,
             "topic": topic,
             "topic_label": _test_labels().get(topic, topic),
@@ -2664,11 +2728,26 @@ def create_app():
 
     @app.post("/test/submit")
     def chapter_test_submit():
-        test = session.get("topic_test")
+        data = request.get_json(silent=True) or {}
+        test_id = str(data.get("test_id") or "")
+        test = _pop_test("topic_tests", test_id) if test_id else None
+        if test_id and not test:
+            # Unknown/expired id: NEVER grade against whatever
+            # other set happens to be in the session.
+            return jsonify({"ok": False,
+                            "error": "test_expired"}), 400
+        if not test:
+            # Old page (no test_id): the single legacy slot.
+            test = session.get("topic_test")
         if not test:
             return jsonify({"ok": False,
                             "error": "no_test_in_progress"}), 400
-        data = request.get_json(silent=True) or {}
+        if "items" not in test:
+            # Regenerate the exact displayed set from its seed.
+            test = dict(test)
+            test["items"] = generate_test(
+                test["class_num"], test["topic"],
+                seed=test["seed"])
         answers = data.get("answers")
         if not isinstance(answers, list):
             answers = []
@@ -2698,7 +2777,9 @@ def create_app():
         _copycheck(rows, score, len(rows),
                    {test["topic"]: _test_labels().get(
                        test["topic"], test["topic"])})
-        session.pop("topic_test", None)
+        legacy = session.get("topic_test") or {}
+        if not test_id or legacy.get("test_id") == test_id:
+            session.pop("topic_test", None)
         return jsonify({
             "ok": True,
             "score": score,
@@ -2792,26 +2873,41 @@ def create_app():
                               request.form.get("slug", ""))
         if chapter is None:
             return redirect(url_for("board_home"))
-        items = generate_chapter_questions(chapter["topic"])
-        session["board_test"] = {
+        seed = secrets.randbelow(1 << 30)
+        items = generate_chapter_questions(
+            chapter["topic"], seed=seed)
+        entry = {
             "class_num": class_num,
             "slug": chapter["slug"],
             "chapter_title": chapter["title"],
             "topic": chapter["topic"],
-            "questions": items,
+            "seed": seed,
         }
+        test_id = _stash_test("board_tests", entry)
+        session["board_test"] = dict(entry, test_id=test_id)
         return render_template(
             "board_test.html", class_num=class_num, chapter=chapter,
-            test=session["board_test"],
+            test=dict(entry, test_id=test_id, questions=items),
             time_limit=QUIZ_QUESTION_COUNT
             * QUIZ_SECONDS_PER_QUESTION)
 
     @app.post("/board/test/submit")
     def board_test_submit():
-        test = session.get("board_test")
+        test_id = str(request.form.get("test_id") or "")
+        test = _pop_test("board_tests", test_id) if test_id else None
+        if test_id and not test:
+            # Expired/unknown paper: never grade a different set.
+            flash(_t()["flash_start_quiz"])
+            return redirect(url_for("board_home"))
+        if not test:
+            test = session.get("board_test")
         if not test:
             flash(_t()["flash_start_quiz"])
             return redirect(url_for("board_home"))
+        if "questions" not in test:
+            test = dict(test)
+            test["questions"] = generate_chapter_questions(
+                test["topic"], seed=test["seed"])
         rows, score = [], 0
         for i, item in enumerate(test["questions"]):
             given = request.form.get(f"answer_{i}", "")
@@ -2827,7 +2923,9 @@ def create_app():
         _record_mistakes(
             rows, f"Class {test['class_num']} · "
                   f"{test['chapter_title']}")
-        session.pop("board_test", None)
+        legacy = session.get("board_test") or {}
+        if not test_id or legacy.get("test_id") == test_id:
+            session.pop("board_test", None)
         copycheck = _copycheck(
             rows, score, len(rows),
             {test["topic"]: test["chapter_title"]},
@@ -4121,7 +4219,7 @@ def create_app():
 
     @app.get("/mistakes/practice")
     def mistakes_practice():
-        entries = session.get("mistakes", [])
+        entries = _mistakes_list()
         if not entries:
             return redirect(url_for("mistakes"))
         questions = [{"question": e["question"],
@@ -4142,7 +4240,7 @@ def create_app():
         claimed, just the celebration + the count."""
         round_items = session.pop("mistakes_round", None)
         if round_items is None:
-            entries = session.get("mistakes", [])
+            entries = _mistakes_list()
             round_items = [{"question": e["question"],
                             "expected": e["expected"]}
                            for e in entries]
@@ -4156,6 +4254,12 @@ def create_app():
     @app.post("/mistakes/clear")
     def mistakes_clear():
         session.pop("mistakes", None)
+        if session.get("user_id"):
+            try:
+                accounts.clear_mistakes(session["user_id"])
+            except Exception:
+                app.logger.exception(
+                    "Wave 382: mistake DB clear failed")
         # Saved page se clear kiya toh wapas Saved par hi jao.
         if request.form.get("next") == "/saved":
             return redirect("/saved")
@@ -4194,7 +4298,7 @@ def create_app():
 
     @app.get("/weak-topics")
     def weak_topics():
-        mistakes = session.get("mistakes", [])
+        mistakes = _mistakes_list()
         ranked = weak_practice.aggregate_weak_topics(mistakes)
         rows = [{"topic": r["topic"], "count": r["count"],
                  "label": _weak_topic_label(r["topic"]),
@@ -4209,7 +4313,7 @@ def create_app():
 
     @app.post("/weak-topics/start")
     def weak_topics_start():
-        mistakes = session.get("mistakes", [])
+        mistakes = _mistakes_list()
         if not mistakes:
             return redirect(url_for("weak_topics"))
         built = weak_practice.build_weak_set(

@@ -103,6 +103,27 @@ CREATE TABLE IF NOT EXISTS user_photos (
 """
 
 
+# Wave 382: Mistake Notebook rows for a signed-in student live in
+# the DB, not only in the session cookie — a fat cookie (history +
+# last result + 50 mistakes) crosses the 4,093-byte browser limit
+# and the browser silently drops the whole Set-Cookie, so saved
+# mistakes vanished. One row per (student, question, expected);
+# re-missing the same question refreshes its row to newest.
+_MISTAKES_SCHEMA = """
+CREATE TABLE IF NOT EXISTS user_mistakes (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL,
+    question    TEXT NOT NULL,
+    expected    TEXT NOT NULL,
+    given       TEXT NOT NULL DEFAULT '',
+    topic       TEXT,
+    source      TEXT NOT NULL DEFAULT '',
+    created_at  INTEGER NOT NULL,
+    UNIQUE(user_id, question, expected)
+)
+"""
+
+
 # Wave 14 (speed): hot-lookup indexes, created idempotently on
 # every connect so old and new database files alike gain them.
 # (users.name_key is already UNIQUE-indexed by the schema; these
@@ -112,6 +133,8 @@ _INDEXES = (
     " ON users(name_key)",
     "CREATE INDEX IF NOT EXISTS idx_user_photos_user"
     " ON user_photos(user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_user_mistakes_user"
+    " ON user_mistakes(user_id, id DESC)",
 )
 
 
@@ -137,6 +160,7 @@ def _connect():
         except Exception:
             pass
     conn.execute(_PHOTO_SCHEMA)
+    conn.execute(_MISTAKES_SCHEMA)
     for statement in _INDEXES:
         conn.execute(statement)
     return conn
@@ -696,3 +720,71 @@ def chats_count(user_id):
                       and m.get("role") == "user"
                       and str(m.get("text") or "").strip()
                       for m in thread))
+
+
+# ------------------------------------------------- wave 382 mistakes
+def save_mistakes(user_id, entries, limit=50):
+    """Persist wrong rows for a signed-in student, newest first
+    on read. `entries` are dicts with question/expected/given/
+    topic/source (newest first). Keeps only the newest `limit`."""
+    if not user_id or not entries:
+        return
+    now = int(time.time())
+    conn = _connect()
+    try:
+        # Oldest of the batch first so row ids order newest last.
+        for e in reversed(entries):
+            question = str(e.get("question") or "").strip()
+            expected = str(e.get("expected") or "").strip()
+            if not question or not expected:
+                continue
+            # Delete + insert (not upsert): a re-missed question
+            # gets a fresh row id, so it reads as newest and is
+            # never the row pruned by the limit below.
+            conn.execute(
+                "DELETE FROM user_mistakes WHERE user_id = ?"
+                " AND question = ? AND expected = ?",
+                (user_id, question, expected))
+            conn.execute(
+                "INSERT INTO user_mistakes (user_id, question,"
+                " expected, given, topic, source, created_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (user_id, question, expected,
+                 str(e.get("given") or ""),
+                 e.get("topic"), str(e.get("source") or ""), now))
+        conn.execute(
+            "DELETE FROM user_mistakes WHERE user_id = ? AND id"
+            " NOT IN (SELECT id FROM user_mistakes"
+            " WHERE user_id = ? ORDER BY id DESC LIMIT ?)",
+            (user_id, user_id, int(limit)))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def list_mistakes(user_id, limit=50):
+    """Newest-first mistake rows for one student (dicts)."""
+    if not user_id:
+        return []
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT question, expected, given, topic, source"
+            " FROM user_mistakes WHERE user_id = ?"
+            " ORDER BY id DESC LIMIT ?",
+            (user_id, int(limit))).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def clear_mistakes(user_id):
+    if not user_id:
+        return
+    conn = _connect()
+    try:
+        conn.execute("DELETE FROM user_mistakes WHERE user_id = ?",
+                     (user_id,))
+        conn.commit()
+    finally:
+        conn.close()
