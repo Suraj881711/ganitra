@@ -221,6 +221,6 @@ def test_lateral_cuboid_surface_area_does_not_use_total_area():
         "breadth 4 m and height 3 m"
     )
     result = solve_question(question)
-    assert result.get("op") == "surface_area"
+    assert result.get("op") == "cuboid lsa"
     assert result.get("answer") == "54 m²"
     assert "2h(l + b)" in " ".join(result.get("steps", []))
