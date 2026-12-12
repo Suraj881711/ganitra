@@ -102,29 +102,29 @@ def test_reported_failure_split_parts_contract():
 
 MENS_CASES = [
     ("Find the area and perimeter of a rectangle whose length "
-     "is 8 cm and breadth is 5 cm", "(a) 40 cm²; (b) 26"),
+     "is 8 cm and breadth is 5 cm", "(a) 40 cm²; (b) 26 cm"),
     ("Find the perimeter and area of a rectangle whose length "
-     "is 8 cm and breadth is 5 cm", "(a) 26; (b) 40 cm²"),
+     "is 8 cm and breadth is 5 cm", "(a) 26 cm; (b) 40 cm²"),
     ("ek aayat ka parimap aur kshetrafal batao, lambai 8 cm, "
-     "chaudai 5 cm", "(a) 26; (b) 40 cm²"),
+     "chaudai 5 cm", "(a) 26 cm; (b) 40 cm²"),
     ("एक आयत का क्षेत्रफल और परिमाप बताओ, लम्बाई 8 cm, "
-     "चौड़ाई 5 cm", "(a) 40 cm²; (b) 26"),
+     "चौड़ाई 5 cm", "(a) 40 cm²; (b) 26 cm"),
     ("Find the area and perimeter of a square with side 6 cm",
-     "(a) 36 cm²; (b) 24"),
+     "(a) 36 cm²; (b) 24 cm"),
     ("Find the perimeter and area of a square whose side is 9 cm",
-     "(a) 36; (b) 81 cm²"),
+     "(a) 36 cm; (b) 81 cm²"),
     ("varg ka kshetrafal aur parimap batao, bhuja 6 cm hai",
-     "(a) 36 cm²; (b) 24"),
+     "(a) 36 cm²; (b) 24 cm"),
     ("Find the circumference and area of a circle with radius "
-     "7 cm", "(a) 44; (b) 154 cm²"),
+     "7 cm", "(a) 44 cm; (b) 154 cm²"),
     ("Find the area and circumference of a circle with diameter "
-     "14 cm", "(a) 154 cm²; (b) 44"),
+     "14 cm", "(a) 154 cm²; (b) 44 cm"),
     ("Find the diameter and circumference of a circle with "
-     "radius 7 cm", "(a) 14; (b) 44"),
+     "radius 7 cm", "(a) 14 cm; (b) 44 cm"),
     ("ek vritt ki paridhi aur kshetrafal batao, trijya 7 cm hai",
-     "(a) 44; (b) 154 cm²"),
+     "(a) 44 cm; (b) 154 cm²"),
     ("A rectangle has length 10 cm and breadth 4 cm. Find its "
-     "area and perimeter.", "(a) 40 cm²; (b) 28"),
+     "area and perimeter.", "(a) 40 cm²; (b) 28 cm"),
 ]
 
 

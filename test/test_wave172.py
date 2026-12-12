@@ -112,7 +112,7 @@ def test_sector_perimeter_serve_unchanged():
     out = _route("Find the perimeter of a sector of a circle "
                  "with radius 3.5 cm and arc length 2.2 cm")
     assert out["op"] == "circumference", out
-    assert out["answer"] == "22", out
+    assert out["answer"] == "22 cm", out
 
 
 def test_segment_area_unchanged():
@@ -133,7 +133,7 @@ def test_circumference_unchanged():
     out = _route("Find the circumference of a circle with "
                  "radius 7 cm")
     assert out["op"] == "circumference", out
-    assert out["answer"] == "44", out
+    assert out["answer"] == "44 cm", out
 
 
 # --- schema scope: tierA169 stays strict ---------------------
