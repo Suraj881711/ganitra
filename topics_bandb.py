@@ -1008,11 +1008,11 @@ TOPICS_9 += [
         'volume-of-a-cone-word-problem', 'Volume of a Cone: Word Problem',
         'surface-areas-and-volumes',
         'Find the volume of a cone of radius 6 cm and height 7 cm',
-        '≈ 263.8938 cm³',
-        'A cone holds exactly one-third of the cylinder on the same base and height: V = (1/3) pi r^2 h.',
-        ['Base area times height: pi x 36 x 7',
-         'Take one-third of it',
-         'The volume is about 263.89 cubic cm']),
+        '84·pi ≈ 263.8938 cm³',
+        'A cone holds exactly one-third of the cylinder on the same base and height: V = (1/3) pi r^2 h = 84·pi ≈ 263.8938 cm³.',
+        ['Base area times height: pi x 6² x 7 = 252·pi',
+         'Take one-third: 252·pi / 3 = 84·pi',
+         'The volume is 84·pi ≈ 263.8938 cubic cm']),
     # -------- Statistics (Class 9) --------
     _t(
         'range-of-data-practice', 'Range of Data', 'statistics',
