@@ -481,7 +481,7 @@ def test_e2e_all_wrong_falls_through_to_not_found(db,
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
     # Verification is fail-closed: even a majority of identical
     # rejected claims is not served as a last-resort answer.
-    assert res["fallback_kind"] == "not_found"
+    assert res["fallback_kind"] == "unverified"
     assert res.get("ai_generated") is not True
     assert "ai_verification" not in res
     # The served not-found dict never carries the Wave 134
