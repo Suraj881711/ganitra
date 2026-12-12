@@ -1579,15 +1579,15 @@ def _heron_ratio_sides(q):
 def _prob_two_dice_sum(q):
     """Exact probability for the sum of two fair six-sided dice."""
     ql = q.lower()
-    if not (re.search(r"\\b(?:two|2)\\s+dice\\b", ql)
-            or re.search(r"\\bpair of dice\\b", ql)
+    if not (re.search(r"\b(?:two|2)\s+dice\b", ql)
+            or re.search(r"\bpair of dice\b", ql)
             or re.search(r"दो पासे|do pase|do paase", ql)):
         return None
-    m = re.search(r"\\bsum\\s+(?:of the numbers\\s+)?(?:is|of|to be)\\s+(\\d{1,2})", ql)
+    m = re.search(r"\bsum\s+(?:of the numbers\s+)?(?:is|of|to be)\s+(\d{1,2})", ql)
     if not m:
-        m = re.search(r"\\bsum\\s+(\\d{1,2})\\b", ql)
+        m = re.search(r"\bsum\s+(\d{1,2})\b", ql)
     if not m:
-        m = re.search(r"योग\\s*(?:है|का)?\\s*(\\d{1,2})", q)
+        m = re.search(r"योग\s*(?:है|का)?\s*(\d{1,2})", q)
     if not m:
         return None
     target = int(m.group(1))
