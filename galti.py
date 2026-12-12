@@ -51,6 +51,8 @@ it solves exactly as before.
 
 import re
 
+from langdetect_local import normalize_hinglish_text
+
 from fallback import _flavour
 from stepcheck import step_check_result
 
@@ -188,7 +190,7 @@ def split_intent_message(text):
     lines — the first remaining line is the question, the rest
     are the steps (a single remaining step line may still be
     an arrow/semicolon chain)."""
-    text = str(text or "")
+    text = normalize_hinglish_text(str(text or ""))
     first = _INTENT_RE.search(text)
     if not first:
         return None

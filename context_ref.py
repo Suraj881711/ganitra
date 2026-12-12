@@ -71,6 +71,8 @@ ordering fixes).
 
 import re
 
+from langdetect_local import normalize_hinglish_text
+
 from doubt import style_for, working_steps, eligible_result
 from i18n import solve_failed
 from solver.methods import alternate_methods
@@ -254,7 +256,7 @@ def parse_context_ref(question):
     turn. Returns None for a fresh question, else a dict:
     {"intent": "answer"|"example"|"method"|"reexplain",
      "topic": label|None, "positional": "last"|"prev"|None}."""
-    raw = str(question or "")
+    raw = normalize_hinglish_text(str(question or ""))
     text = " " + raw.lower().strip() + " "
     words = _words(text)
     if not words:

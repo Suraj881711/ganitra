@@ -62,6 +62,8 @@ gibberish message still earns the Wave 67 one-line not-found.
 """
 import re
 
+from langdetect_local import normalize_hinglish_text
+
 import sympy as sp
 
 from fallback import _flavour
@@ -927,6 +929,7 @@ def step_check_result(question, lang=None, flavour_hint=None):
     ORIGINAL intent message — the steps message on its own is
     bare maths and carries no language signal. Default None
     keeps the Wave 85 behaviour byte-for-byte."""
+    question = normalize_hinglish_text(question)
     split = _split_message(question)
     if split is None:
         return None

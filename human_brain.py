@@ -38,6 +38,8 @@ message that carries NO fresh maths payload of its own.
 
 import re
 
+from langdetect_local import normalize_hinglish_text
+
 __all__ = ["normalize_human_text", "parse_human_followup",
            "intro_line"]
 
@@ -246,7 +248,7 @@ def normalize_human_text(text):
     raises; never returns an empty string for a non-empty input."""
     if not text:
         return text
-    out = text.strip()
+    out = normalize_hinglish_text(text.strip())
     out = _words_to_digits(out)
     # Fraction words the solver knows in one spelling only:
     # "50 ka half" / "50 ka adha" mean "50 ka aadha" (op half).
