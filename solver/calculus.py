@@ -631,9 +631,20 @@ def _w80_glue(text):
     cosec -> csc, sin⁻¹(x) -> asin(x), x² -> x^2, √ -> sqrt,
     π -> pi."""
     t = str(text).replace("−", "-").replace("π", "pi")
+    # "x·e^x" / "x×e^x" / "x.e^x": the dot/cross is
+    # multiplication — left in, "·" parsed as a free SYMBOL
+    # and ∫ x·e^x dx came back letter-soup (x^4/4 family).
+    t = t.replace("·", "*").replace("×", "*")
+    t = re.sub(r"(?<=[A-Za-z0-9\)])\.(?=[A-Za-z\(])", "*", t)
     # parse_expression reads a bare 'e' as a free symbol, not
     # Euler's number — e^x must become exp(x) or nothing
     # downstream (division, verification) can cancel it.
+    # Glued form first ("xe^x" = x·e^x): \b never fires
+    # between x and e, so the bare-e patterns below missed it.
+    t = re.sub(r"([A-Za-z0-9\)])e\s*\^\s*\(\s*([^()]*)\s*\)",
+               r"\1*exp(\2)", t)
+    t = re.sub(r"([A-Za-z0-9\)])e\s*\^\s*([A-Za-z0-9]+)",
+               r"\1*exp(\2)", t)
     t = re.sub(r"\be\s*\^\s*\(\s*([^()]*)\s*\)", r"exp(\1)", t)
     t = re.sub(r"\be\s*\^\s*([A-Za-z0-9]+)", r"exp(\1)", t)
     t = t.replace("⁻¹", "^-1").replace("⁻", "-")
@@ -695,8 +706,17 @@ def _w80_integral(q):
         md = re.search(r"(.+?)\s*d([a-z])\b", rest)
         if md:
             integrand, var = md.group(1).strip(), md.group(2)
-        elif rest:
-            integrand = rest
+        else:
+            # Glued differential: "∫xe^xdx" — no space before
+            # dx, so the pattern above missed and d/x parsed
+            # as integrand symbols (letter-soup, x^3/3 family).
+            md = re.search(r"(.+?[0-9A-Za-z\)\^])d([a-z])\s*$",
+                           rest)
+            if md:
+                integrand = md.group(1).strip()
+                var = md.group(2)
+            elif rest:
+                integrand = rest
     if not integrand:
         return None
     integrand = integrand.strip().rstrip(".").rstrip("=").strip()
@@ -953,6 +973,38 @@ def _w80_brace_continuity(q):
 
 def solve_calculus(question: str):
     q = question.strip()
+    # Integration phrasings the word-branch below cannot read
+    # because "integr..." is not FIRST: "x e^x ka integration
+    # karo", "x e^x integrate karo", "x e^x integration",
+    # "samakalan x e^x", "definite integral x e^x 0 to 1".
+    # These fell to the derivative_and_integral fallback,
+    # which letter-split the whole sentence and served a
+    # Piecewise whose second branch reads x^2/2 — the
+    # "kabhi x2/2" wrong answer. Rewrite to the canonical
+    # "integrate <expr>" the branch already solves; the
+    # prose guard there still declines how-to questions
+    # ("integration kaise karte hain" never matches: the
+    # integr word must END the ask here).
+    _qi = q.rstrip(".? ").strip()
+    _mi = re.match(r"(?:samakalan|समाकलन)\s+(.+)$", _qi, re.I)
+    if _mi:
+        q = f"integrate {_mi.group(1).strip()}"
+    else:
+        _mi = re.match(
+            r"definite\s+integral\s+(?:of\s+)?(.+?)\s+"
+            r"(-?\d+(?:\.\d+)?)\s+to\s+(-?\d+(?:\.\d+)?)$",
+            _qi, re.I)
+        if _mi:
+            q = (f"integrate {_mi.group(1).strip()} from "
+                 f"{_mi.group(2)} to {_mi.group(3)}")
+        else:
+            _mi = re.match(
+                r"(.+?)\s+(?:ka\s+)?(?:integration|integral|"
+                r"samakalan|integrate)"
+                r"(?:\s+(?:karo|kar\s*do|batao|btao|please|"
+                r"plz|step\s+by\s+step))?$", _qi, re.I)
+            if _mi and not _is_prose_expr(_mi.group(1)):
+                q = f"integrate {_mi.group(1).strip()}"
 
     # --- Wave 80: the ∫ glyph (board papers write integrals
     # with ∫ and Unicode limits; no earlier pattern reads the
@@ -2015,6 +2067,19 @@ def solve_calculus(question: str):
             wrt_var = _mwrt.group(1)
             expr_text = expr_text[:_mwrt.start()]
         expr_text = re.sub(r"\s*d[a-zA-Z]\s*$", "", expr_text)
+        # "integrate x e^x dx step by step" / "... karo": the
+        # trailing instruction is not part of the integrand —
+        # left in, the prose guard declined the whole ask.
+        expr_text = re.sub(
+            r"\s+(?:step\s+by\s+step|karo|kar\s*do|batao|"
+            r"btao|please|plz)\s*\.?\s*$", "", expr_text,
+            flags=re.I)
+        expr_text = re.sub(r"\s*d[a-zA-Z]\s*$", "", expr_text)
+        # Dot/cross multiplication: "x·e^x", "x.e^x" (see
+        # _w80_glue — "·" otherwise parses as a symbol).
+        expr_text = expr_text.replace("·", "*").replace("×", "*")
+        expr_text = re.sub(r"(?<=[A-Za-z0-9\)])\.(?=[A-Za-z\(])",
+                           "*", expr_text)
         expr_text = expr_text.strip().strip(".").strip()
         # Wave 226: OCR / board dress doubles the instruction
         # ("Integration Evaluate: integral x e^x dx" — the
@@ -2127,6 +2192,14 @@ def solve_calculus(question: str):
         }
 
     # Fallback: report both derivative and integral of the expression.
+    # Prose guard: a sentence reaching here ("x e^x ka
+    # integration karo" before the rewrite above) letter-
+    # splits into a product of one-letter symbols and the
+    # "integral" comes back as a Piecewise in log(e) whose
+    # second branch reads x^2/2 — never serve that.
+    if _is_prose_expr(q):
+        return {"type": "calculus", "op": "unknown",
+                "answer": "", "steps": []}
     expr = parse_expression(q)
     var = _guess_symbol(expr)
     return {
