@@ -20,6 +20,6 @@ jobs:
       - name: Compile core maths and language modules
         run: python -m py_compile solver/router.py solver/rekha.py ai_brain.py aiverify.py fallback.py maths_meta.py
       - name: Run focused maths, language, and verification regressions
-        run: python -m pytest -q test/test_hinglish_language.py test/test_core_priority_1_5.py test/test_wave115.py test/test_wave159.py
+        run: python -m pytest -q test/test_hinglish_language.py test/test_core_priority_1_5.py test/test_wave115.py test/test_wave159.py test/test_wave134.py
       - name: Run complete repository test suite
         run: python -m pytest -q test
