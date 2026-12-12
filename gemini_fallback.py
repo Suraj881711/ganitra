@@ -224,11 +224,40 @@ Student's question:
 {question}"""
 
 
+def _class_line(student_class):
+    """Wave 351 (audit P1): class-wise teaching level. Unknown
+    class keeps the old prompt byte-identical."""
+    try:
+        c = int(str(student_class).strip())
+    except Exception:
+        return ""
+    if c <= 5:
+        lvl = ("The student is in Class %d: use very simple words, "
+               "small numbers, counting/drawing examples, one tiny "
+               "step at a time. No algebra symbols." % c)
+    elif c <= 8:
+        lvl = ("The student is in Class %d: concept first in simple "
+               "words, then simple calculations, NCERT Class %d "
+               "method only." % (c, c))
+    elif c <= 10:
+        lvl = ("The student is in Class %d: NCERT board method, "
+               "formula then substitution, board-style final answer."
+               % c)
+    elif c <= 12:
+        lvl = ("The student is in Class %d: advanced rigorous "
+               "reasoning is fine — algebra, calculus, proof steps "
+               "in full, no baby language." % c)
+    else:
+        return ""
+    return "\n- " + lvl
+
+
 def _build_prompt(question, lang=None, detail=False,
-                  general=False):
+                  general=False, student_class=None):
     name = _LANG_NAMES.get(str(lang or "").strip().lower())
     lang_line = (f"\n- The student's language is {name}; "
                  f"answer in {name}." if name else "")
+    lang_line = lang_line + _class_line(student_class)
     if general:
         # Wave 228 (Deploy-71 fix): the group name-call
         # route asks through the GENERAL prompt — the maths
@@ -440,7 +469,7 @@ def _shape_result(text):
 
 
 def try_gemini_answer(question, lang=None, detail=False,
-                      general=False):
+                      general=False, student_class=None):
     """Ask Gemini to solve `question` and return a shaped
     Ganitra result dict — or None on ANY problem (no key,
     timeout, HTTP/API error, empty or non-maths reply). Never
@@ -459,6 +488,8 @@ def try_gemini_answer(question, lang=None, detail=False,
     if not api_key:
         return None
     _bkw = {"general": True} if general else {}
+    if student_class is not None:
+        _bkw["student_class"] = student_class
     payload = {
         "contents": [{"parts": [
             {"text": _build_prompt(question, lang,

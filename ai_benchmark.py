@@ -1,0 +1,101 @@
+"""Wave 351 (audit P1): Ganitra AI benchmark.
+
+Class-wise (3-12), Hindi/English/Hinglish, easy-hard cases with
+known answers. run_benchmark(answer_fn) scores final-answer
+accuracy AND step balance — mocked legs in tests, live legs
+only when run manually (`python3 ai_benchmark.py --live`),
+never in CI. This measures the AI legs; the deterministic
+solver has its own suite."""
+from __future__ import annotations
+
+CASES = [
+    # (class, lang, difficulty, question, expected values)
+    (3, "en", "easy", "What is 7 + 8?", [15]),
+    (3, "hinglish", "easy", "9 aur 6 kitne hote hain?", [15]),
+    (4, "en", "easy", "What is 12 x 4?", [48]),
+    (5, "hi", "easy", "240 ka aadha kitna hota hai?", [120]),
+    (6, "en", "easy", "Find HCF of 12 and 18", [6]),
+    (6, "hinglish", "medium", "LCM nikalo 4 aur 6 ka", [12]),
+    (7, "en", "medium", "What is 15% of 240?", [36]),
+    (7, "en", "medium",
+     "Simple interest on Rs 1000 at 5% per year for 2 years?",
+     [100]),
+    (8, "en", "medium", "Solve 2x + 3 = 11", [4]),
+    (8, "hinglish", "medium", "3x - 5 = 10, x kitna hai?", [5]),
+    (9, "en", "medium",
+     "A coin is tossed once. Probability of getting a head?",
+     [0.5]),
+    (10, "en", "medium",
+     "A circle has radius 7 cm. Find its circumference. "
+     "Use pi = 22/7.", [44]),
+    (10, "en", "hard", "Solve x^2 - 5x + 6 = 0", [2, 3]),
+    (10, "hi", "medium", "12 aur 16 ka HCF nikalo", [4]),
+    (11, "en", "hard", "Differentiate x^3 with respect to x",
+     []),  # expression answer: step score only
+    (12, "en", "hard", "Integrate 2x dx", []),
+    (12, "en", "hard",
+     "What is the value of 15 + 25 x 4?", [115]),
+    (6, "en", "hard",
+     "Two numbers are in ratio 3:5 and their sum is 40. "
+     "Find the numbers.", [15, 25]),
+]
+
+
+def _values_of(result, question):
+    try:
+        from aiverify import extract_claim
+        text = result.get("answer") if isinstance(result, dict) \
+            else str(result or "")
+        claim = extract_claim(text, question)
+        if not claim:
+            return []
+        return [float(v) for v in claim.get("values") or []]
+    except Exception:
+        return []
+
+
+def run_benchmark(answer_fn, cases=None):
+    """answer_fn(question) -> result dict/str/None.
+    Returns accuracy + step-correctness report; never raises."""
+    from aiverify import step_check
+    rows, scored, correct, step_ok = [], 0, 0, 0
+    for cls, lang, diff, q, expected in (cases or CASES):
+        try:
+            result = answer_fn(q)
+        except Exception:
+            result = None
+        got = _values_of(result, q)
+        ok = None
+        if expected:
+            scored += 1
+            ok = all(any(abs(g - e) <= max(1e-6, 1e-4 * abs(e))
+                         for g in got) for e in expected)
+            correct += bool(ok)
+        sok = bool(result) and step_check(
+            result if isinstance(result, dict)
+            else {"answer": str(result)})[0]
+        step_ok += bool(sok)
+        rows.append({"class": cls, "lang": lang,
+                     "difficulty": diff, "question": q,
+                     "expected": expected, "got": got,
+                     "correct": ok, "steps_ok": sok})
+    n = len(rows) or 1
+    return {"cases": len(rows), "scored": scored,
+            "accuracy": (correct / scored) if scored else None,
+            "step_score": step_ok / n, "rows": rows}
+
+
+if __name__ == "__main__":
+    import sys
+    if "--live" in sys.argv:
+        from ai_brain import brain_answer
+        report = run_benchmark(
+            lambda q: brain_answer(q, verify_question=q))
+        print("accuracy:", report["accuracy"],
+              "step_score:", report["step_score"],
+              "cases:", report["cases"])
+        for r in report["rows"]:
+            if r["correct"] is False or not r["steps_ok"]:
+                print("FAIL", r)
+    else:
+        print(len(CASES), "cases; run with --live for live legs")

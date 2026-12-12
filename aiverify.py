@@ -963,9 +963,21 @@ def _check_fraction_addsub(question, claim):
 
 def _check_arithmetic_chain(question, claim):
     q = str(question or "")
-    if not re.search(r"value\s+of|calculate|evaluate|compute|"
-                     r"kitna\s+hoga|simplify", q, re.I):
-        return "none", "arithmetic_chain"
+    _trigger = re.search(r"value\s+of|calculate|evaluate|compute|"
+                         r"kitna\s+hoga|simplify", q, re.I)
+    if not _trigger:
+        # Wave 351: a bare arithmetic ask ("7+8 kya hai",
+        # "What is 7+8?") is just as deterministically
+        # checkable — every digit in the question belongs to
+        # one short chain and nothing else is being asked.
+        _m0 = re.search(r"(\d+(?:\.\d+)?(?:\s*[-+*/x×÷]\s*"
+                        r"\d+(?:\.\d+)?)+)",
+                        _dev_to_ascii(q))
+        if not _m0 or len(q.split()) > 8:
+            return "none", "arithmetic_chain"
+        _rest = _dev_to_ascii(q).replace(_m0.group(1), "", 1)
+        if any(c.isdigit() for c in _rest):
+            return "none", "arithmetic_chain"
     t = _dev_to_ascii(q).replace("×", "*").replace("÷", "/")
     # A spaced letter x between two numbers is multiplication
     # ("15 + 25 x 4"), the salvage layer's own convention.
@@ -1009,6 +1021,60 @@ def deterministic_check(question, result):
         if verdict != "none":
             return verdict, name
     return "none", None
+
+
+def _numeric_side(text):
+    """Float value of a PURE numeric expression side, else None.
+    Only digits/operators/parens/pi/sqrt — a side carrying a
+    variable, unit or words is unjudgeable, never accused."""
+    t = _dev_to_ascii(str(text or "")).strip()
+    t = t.replace("×", "*").replace("÷", "/").replace("−", "-")
+    t = t.replace("π", "pi").replace("^", "**").replace(",", "")
+    t = re.sub(r"\bRs\.?\b", "", t).strip(" .;:")
+    if not t or not any(c.isdigit() for c in t):
+        return None
+    if re.search(r"[A-Za-z]", re.sub(r"\b(pi|sqrt)\b", "", t)):
+        return None
+    if not re.fullmatch(r"[0-9.+\-*/()\s%]+|.*\b(?:pi|sqrt)\b.*", t):
+        return None
+    try:
+        expr = _try_parse(t.replace("%", "/100"))
+        if expr is None or expr.free_symbols:
+            return None
+        return float(expr.evalf())
+    except Exception:
+        return None
+
+
+def step_check(result):
+    """(ok, check_name): every PROVABLY numeric equality stated
+    in the steps/answer must actually balance (Wave 351, audit
+    P0-3 — final-answer verification alone let a wrong method
+    teach). Unjudgeable lines (variables, units, approx) are
+    never accused; a balanced-looking wrong line rejects the
+    whole candidate so the next leg gets its chance."""
+    try:
+        lines = []
+        for st in (result or {}).get("steps") or []:
+            lines.append(str(st))
+        lines.append(str((result or {}).get("answer") or ""))
+        for line in lines:
+            if "≈" in line or "~" in line:
+                continue
+            for seg in re.split(r"[;\n]", line):
+                if seg.count("=") < 1:
+                    continue
+                parts = seg.split("=")
+                vals = [_numeric_side(p) for p in parts]
+                for a, b in zip(vals, vals[1:]):
+                    if a is None or b is None:
+                        continue
+                    tol = max(0.011, 2e-3 * max(abs(a), abs(b)))
+                    if abs(a - b) > tol:
+                        return False, "step_unbalanced"
+        return True, None
+    except Exception:
+        return True, None
 
 
 # ---------------------------------------------------------------------------
@@ -1211,6 +1277,12 @@ def _verify_chain(question, legs, on_rejected, holder):
                              "claim": result.get("answer"),
                              "check": sanity_name})
             continue
+        steps_ok, step_name = step_check(result)
+        if not steps_ok:
+            rejected.append({"leg": name, "result": result,
+                             "claim": result.get("answer"),
+                             "check": step_name})
+            continue
         verdict, check = deterministic_check(question, result)
         if verdict == "pass":
             _flush_rejections(question, rejected)
@@ -1298,7 +1370,7 @@ def _flush_rejections(question, rejected):
                       rec["check"])
 
 
-__all__ = ["verify_chain", "deterministic_check",
+__all__ = ["verify_chain", "deterministic_check", "step_check",
            "sanity_check", "extract_claim", "extract_values",
            "claims_agree", "log_rejection", "all_rejections",
            "series_answer_missing_value"]

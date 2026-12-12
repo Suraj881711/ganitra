@@ -180,39 +180,84 @@ def propose_fix(
         pass
 
 
+def _reverify(question: str, answer: str,
+              verification=None) -> bool:
+    """True only when the pair is mathematically verified NOW:
+    a deterministic check passes, or it carries a gate mark
+    (deterministic/consensus) and no check disproves it.
+    An AI's unchecked word is never knowledge (audit P0-2)."""
+    try:
+        from aiverify import deterministic_check, step_check
+        verdict, _ = deterministic_check(
+            question, {"answer": answer})
+        if verdict == "fail":
+            return False
+        if not step_check({"answer": answer})[0]:
+            return False
+        if verdict == "pass":
+            return True
+        return verification in ("deterministic", "consensus")
+    except Exception:
+        return False
+
+
 def learn_verified(
     question: str,
     answer: str,
     source: str,
-) -> None:
-    """
-    Store a verified Q/A pair in ``self_learned.jsonl``.
-    The answer must be non‑empty and must not contain any banned phrase.
-    """
+    verification=None,
+) -> bool:
+    """Store a Q/A pair ONLY if verified (see _reverify);
+    returns whether it was stored. Previously any AI answer
+    was banked as 'verified' with no check at all."""
     if not answer or not answer.strip():
-        return
+        return False
     banned = {"i don't know", "cannot answer", "no information", "unknown"}
     if any(b in _norm(answer) for b in banned):
-        return
-
+        return False
+    if not _reverify(question, answer, verification):
+        return False
     entry = {
         "timestamp": int(time.time()),
         "question": question,
         "answer": answer,
         "source": source,
+        "verification": verification or "deterministic",
     }
     _append_jsonl(_jsonl_path("self_learned.jsonl"), entry)
+    return True
+
+
+def _numbers(text: str):
+    import re as _re
+    return sorted(_re.findall(r"\d+(?:\.\d+)?", text or ""))
 
 
 def learned_lookup(question: str) -> Optional[str]:
-    """
-    Exact (normalised) lookup in the learned store.
-    Returns the stored answer or ``None`` if not found.
-    """
+    """Lookup with re-verification on every serve: legacy
+    entries banked without a check are quarantined unless a
+    deterministic check passes now. Near-identical wording
+    (same numbers, >=92% token overlap) also matches — never
+    a different-numbers question."""
     norm_q = _norm(question)
+    qtokens = set(norm_q.split())
+    best = None
     for entry in _load_jsonl(_jsonl_path("self_learned.jsonl")):
-        if _norm(entry.get("question", "")) == norm_q:
-            return entry.get("answer")
+        eq = _norm(entry.get("question", ""))
+        if eq == norm_q:
+            best = entry
+            break
+        if _numbers(eq) != _numbers(norm_q) or not qtokens:
+            continue
+        etokens = set(eq.split())
+        union = qtokens | etokens
+        if union and len(qtokens & etokens) / len(union) >= 0.92:
+            best = entry
+    if not best:
+        return None
+    if _reverify(best.get("question", ""), best.get("answer", ""),
+                 best.get("verification")):
+        return best.get("answer")
     return None
 
 
@@ -253,3 +298,44 @@ def run_self_dev_cycle(
 # ----------------------------------------------------------------------
 # End of module
 # ----------------------------------------------------------------------
+
+
+def start_cycle_async(min_interval=3600):
+    """Active caller for run_self_dev_cycle (Wave 351, audit
+    P0-2: it had none). Daemon thread, throttled by a stamp
+    file, proposals only — never auto-applies code."""
+    try:
+        import threading
+        stamp = _jsonl_path(".self_dev_last")
+        now = int(time.time())
+        try:
+            last = int(open(stamp).read().strip() or 0)
+        except Exception:
+            last = 0
+        if now - last < min_interval:
+            return False
+        if queue_stats().get("pending", 0) == 0:
+            return False
+        with open(stamp, "w") as f:
+            f.write(str(now))
+
+        def _leg(prompt, lang, detail, general):
+            try:
+                from groq_fallback import try_groq_answer
+                r = try_groq_answer(prompt, lang="en",
+                                    general=True)
+                text = (r or {}).get("answer") or ""
+                try:
+                    return json.loads(text[text.index("{"):
+                                           text.rindex("}") + 1])
+                except Exception:
+                    return {"fix": text} if text else None
+            except Exception:
+                return None
+
+        threading.Thread(
+            target=lambda: run_self_dev_cycle([_leg], limit=3),
+            daemon=True).start()
+        return True
+    except Exception:
+        return False

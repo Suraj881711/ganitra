@@ -118,54 +118,102 @@ def brain_answer(
     question: str,
     history: Optional[List[Dict[str, Any]]] = None,
     lang: Optional[str] = None,
+    student_class=None,
+    verify_question: Optional[str] = None,
+    mode: str = "solve",
 ) -> Optional[Dict[str, Any]]:
-    """
-    Generate an answer using the AI legs. Returns a dict like
-    {"kind": str, "answer": str, "steps": [str]} or None.
-    """
+    """AI legs behind the SAME verification gate as the main
+    chain (Wave 351, audit P0-1: this path used to return the
+    first leg's unchecked answer — multi-question, practice,
+    paper Q-ref and terminal fallback all bypassed
+    aiverify.verify_chain). A valued answer now needs its
+    deterministic pass or a cross-leg consensus, and every
+    candidate's numeric steps must balance; unverifiable
+    returns None so the caller falls through honestly.
+    `mode="practice"` generates questions (not an answer
+    claim): sanity + step balance still apply, and any
+    stated Q/Ans pair that a deterministic check can judge
+    must pass. History: last 8 turns, oldest first."""
     try:
-        # Build prompt (not sent to any model here, just for context)
         prompt_parts = []
         if history:
-            for turn in history[:3]:  # newest first, up to 3
+            for turn in reversed(list(history)[:8]):
                 q = turn.get("question", "")
                 a = (turn.get("result") or {}).get("answer", "") or turn.get("answer", "")
-                prompt_parts.append(f"Student: {q}\nTutor: {a}")
-
-        prompt_parts.append("Instruction: Understand the student intent (solve, practice questions, follow-up, concept). Answer in the student's own language and script, short and teacher-like, maths correct. Never say Answer not found or Samajh nahi aaya; if truly incomplete, say exactly what is missing.")
+                if q:
+                    prompt_parts.append(f"Student: {q}\nTutor: {a}")
+        cls = ""
+        try:
+            c = int(str(student_class).strip())
+            cls = f" The student is in Class {c}; teach at Class {c} level."
+        except Exception:
+            pass
+        prompt_parts.append("Instruction: Understand the student intent (solve, practice questions, follow-up, concept). Answer in the student's own language and script, short and teacher-like, maths correct. Never say Answer not found or Samajh nahi aaya; if truly incomplete, say exactly what is missing. Finish a solved question with exactly one last line: Answer: <final answer>." + cls)
         prompt_parts.append(f"Student: {question}")
         prompt = "\n".join(prompt_parts)
+        banned = ["answer not found", "samajh nahi aaya",
+                  "उत्तर नहीं मिला"]
 
-        # Helper to call a leg safely
-        def _call_leg(module_name: str, func_name: str) -> Optional[Dict[str, Any]]:
-            try:
-                mod = __import__(module_name, fromlist=[func_name])
-                func = getattr(mod, func_name)
-                return func(prompt, lang=lang, detail=False, general=True)
-            except Exception:
-                return None
+        def _leg(module_name, func_name):
+            def call():
+                try:
+                    mod = __import__(module_name,
+                                     fromlist=[func_name])
+                    kw = {}
+                    if student_class is not None:
+                        kw["student_class"] = student_class
+                    result = getattr(mod, func_name)(
+                        prompt, lang=lang, detail=False,
+                        general=True, **kw)
+                except Exception:
+                    return None
+                if not isinstance(result, dict) \
+                        or not result.get("answer"):
+                    return None
+                if any(b in _safe_lower(result["answer"])
+                       for b in banned):
+                    return None
+                result = dict(result)
+                result["answer"] = clean_answer_text(
+                    result["answer"])
+                return result
+            return call
 
-        # Try legs in order
-        for mod_name, func_name in [
-            ("groq_fallback", "try_groq_answer"),
-            ("gemini_fallback", "try_gemini_answer"),
-            ("openrouter_fallback", "try_openrouter_answer"),
-        ]:
-            result = _call_leg(mod_name, func_name)
-            if not result:
-                continue
-            answer_text = result.get("answer", "")
-            banned = [
-                "answer not found",
-                "samajh nahi aaya",
-                "उत्तर नहीं मिला",
-            ]
-            if any(b.lower() in _safe_lower(answer_text) for b in banned):
-                continue
-            # Clean answer before returning
-            result["answer"] = clean_answer_text(answer_text)
-            return result
-        return None
+        legs = [("groq", _leg("groq_fallback",
+                               "try_groq_answer")),
+                ("gemini", _leg("gemini_fallback",
+                                 "try_gemini_answer")),
+                ("openrouter",
+                 _leg("openrouter_fallback",
+                      "try_openrouter_answer"))]
+        vq = verify_question or question
+        if mode == "practice":
+            from aiverify import sanity_check, step_check, \
+                deterministic_check
+            for _name, call in legs:
+                result = call()
+                if result is None:
+                    continue
+                ok, _ = sanity_check(vq, result)
+                if not ok or not step_check(result)[0]:
+                    continue
+                # Judge any stated answer pairs we can parse:
+                # a provably wrong stated answer rejects the set.
+                bad = False
+                for line in str(result["answer"]).splitlines():
+                    if "ans" in line.lower() and "=" in line:
+                        verdict, _c = deterministic_check(
+                            line, {"answer": line})
+                        if verdict == "fail":
+                            bad = True
+                            break
+                if not bad:
+                    result["ai_verification"] = "practice_sanity"
+                    return result
+            return None
+        from aiverify import verify_chain
+        return verify_chain(vq, legs, lang=lang,
+                            student_class=student_class)
     except Exception:
         return None
 

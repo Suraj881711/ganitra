@@ -4381,7 +4381,8 @@ def _ai_lang(hindi, lang_request):
 
 
 def _gemini_answer(question, hindi, lang_request=None,
-                   detail=False, general=False):
+                   detail=False, general=False,
+                   student_class=None):
     """Ask Gemini for the student's own question. Lazy import
     so the module (and its env key) stays fully optional; ANY
     failure returns None and the honest Wave-18 fallback is
@@ -4396,6 +4397,8 @@ def _gemini_answer(question, hindi, lang_request=None,
     try:
         from gemini_fallback import try_gemini_answer
         _kw = {"general": True} if general else {}
+        if student_class is not None:
+            _kw["student_class"] = student_class
         return try_gemini_answer(question,
                                  _ai_lang(hindi, lang_request),
                                  detail=detail, **_kw)
@@ -4421,7 +4424,8 @@ def _bank_answer(question):
 
 
 def _groq_answer(question, hindi, lang_request=None,
-                 detail=False, general=False):
+                 detail=False, general=False,
+                 student_class=None):
     """Wave 41: ask Groq for the student's own question —
     only ever called when Gemini returned None. Same contract
     as _gemini_answer: lazy import, ANY failure returns None
@@ -4433,6 +4437,8 @@ def _groq_answer(question, hindi, lang_request=None,
     try:
         from groq_fallback import try_groq_answer
         _kw = {"general": True} if general else {}
+        if student_class is not None:
+            _kw["student_class"] = student_class
         return try_groq_answer(question,
                                _ai_lang(hindi, lang_request),
                                detail=detail, **_kw)
@@ -4441,7 +4447,7 @@ def _groq_answer(question, hindi, lang_request=None,
 
 
 def _openrouter_answer(question, hindi, detail=False,
-                       general=False):
+                       general=False, student_class=None):
     """Wave 108: ask OpenRouter for the student's own
     question — only ever called when Gemini AND Groq both
     returned None. Same contract as _gemini_answer: lazy
@@ -4453,6 +4459,8 @@ def _openrouter_answer(question, hindi, detail=False,
     try:
         from openrouter_fallback import try_openrouter_answer
         _kw = {"general": True} if general else {}
+        if student_class is not None:
+            _kw["student_class"] = student_class
         return try_openrouter_answer(question,
                                      "hi" if hindi else None,
                                      detail=detail, **_kw)
@@ -4616,7 +4624,7 @@ def _w212_wrong_question_result(question, hindi, lang=None,
 
 def _verified_ai_answer(question, hindi, lang_request,
                         rejected_sink=None, detail=False,
-                        general=False):
+                        general=False, student_class=None):
     """Wave 133: the AI chain behind aiverify's verification
     gate ("jawab ki jaanch"). The three legs keep their
     Wave 37/41/108 order and contracts; what changed is that
@@ -4659,6 +4667,8 @@ def _verified_ai_answer(question, hindi, lang_request,
     extra = {"detail": True} if detail else {}
     if general:
         extra["general"] = True
+    if student_class is not None:
+        extra["student_class"] = student_class
     legs = [
         ("gemini", lambda: _gemini_answer(question, hindi,
                                           lang_request, **extra)),
@@ -4959,7 +4969,7 @@ def _log_not_found(question, lang, student_class, terminal_kind):
 
 def _honest_after_ai_miss(question, result_out, hindi, lang,
                           lang_request, student_class=None,
-                          log=True):
+                          log=True, history=None):
     """The chain's ending when the AI legs could not answer
     (factored out in Wave 131 so the deferred-AI path can
     compute the identical outcome without serving it yet):
@@ -5012,22 +5022,28 @@ def _honest_after_ai_miss(question, result_out, hindi, lang,
         # with context before any canned line.
         try:
             from ai_brain import brain_answer
-            _brain = brain_answer(question, lang=lang)
+            _brain = brain_answer(
+                question, lang=lang, history=history,
+                student_class=student_class)
         except Exception:
             _brain = None
         if isinstance(_brain, dict) and _brain.get("answer"):
             try:
                 from self_develop import learn_verified
-                learn_verified(question, _brain["answer"],
-                               "ai_terminal")
+                learn_verified(
+                    question, _brain["answer"], "ai_terminal",
+                    verification=_brain.get(
+                        "ai_verification"))
             except Exception:
                 pass
             return _brain
         # Self-develop: record the failure so Ganitra can
         # analyse it and propose its own fix.
         try:
-            from self_develop import record_failure
+            from self_develop import (record_failure,
+                                      start_cycle_async)
             record_failure(question, "terminal_miss")
+            start_cycle_async()
         except Exception:
             pass
         return _not_found_result(question, hindi, lang,
@@ -5129,12 +5145,16 @@ def _with_fallback_chain(question, result, lang=None,
         if len(_starts) >= 2:
             _b = brain_answer(
                 "Solve ALL these questions one by one, numbered: "
-                + question, history=history, lang=lang)
+                + question, history=history, lang=lang,
+                student_class=student_class,
+                verify_question=question)
             if isinstance(_b, dict) and _b.get("answer"):
                 return _b
         if is_practice_request(question):
             _b = brain_answer(question, history=history,
-                              lang=lang)
+                              lang=lang,
+                              student_class=student_class,
+                              mode="practice")
             if isinstance(_b, dict) and _b.get("answer"):
                 return _b
         _qref = extract_qref(question)
@@ -5145,7 +5165,9 @@ def _with_fallback_chain(question, result, lang=None,
                 _b = brain_answer(
                     "Solve this question completely with "
                     "steps: " + _qtext,
-                    history=history, lang=lang)
+                    history=history, lang=lang,
+                    student_class=student_class,
+                    verify_question=_qtext)
                 if isinstance(_b, dict) and _b.get("answer"):
                     return _b
     except Exception:
@@ -6067,7 +6089,8 @@ def _with_fallback_chain(question, result, lang=None,
                 result_out.get("fallback_kind")
             deferred["ai_honest"] = _honest_after_ai_miss(
                 question, result_out, hindi, lang, lang_request,
-                student_class=student_class, log=False)
+                student_class=student_class, log=False,
+                history=history)
             return deferred
         # Wave 212: the verified-AI stage is budget-bounded
         # like the deep stage — the legs' own timeouts
@@ -6080,7 +6103,7 @@ def _with_fallback_chain(question, result, lang=None,
             sink = []
             res = _verified_ai_answer(
                 question, hindi, lang_request, sink,
-                detail=detail)
+                detail=detail, student_class=student_class)
             return res, sink
         _w212_ok, _w212_pair = _w212_run_bounded(
             _w212_ai_call, _w212_stage_budget(20.0))
@@ -6208,7 +6231,7 @@ def _with_fallback_chain(question, result, lang=None,
     # _honest_after_ai_miss now — one source for both endings.)
     return _honest_after_ai_miss(
         question, result_out, hindi, lang, lang_request,
-        student_class=student_class)
+        student_class=student_class, history=history)
 
 
 # ---------------------------------------------------------------------------
