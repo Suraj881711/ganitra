@@ -430,3 +430,10 @@ def test_api_solve_meta_end_to_end(client):
 
     data = ask("Pythagoras theorem kya hai?")
     assert data["result"]["fallback_kind"] == "concept"
+
+def test_theorem_concept_question_is_not_formula_list_request():
+    from formula_req import parse_formula_request
+
+    assert parse_formula_request("Pythagoras theorem kya hai?") is None
+    assert parse_formula_request(
+        "Pythagoras theorem ka formula batao") is not None
