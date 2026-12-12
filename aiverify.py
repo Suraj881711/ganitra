@@ -1010,11 +1010,22 @@ def deterministic_check(question, result):
     """("pass"|"fail"|"none", check_name): the first check
     that APPLIES to this question decides. Any check raising
     is treated as that check not applying — a verifier bug
-    must never accuse an answer."""
-    claim = extract_claim((result or {}).get("answer"), question)
+    must never accuse an answer.
+
+    Convert spelled-out number words before deterministic
+    checks so an English / Roman-Hindi / Devanagari question
+    is verified from the same numeric data the solver sees."""
+    checked_question = str(question or "")
+    try:
+        from deep_solve import digitise
+        checked_question = digitise(checked_question)
+    except Exception:
+        pass
+    claim = extract_claim((result or {}).get("answer"),
+                          checked_question)
     for check in _CHECKS:
         try:
-            verdict, name = check(question, claim)
+            verdict, name = check(checked_question, claim)
         except Exception:
             continue
         if verdict != "none":
