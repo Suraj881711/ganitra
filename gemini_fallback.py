@@ -253,7 +253,8 @@ def _class_line(student_class):
 
 
 def _build_prompt(question, lang=None, detail=False,
-                  general=False, student_class=None):
+                  general=False, student_class=None,
+                  brain_instruction=None):
     name = _LANG_NAMES.get(str(lang or "").strip().lower())
     lang_line = (f"\n- The student's language is {name}; "
                  f"answer in {name}." if name else "")
@@ -272,12 +273,19 @@ def _build_prompt(question, lang=None, detail=False,
         # prompt's NOT_MATHS rule makes every leg refuse a
         # general question by design, which is exactly the
         # live failure this variant exists to end.
-        return _GENERAL_PROMPT.format(
+        prompt = _GENERAL_PROMPT.format(
             lang_line=lang_line, question=question)
-    return _PROMPT.format(
-        lang_line=lang_line,
-        detail_block=_DETAIL_RULES if detail else "",
-        question=question)
+    else:
+        prompt = _PROMPT.format(
+            lang_line=lang_line,
+            detail_block=_DETAIL_RULES if detail else "",
+            question=question)
+    if brain_instruction:
+        prompt = prompt.replace(
+            "\n\nStudent's question:",
+            "\n\n" + str(brain_instruction).strip()
+            + "\n\nStudent's question:", 1)
+    return prompt
 
 
 def _post_json(url, payload, api_key, timeout):
@@ -477,7 +485,8 @@ def _shape_result(text):
 
 
 def try_gemini_answer(question, lang=None, detail=False,
-                      general=False, student_class=None):
+                      general=False, student_class=None,
+                      brain_instruction=None):
     """Ask Gemini to solve `question` and return a shaped
     Ganitra result dict — or None on ANY problem (no key,
     timeout, HTTP/API error, empty or non-maths reply). Never
@@ -498,6 +507,8 @@ def try_gemini_answer(question, lang=None, detail=False,
     _bkw = {"general": True} if general else {}
     if student_class is not None:
         _bkw["student_class"] = student_class
+    if brain_instruction:
+        _bkw["brain_instruction"] = brain_instruction
     payload = {
         "contents": [{"parts": [
             {"text": _build_prompt(question, lang,

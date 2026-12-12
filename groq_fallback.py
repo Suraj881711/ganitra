@@ -96,7 +96,8 @@ def _shape_groq_result(text):
 
 
 def try_groq_answer(question, lang=None, detail=False,
-                    general=False, student_class=None):
+                    general=False, student_class=None,
+                    brain_instruction=None):
     """Ask Groq to solve `question` and return a shaped
     Ganitra result dict — or None on ANY problem (no key,
     timeout, HTTP/API error, empty or non-maths reply). Never
@@ -120,8 +121,9 @@ def try_groq_answer(question, lang=None, detail=False,
                           **({"general": True}
                              if general else {}),
                           **({"student_class": student_class}
-                             if student_class is not None
-                             else {}))}],
+                             if student_class is not None else {}),
+                          **({"brain_instruction": brain_instruction}
+                             if brain_instruction else {}))}],
         "temperature": 0.2,
         "max_tokens": MAX_TOKENS,
     }

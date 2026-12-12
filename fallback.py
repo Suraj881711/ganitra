@@ -4636,7 +4636,8 @@ def _w212_wrong_question_result(question, hindi, lang=None,
 
 def _verified_ai_answer(question, hindi, lang_request,
                         rejected_sink=None, detail=False,
-                        general=False, student_class=None):
+                        general=False, student_class=None,
+                        history=None):
     """Wave 133: the AI chain behind aiverify's verification
     gate ("jawab ki jaanch"). The three legs keep their
     Wave 37/41/108 order and contracts; what changed is that
@@ -4681,6 +4682,18 @@ def _verified_ai_answer(question, hindi, lang_request,
         extra["general"] = True
     if student_class is not None:
         extra["student_class"] = student_class
+    # Route the shared AI Brain contract and bounded conversation context
+    # to every maths provider. Verification still receives the untouched
+    # current question, never the prompt/context wrapper.
+    if not general:
+        try:
+            from brain.orchestrator import build_ai_context_instruction
+            extra["brain_instruction"] = build_ai_context_instruction(
+                question, language=_ai_lang(hindi, lang_request),
+                student_class=student_class, history=history,
+                lang_request=lang_request)
+        except Exception:
+            pass
     legs = [
         ("gemini", lambda: _gemini_answer(question, hindi,
                                           lang_request, **extra)),
@@ -6116,7 +6129,8 @@ def _with_fallback_chain(question, result, lang=None,
             sink = []
             res = _verified_ai_answer(
                 question, hindi, lang_request, sink,
-                detail=detail, student_class=student_class)
+                detail=detail, student_class=student_class,
+                history=history)
             return res, sink
         _w212_ok, _w212_pair = _w212_run_bounded(
             _w212_ai_call, _w212_stage_budget(20.0))

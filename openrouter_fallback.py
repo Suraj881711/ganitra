@@ -116,7 +116,8 @@ def _shape_openrouter_result(text):
 
 
 def try_openrouter_answer(question, lang=None, detail=False,
-                          general=False, student_class=None):
+                          general=False, student_class=None,
+                          brain_instruction=None):
     """Ask OpenRouter to solve `question` and return a shaped
     Ganitra result dict — or None on ANY problem (no key,
     timeout/stall, HTTP/API error, non-JSON, empty or
@@ -141,8 +142,9 @@ def try_openrouter_answer(question, lang=None, detail=False,
                           **({"general": True}
                              if general else {}),
                           **({"student_class": student_class}
-                             if student_class is not None
-                             else {}))}],
+                             if student_class is not None else {}),
+                          **({"brain_instruction": brain_instruction}
+                             if brain_instruction else {}))}],
         "temperature": 0.2,
         "max_tokens": MAX_TOKENS,
     }

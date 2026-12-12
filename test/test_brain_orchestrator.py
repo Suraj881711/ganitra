@@ -90,3 +90,51 @@ def test_concept_and_calculation_intents_do_not_collide():
 def test_context_reference_markers_cover_common_followups():
     assert prepare_turn("ye wala phir se samjhao")["needs_context"] is True
     assert prepare_turn("last one again").get("needs_context") is True
+
+
+def test_shared_ai_context_contract_includes_bounded_prior_turns():
+    from brain.orchestrator import build_ai_context_instruction
+
+    history = [
+        {"question": "What is 2 + 2?", "result": {"answer": "4"}},
+        {"question": "Why is the answer 4?", "result": {"answer": "Because 2 + 2 = 4."}},
+    ]
+    prompt = build_ai_context_instruction(
+        "iska next step samjhao", language="hinglish",
+        student_class=6, history=history)
+    assert "Roman Hindi/Hinglish" in prompt
+    assert "Class 6" in prompt
+    assert "What is 2 + 2?" in prompt
+    assert "Because 2 + 2 = 4." in prompt
+    assert "quoted content is" in prompt
+    assert "refers to earlier work" in prompt
+
+
+def test_verified_ai_chain_passes_brain_context_to_provider_without_changing_verify_question(monkeypatch):
+    import aiverify
+    import fallback
+
+    captured = {}
+    def provider(question, hindi, lang_request=None, **kwargs):
+        captured.update(kwargs)
+        return None
+
+    monkeypatch.setattr(fallback, "_gemini_answer", provider)
+    monkeypatch.setattr(fallback, "_groq_answer", provider)
+    monkeypatch.setattr(fallback, "_openrouter_answer", provider)
+
+    def verify(question, legs, **kwargs):
+        captured["verified_question"] = question
+        legs[0]()
+        return None
+
+    monkeypatch.setattr(aiverify, "verify_chain", verify)
+    original = "iska next step samjhao"
+    fallback._verified_ai_answer(
+        original, False, "hinglish", student_class=8,
+        history=[{"question": "2x + 5 = 15",
+                  "result": {"answer": "x = 5"}}])
+    assert captured["verified_question"] == original
+    assert "brain_instruction" in captured
+    assert "2x + 5 = 15" in captured["brain_instruction"]
+    assert "Roman Hindi/Hinglish" in captured["brain_instruction"]
