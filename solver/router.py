@@ -3739,6 +3739,15 @@ def solve_question(question: str):
     # earlier solver version must never mask a newly verified
     # checkodesol solution for the same question.
     q_text = str(question or "")
+    # A cached generic TSA answer must never override an explicit
+    # cuboid LSA request. This operation has a narrow deterministic
+    # path below; run it before cache lookup so stale entries cannot
+    # silently serve the wrong surface.
+    if (re.search(r"\b(?:lateral\s+surface\s+area|LSA)\b",
+                  q_text, re.I)
+            and re.search(r"\bcuboid\b", q_text, re.I)):
+        return _zoo_leak_guard(
+            q_text, _solve_question_uncached(q_text))
     if (re.search(r"अवकल\s+समीकरण", q_text)
             and re.search(r"dy\s*/\s*dx", q_text, re.I)
             and re.search(r"हल\s*(?:कीजिए|करें|करो|करना)|solve",
