@@ -350,30 +350,22 @@ def _solution_text(question, result):
 
 
 def _warm_up(app):
-    """Wave 14 (speed): pay the cold-start costs ONCE, here at
-    start-up, so the first real student request feels instant:
+    """Initialise only the lightweight persistent prerequisites.
 
-    - the heavy imports (sympy via the solver, matplotlib via the
-      plotting module) are forced to load now;
-    - one simple solve + one equation solve run end-to-end (plus
-      the auto-teach methods pass), warming sympy's lazy internals
-      and the router's pattern tables;
-    - the accounts/chats SQLite schema + indexes are created (and
-      WAL enabled) via their init_db().
-
-    Guarded end-to-end: ANY warm-up failure is logged and ignored
-    — a slow start is acceptable, a broken start is not.
+    Do not import the plotting stack or execute sample solves here.
+    WSGI servers may create/reload the application during worker
+    startup; doing SymPy solves and auto-teach work synchronously
+    there delays readiness and can exhaust PythonAnywhere CPU time.
+    Solver modules and plotting are loaded on demand by a real solve.
     """
     try:
-        import solver.plotting  # noqa: F401  (matplotlib import)
-        solve_question("2+2")
-        warm = solve_question("x^2 - 5x + 6 = 0")
-        methods_nonblocking("x^2 - 5x + 6 = 0", warm, budget=10)
         accounts.init_db()
         chats.init_db()
         app.config["GANITRA_WARMED_UP"] = True
-    except Exception:  # warm-up must never break start-up
-        app.logger.exception("Wave 14 warm-up failed (continuing)")
+    except Exception:
+        # Keep startup available; the first DB-backed request will
+        # report a useful error if persistent storage is unavailable.
+        app.logger.exception("Database initialisation failed (continuing)")
 
 
 def create_app():
@@ -1555,9 +1547,9 @@ def create_app():
             posts=study_groups.list_posts(group["id"]),
             invite_code=study_groups.invite_code_for(group["id"]),
             online=study_groups.touch_presence(group["id"], user["id"]),
-            pinned=study_groups.pinned_post(group["id"]),
-            polls=study_groups.list_polls(group["id"]),
-            tasks=study_groups.list_tasks(group["id"]),
+            pinned=study_groups.pinned_post(group["id"], user["id"]),
+            polls=study_groups.list_polls(group["id"], user["id"]),
+            tasks=study_groups.list_tasks(group["id"], user["id"]),
             my_groups=study_groups.list_groups_for(user["id"]),
             error=error, notice=notice)
 
@@ -1599,7 +1591,7 @@ def create_app():
     def group_vote(group_id):
         user=_account_user()
         if user is None: return redirect(url_for("index"))
-        study_groups.vote_poll(int(request.form.get("poll_id",0) or 0),user["id"],int(request.form.get("choice",0) or 0))
+        study_groups.vote_poll(group_id,int(request.form.get("poll_id",0) or 0),user["id"],int(request.form.get("choice",0) or 0))
         return redirect(url_for("group_view",group_id=group_id))
     @app.post("/groups/<int:group_id>/task")
     def group_task(group_id):
@@ -1611,7 +1603,7 @@ def create_app():
     def group_task_done(group_id):
         user=_account_user()
         if user is None: return redirect(url_for("index"))
-        study_groups.done_task(int(request.form.get("task_id",0) or 0),user["id"])
+        study_groups.done_task(group_id,int(request.form.get("task_id",0) or 0),user["id"])
         return redirect(url_for("group_view",group_id=group_id))
 
     @app.post("/groups/<int:group_id>/post")

@@ -330,6 +330,25 @@ def _solve_friendly(question, lang=None, student_class=None,
                            student_class=student_class,
                            lang_request=lang_request,
                            **extra)
+    # Wave 130 follow-through: auto-detected Roman Hindi is
+    # Hinglish even when the student did not type an explicit
+    # "answer in Hinglish" request. Apply the existing
+    # template-only transform at the final solve boundary;
+    # formulas, numbers, AI/concept cards and unknown prose
+    # remain untouched by steplang's own guards.
+    try:
+        from steplang import relanguage_result
+        _target_lang = lang_request
+        if _target_lang is None and lang == "hi":
+            _roman_lang, _roman_solid = detect_language_confident(
+                question)
+            if _roman_solid and _roman_lang == "hi" \\
+                    and not re.search(r"[\u0900-\u097f]", question):
+                _target_lang = "hinglish"
+        if _target_lang in ("hi", "en", "hinglish"):
+            result = relanguage_result(result, _target_lang)
+    except Exception:
+        pass
     if detail:
         # Wave 136: expand AFTER the fallback layer (so the
         # Live Bank, recorded inside with_fallback, stores
