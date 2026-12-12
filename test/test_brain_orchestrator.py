@@ -20,9 +20,10 @@ def test_turn_preparation_detects_bare_followups():
 
 
 def test_turn_preparation_preserves_context_bounded_and_clean():
+    # Chat session history is newest-first.
     history = [
-        {"question": "Q1", "result": {"answer": "A1"}},
         {"question": "Q2", "answer": "A2"},
+        {"question": "Q1", "result": {"answer": "A1"}},
     ]
     turn = prepare_turn(
         "pichhle wale ka answer batao",
@@ -51,3 +52,14 @@ def test_teacher_contract_requires_reasoning_and_honest_clarification():
     assert "Do not silently change numbers" in prompt
     assert "ask one focused clarification" in prompt
     assert "pretend an unchecked answer is certain" in prompt
+
+
+def test_turn_plan_is_specific_to_solve_intent():
+    turn = prepare_turn("2x + 5 = 15 samjhao", language="hinglish")
+    assert turn["intent"] == "solve"
+    assert "solve_deterministically" in turn["plan"]
+    prompt = build_teacher_instruction(
+        language="hinglish", student_class=10,
+        intent=turn["intent"], plan=turn["plan"])
+    assert "Current intent: solve" in prompt
+    assert "solve_deterministically" in prompt
