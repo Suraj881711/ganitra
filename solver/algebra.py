@@ -983,8 +983,13 @@ def _function_composition(q: str):
             out["value"] = value
         return out
 
-    mc = re.search(r"find\s+([a-z])\(\s*([a-z])\(x\)\s*\)", q,
-                   re.I)
+    # Also accept the standard compact notation "gof(x)" for
+    # (g o f)(x): the left function is the outer function.
+    mc = re.search(r"find\s+([a-z])\s*o\s*([a-z])\s*\(\s*x\s*\)",
+                   q, re.I)
+    if not mc:
+        mc = re.search(r"find\s+([a-z])\(\s*([a-z])\(x\)\s*\)",
+                       q, re.I)
     if mc:
         o_name, i_name = mc.group(1).lower(), mc.group(2).lower()
         if o_name in defs and i_name in defs:
