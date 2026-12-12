@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS student_learning_events (
 );
 CREATE INDEX IF NOT EXISTS idx_student_learning_user_time
 ON student_learning_events(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_student_learning_user_chat_time
+ON student_learning_events(user_id, chat_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_student_learning_user_topic
 ON student_learning_events(user_id, topic, created_at DESC);
 CREATE TABLE IF NOT EXISTS student_notes (
