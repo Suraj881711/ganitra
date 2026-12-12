@@ -32,14 +32,20 @@ def client(tmp_path, monkeypatch):
     from app import create_app
     application = create_app()
     application.config["TESTING"] = True
-    return application.test_client()
+    client = application.test_client()
+    client.environ_base["REMOTE_ADDR"] = "198.51.100." + str(
+        (sum(tmp_path.name.encode()) % 200) + 1)
+    return client
 
 
 def _signup(client, name="Wave220 Check"):
+    username = name.lower().replace(" ", ".")
     r = client.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
+        "name": name, "username": username,
+        "email": username + "@example.test",
+        "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "wave220pass"})
+        "password": "wave220pass", "confirm": "wave220pass"})
     assert r.status_code == 302, r.status_code
 
 

@@ -65,14 +65,19 @@ def client(tmp_path, monkeypatch):
     from app import create_app
     app = create_app()
     app.config["TESTING"] = True
-    return app.test_client()
+    client = app.test_client()
+    client.environ_base["REMOTE_ADDR"] = "198.51.100." + str(
+        (sum(tmp_path.name.encode()) % 200) + 1)
+    return client
 
 
 def _signup(client):
     r = client.post("/signup", data={
-        "name": "W230 Voice Tester", "class": "10",
+        "name": "W230 Voice Tester", "username": "w230.voice.tester",
+        "email": "w230.voice.tester@example.test", "class": "10",
         "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
-        "favourite": "Pizza", "password": "w230-voice-pass"})
+        "favourite": "Pizza", "password": "w230-voice-pass",
+        "confirm": "w230-voice-pass"})
     assert r.status_code in (200, 302)
 
 
@@ -384,7 +389,7 @@ def test_call_bar_and_button_css():
 def test_stylesheet_version_bumped():
     assert "v='66'" in BASE
     assert "ganitra-static-v42" in SW
-    assert "style.css?v=66" in SW
+    assert "style.css?v=75" in SW
 
 
 # ---------------------------------------------------------------------------

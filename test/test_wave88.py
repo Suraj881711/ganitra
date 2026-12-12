@@ -46,6 +46,8 @@ def client(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     c = app.test_client()
+    c.environ_base["REMOTE_ADDR"] = "198.51.100." + str(
+        (sum(tmp_path.name.encode()) % 200) + 1)
     c.post("/signup", data={
         "name": "W88 Test Tester", "username": "w88.test.tester",
         "email": "w88.test.tester@example.test",

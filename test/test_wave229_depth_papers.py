@@ -250,10 +250,15 @@ def client(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     c = app.test_client()
+    c.environ_base["REMOTE_ADDR"] = "198.51.100." + str(
+        (sum(tmp_path.name.encode()) % 200) + 1)
     c.post("/signup", data={
-        "name": "W229 Test Tester", "class": "12", "board": "CBSE",
+        "name": "W229 Test Tester", "username": "w229.test.tester",
+        "email": "w229.test.tester@example.test",
+        "class": "12", "board": "CBSE",
         "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w229-test-pass"})
+        "favourite": "Mango", "password": "w229-test-pass",
+        "confirm": "w229-test-pass"})
     return c
 
 
@@ -337,7 +342,7 @@ def test_sheet_header_block_and_look_hooks(client):
     sw = (ROOT / "static" / "sw.js").read_text()
     assert "v='65'" in base
     assert 'GANITRA_CACHE = "ganitra-static-v41"' in sw
-    assert '"/static/style.css?v=65"' in sw
+    assert '"/static/style.css?v=75"' in sw
 
 
 def test_print_view_keeps_the_paper_look(client):

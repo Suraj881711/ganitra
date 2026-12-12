@@ -79,6 +79,8 @@ def app(tmp_path, monkeypatch):
 def _signup(app, name):
     client = app.test_client()
     username = name.lower().replace(" ", ".")
+    client.environ_base["REMOTE_ADDR"] = "198.51.100." + str(
+        (sum(username.encode()) % 200) + 1)
     r = client.post("/signup", data={
         "name": name, "username": username,
         "email": username + "@example.test",
