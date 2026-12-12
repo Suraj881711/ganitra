@@ -1074,7 +1074,9 @@ def step_check(result):
                         return False, "step_unbalanced"
         return True, None
     except Exception:
-        return True, None
+        # A verifier exception is not evidence that the candidate is
+        # correct. Reject this candidate and let the next provider try.
+        return False, "step_check_error"
 
 
 # ---------------------------------------------------------------------------
@@ -1258,10 +1260,9 @@ def verify_chain(question, legs, lang=None, student_class=None,
 
 def _verify_chain(question, legs, on_rejected, holder):
     if not _enabled():
-        for _name, call in legs:
-            result = _safe_call(call)
-            if result is not None:
-                return result
+        # Verification is a safety boundary, not an optional feature.
+        # A disabled verifier must fail closed; it must never turn the
+        # first provider response into an implicitly trusted answer.
         return None
     rejected = []
     valued = []   # (leg, result, claim): sane, no det verdict
