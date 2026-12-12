@@ -3002,3 +3002,28 @@ body.chat-page .answer-actions .act-btn { padding: 13px 8px; }
   display: inline-flex;
 }
 .composer-context-clear:hover { opacity: 1; }
+
+/* Wave 362 (Suraj, 12 Dec 2026, screenshot): answer steps ke
+   beech space zyada dikh rahi thi — (a) Take pi, Area, = 154,
+   Circumference, = 44 aur Answer box ke beech bade gap the.
+   Steps ab compact: margin 7 -> 2, line-height 1.7 -> 1.45,
+   reply arrow 28 -> 24 (line me hi, float/absolute nahi, isliye
+   overlap nahi), MathJax padding 2 -> 1 (fraction upar wali
+   line se chipke nahi). Answer box se 8px gap rakha hai —
+   chipka bhi nahi, door bhi nahi. Design/icons/menu same. */
+body.chat-page .bubble ol.steps { margin: 2px 0 0; }
+body.chat-page .bubble ol.steps li {
+  margin: 2px 0; line-height: 1.45;
+}
+body.chat-page .bubble ol.steps li:first-child { margin-top: 0; }
+body.chat-page .bubble ol.steps li:last-child { margin-bottom: 0; }
+body.chat-page .bubble .method-steps li {
+  margin: 2px 0; line-height: 1.45;
+}
+body.chat-page .bubble details.steps-section { margin-top: 4px; }
+body.chat-page .bubble .answer-intro { margin: 4px 0 0; }
+body.chat-page .bubble .answer-big { margin-top: 8px; }
+body.chat-page .bubble ol.steps mjx-container { padding: 1px 0; }
+body.chat-page .step-reply-btn {
+  min-width: 24px; min-height: 24px; padding: 0 2px;
+}
