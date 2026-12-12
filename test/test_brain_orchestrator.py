@@ -125,7 +125,7 @@ def test_verified_ai_chain_passes_brain_context_to_provider_without_changing_ver
 
     def verify(question, legs, **kwargs):
         captured["verified_question"] = question
-        legs[0]()
+        legs[0][1]()
         return None
 
     monkeypatch.setattr(aiverify, "verify_chain", verify)
