@@ -1599,13 +1599,14 @@ def api_solve():
                     **fields,
                 })
 
+    # Snapshot this chat's context before invoking the AI. The browser
+    # session history is shared across chats and must not enter the AI memory.
+    brain_history = list(reversed(_ctx_turns(chat_key)))
     result = _solve_friendly(
         solve_text, lang=lang,
         student_class=session.get("saathi_class"),
         lang_request=lang_request, detail=detail,
-        # The AI brain may only see this chat's turns. Session history is
-        # shared by the browser session and can contain other chat threads.
-        history=list(reversed(_ctx_turns(chat_key))))
+        history=brain_history)
 
     # Wave 5 (additive): a chat solve on the homepage counts exactly
     # like a classic /solve — it lands in the session history and
@@ -2172,10 +2173,13 @@ def api_solve_stream():
                     {"type": "final", "payload": payload}))
 
     student_class = session.get("saathi_class")
+    # Capture per-chat memory before the streaming response starts; the
+    # generator must not depend on mutable session state after headers go out.
+    brain_history = list(reversed(_ctx_turns(_w216_key)))
     result = _solve_friendly(
         solve_text, lang=lang, student_class=student_class,
         lang_request=lang_request, defer_ai=True,
-        history=list(reversed(_ctx_turns(_w216_key))))
+        history=brain_history)
 
     if not (isinstance(result, dict)
             and result.get("ai_deferred")):
@@ -2221,7 +2225,7 @@ def api_solve_stream():
             events = stream_ai_events(
                 solve_text, hindi, lang_request,
                 student_class=student_class,
-                history=list(reversed(_ctx_turns(_w216_key))))
+                history=brain_history)
             while True:
                 try:
                     event = next(events)
