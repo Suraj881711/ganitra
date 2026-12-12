@@ -5292,14 +5292,17 @@ def _with_fallback_chain(question, result, lang=None,
     # for a formula request and prematurely return that fragment.
     # Let the concept layer or verified AI fallback handle it instead.
     try:
-        from maths_meta import is_knowledge_shaped
+        from maths_meta import is_knowledge_shaped, is_meta_shaped
+        _meta_miss = is_meta_shaped(question)
         _knowledge_miss = is_knowledge_shaped(question)
     except Exception:
-        _knowledge_miss = False
-    if (_knowledge_miss and not _w159_pb
-            and not re.search(r"\d", str(question or ""))
-            and isinstance(result, dict)
-            and result.get("op") in ("formula_req", "concept_formula")):
+        _meta_miss = _knowledge_miss = False
+    _no_numeric_payload = not re.search(r"\d", str(question or ""))
+    if (not _w159_pb and _no_numeric_payload and (
+            _meta_miss
+            or (_knowledge_miss and isinstance(result, dict)
+                and result.get("op") in (
+                    "formula_req", "concept_formula")))):
         result = None
 
     # Wave 154: the normal-baat + maths GUIDANCE layer
