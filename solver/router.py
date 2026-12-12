@@ -1579,7 +1579,9 @@ def normalize_hinglish(question: str) -> str:
                 and not re.search(
                 r"(?:average|ausat|mean)\s+(?:of\s+)?\d+\s+"
                 r"(?:numbers|sankhya)", ql):
-            return f"mean of {re.sub(r'\s*,?\s*(?:aur|and)\s*', ', ', _mlist.group(1))}"
+            _mean_values = re.sub(
+                r"\s*,?\s*(?:aur|and)\s*", ", ", _mlist.group(1))
+            return "mean of " + _mean_values
     m = re.search(_N + r"\s+match\s+me\s+kul\s+" + _N +
                   r"\s+run", ql)
     if m and "average" in ql:
