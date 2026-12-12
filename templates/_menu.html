@@ -154,7 +154,7 @@
 .left-sidebar .menu-photo-icon svg{width:26px;height:26px}
 .left-sidebar .menu-profile-label{font-size:14px;font-weight:700;color:#fff}
 .left-sidebar .menu-name{display:none}
-.left-sidebar .menu-line{font-size:11px;color:#d6d6d6;margin-top:2px;overflow-wrap:anywhere;word-break:break-word}
+.left-sidebar .menu-line{font-size:11px;color:#d6d6d6;margin-top:2px;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 .left-sidebar .menu-profile-arrow{display:none}
 .left-sidebar .menu-section{font-size:11px;font-weight:800;letter-spacing:0;color:#fff;padding:14px 6px 6px}
 .left-sidebar .menu-items>a{font-size:13.5px;font-weight:650;color:#fff!important;padding:5px 6px!important;min-height:32px;gap:10px;border-radius:8px}
@@ -214,6 +214,11 @@
   var here = window.location.pathname + window.location.search;
   var links = bar.querySelectorAll(".menu-items > a");
   var exact = null, byPath = null;
+  /* /account#settings par Settings active, My Profile nahi. */
+  if (window.location.pathname === "/account"
+      && window.location.hash === "#settings") {
+    here = "/settings";
+  }
   links.forEach(function (a) {
     var href = a.getAttribute("href");
     if (a.id === "menu-new-chat" || a.id === "menu-my-chats") {
@@ -226,8 +231,13 @@
       });
       return;
     }
-    if (href === here) exact = a;
-    else if (href === window.location.pathname) byPath = a;
+    /* My Tabs (href="/") aur Recents heading page nahi hai —
+       home par galat highlight nahi hona chahiye. */
+    if (a.id !== "menu-my-tabs" && a.id !== "menu-recents-head") {
+      if (href === here) exact = a;
+      else if (href === window.location.pathname
+               && here !== "/settings") byPath = a;
+    }
     /* Recents heading list ko kholta/band karta hai (neeche) —
        us click par drawer band nahi hona chahiye. */
     if (a.id === "menu-my-tabs") {
