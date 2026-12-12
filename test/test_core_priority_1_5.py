@@ -62,3 +62,20 @@ def test_step_verifier_exception_fails_closed(monkeypatch):
     })
     assert not ok
     assert reason == "step_check_error"
+
+
+def test_verifier_understands_spelled_out_simple_interest_data():
+    question = (
+        "Find the simple interest on rupees five thousand "
+        "at six percent per annum for three years"
+    )
+    result = {
+        "answer": "Answer: 900",
+        "steps": [
+            "SI = (P × R × T) / 100",
+            "SI = (5000 × 6 × 3) / 100 = 900",
+        ],
+    }
+    assert aiverify.deterministic_check(question, result) == (
+        "pass", "simple_interest"
+    )
