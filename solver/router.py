@@ -3748,6 +3748,11 @@ def solve_question(question: str):
             and re.search(r"\bcuboid\b", q_text, re.I)):
         return _zoo_leak_guard(
             q_text, _solve_question_uncached(q_text))
+    if (re.search(r"\b(?:curved\s+surface\s+area|csa)\b",
+                  q_text, re.I)
+            and re.search(r"\bcylinder\b", q_text, re.I)):
+        return _zoo_leak_guard(
+            q_text, _solve_question_uncached(q_text))
     if (re.search(r"अवकल\s+समीकरण", q_text)
             and re.search(r"dy\s*/\s*dx", q_text, re.I)
             and re.search(r"हल\s*(?:कीजिए|करें|करो|करना)|solve",
