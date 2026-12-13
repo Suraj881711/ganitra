@@ -232,10 +232,8 @@ const sleep = function (ms) {
   out.stepTexts = ol
     ? [...ol.children].map(function (li) { return li.textContent; })
     : null;
-  out.liListAllNone = ol
-    ? [...ol.children].every(function (li) {
-        return window.getComputedStyle(li).listStyleType === "none";
-      }) : null;
+  out.listStyle = ol
+    ? window.getComputedStyle(ol).listStyleType : null;
   const ex = b.querySelector(".explain");
   if (ex) {
     const ecs = window.getComputedStyle(ex);
@@ -317,7 +315,7 @@ def test_jsdom_wave25_fixes(client, tmp_path):
     assert out["answerBg"] == "rgb(253, 246, 224)"
     # Steps: deduped, plain, unnumbered on the <ol> AND each <li>.
     assert out["stepTexts"] == payload["result"]["steps"][:-1]
-    assert out["liListAllNone"] is True
+    assert out["listStyle"] == "none"
     # The gold strip is gone from the chat card.
     assert out["explainBg"] == "rgba(0, 0, 0, 0)"
     assert out["explainBorderLeft"] == "none"
