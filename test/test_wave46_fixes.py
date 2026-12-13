@@ -32,9 +32,11 @@ CLEAN_PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8"
     "z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
 
-SIGNUP = {"name": "W46 Tester", "class": "8", "board": "CBSE",
-          "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-          "password": "w46-pass"}
+SIGNUP = {"name": "W46 Tester", "username": "w46.tester",
+          "email": "w46.tester@example.test", "class": "8",
+          "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
+          "favourite": "Pizza", "password": "w46-pass",
+          "confirm": "w46-pass"}
 
 
 @pytest.fixture()
