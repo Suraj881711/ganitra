@@ -204,7 +204,7 @@ def _check(text):
         r"\b[a-z]\s+ka\s+maan\b|"
         r"\b[a-z]\s+ki\s+keemat\b", low))
     equations = re.findall(r"[^,;\n?]*=[^,;\n?]*", low)
-    if asks_single_value and len(equations) == 1:
+    if asks_single_value and len(equations) == 1 and q.count("=") == 1:
         eq = equations[0]
         vars_found = set()
         for match in re.finditer(r"(?<![a-z])([a-z])(?![a-z])", eq):
