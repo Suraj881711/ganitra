@@ -328,14 +328,14 @@ def test_openrouter_consulted_for_consensus_when_groq_answers(
     # carries a final value no deterministic check can judge,
     # so the verification gate asks OpenRouter for a second
     # opinion before serving. Its text states the SAME final
-    # ages, so Groq's answer is served, consensus-verified.
+    # ages, but the third provider timed out; two legs alone
+    # cannot satisfy the three-leg consensus requirement.
     order, state = three_spies
     state["groq"] = "ok"
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "groq", result
-    assert result.get("ai_verification") == "unverified_consensus"
-    assert result.get("ai_verified") is False
-    assert result.get("ai_confidence") == "low"
+    assert result.get("fallback_kind") == "unverified", result
+    assert result.get("op") == "unverified"
+    assert result.get("ai_generated") is not True
     assert order == ["gemini", "groq", "openrouter"]
 
 
@@ -344,15 +344,14 @@ def test_openrouter_consulted_for_consensus_when_gemini_answers(
     # Wave 133 DELIBERATE FLIP, same reasoning: Gemini's
     # unverifiable-by-arithmetic answer is cross-checked —
     # Groq times out (no vote), OpenRouter agrees with
-    # Gemini's stated ages, so Gemini's answer is served,
-    # consensus-verified.
+    # Gemini's stated ages, but only two legs are available;
+    # the answer must remain unserved.
     order, state = three_spies
     state["gemini"] = "ok"
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "gemini", result
-    assert result.get("ai_verification") == "unverified_consensus"
-    assert result.get("ai_verified") is False
-    assert result.get("ai_confidence") == "low"
+    assert result.get("fallback_kind") == "unverified", result
+    assert result.get("op") == "unverified"
+    assert result.get("ai_generated") is not True
     assert order == ["gemini", "groq", "openrouter"]
 
 
