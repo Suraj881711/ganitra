@@ -1374,7 +1374,13 @@ def api_solve():
     # Wave-123 path byte-for-byte.
     from followups import is_solved_result, \
         parse_bare_view_request
-    _view = parse_bare_view_request(question)
+    # Resolve ownership once: an explicit doubt/confusion message
+    # belongs to Wave 96 even if a neighbouring bare-view/teach
+    # detector is broadened later. This prevents a generic re-explain
+    # response from swallowing "samajh nahi aaya".
+    _wave96_doubt_owns = parse_followup(question) is not None
+    _view = (None if _wave96_doubt_owns
+             else parse_bare_view_request(question))
     if _view is not None:
         _prev_r = session.get("last_result")
         _prev_q = session.get("last_question")
@@ -1442,7 +1448,7 @@ def api_solve():
         _is_solved_166
     from simpler import parse_bare_simple_request, \
         simplify_result
-    if parse_bare_simple_request(question):
+    if not _wave96_doubt_owns and parse_bare_simple_request(question):
         _prev_r = session.get("last_result")
         _prev_q = session.get("last_question")
         if _is_solved_166(_prev_r) \
@@ -1583,7 +1589,7 @@ def api_solve():
     # The stored last solution is NOT overwritten, exactly
     # like the Wave-148/166 blocks above.
     from followups import parse_bare_teach_request
-    if parse_bare_teach_request(question):
+    if not _wave96_doubt_owns and parse_bare_teach_request(question):
         _prev_r = session.get("last_result")
         _prev_q = session.get("last_question")
         if _is_solved_166(_prev_r) \
@@ -1681,7 +1687,8 @@ def api_solve():
     # replies above. With no real previous answer, the message
     # falls through untouched.
     from human_brain import parse_human_followup, intro_line
-    _hb_kind = parse_human_followup(question)
+    _hb_kind = (None if _wave96_doubt_owns
+                else parse_human_followup(question))
     if _hb_kind is not None:
         _hb_prev_q = session.get("last_question")
         _hb_prev_r = session.get("last_result")
