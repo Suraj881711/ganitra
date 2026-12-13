@@ -3729,6 +3729,35 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
         if (graphImg) div.appendChild(graphImg);
         if (figureEl) div.appendChild(figureEl);
         div.appendChild(ans);
+        /* Wave 240: confidence is student-visible, not hidden
+           in backend metadata. Deterministic checks and
+           provider agreement are deliberately different:
+           agreement is never presented as mathematical proof. */
+        if (result.ai_verification === "deterministic"
+            && result.ai_verified === true) {
+          var verifiedNote = document.createElement("p");
+          verifiedNote.className = "answer-confidence verified";
+          verifiedNote.style.cssText =
+            "font-size:12.5px;margin:6px 0 0;color:#0f766e;";
+          verifiedNote.textContent = UI_CODE === "hi"
+            ? "गणना से सत्यापित"
+            : (UI_CODE === "hinglish"
+              ? "Calculation se verify kiya gaya"
+              : "Verified by calculation");
+          div.appendChild(verifiedNote);
+        } else if (result.ai_verification === "unverified_consensus"
+                   && result.ai_verified === false) {
+          var unverifiedNote = document.createElement("p");
+          unverifiedNote.className = "answer-confidence unverified";
+          unverifiedNote.style.cssText =
+            "font-size:12.5px;margin:6px 0 0;color:#92400e;";
+          unverifiedNote.textContent = UI_CODE === "hi"
+            ? "AI models सहमत हैं, लेकिन उत्तर की स्वतंत्र गणितीय जाँच नहीं हुई है।"
+            : (UI_CODE === "hinglish"
+              ? "AI models agree karte hain, lekin answer independently maths se verify nahi hua."
+              : "AI models agree, but this answer has not been independently verified.");
+          div.appendChild(unverifiedNote);
+        }
         /* Wave 167: the board grounding line — one small
            muted line under the answer naming the chapter in
            the student's own board book ("RBSE · Class 8 ·
