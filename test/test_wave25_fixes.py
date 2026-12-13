@@ -234,12 +234,9 @@ const sleep = function (ms) {
     : null;
   out.listStyle = ol
     ? window.getComputedStyle(ol).listStyleType : null;
-  const ex = b.querySelector(".explain");
-  if (ex) {
-    const ecs = window.getComputedStyle(ex);
-    out.explainBg = ecs.backgroundColor;
-    out.explainBorderLeft = ecs.borderLeftStyle;
-  }
+  /* Wave 68 removed the redundant explanation paragraph
+     from chat cards; the explanation remains available elsewhere. */
+  out.explainPresent = !!b.querySelector(".explain");
   const wrap = b.parentElement;
   /* Wave 120: the Teach (play) sign is REMOVED from the
      row on Suraj's order — pin its absence (the playback
@@ -316,9 +313,8 @@ def test_jsdom_wave25_fixes(client, tmp_path):
     # Steps: deduped, plain, unnumbered on the <ol> AND each <li>.
     assert out["stepTexts"] == payload["result"]["steps"][:-1]
     assert out["listStyle"] == "none"
-    # The gold strip is gone from the chat card.
-    assert out["explainBg"] == "rgba(0, 0, 0, 0)"
-    assert out["explainBorderLeft"] == "none"
+    # Wave 68 removed the redundant explanation paragraph.
+    assert out["explainPresent"] is False
     # Wave 120 (was Bug 4's playback probe): the play/teach
     # sign no longer exists in the row; the speaker stays.
     assert out["teachBtnPresent"] is False
