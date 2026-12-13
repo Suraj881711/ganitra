@@ -350,7 +350,7 @@ def test_consensus_same_wrong_answer_is_the_documented_limit(db):
     assert out is None
     rows = aiverify.all_rejections()
     assert len(rows) == 2
-    assert all(r["check_name"] == "single_unverified" for r in rows)
+    assert all(r["check_name"] == "no_consensus" for r in rows)
 
 
 def test_single_available_leg_fails_closed(db):
