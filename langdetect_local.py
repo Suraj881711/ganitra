@@ -291,7 +291,7 @@ _HINGLISH_FUZZY_MARKERS = frozenset({
     # fuzzy-matching every Hindi/common token caused collisions with
     # ordinary English words and legacy parser phrases.
     "mujhe", "nahi", "samjhao", "samajh", "batao", "kaise",
-    "kyun", "pichhle", "phir", "karo", "karna", "wala", "wale",
+    "kyun", "pichhle", "phir", "karo", "karna", "wala", "wale", "aise", "sahi",
 })
 
 
