@@ -840,13 +840,13 @@ def solve_multipart223(question):
     # algebra (C·L·M...), then force a correct native result through a
     # fallback salvage path. Let solve_number_theory own this shape.
     _shared_hcf = re.search(
-        r"\\bfind\\s+(?:the\\s+)?(?:hcf|gcd)\\s+of\\s+"
-        r"\\d[\\d,]*\\s+(?:and|,)\\s+\\d[\\d,]*\\b",
+        r"\bfind\s+(?:the\s+)?(?:hcf|gcd)\s+of\s+"
+        r"\d[\d,]*\s+(?:and|,)\s+\d[\d,]*\b",
         q, re.I)
     _shared_lcm = re.search(
-        r"\\bfind\\s+(?:the\\s+)?lcm\\s+of\\s+"
-        r"(?:these(?:\\s+two)?|the\\s+same|both|the\\s+two)\\s+"
-        r"numbers?\\b", q, re.I)
+        r"\bfind\s+(?:the\s+)?lcm\s+of\s+"
+        r"(?:these(?:\s+two)?|the\s+same|both|the\s+two)\s+"
+        r"numbers?\b", q, re.I)
     if _shared_hcf and _shared_lcm:
         return None
     _ACTIVE.on = True
