@@ -79,4 +79,4 @@ jobs:
           path: /tmp/ganitra-live-benchmark.json
           if-no-files-found: error
       - name: Run complete repository test suite
-        run: python -m pytest -q test
+        run: python -m pytest -q -rs test
