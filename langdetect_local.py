@@ -300,7 +300,7 @@ def _canonical_hinglish_token(token):
     if direct != token:
         return direct
     # Collapse accidental repeated letters first ("mujhhe", "samjhaoo").
-    compact = re.sub(r"(.)\\1+", r"\\1", token)
+    compact = re.sub(r"(.)\1+, r"\1", token)
     direct = _HINGLISH_SPELLING_ALIASES.get(compact, compact)
     if direct != compact:
         return direct
