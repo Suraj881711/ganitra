@@ -192,8 +192,8 @@ def test_guard_wave223_rectangle_multipart():
         "whose length is 8 cm and breadth is 5 cm")
     assert r["answer"] == "(a) 40 cm²; (b) 26 cm"
     assert r["steps"] == [
-        "(a) Area = length × breadth = 8 × 5 = 40",
-        "(b) Perimeter = 2(l + b) = 2(8 + 5) = 26",
+        "(a) Area = length × breadth = 8 × 5 = 40 cm²",
+        "(b) Perimeter = 2(l + b) = 2(8 + 5) = 26 cm",
     ]
 
 
