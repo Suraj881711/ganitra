@@ -275,9 +275,11 @@ def list_chats(user_id):
 def create_chat(user_id):
     # User-check fix: baar-baar New chat/reload se khaali chats
     # ka dher na lage — pehle se khaali chat hai toh wahi reuse.
+    # Reuse only a truly empty thread. A bot-only or generic-turn
+    # thread can have no title/preview while still containing messages;
+    # treating it as empty would overwrite the student's saved history.
     existing = [c for c in list_chats(user_id)
-                if not (c.get("first_question")
-                        or c.get("last_question"))]
+                if int(c.get("message_count") or 0) == 0]
     if existing:
         return get_chat(user_id, existing[0]["id"])
     now = _now()
