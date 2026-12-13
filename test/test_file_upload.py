@@ -41,10 +41,13 @@ def client(tmp_path, monkeypatch):
 
 
 def _signup(client):
+    password = "w27-upload-pass"
     r = client.post("/signup", data={
-        "name": "W27 Upload Tester", "class": "8", "board": "CBSE",
-        "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w27-upload-pass"})
+        "name": "W27 Upload Tester", "username": "w27.upload.tester",
+        "email": "w27.upload.tester@example.test",
+        "class": "8", "board": "CBSE", "goal": "Doctor",
+        "hobby": "Cricket", "favourite": "Pizza",
+        "password": password, "confirm": password})
     assert r.status_code in (200, 302)
 
 
