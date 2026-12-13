@@ -317,3 +317,12 @@ def test_parse_followup_positive(question):
 ])
 def test_parse_followup_vetoes(question):
     assert parse_followup(question) is None, question
+
+def test_human_followup_detector_accepts_common_short_hinglish_spellings():
+    from human_brain import parse_human_followup
+
+    assert parse_human_followup("smjhao na") == "explain"
+    assert parse_human_followup("mujhe smjh nahi aaya") == "explain"
+    assert parse_human_followup("galat h fir se kro") == "redo"
+    # A fresh topic/question must never be claimed as a bare follow-up.
+    assert parse_human_followup("photosynthesis smjhao") is None
