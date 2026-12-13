@@ -117,10 +117,10 @@ def _solve(idx):
 
 def test_compound_hcf_lcm_control_has_a_verified_native_result():
     row = FED[3879]
-    from solver.number_theory import solve_number_theory
+    from solver.router import solve_question
     from fallback import _w150_veto
 
-    result = solve_number_theory(row["q"])
+    result = solve_question(row["q"])
     assert result and result.get("op") == "hcf_lcm", repr(result)
     assert "201" in result.get("answer", "")
     assert "55275" in result.get("answer", "")
