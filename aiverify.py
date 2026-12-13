@@ -1057,6 +1057,10 @@ def unit_dimension_check(question, result):
     for dim, pattern in _UNIT_DIMENSIONS.items():
         if re.search(r"(?<![a-z])(?:" + pattern + r")(?![a-z])", answer):
             found.append(dim)
+    # cm²/m² and cm³/m³ contain a length-unit prefix; their
+    # higher-order dimension is the actual unit, not length.
+    if "area" in found or "volume" in found:
+        found = [dim for dim in found if dim != "length"]
     # Compound answer strings can mention units in working; inspect only
     # the final answer field and reject only one unambiguous wrong dimension.
     if not found:
