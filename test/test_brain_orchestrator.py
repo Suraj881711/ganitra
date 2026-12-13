@@ -260,3 +260,75 @@ def test_teacher_contract_preserves_meaning_across_paraphrases():
     assert "equivalent paraphrases" in prompt
     assert "number, sign, unit, variable, operation" in prompt
     assert "clear reference exists" in prompt
+
+
+# Focused understanding regressions: meaning, spelling, paraphrase,
+# context boundaries, and doubt-vs-fact intent.
+def test_unseen_hinglish_spellings_reach_the_same_meaning_and_answer():
+    from api import _solve_friendly
+    from solver.router import normalize_spelling
+
+    question = "in snkhya ka osat btao: 3, 6, 9, 12"
+    normalized = normalize_spelling(question)
+    assert "sankhya" in normalized
+    assert "ausat" in normalized
+    result = _solve_friendly(question)
+    assert result.get("answer") == "7.5"
+    assert "fallback" not in result
+
+
+def test_hcf_lcm_relation_survives_spoken_number_normalisation():
+    from api import _solve_friendly
+
+    result = _solve_friendly(
+        "The HCF of two numbers is 12 and their LCM is 240. "
+        "If one number is 60, find the other number."
+    )
+    assert result.get("op") == "hcf_lcm_other"
+    assert result.get("answer") == "48"
+
+
+def test_equivalent_hinglish_paraphrases_preserve_the_requested_operation():
+    from api import _solve_friendly
+
+    questions = (
+        "15 aur 27 ka jod kitna hoga?",
+        "15 aur 27 ka jodd ktna hoga?",
+        "15 aur 27 ko jodkar batao",
+    )
+    results = [_solve_friendly(question) for question in questions]
+    assert [result.get("answer") for result in results] == ["42", "42", "42"]
+    assert all("fallback" not in result for result in results)
+
+
+def test_contextual_fragments_are_resolved_only_with_chat_history():
+    history = [{"question": "2x + 5 = 15", "answer": "x = 5"}]
+    contextual = prepare_turn("is ka next step samjhao", history=history)
+    assert contextual["intent"] == "understand"
+    assert contextual["needs_context"] is True
+    standalone = prepare_turn("is ka next step samjhao")
+    assert standalone["intent"] == "clarify"
+    assert standalone["needs_context"] is True
+
+
+def test_bare_why_without_history_is_a_clarification_not_a_guess():
+    standalone = prepare_turn("why?")
+    assert standalone["intent"] == "clarify"
+    assert standalone["needs_context"] is False
+    contextual = prepare_turn(
+        "why?", history=[{"question": "2x + 5 = 15", "answer": "x = 5"}])
+    assert contextual["intent"] == "understand"
+    assert contextual["needs_context"] is True
+
+
+def test_mixed_hinglish_and_english_keeps_the_actual_math_payload():
+    turn = prepare_turn("muje 2x + 5 = 15 nhi smjhao", language="hi")
+    assert turn["intent"] == "solve"
+    assert "2x + 5 = 15" in turn["normalized_text"]
+    assert "mujhe" in turn["normalized_text"]
+
+
+def test_general_fact_and_student_learning_doubt_remain_distinct():
+    assert prepare_turn("Who discovered zero?")["intent"] == "general_information"
+    assert prepare_turn("zero samjhao")["intent"] == "learn_concept"
+    assert prepare_turn("mujhe fractions me doubt hai")["intent"] == "understand"
