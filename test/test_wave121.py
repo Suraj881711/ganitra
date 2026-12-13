@@ -38,11 +38,13 @@ def client(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     c = app.test_client()
-    c.post("/signup", data={
+    signup = c.post("/signup", data={
         "name": "W121 Test Tester", "username": "w121.test.tester",
-        "email": "w121.test.tester@example.test", "class": "10", "board": "CBSE",
-        "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w121-test-pass", "confirm": "w121-test-pass"})
+        "email": "w121.test.tester@example.test", "class": "10",
+        "board": "CBSE", "goal": "Engineer", "hobby": "Football",
+        "favourite": "Mango", "password": "w121-test-pass",
+        "confirm": "w121-test-pass"})
+    assert signup.status_code == 302
     return c
 
 
@@ -110,7 +112,8 @@ def test_signed_out_gate_has_no_bar(tmp_path, monkeypatch):
 ])
 def test_inner_pages_use_menu_navigation_without_back_button(client, path):
     body = client.get(path).get_data(as_text=True)
-    assert 'class="nav-menu"' in body, path
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in body, path
+    assert 'id="left-sidebar"' in body, path
     assert 'class="backnav-btn"' not in body, path
 
 
@@ -118,14 +121,16 @@ def test_inner_pages_use_menu_navigation_without_back_button(client, path):
 def test_paper_attempt_intro_uses_menu_navigation(client):
     pid = papers_data.PAPERS[0]["id"]
     body = client.get(f"/papers/{pid}/attempt").get_data(as_text=True)
-    assert 'class="nav-menu"' in body
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in body
+    assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
 
 def test_classic_practice_uses_menu_navigation(client):
     body = client.get("/practice/classic").get_data(as_text=True)
-    assert 'class="nav-menu"' in body
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in body
+    assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
@@ -134,7 +139,8 @@ def test_board_test_override_uses_menu_navigation(client):
     body = client.post("/board/test/start", data={
         "class_num": "10", "slug": "quadratic-equations"
     }).get_data(as_text=True)
-    assert 'class="nav-menu"' in body
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in body
+    assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
@@ -143,14 +149,16 @@ def test_full_paper_attempt_override_uses_menu_navigation(client):
     pid = papers_data.PAPERS[0]["id"]
     client.get(f"/papers/{pid}/attempt")
     body = client.post(f"/papers/{pid}/attempt/start").get_data(as_text=True)
-    assert 'class="nav-menu"' in body
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in body
+    assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
 
 def test_answer_page_uses_menu_navigation(client):
     body = client.post("/solve", data={"question": "2 + 2"}).get_data(as_text=True)
-    assert 'class="nav-menu"' in body
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in body
+    assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
