@@ -655,7 +655,13 @@ def _ctx_record(chat_key, question, result):
         return
     if result.get("op") == "error" or result.get("plain"):
         return
-    if result.get("fallback_kind") not in (None, "concept"):
+    # Verified AI answers are genuine solved turns too. Keep unverified
+    # provider candidates out of memory, but do not discard a valid answer
+    # merely because it came from an AI fallback provider.
+    verified_ai = result.get("ai_verification") in (
+        "deterministic", "consensus")
+    if result.get("fallback_kind") not in (None, "concept") \
+            and not verified_ai:
         return
     if not str(result.get("answer", "") or "").strip():
         return
