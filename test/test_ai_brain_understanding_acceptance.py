@@ -121,3 +121,12 @@ def test_bare_confusion_belongs_to_doubt_not_generic_reexplanation():
         assert parse_followup(message) is not None, message
 
     assert parse_human_followup("samjhao na") == "explain"
+
+
+def test_confusion_phrases_are_not_claimed_by_whole_answer_context_router():
+    from context_ref import parse_context_ref
+
+    assert parse_context_ref("samajh nahi aaya") is None
+    assert parse_context_ref("mujhe samajh nahi aaya") is None
+    assert parse_context_ref("समझ नहीं आया") is None
+    assert parse_context_ref("samajh nahi aaya, easy me batao") is None
