@@ -286,7 +286,16 @@ def parse_followup(question):
     "next"|"prev"|"last"|None, "op_hint": (op, number)|None}.
     An all-None ref means "unspecified" — the caller explains the
     last working step."""
-    text = " " + str(question or "").lower().strip() + " "
+    raw = str(question or "")
+    # Apply the same conservative Roman-Hindi canonicalisation used by
+    # the central brain so a typo in a follow-up does not bypass the
+    # deterministic doubt layer. Mathematical/English tokens are retained.
+    try:
+        from langdetect_local import normalize_hinglish_text
+        raw = normalize_hinglish_text(raw)
+    except Exception:
+        pass
+    text = " " + raw.lower().strip() + " "
     words = _words(text)
     if not words:
         return None
