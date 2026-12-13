@@ -376,6 +376,10 @@ def test_boot_smoke_scenes_play_on_every_load(client, tmp_path):
     r = subprocess.run(
         [node, str(tmp_path / "boot.js"), str(tmp_path / "page.html")],
         capture_output=True, text=True, env=env, timeout=180)
+    assert r.returncode == 0, (
+        f"jsdom process exited {r.returncode}; "
+        f"stdout={r.stdout!r}; stderr={r.stderr!r}")
+    assert r.stdout.strip(), f"jsdom produced no output: {r.stderr!r}"
     out = json.loads(r.stdout.strip().splitlines()[-1])
     if out.get("skipped"):
         pytest.skip(out["skipped"])
