@@ -252,3 +252,11 @@ def test_explicit_student_confusion_is_classified_as_a_learning_doubt():
     assert prepare_turn("I don't understand step 2")["intent"] == "understand"
     assert prepare_turn("I have a doubt in fractions")["intent"] == "understand"
     assert prepare_turn("mujhe ye samajh nahi aa raha")["intent"] == "understand"
+
+def test_teacher_contract_preserves_meaning_across_paraphrases():
+    from brain.orchestrator import build_teacher_instruction
+
+    prompt = build_teacher_instruction(language="hinglish", intent="understand")
+    assert "equivalent paraphrases" in prompt
+    assert "number, sign, unit, variable, operation" in prompt
+    assert "clear reference exists" in prompt
