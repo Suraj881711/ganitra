@@ -129,6 +129,26 @@ def test_wave150_wrong_rows_no_longer_served_wrong(idx):
 @pytest.mark.parametrize("idx", sorted(CORRECT))
 def test_wave150_control_rows_still_served(idx):
     r = _solve(idx)
+    if not _served(r) and idx == 3879:
+        # Keep the adjudicated HCF/LCM control intact and expose which
+        # answer-coherence gate is rejecting it; this is diagnostic,
+        # not a waiver of the control assertion.
+        import fallback as fb
+        from solver.router import solve_question
+        raw = solve_question(FED[idx]["q"])
+        gates = (
+            "_w146_veto", "_w150_veto", "_w151_veto", "_w156_veto",
+            "_w159_veto", "_w159_frac_echo", "_w159_subexpr_echo",
+            "_w151c_veto", "_w177_veto",
+        )
+        detail = {name: getattr(fb, name)(FED[idx]["q"], raw)
+                  for name in gates}
+        detail.update({
+            "is_real": fb._is_real(FED[idx]["q"], raw),
+            "raw": raw,
+            "final": r,
+        })
+        pytest.fail(f"control idx 3879 diagnostic: {detail!r}")
     assert _served(r), f"control idx {idx} regressed to a decline"
     ans = r.get("answer") or ""
     assert CORRECT[idx] in ans, (
