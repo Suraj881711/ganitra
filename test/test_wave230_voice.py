@@ -285,10 +285,11 @@ def test_call_controls_present():
     assert "{{ t.voice_call_end }}" in INDEX
     # The phone sits inside the composer tools, next to the
     # mic and the camera — the composer's own furniture.
-    bar = INDEX[INDEX.index('class="chat-bar-tools"'):
+    bar = INDEX[INDEX.index('class="chat-bar"'):
                 INDEX.index('id="attach-menu"')]
-    assert bar.index('id="mic-btn"') < bar.index('id="call-btn"') \
-        < bar.index('id="file-btn"')
+    tools = bar[bar.index('class="chat-bar-tools"'):]
+    assert bar.index('id="file-btn"') < bar.index('class="chat-bar-tools"')
+    assert tools.index('id="mic-btn"') < tools.index('id="call-btn"')
 
 
 def test_call_functions_and_bridge_present():

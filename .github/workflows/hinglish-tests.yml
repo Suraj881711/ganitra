@@ -40,6 +40,23 @@ jobs:
         run: python -m py_compile api.py solver/router.py solver/rekha.py solver/geometry.py solver/applied.py ai_brain.py aiverify.py fallback.py maths_meta.py brain/orchestrator.py student_intelligence.py ai_benchmark.py
       - name: Run focused maths, language, and verification regressions
         run: python -m pytest -q test/test_hinglish_language.py test/test_core_priority_1_5.py test/test_brain_orchestrator.py test/test_ai_brain_understanding_acceptance.py test/test_ai_brain_reasoning_acceptance.py test/test_wave166.py test/test_wave115.py test/test_wave159.py test/test_wave134.py test/test_brain_orchestrator.py test/test_wave351_audit.py test/test_wave107.py test/test_wave108.py test/test_wave111.py test/test_wave117.py test/test_wave129.py test/test_wave133.py test/test_wave136.py test/test_wave100.py test/test_wave125.py test/test_wave127.py test/test_topics_bandb.py test/test_student_intelligence.py
+      - name: Run Phase 3–5 memory, app, security and performance regressions
+        run: >-
+          python -m pytest -q
+          test/test_student_intelligence.py
+          test/test_session_persistence.py
+          test/test_file_upload.py
+          test/test_wave232_security.py
+          test/test_wave48_perf.py
+          test/test_wave87.py
+          test/test_wave352_counts_saved_menu.py
+          test/test_wave68_chat.py
+          test/test_wave363_chatbox_slim.py
+          test/test_wave366_stray_profile_papers_tabs.py
+          test/test_wave367_profile_photo_single_save.py
+          test/test_wave368_profile_top_removed.py
+          test/test_wave370_profile_save_to_chat.py
+          test/test_wave380_parent_progress_counts.py
       - name: Run 1,018-case application solver benchmark
         run: python ai_benchmark.py --solver --json /tmp/ganitra-solver-benchmark.json
       - name: Run opt-in 1,018-case live AI benchmark

@@ -104,7 +104,7 @@ def test_chat_header_uses_the_current_menu_only():
     header = _header_block(INDEX)
     assert 'class="chats-plus"' not in header
     assert '{% include "_menu.html" %}' in header
-    assert 'class="nav-menu-btn"' in header
+    assert 'class="nav-menu-btn"' in MENU
 
 def test_plus_comes_before_menu_in_base_header():
     header = _header_block(BASE)
