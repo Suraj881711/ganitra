@@ -230,6 +230,7 @@ def test_learning_profile_context_rejects_unverified_or_malformed_signals():
                 {"topic": "algebra", "attempts": 1, "accuracy": 0.0},
                 {"topic": "unknown_topic", "attempts": 5, "accuracy": 0.2},
                 {"topic": "geometry", "attempts": 5, "accuracy": 1.4},
+                {"topic": ["algebra"], "attempts": 5, "accuracy": 0.1},
             ],
         }
     }])
