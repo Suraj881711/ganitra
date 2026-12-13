@@ -153,7 +153,7 @@ def _classify_intent(message: str) -> str:
     # not as a generic information question.
     if re.search(
         r"\b(i don't understand|i dont understand|don't get it|dont get it|"
-        r"not clear|confused|stuck|have a doubt|my doubt|doubt in|doubt\s+(?:hai|h|he)|(?:me|mein)\s+doubt\\b|"
+        r"not clear|confused|stuck|have a doubt|my doubt|doubt in|doubt\s+(?:hai|h|he)|(?:me|mein)\s+doubt\b|"
         r"samajh nahi|samajh nhi|samajh nahi aa|clear nahi|"
         r"dikkat ho rahi|problem aa rahi)\b", text
     ):
