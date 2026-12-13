@@ -36,4 +36,4 @@ def test_stylesheet_version_bumped():
     assert "filename='style.css', v='75'" in base
     sw = _read("static", "sw.js")
     assert "/static/style.css?v=75" in sw
-    assert "ganitra-static-v44" in sw
+    assert "ganitra-static-v49" in sw
