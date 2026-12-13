@@ -41,3 +41,39 @@ def test_incompatible_conversion_dimensions_are_rejected():
     claim = aiverify.extract_claim("3 seconds", q)
     assert aiverify._check_unit_conversion(q, claim) == (
         "fail", "unit_conversion_dimension")
+
+def test_exact_area_and_volume_unit_conversions():
+    cases = [
+        ("Convert 2 m^2 to cm^2", "20000 cm^2"),
+        ("Convert 3 cm^2 to mm^2", "300 mm^2"),
+        ("Convert 1 m^3 to cm^3", "1000000 cm^3"),
+        ("Convert 1.5 L to ml", "1500 ml"),
+        ("Convert 2500 ml to L", "2.5 L"),
+    ]
+    for question, answer in cases:
+        claim = aiverify.extract_claim(answer, question)
+        assert aiverify._check_unit_conversion(question, claim)[0] == "pass"
+        assert aiverify.deterministic_check(
+            question, {"answer": answer})[0] == "pass"
+
+
+def test_wrong_area_and_volume_conversions_are_rejected():
+    cases = [
+        ("Convert 2 m^2 to cm^2", "200 cm^2"),
+        ("Convert 1 m^3 to cm^3", "1000 cm^3"),
+        ("Convert 1 L to ml", "1 ml"),
+    ]
+    for question, answer in cases:
+        claim = aiverify.extract_claim(answer, question)
+        assert aiverify._check_unit_conversion(question, claim)[0] == "fail"
+
+
+def test_area_volume_and_length_dimensions_cannot_be_mixed():
+    cases = [
+        ("Convert 2 m^2 to cm", "200 cm"),
+        ("Convert 2 m^3 to seconds", "2 seconds"),
+    ]
+    for question, answer in cases:
+        claim = aiverify.extract_claim(answer, question)
+        assert aiverify._check_unit_conversion(question, claim)[0] == "fail"
+
