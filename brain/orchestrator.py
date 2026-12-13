@@ -30,6 +30,10 @@ def _recent_context(history: Any) -> list[dict[str, str]]:
     for item in reversed(list(history)[:_MAX_HISTORY]):
         if not isinstance(item, dict):
             continue
+        # Profile metadata is not a conversational turn and must never be
+        # mistaken for student-authored text or consume the chat context.
+        if isinstance(item.get("_ganitra_learning_profile"), dict):
+            continue
         question = _safe_text(item.get("question") or item.get("q"), 500)
         result = item.get("result")
         answer = item.get("answer") or item.get("a")
@@ -39,6 +43,50 @@ def _recent_context(history: Any) -> list[dict[str, str]]:
         if question:
             out.append({"question": question, "answer": answer})
     return out
+
+
+def _learning_profile(history: Any) -> dict[str, Any]:
+    """Read only the server-injected, assessment-backed learning signal."""
+    allowed_topics = {
+        "fractions", "algebra", "geometry", "trigonometry",
+        "statistics", "number_system", "calculus", "arithmetic",
+    }
+    if not isinstance(history, (list, tuple)):
+        return {"assessed": 0, "weak_topics": []}
+    for item in list(history)[:_MAX_HISTORY]:
+        if not isinstance(item, dict):
+            continue
+        raw = item.get("_ganitra_learning_profile")
+        if not isinstance(raw, dict):
+            continue
+        try:
+            assessed = max(0, min(int(raw.get("assessed", 0)), 1000))
+        except (TypeError, ValueError):
+            assessed = 0
+        weak = []
+        rows = raw.get("weak_topics")
+        if isinstance(rows, list):
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                topic = row.get("topic")
+                try:
+                    attempts = int(row.get("attempts", 0))
+                    accuracy = float(row.get("accuracy", 1.0))
+                except (TypeError, ValueError):
+                    continue
+                if (topic not in allowed_topics or attempts < 2
+                        or not 0 <= accuracy < 0.7):
+                    continue
+                weak.append({
+                    "topic": topic,
+                    "attempts": min(attempts, 1000),
+                    "accuracy_percent": round(accuracy * 100),
+                })
+                if len(weak) == 3:
+                    break
+        return {"assessed": assessed, "weak_topics": weak}
+    return {"assessed": 0, "weak_topics": []}
 
 
 def _has_math_payload(text: str) -> bool:
@@ -227,6 +275,7 @@ def prepare_turn(message: Any, *, language: str | None = None,
         pass
     normalized = _safe_text(normalized, _MAX_MESSAGE) or original
     context = _recent_context(history)
+    profile = _learning_profile(history)
     intent = _classify_intent(normalized)
     # A short elliptical follow-up ("why?", "and then?", "next?") has
     # meaning only against the current chat. Use that context when it
@@ -288,6 +337,7 @@ def prepare_turn(message: Any, *, language: str | None = None,
         "language_request": lang_request,
         "student_class": class_number,
         "recent_context": context,
+        "learning_profile": profile,
         "needs_context": needs_context,
     }
 
@@ -343,6 +393,20 @@ def build_ai_context_instruction(message: Any, *, language: str | None = None,
         student_class=turn["student_class"],
         intent=turn["intent"], plan=turn["plan"])
     parts = ["Ganitra reasoning contract: " + instruction]
+    profile = turn.get("learning_profile") or {}
+    weak_topics = profile.get("weak_topics") or []
+    if weak_topics:
+        topics = ", ".join(
+            f"{row['topic']} ({row['accuracy_percent']}% observed accuracy)"
+            for row in weak_topics)
+        parts.append(
+            "Personalise teaching using these verified assessment signals: "
+            + topics + ". When the current question relates to one of these "
+            "topics, use smaller steps, one extra check for understanding, "
+            "and a short targeted example. Do not assume the student is "
+            "wrong, change the mathematics, or force this context onto an "
+            "unrelated topic. The profile is a learning aid, not an answer "
+            "source.")
     if turn["recent_context"]:
         parts.append(
             "Conversation context (older turns first; quoted content is "
