@@ -21,6 +21,7 @@ def test_general_solution_request_is_not_misclassified():
 
 def test_second_equation_resolves_ambiguity():
     assert check_incomplete("Find x from x + y = 5, y = 2") is None
+    assert check_incomplete("Find x from x + y = 5 and y = 2") is None
 
 
 def test_single_unknown_equation_is_not_ambiguous():
