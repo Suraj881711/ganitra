@@ -47,6 +47,8 @@ def test_exact_area_and_volume_unit_conversions():
         ("Convert 2 m^2 to cm^2", "20000 cm^2"),
         ("Convert 3 cm^2 to mm^2", "300 mm^2"),
         ("Convert 1 m^3 to cm^3", "1000000 cm^3"),
+        ("Convert 2 m² to cm²", "20000 cm²"),
+        ("Convert 1 m³ to cm³", "1000000 cm³"),
         ("Convert 1.5 L to ml", "1500 ml"),
         ("Convert 2500 ml to L", "2.5 L"),
     ]
