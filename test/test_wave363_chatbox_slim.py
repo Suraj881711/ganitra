@@ -38,4 +38,4 @@ def test_css_and_cache_bump():
     assert "body.chat-page .chat-bar { padding: 4px 8px; border-radius: 22px; }" in CSS
     assert "v='75'" in BASE
     assert "style.css?v=75" in SW
-    assert "ganitra-static-v45" in SW
+    assert "ganitra-static-v49" in SW
