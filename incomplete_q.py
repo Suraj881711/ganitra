@@ -107,6 +107,11 @@ _LINES = {
                "नहीं गईं, इसलिए हिसाब करने को कुछ है ही नहीं। "
                "पूरा सवाल संख्याओं के साथ भेजिए। 😊",
     },
+    "ambiguous_variables": {
+        "en": "This question has more than one unknown but only one equation, so the requested value cannot be determined uniquely. Please share the other equation or the missing value. 😊",
+        "roman": "Is sawal me ek se zyada unknown hain, lekin sirf ek equation di gayi hai. Isliye ek unique value nahi nikal sakti. Doosri equation ya missing value bhejo. 😊",
+        "dev": "इस सवाल में एक से अधिक अज्ञात हैं, लेकिन केवल एक समीकरण दिया गया है। इसलिए एक निश्चित मान नहीं निकाला जा सकता। कृपया दूसरा समीकरण या छूटा हुआ मान भेजें। 😊",
+    },
     "cut_off": {
         "en": "This question looks cut off in the middle — "
               "it ends with an operator, so part of it is "
@@ -127,6 +132,7 @@ _MISSING = {
     "measure_no_data": "area/perimeter/volume asked with no measurements",
     "numbers_no_data": "average/sum asked with no numbers",
     "cut_off": "expression cut off at an operator",
+    "ambiguous_variables": "multiple unknowns with only one equation for a requested single value",
 }
 
 
@@ -187,6 +193,35 @@ def _check(text):
     if re.search(r"%|percent|pratishat|प्रतिशत", low) and \
             len(re.findall(r"\d+(?:\.\d+)?", q)) <= 1:
         return _hit("percent_base", q)
+
+    # A request for one specific variable is underdetermined
+    # when its sole equation contains another independent
+    # variable. Do not flag general "solve x+y=5" requests:
+    # those may legitimately be answered parametrically.
+    asks_single_value = bool(re.search(
+        r"\b(?:find|calculate|determine|value of)\s+[a-z]\b|"
+        r"\b[a-z]\s+(?:ki|ka)\s+value\b|"
+        r"\b[a-z]\s+ka\s+maan\b|"
+        r"\b[a-z]\s+ki\s+keemat\b", low))
+    equations = re.findall(r"[^,;\n?]*=[^,;\n?]*", low)
+    if asks_single_value and len(equations) == 1:
+        eq = equations[0]
+        vars_found = set()
+        for match in re.finditer(r"(?<![a-z])([a-z])(?![a-z])", eq):
+            pos = match.start()
+            before = eq[:pos].rstrip()
+            after = eq[match.end():].lstrip()
+            if ((before and before[-1] in "+-*/^=<>()") or
+                    (after and after[0] in "+-*/^=<>()")):
+                vars_found.add(match.group(1))
+        target_match = re.search(
+            r"\b(?:find|calculate|determine|value of)\s+([a-z])\b|"
+            r"\b([a-z])\s+(?:ki|ka)\s+value\b|"
+            r"\b([a-z])\s+ka\s+maan\b|"
+            r"\b([a-z])\s+ki\s+keemat\b", low)
+        target = next((g for g in target_match.groups() if g), None) if target_match else None
+        if len(vars_found) >= 2 and target in vars_found:
+            return _hit("ambiguous_variables", q)
 
     # Everything below needs the total absence of numbers:
     # with numbers present the question may be perfectly
