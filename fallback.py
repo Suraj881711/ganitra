@@ -6409,6 +6409,38 @@ def _record_livebank(question, result, lang, lang_request):
             pass
 
 
+def _with_student_learning_profile(history):
+    """Attach bounded, assessment-backed signals from the signed-in account."""
+    try:
+        from flask import has_request_context, session
+        if not has_request_context():
+            return history
+        if isinstance(history, (list, tuple)) and any(
+                isinstance(item, dict)
+                and isinstance(item.get("_ganitra_learning_profile"), dict)
+                for item in history):
+            return history
+        user_id = session.get("user_id")
+        if not user_id:
+            return history
+        import student_intelligence
+        profile = student_intelligence.learning_profile(user_id)
+        weak_topics = profile.get("weak_topics")
+        if not isinstance(weak_topics, list) or not weak_topics:
+            return history
+        enriched = list(history or [])
+        enriched.insert(0, {
+            "_ganitra_learning_profile": {
+                "assessed": profile.get("assessed", 0),
+                "weak_topics": weak_topics[:3],
+            }
+        })
+        return enriched
+    except Exception:
+        # A memory/profile failure must never block or alter a maths solve.
+        return history
+
+
 def with_fallback(question, result, lang=None, student_class=None,
                   lang_request=None, defer_ai=False,
                   detail=False, history=None,
@@ -6443,6 +6475,7 @@ def with_fallback(question, result, lang=None, student_class=None,
     already and are never touched by the transform. With no
     request this hook is skipped entirely and behaviour is
     byte-identical to before this wave."""
+    history = _with_student_learning_profile(history)
     out = _with_fallback_chain(question, result, lang=lang,
                                student_class=student_class,
                                lang_request=lang_request,
