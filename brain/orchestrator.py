@@ -148,6 +148,17 @@ def _classify_intent(message: str) -> str:
     ):
         return "study_material"
 
+    # A student may state the confusion without using the word "explain".
+    # Treat explicit confusion/doubt language as a learning-help request,
+    # not as a generic information question.
+    if re.search(
+        r"\b(i don't understand|i dont understand|don't get it|dont get it|"
+        r"not clear|confused|stuck|have a doubt|my doubt|doubt in|"
+        r"samajh nahi|samajh nhi|samajh nahi aa|clear nahi|"
+        r"dikkat ho rahi|problem aa rahi)\b", text
+    ):
+        return "understand"
+
     # Separate factual/general-information requests from a learning doubt.
     # Facts still go through the existing retrieval and verification path.
     if re.search(
