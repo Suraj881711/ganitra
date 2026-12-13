@@ -3075,6 +3075,12 @@ def _w159_problem_bearing(question):
     folded) plus a computation ask or a problem-schema
     keyword. maths_meta.py carries the mirror for its own
     fresh-problem veto."""
+    try:
+        from maths_meta import is_zero_count_fact_question
+        if is_zero_count_fact_question(question):
+            return False
+    except Exception:
+        pass
     q = str(question or "")
     # Number words are real numeric data too. Reuse the same
     # bounded lexical conversion already used by deep_solve so
