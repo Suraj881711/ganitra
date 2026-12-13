@@ -304,6 +304,8 @@ def _canonical_hinglish_token(token):
     direct = _HINGLISH_SPELLING_ALIASES.get(compact, compact)
     if direct != compact:
         return direct
+    if compact in _HINGLISH_FUZZY_MARKERS:
+        return compact
     if len(compact) < 4:
         return token
     matches = [candidate for candidate in _HINGLISH_FUZZY_MARKERS
