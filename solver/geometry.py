@@ -3023,7 +3023,7 @@ def _congruent_triangle_perimeter(q):
             and re.search(r"\bperimeter\b", q, re.I)):
         return None
     m = re.search(
-        r"sides?\s+of\s+(?:the\s+)?(?:one|first|a)\s+triangle\s+"
+        r"sides?\s+of\s+(?:the\s+)?(?:one|1|first|a)\s+triangle\s+"
         r"(?:are|is)\s+([^.;]+)", q, re.I)
     if not m:
         return None
