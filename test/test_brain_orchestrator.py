@@ -215,7 +215,8 @@ def test_spelling_variants_and_incomplete_followups_keep_their_intent():
 
     assert prepare_turn("smjhao na")["intent"] == "explain"
     turn = prepare_turn("pichly wle ka ans btao")
-    assert turn["intent"] == "understand"
+    # No earlier turn was supplied, so Ganitra must ask which question.
+    assert turn["intent"] == "clarify"
     assert turn["needs_context"] is True
 
 
@@ -273,7 +274,7 @@ def test_unseen_hinglish_spellings_reach_the_same_meaning_and_answer():
     assert "sankhya" in normalized
     assert "ausat" in normalized
     result = _solve_friendly(question)
-    assert result.get("answer") == "7.5"
+    assert result.get("answer") == "7.5", result
     assert "fallback" not in result
 
 
