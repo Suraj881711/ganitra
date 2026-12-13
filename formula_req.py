@@ -1433,8 +1433,15 @@ def parse_formula_request(text):
     # student asks for them by name ("product rule batao", "heron
     # batao"). A theorem/concept ask such as "Pythagoras theorem
     # kya hai?" must remain with the concept teacher.
+    theorem_concept_ask = bool(
+        re.search(r"\btheorem\b.{0,20}\b(?:kya\s+hai|what\s+is|meaning)\b|"
+                  r"\b(?:what\s+is|kya\s+hai|meaning)\b.{0,20}\btheorem\b",
+                  t, re.I)
+        or re.search(r"प्रमेय.{0,20}(?:क्या\s+है|क्या\s+होता|अर्थ)|"
+                     r"(?:क्या\s+है|क्या\s+होता|अर्थ).{0,20}प्रमेय", t)
+    )
     proper_named_ask = any(
-        proper and not re.search(r"\btheorem\b", t, re.I)
+        proper and not theorem_concept_ask
         and any(_alias_hit(t, alias) for alias in aliases)
         for aliases, _title, _lines, proper in _NAMED
     ) and asks
