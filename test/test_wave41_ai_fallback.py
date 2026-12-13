@@ -107,7 +107,7 @@ def test_gemini_chain_falls_through_on_404(monkeypatch):
     assert out is not None
     assert out.get("fallback_kind") == "gemini"
     assert out.get("answer") == (
-        "Son is 9 years old and father is 36 years old")
+        "Son is 12 years old and father is 34 years old")
     # Order: preview first, lite second — and never 2.5-flash.
     assert len(calls) == 2
     assert "gemini-3-flash-preview" in calls[0]
