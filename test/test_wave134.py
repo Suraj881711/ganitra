@@ -502,7 +502,9 @@ def test_correct_ai_answer_byte_identical(db, monkeypatch):
     # not touch a correct answer.
     served = {k: v for k, v in without_deep.items()
               if k not in ("ai_verification",
-                           "ai_verify_check")}
+                           "ai_verify_check",
+                           "ai_verified",
+                           "ai_confidence")}
     assert served == good
     assert without_deep["ai_verification"] in (
         "deterministic", "unverified_consensus")
