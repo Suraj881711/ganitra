@@ -97,6 +97,32 @@ def test_recommendations_api_requires_account_and_returns_profile(client, tmp_pa
     assert payload["recommendations"][0]["student_class"] == 10
 
 
+def test_verified_ai_turn_is_persisted_but_unverified_provider_output_is_not(
+        tmp_path, monkeypatch):
+    from flask import Flask, session
+    from api import _ctx_record
+
+    _db(tmp_path, monkeypatch)
+    app = Flask("ganitra-memory-test")
+    app.secret_key = "test-only"
+    with app.test_request_context("/api/solve"):
+        session["user_id"] = "ai-student"
+        session["saathi_class"] = 10
+        _ctx_record("c7", "Solve 2x + 3 = 9", {
+            "answer": "x = 3", "steps": ["2x = 6", "x = 3"],
+            "fallback_kind": "gemini",
+            "ai_verification": "deterministic",
+        })
+        _ctx_record("c7", "Find HCF of 12 and 18", {
+            "answer": "999", "fallback_kind": "groq",
+        })
+
+    memory = si.get_context("ai-student", chat_id="c7")
+    assert len(memory) == 1
+    assert memory[0]["question"] == "Solve 2x + 3 = 9"
+    assert memory[0]["answer"] == "x = 3"
+
+
 def test_context_never_crosses_chat_boundary(tmp_path, monkeypatch):
     _db(tmp_path, monkeypatch)
     si.record_turn("same-student", "Solve 2x+3=9", {"answer": "x=3"},
