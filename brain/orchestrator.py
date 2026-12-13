@@ -209,8 +209,8 @@ def prepare_turn(message: Any, *, language: str | None = None,
         r"aur|phir|kyu|kyun|kaise|ab kya|uske baad|what about that)[?.! ]*",
         normalized.lower().strip()))
     needs_context = bool(re.search(
-        r"\\b(it|that|this|previous|pichhle|pichla|uska|iska|is\\s+ka|us\\s+ka|"
-        r"same|again|phir|dobara|wahi|ye wala|us wale|last one)\\b",
+        r"\b(it|that|this|previous|pichhle|pichla|uska|iska|is\\s+ka|us\\s+ka|"
+        r"same|again|phir|dobara|wahi|ye wala|us wale|last one)\b",
         normalized.lower()
     )) or bool(context and short_followup)
     if context and short_followup:
