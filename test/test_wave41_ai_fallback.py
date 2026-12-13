@@ -59,16 +59,20 @@ SCIENCE_Q = ("A ray of light travels from medium A to medium "
              "light in medium B?")
 
 GEMINI_TEXT = (
-    "Let the son's age be x years\n"
-    "Father's age = 45 - x\n"
-    "x^2 - 45x + 324 = 0\n"
-    "Answer: Son is 9 years old and father is 36 years old")
+    "Let the son's present age be x years.\n"
+    "Father's present age = 2x + 10.\n"
+    "Ten years ago: 2x = 12(x - 10).\n"
+    "10x = 120, so x = 12.\n"
+    "Father's present age = 2(12) + 10 = 34 years.\n"
+    "Answer: Son is 12 years old and father is 34 years old")
 
 GROQ_TEXT = (
-    "Let the son's age be x years\n"
-    "Father's age = 45 - x\n"
-    "x^2 - 45x + 324 = 0\n"
-    "Answer: Son is 9 years old and father is 36 years old")
+    "Let the son's present age be x years.\n"
+    "Father's present age = 2x + 10.\n"
+    "Ten years ago: 2x = 12(x - 10).\n"
+    "10x = 120, so x = 12.\n"
+    "Father's present age = 2(12) + 10 = 34 years.\n"
+    "Answer: Son is 12 years old and father is 34 years old")
 
 
 def _gemini_payload(text):
@@ -208,12 +212,12 @@ def both_spies(monkeypatch):
 def test_groq_used_only_after_gemini_none(both_spies):
     order, _state = both_spies
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "groq", result
-    assert result.get("op") == "groq"
-    assert result.get("ai_generated") is True
-    assert result.get("fallback") is True
-    assert result.get("answer") == (
-        "Son is 9 years old and father is 36 years old")
+    # A single provider's answer cannot be trusted as verified.
+    # The chain must consult Groq after Gemini fails, then fail
+    # closed rather than serve an uncorroborated candidate.
+    assert result.get("fallback_kind") == "unverified", result
+    assert result.get("op") == "unverified"
+    assert "pakka-verified" in result.get("answer", "")
     assert order == ["gemini", "groq"]  # Gemini first, Groq second
 
 
