@@ -1111,6 +1111,8 @@ _CONVERT_UNITS = {
     "cm2": ("area", Fraction(1, 10000)), "cm^2": ("area", Fraction(1, 10000)),
     "m2": ("area", Fraction(1)), "m^2": ("area", Fraction(1)),
     "km2": ("area", Fraction(1000000)), "km^2": ("area", Fraction(1000000)),
+    "mm²": ("area", Fraction(1, 1000000)), "cm²": ("area", Fraction(1, 10000)),
+    "m²": ("area", Fraction(1)), "km²": ("area", Fraction(1000000)),
     "squaremillimeter": ("area", Fraction(1, 1000000)),
     "squaremillimeters": ("area", Fraction(1, 1000000)),
     "squarecentimeter": ("area", Fraction(1, 10000)),
@@ -1126,6 +1128,9 @@ _CONVERT_UNITS = {
     "m3": ("volume", Fraction(1)), "m^3": ("volume", Fraction(1)),
     "km3": ("volume", Fraction(1000000000)),
     "km^3": ("volume", Fraction(1000000000)),
+    "mm³": ("volume", Fraction(1, 1000000000)),
+    "cm³": ("volume", Fraction(1, 1000000)),
+    "m³": ("volume", Fraction(1)), "km³": ("volume", Fraction(1000000000)),
     "cubicmillimeter": ("volume", Fraction(1, 1000000000)),
     "cubicmillimeters": ("volume", Fraction(1, 1000000000)),
     "cubiccentimeter": ("volume", Fraction(1, 1000000)),
@@ -1154,7 +1159,7 @@ def _check_unit_conversion(question, claim):
             r"seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|hr|h)")
     match = re.search(
         r"(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*" + unit +
-        r"\s+(?:to|into|in)\s+" + unit + r"\b", q, re.I)
+        r"\s+(?:to|into|in)\s+" + unit + r"(?![a-z0-9²³])", q, re.I)
     if not match:
         return "none", "unit_conversion"
     source = _unit_key(match.group(2))
