@@ -189,12 +189,12 @@ def is_zero_count_fact_question(question):
     the false numeric pair (1, 0) and is vetoed as a problem."""
     q = str(question or "").lower()
     has_unit = re.search(
-        r"\\b(?:lakh|crore|million|billion|arab)\\b"
+        r"\b(?:lakh|crore|million|billion|arab)\b"
         r"|लाख|करोड़|करोड़|मिलियन|अरब", q, re.I)
     has_zero = re.search(
-        r"\\b(?:zero|zeros|shunya)\\b|शून्य|शुन्य", q, re.I)
+        r"\b(?:zero|zeros|shunya)\b|शून्य|शुन्य", q, re.I)
     has_count_ask = re.search(
-        r"\\b(?:how\\s+many|kitne|kitna|kitni)\\b"
+        r"\b(?:how\s+many|kitne|kitna|kitni)\b"
         r"|कितने|कितनी|कितना", q, re.I)
     return bool(has_unit and has_zero and has_count_ask)
 
