@@ -67,7 +67,14 @@ def env(tmp_path, monkeypatch):
 def _new_chat(client):
     r = client.post("/api/chats")
     assert r.status_code == 201
-    return r.get_json()["chat"]["id"]
+    chat_id = r.get_json()["chat"]["id"]
+    # The product intentionally reuses an existing EMPTY chat.
+    # Seed this thread so the next call creates a distinct chat
+    # and these tests genuinely exercise per-chat isolation.
+    saved = client.put(f"/api/chats/{chat_id}", json={
+        "messages": [{"role": "user", "text": "isolation test seed"}]})
+    assert saved.status_code == 200
+    return chat_id
 
 
 def _solve(client, question, chat_id=None):
