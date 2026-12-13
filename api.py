@@ -1384,7 +1384,6 @@ def api_solve():
     _wave96_doubt_owns = (
         parse_followup(question) is not None
         and not _wave166_simple_owns
-        and _view_candidate is None
     )
     _view = None if _wave96_doubt_owns else _view_candidate
     if _view is not None:
