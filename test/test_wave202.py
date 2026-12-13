@@ -267,14 +267,31 @@ def test_unsettled_series_engine_silent():
     assert solve_series_next(_UNSETTLED) is None
 
 
-def test_ai_backstop_still_serves_unsettled_series(monkeypatch):
+def test_single_provider_unsettled_series_fails_closed(monkeypatch):
     good = {"type": "Ganitra", "op": "gemini", "answer": "9",
             "steps": ["A plausible pattern"], "fallback": True,
             "fallback_kind": "gemini", "ai_generated": True}
     _patch_ai(monkeypatch, good)
     out = fallback_answer(_UNSETTLED)
+    assert out.get("fallback_kind") == "unverified"
+    assert out.get("op") == "unverified"
+    assert "pakka-verified" in out.get("answer", "")
+
+
+def test_ai_backstop_serves_consensus_verified_series(monkeypatch):
+    gemini = {"type": "Ganitra", "op": "gemini", "answer": "9",
+              "steps": ["A plausible pattern"], "fallback": True,
+              "fallback_kind": "gemini", "ai_generated": True}
+    groq = dict(gemini, op="groq", fallback_kind="groq")
+    monkeypatch.setattr(fallback, "_gemini_answer",
+                        lambda *a, **k: gemini)
+    monkeypatch.setattr(fallback, "_groq_answer",
+                        lambda *a, **k: groq)
+    monkeypatch.setattr(fallback, "_openrouter_answer",
+                        lambda *a, **k: None)
+    out = fallback_answer(_UNSETTLED)
     assert str(out.get("answer")) == "9"
-    assert out.get("fallback_kind") == "gemini"
+    assert out.get("ai_verification") == "consensus"
 
 
 def test_malformed_candidate_never_served_on_series(monkeypatch):
