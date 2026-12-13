@@ -124,10 +124,10 @@ def test_chat_no_early_appends():
     assert INDEX.count("div.appendChild(ans);") == 1
     assert INDEX.count("wrap.appendChild(div);") == 1
     assert "div.appendChild(badge);" not in INDEX
-    # Wave 120's old Full Solution form was removed from the
-    # chat flow; no hidden/early copy may be appended.
+    # Full Solution remains a single row inside the Methods
+    # panel; it must never be appended into the main answer card.
+    assert INDEX.count("methodsPanel.appendChild(full);") == 1
     assert "wrap.appendChild(full);" not in INDEX
-    assert "methodsPanel.appendChild(full);" not in INDEX
     for gone in ("div.appendChild(expl);",
                  "div.appendChild(card);", "div.appendChild(det);",
                  "div.appendChild(img);"):
