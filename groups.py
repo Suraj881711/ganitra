@@ -1418,6 +1418,8 @@ def _ensure_extra(conn):
     """)
 
 def touch_presence(group_id, user_id):
+    if not is_member(group_id, user_id):
+        return 0
     conn=_connect()
     try:
         _ensure_extra(conn)
@@ -1426,11 +1428,15 @@ def touch_presence(group_id, user_id):
     finally: conn.close()
 
 def pin_post(group_id, actor_id, post_id):
+    if not is_member(group_id, actor_id):
+        return False
     conn=_connect()
     try:
         _ensure_extra(conn)
         g=_group_row(conn,group_id)
         if not g or g["admin_id"]!=actor_id: return False
+        post = conn.execute("SELECT 1 FROM group_posts WHERE id=? AND group_id=?", (post_id, group_id)).fetchone()
+        if post is None: return False
         conn.execute("INSERT OR REPLACE INTO group_pins VALUES (?,?)",(group_id,post_id)); conn.commit(); return True
     finally: conn.close()
 
@@ -1444,6 +1450,8 @@ def pinned_post(group_id):
 
 def create_poll(group_id, user_id, question, options):
     import json as _j
+    if not is_member(group_id, user_id):
+        return False
     opts=[o.strip()[:80] for o in options if o.strip()][:4]
     if not question.strip() or len(opts)<2: return False
     conn=_connect()
@@ -1468,10 +1476,23 @@ def vote_poll(poll_id, user_id, choice):
     conn=_connect()
     try:
         _ensure_extra(conn)
+        poll = conn.execute("SELECT group_id, options FROM group_polls WHERE id=?", (poll_id,)).fetchone()
+        if poll is None:
+            return False
+        if not conn.execute("SELECT 1 FROM group_members WHERE group_id=? AND user_id=?", (poll["group_id"], user_id)).fetchone():
+            return False
+        import json as _j
+        try:
+            options = _j.loads(poll["options"] or "[]")
+        except (TypeError, ValueError):
+            return False
+        if not isinstance(choice, int) or isinstance(choice, bool) or choice < 0 or choice >= len(options):
+            return False
         conn.execute("INSERT OR REPLACE INTO group_poll_votes VALUES (?,?,?)",(poll_id,user_id,choice)); conn.commit(); return True
     finally: conn.close()
 
 def add_task(group_id, user_id, title):
+    if not is_member(group_id, user_id): return False
     if not title.strip(): return False
     conn=_connect()
     try:
@@ -1490,5 +1511,10 @@ def done_task(task_id, user_id):
     conn=_connect()
     try:
         _ensure_extra(conn)
+        task = conn.execute("SELECT group_id FROM group_tasks WHERE id=?", (task_id,)).fetchone()
+        if task is None:
+            return False
+        if not conn.execute("SELECT 1 FROM group_members WHERE group_id=? AND user_id=?", (task["group_id"], user_id)).fetchone():
+            return False
         conn.execute("UPDATE group_tasks SET done_by=? WHERE id=?",(user_id,task_id)); conn.commit(); return True
     finally: conn.close()
