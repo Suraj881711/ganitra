@@ -6,6 +6,12 @@ on:
       - feature/hinglish-first-class-language
       - feature/ganitra-core-priority-1-5
   workflow_dispatch:
+    inputs:
+      run_live_benchmark:
+        description: "Run the 1,018-case live AI benchmark (uses provider API quota)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -36,5 +42,24 @@ jobs:
         run: python -m pytest -q test/test_hinglish_language.py test/test_core_priority_1_5.py test/test_brain_orchestrator.py test/test_wave115.py test/test_wave159.py test/test_wave134.py test/test_brain_orchestrator.py test/test_wave351_audit.py test/test_wave107.py test/test_wave108.py test/test_wave111.py test/test_wave117.py test/test_wave129.py test/test_wave133.py test/test_wave136.py test/test_wave100.py test/test_wave125.py test/test_wave127.py test/test_topics_bandb.py test/test_student_intelligence.py
       - name: Run 1,018-case application solver benchmark
         run: python ai_benchmark.py --solver --json /tmp/ganitra-solver-benchmark.json
+      - name: Run opt-in 1,018-case live AI benchmark
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live_benchmark }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY$GROQ_API_KEY$OPENROUTER_API_KEY" ]; then
+            echo "::error::No Gemini, Groq, or OpenRouter API key secret is configured."
+            exit 1
+          fi
+          python ai_benchmark.py --live --json /tmp/ganitra-live-benchmark.json
+      - name: Upload live AI benchmark report
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live_benchmark }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ganitra-live-ai-benchmark
+          path: /tmp/ganitra-live-benchmark.json
+          if-no-files-found: error
       - name: Run complete repository test suite
         run: python -m pytest -q test
