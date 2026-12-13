@@ -273,27 +273,31 @@ def list_chats(user_id):
 
 
 def create_chat(user_id):
-    # User-check fix: baar-baar New chat/reload se khaali chats
-    # ka dher na lage — pehle se khaali chat hai toh wahi reuse.
     # Reuse only a truly empty thread. A bot-only or generic-turn
     # thread can have no title/preview while still containing messages;
     # treating it as empty would overwrite the student's saved history.
-    existing = [c for c in list_chats(user_id)
-                if int(c.get("message_count") or 0) == 0]
-    if existing:
-        return get_chat(user_id, existing[0]["id"])
-    now = _now()
+    # Query the compact empty marker directly instead of parsing every
+    # saved thread through list_chats() on each New chat click.
     conn = _connect()
     try:
+        row = conn.execute(
+            "SELECT * FROM chats WHERE user_id = ? AND messages_json = '[]'"
+            " ORDER BY updated_at DESC, id DESC LIMIT 1",
+            (user_id,)).fetchone()
+        if row:
+            return _row_to_chat(row, with_messages=True)
+        now = _now()
         cur = conn.execute(
             "INSERT INTO chats (user_id, title, messages_json,"
             " created_at, updated_at) VALUES (?, '', '[]', ?, ?)",
             (user_id, now, now))
         conn.commit()
-        chat_id = cur.lastrowid
+        row = conn.execute(
+            "SELECT * FROM chats WHERE id = ? AND user_id = ?",
+            (cur.lastrowid, user_id)).fetchone()
+        return _row_to_chat(row, with_messages=True) if row else None
     finally:
         conn.close()
-    return get_chat(user_id, chat_id)
 
 
 def get_chat(user_id, chat_id):
