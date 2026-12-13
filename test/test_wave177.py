@@ -44,8 +44,11 @@ longer render the empty product "0! = ".
 """
 import pytest
 
-from fallback import _is_real, _w177_veto, with_fallback
-from maths_meta import is_knowledge_shaped
+from fallback import (_is_real, _w159_problem_bearing,
+                      _w177_veto, with_fallback)
+from maths_meta import (_has_fresh_problem,
+                        is_knowledge_shaped,
+                        is_zero_count_fact_question)
 from solver.router import solve_question
 
 HIJACK = {
@@ -96,6 +99,22 @@ def test_solver_no_longer_succeeds_on_live_questions():
         raw = solve_question(q)
         assert not (raw.get("op") == "evaluate"
                     and str(raw.get("answer")) == "0"), q
+
+
+
+
+@pytest.mark.parametrize("q", [
+    "1 crore me kitne zero",
+    "1 lakh me kitne zero hote hai",
+    "1 million me kitne zero hote hai",
+    "How many zeros are there in 1 crore?",
+])
+def test_zero_count_knowledge_is_not_digitised_into_a_problem(q):
+    # digitise("zero") -> "0" used to make these fact asks
+    # look like a two-number computation (1 and 0).
+    assert is_zero_count_fact_question(q)
+    assert _has_fresh_problem(q) is False
+    assert _w159_problem_bearing(q) is False
 
 
 # ---------------------------------------------------------------------------
