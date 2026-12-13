@@ -1000,6 +1000,74 @@ def _check_mensuration(question, claim):
     return ("pass" if ok else "fail"), name
 
 
+
+# Conservative dimensional guard: only reject an explicit, recognisable
+# output unit when it contradicts the quantity requested. Missing or
+# unfamiliar units are left to the solver/teacher rather than guessed.
+_UNIT_DIMENSIONS = {
+    "length": (r"millimet(?:er|re)s?|centimet(?:er|re)s?|kilomet(?:er|re)s?|"
+               r"meters?|metres?|mm|cm|km|m|inches?|feet|foot|ft|yards?|yd|miles?|mi"),
+    "area": (r"square\s*(?:millimet(?:er|re)s?|centimet(?:er|re)s?|"
+             r"meters?|metres?|feet|foot)|sq\.?\s*(?:mm|cm|m|ft)|"
+             r"mm\s*(?:\^?2|²)|cm\s*(?:\^?2|²)|m\s*(?:\^?2|²)|"
+             r"ft\s*(?:\^?2|²)|hectares?|acres?"),
+    "volume": (r"cubic\s*(?:centimet(?:er|re)s?|meters?|metres?|feet|foot)|"
+               r"cm\s*(?:\^?3|³)|m\s*(?:\^?3|³)|mm\s*(?:\^?3|³)|"
+               r"lit(?:er|re)s?|ml|gallons?"),
+    "time": (r"milliseconds?|seconds?|secs?|minutes?|mins?|hours?|hrs?|"
+             r"days?|weeks?|years?|ms|sec|s|min|h"),
+    "mass": (r"milligrams?|grams?|kilograms?|tonnes?|tons?|pounds?|lbs?|"
+             r"ounces?|oz|mg|kg|g"),
+    "speed": (r"(?:km|m|mi)\s*/\s*(?:h|hr|s|sec)|"
+              r"(?:km|m|mi)\s+per\s+(?:hour|second)|"
+              r"kilomet(?:er|re)s?\s+per\s+hour"),
+}
+
+def unit_dimension_check(question, result):
+    """Return (pass|fail|none, name); only explicit unit contradictions fail."""
+    q = str(question or "").lower()
+    answer = str((result or {}).get("answer") or "").lower()
+    if not answer:
+        return "none", "unit_dimension"
+    expected = None
+    if re.search(r"\b(area|क्षेत्रफल)\b", q):
+        expected = "area"
+    elif re.search(r"\b(volume|आयतन)\b", q):
+        expected = "volume"
+    elif re.search(r"\b(speed|velocity|गति|चाल)\b", q):
+        expected = "speed"
+    elif re.search(r"\b(time|duration|समय)\b", q):
+        expected = "time"
+    elif re.search(r"\b(mass|weight|वजन|द्रव्यमान)\b", q):
+        expected = "mass"
+    elif re.search(r"\b(length|height|breadth|width|distance|radius|diameter|perimeter|circumference|लंबाई|चौड़ाई|ऊंचाई|दूरी|परिधि)\b", q):
+        expected = "length"
+    # A conversion asks for the target unit, which is stronger than
+    # generic wording such as "convert 3 hours into minutes".
+    target = re.search(r"\b(?:to|into|in)\s+([a-z²^0-9 ]{1,24}?)(?:[?.!,]|$)", q)
+    if target:
+        target_text = target.group(1).strip()
+        for dim, pattern in _UNIT_DIMENSIONS.items():
+            if re.search(r"(?<![a-z])(?:" + pattern + r")(?![a-z])", target_text):
+                expected = dim
+                break
+    if expected is None:
+        return "none", "unit_dimension"
+    found = []
+    for dim, pattern in _UNIT_DIMENSIONS.items():
+        if re.search(r"(?<![a-z])(?:" + pattern + r")(?![a-z])", answer):
+            found.append(dim)
+    # Compound answer strings can mention units in working; inspect only
+    # the final answer field and reject only one unambiguous wrong dimension.
+    if not found:
+        return "none", "unit_dimension"
+    if expected in found:
+        return "pass", "unit_dimension"
+    if len(set(found)) == 1:
+        return "fail", "unit_dimension"
+    return "none", "unit_dimension"
+
+
 def _check_fraction_addsub(question, claim):
     try:
         from fallback import _fraction_ask_value
@@ -1424,6 +1492,12 @@ def _verify_chain(question, legs, on_rejected, holder):
                              "claim": result.get("answer"),
                              "check": step_name})
             continue
+        unit_verdict, unit_name = unit_dimension_check(question, result)
+        if unit_verdict == "fail":
+            rejected.append({"leg": name, "result": result,
+                             "claim": result.get("answer"),
+                             "check": unit_name})
+            continue
         verdict, check = deterministic_check(question, result)
         if verdict == "pass":
             _flush_rejections(question, rejected)
@@ -1514,4 +1588,4 @@ def _flush_rejections(question, rejected):
 __all__ = ["verify_chain", "deterministic_check", "step_check",
            "sanity_check", "extract_claim", "extract_values",
            "claims_agree", "log_rejection", "all_rejections",
-           "series_answer_missing_value"]
+           "series_answer_missing_value", "unit_dimension_check"]
