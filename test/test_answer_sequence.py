@@ -201,7 +201,7 @@ def test_final_answer_box_css():
     assert "rgba(47, 125, 110, .10)" in CSS
     assert ".final-answer .answer-big { margin: 0; }" in CSS
     # The chat answer remains plain and unboxed at 14.5px.
-    marker = "body.chat-page .bubble .answer-big {\\n  font-size: 14.5px"
+    marker = "body.chat-page .bubble .answer-big {\n  font-size: 14.5px"
     assert marker in CSS
     fa = CSS[CSS.index(marker):]
     fa = fa[:fa.index("}")]
