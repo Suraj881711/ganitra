@@ -1,6 +1,6 @@
 """Phase 2 acceptance: class-wise maths, independent checks and repair."""
 import aiverify
-from ai_benchmark import CASES, _generated_cases
+from ai_benchmark import CASES
 from stepcheck import step_check_result
 from solver.methods import _answer_check
 
