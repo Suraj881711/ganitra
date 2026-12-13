@@ -148,6 +148,16 @@ def _classify_intent(message: str) -> str:
     ):
         return "study_material"
 
+    # Separate factual/general-information requests from a learning doubt.
+    # Facts still go through the existing retrieval and verification path.
+    if re.search(
+        r"\b(who|when|where|which|whose|how many|how much|tell me about|"
+        r"who invented|who discovered|history of|capital of)\b", text
+    ) and not re.search(
+        r"\b(explain|samjhao|samjha|why|kyun|kaise|meaning|define)\b", text
+    ):
+        return "general_information"
+
     # A calculation wrapped in "what is" / "samjhao" is still a solve ask.
     # Concept wording without a calculation remains a concept-learning ask.
     if not _has_math_payload(text) and re.search(
@@ -162,15 +172,6 @@ def _classify_intent(message: str) -> str:
     if re.search(r"\b(explain|samjhao|samjha|why|kyun|kaise|samajh)\b", text):
         return "understand"
 
-    # Separate factual/general-information requests from a learning doubt.
-    # Facts still go through the existing retrieval and verification path.
-    if re.search(
-        r"\b(who|when|where|which|whose|how many|how much|tell me about|"
-        r"who invented|who discovered|history of|capital of)\b", text
-    ) and not re.search(
-        r"\b(explain|samjhao|samjha|why|kyun|kaise|meaning|define)\b", text
-    ):
-        return "general_information"
     if len(text.split()) >= 2:
         return "question"
     return "clarify"
@@ -200,6 +201,20 @@ def prepare_turn(message: Any, *, language: str | None = None,
     normalized = _safe_text(normalized, _MAX_MESSAGE) or original
     context = _recent_context(history)
     intent = _classify_intent(normalized)
+    # A short elliptical follow-up ("why?", "and then?", "next?") has
+    # meaning only against the current chat. Use that context when it
+    # exists; without history, leave the message for normal clarification.
+    short_followup = bool(re.fullmatch(
+        r"(?:why|how|what next|then what|and then|next|next step|"
+        r"aur|phir|kyu|kyun|kaise|ab kya|uske baad|what about that)[?.! ]*",
+        normalized.lower().strip()))
+    needs_context = bool(re.search(
+        r"\\b(it|that|this|previous|pichhle|pichla|uska|iska|is\\s+ka|us\\s+ka|"
+        r"same|again|phir|dobara|wahi|ye wala|us wale|last one)\\b",
+        normalized.lower()
+    )) or bool(context and short_followup)
+    if context and short_followup:
+        intent = "understand"
     plans = {
         "solve": ["understand", "extract_given_data", "choose_math_method",
                   "solve_deterministically", "verify", "teach"],
@@ -242,11 +257,7 @@ def prepare_turn(message: Any, *, language: str | None = None,
         "language_request": lang_request,
         "student_class": class_number,
         "recent_context": context,
-        "needs_context": bool(re.search(
-            r"\b(it|that|this|previous|pichhle|pichla|uska|iska|is\s+ka|us\s+ka|"
-            r"same|again|phir|dobara|wahi|ye wala|us wale|last one)\b",
-            normalized.lower()
-        )),
+        "needs_context": needs_context,
     }
 
 
