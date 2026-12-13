@@ -159,16 +159,16 @@ def _classify_intent(message: str) -> str:
 
     if _has_math_payload(text):
         return "solve"
-    if re.search(r"\\b(explain|samjhao|samjha|why|kyun|kaise|samajh)\\b", text):
+    if re.search(r"\b(explain|samjhao|samjha|why|kyun|kaise|samajh)\b", text):
         return "understand"
 
     # Separate factual/general-information requests from a learning doubt.
     # Facts still go through the existing retrieval and verification path.
     if re.search(
-        r"\\b(who|when|where|which|whose|how many|how much|tell me about|"
-        r"who invented|who discovered|history of|capital of)\\b", text
+        r"\b(who|when|where|which|whose|how many|how much|tell me about|"
+        r"who invented|who discovered|history of|capital of)\b", text
     ) and not re.search(
-        r"\\b(explain|samjhao|samjha|why|kyun|kaise|meaning|define)\\b", text
+        r"\b(explain|samjhao|samjha|why|kyun|kaise|meaning|define)\b", text
     ):
         return "general_information"
     if len(text.split()) >= 2:
