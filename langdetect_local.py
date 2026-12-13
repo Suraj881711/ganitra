@@ -226,6 +226,20 @@ _HINGLISH_SPELLING_ALIASES = {
     "second": "second", "step": "step", "question": "question",
     "check": "check", "easy": "easy", "tarike": "tarike",
     "aa": "aa", "raha": "raha", "rahi": "rahi",
+    # Common short-form / phonetic variants seen in student chat.
+    "smjhao": "samjhao", "smjao": "samjhao", "smjhaao": "samjhao",
+    "samjao": "samjhao", "samjhaao": "samjhao",
+    "smjha": "samjha", "samja": "samjha",
+    "samjhaye": "samjhaiye", "samjhayiye": "samjhaiye",
+    "nahii": "nahi", "nahee": "nahi",
+    "btau": "batao", "btaado": "batao", "btado": "batado",
+    "kaisay": "kaise", "kaysay": "kaise", "kaisae": "kaise",
+    "kyu": "kyun", "mje": "mujhe", "mujy": "mujhe",
+    "plz": "please", "pls": "please",
+    "krna": "karna", "krne": "karne", "krta": "karta",
+    "krti": "karti", "krte": "karte", "krdo": "kardo",
+    "pichly": "pichhle", "wla": "wala", "wle": "wale",
+    "wli": "wali",
 }
 
 _HINGLISH_COMMON_EXTRA = {
