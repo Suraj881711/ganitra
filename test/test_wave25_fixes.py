@@ -63,9 +63,11 @@ def client(tmp_path, monkeypatch):
 
 def _signup(client):
     r = client.post("/signup", data={
-        "name": "W25 Pytest Tester", "class": "10", "board": "CBSE",
-        "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w25-pytest-pass"})
+        "name": "W25 Pytest Tester", "username": "w25.pytest",
+        "email": "w25.pytest@example.test", "class": "10",
+        "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
+        "favourite": "Pizza", "password": "w25-pytest-pass",
+        "confirm": "w25-pytest-pass"})
     assert r.status_code in (200, 302)
 
 
