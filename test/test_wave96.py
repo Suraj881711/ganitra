@@ -322,7 +322,10 @@ def test_human_followup_detector_accepts_common_short_hinglish_spellings():
     from human_brain import parse_human_followup
 
     assert parse_human_followup("smjhao na") == "explain"
-    assert parse_human_followup("mujhe smjh nahi aaya") == "explain"
+    # Bare confusion belongs to Wave 96's doubt layer; the generic
+    # human-brain re-explain fallback must not claim it first.
+    assert parse_human_followup("mujhe smjh nahi aaya") is None
+    assert parse_followup("mujhe smjh nahi aaya") is not None
     assert parse_human_followup("galat hai fir se kro") == "redo"
     # A fresh topic/question must never be claimed as a bare follow-up.
     assert parse_human_followup("photosynthesis smjhao") is None
