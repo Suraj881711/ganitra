@@ -232,26 +232,31 @@ def test_messy_but_real_native(question, want):
     assert_no_retired(res)
 
 
-@pytest.mark.parametrize("question,leg_answer,want", [
-    # The refinement's own standard cases: heavy-typo /
-    # jumbled real questions the native chain cannot parse.
-    # With a leg answering (the production configuration)
-    # they are served the AI answer — never the
-    # clarification line.
-    ("wat is the squar root of 144", "12", "12"),
+@pytest.mark.parametrize("question,leg_answer,want,steps", [
+    # A value-seeking AI answer must include working. With no
+    # verified value/consensus, the Wave 226 honest outcome is
+    # served instead of either provider's unchecked claim.
+    ("wat is the squar root of 144", "12", "12",
+     ["12 × 12 = 144", "√144 = 12"]),
     ("train ki speed 60 hai aur 3 ghante chali toh kitni "
-     "dur gayi", "180 km", "180"),
+     "dur gayi", "180 km", "180",
+     ["Distance = speed × time", "60 × 3 = 180"]),
     ("ek kilo aalu 40 rupay hai 2.5 kilo kitne ka hoga",
-     "100 rupaye", "100"),
+     "100 rupaye", "100",
+     ["Cost = price per kg × quantity", "40 × 2.5 = 100"]),
     (AGES_Q, "Father is 34 years old, son is 12 years old",
-     "34"),
-    (LADKE_Q, "20 rupaye bache", "20"),
+     "34",
+     ["Let son = 12 and father = 34",
+      "Father - 10 = 12 × (son - 10)",
+      "Father + 10 = 2 × (son + 10)"]),
+    (LADKE_Q, "20 rupaye bache", "20",
+     ["Spent = 3 × 10 = 30", "Remaining = 50 - 30 = 20"]),
 ])
 def test_messy_but_real_ai_answered(db, monkeypatch,
                                     question, leg_answer,
-                                    want):
-    leg_g = _ai("gemini", leg_answer)
-    leg_q = _ai("groq", leg_answer)
+                                    want, steps):
+    leg_g = _ai("gemini", leg_answer, steps)
+    leg_q = _ai("groq", leg_answer, steps)
     _stub_legs(monkeypatch, gemini=leg_g, groq=leg_q,
                openrouter=None)
     res = fallback_answer(question)
@@ -265,35 +270,27 @@ def test_messy_but_real_ai_answered(db, monkeypatch,
 # 3. The last-resort discipline is unchanged (Wave 158), minus not-found
 # ---------------------------------------------------------------------------
 
-def test_last_resort_single_leg(db, no_salvage, monkeypatch):
+def test_single_unverified_ai_answer_is_not_served(
+        db, no_salvage, monkeypatch):
     leg = _ai("gemini", "1/3 square units",
               ["The curves meet at x = 0 and x = 1."])
     _stub_legs(monkeypatch, gemini=leg, groq=None,
                openrouter=None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "single"
-    assert res["answer"] == "1/3 square units"
-    assert_not_clarify(res)
-    assert_no_retired(res)
+    assert res["fallback_kind"] == "unverified"
+    assert "1/3 square units" not in res["answer"]
+    assert "ai_verification" not in res
 
-
-def test_last_resort_majority_beats_first_leg(
+def test_wrong_provider_majority_is_not_served(
         db, no_salvage, monkeypatch):
     _stub_legs(monkeypatch,
                gemini=_ai("gemini", "1/4 square units"),
                groq=_ai("groq", "1/3 square units"),
-               openrouter=_ai("openrouter",
-                              "1/3 square units"))
+               openrouter=_ai("openrouter", "1/3 square units"))
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "groq"
-    assert res["answer"] == "1/3 square units"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "majority"
-    assert_not_clarify(res)
-    assert_no_retired(res)
-
+    assert res["fallback_kind"] == "unverified"
+    assert "1/3 square units" not in res["answer"]
+    assert "1/4 square units" not in res["answer"]
 
 def test_knowledge_miss_reaches_the_ai_legs(
         db, monkeypatch):
