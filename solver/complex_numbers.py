@@ -6,6 +6,11 @@ import sympy as sp
 from .expression_parser import fmt, fmt_num, parse_expression
 
 
+def _fmt_complex(value):
+    """Render SymPy's imaginary unit as the school-standard lowercase i."""
+    return fmt(value).replace("I", "i")
+
+
 def _extract_expr(q: str) -> str:
     """Pull the complex expression out of the question text."""
     t = q.strip()
@@ -114,10 +119,10 @@ def solve_complex(question: str):
                 f"Multiply out, using i^2 = -1: "
                 f"({_mm.group(1).strip()}) × "
                 f"({_mm.group(2).strip()})",
-                f"= {fmt(_prod)}",
+                f"= {_fmt_complex(_prod)}",
             ]
             return {"type": "complex", "op": "multiply",
-                    "answer": fmt(_prod), "steps": steps}
+                    "answer": _fmt_complex(_prod), "steps": steps}
     expr = _to_sympy(_extract_expr(q))
     # Wave 148: a complex-number expression has NO free
     # symbols — its only "variable" is i itself, which the
@@ -138,22 +143,22 @@ def solve_complex(question: str):
 
     if "conjugate" in ql:
         res = sp.conjugate(expr)
-        steps = [f"Conjugate of {fmt(expr)}: change the sign of the "
+        steps = [f"Conjugate of {_fmt_complex(expr)}: change the sign of the "
                  "imaginary part.",
-                 f"= {fmt(res)}"]
+                 f"= {_fmt_complex(res)}"]
         return {"type": "complex", "op": "conjugate",
-                "answer": fmt(sp.expand(res)), "steps": steps}
+                "answer": _fmt_complex(sp.expand(res)), "steps": steps}
     if "modulus" in ql or "magnitude" in ql or "abs" in ql:
         a, b = sp.re(expr), sp.im(expr)
         res = sp.Abs(expr)
         steps = [
-            f"Write as a + bi: a = {fmt(a)}, b = {fmt(b)}",
-            f"Modulus = sqrt(a^2 + b^2) = sqrt({fmt(a)}^2 + {fmt(b)}^2)"
-            f" = {fmt(res)}",
+            f"Write as a + bi: a = {_fmt_complex(a)}, b = {_fmt_complex(b)}",
+            f"Modulus = sqrt(a^2 + b^2) = sqrt({_fmt_complex(a)}^2 + {_fmt_complex(b)}^2)"
+            f" = {_fmt_complex(res)}",
         ]
         # Wave 38: an irrational modulus also gets its decimal
         # (students check against 1.4142-style answers).
-        _ans = fmt(res)
+        _ans = _fmt_complex(res)
         if not res.is_rational:
             _ans = f"{_ans} ≈ {float(res):.4f}"
         return {"type": "complex", "op": "modulus",
@@ -161,28 +166,28 @@ def solve_complex(question: str):
     if "argument" in ql or re.search(r"\barg\b", ql):
         res = sp.arg(expr)
         steps = [
-            f"Argument = atan2(Im, Re) for {fmt(expr)}",
-            f"= {fmt(res)} radians ≈ {float(res):.4f} rad "
+            f"Argument = atan2(Im, Re) for {_fmt_complex(expr)}",
+            f"= {_fmt_complex(res)} radians ≈ {float(res):.4f} rad "
             f"({float(res) * 180 / 3.141592653589793:.2f}°)",
         ]
         return {"type": "complex", "op": "argument",
-                "answer": f"{fmt(res)} rad ≈ {float(res):.4f}",
+                "answer": f"{_fmt_complex(res)} rad ≈ {float(res):.4f}",
                 "steps": steps}
     if "real part" in ql:
         return {"type": "complex", "op": "real_part",
-                "answer": fmt(sp.re(expr)),
-                "steps": [f"Real part of {fmt(expr)} is {fmt(sp.re(expr))}"]}
+                "answer": _fmt_complex(sp.re(expr)),
+                "steps": [f"Real part of {_fmt_complex(expr)} is {_fmt_complex(sp.re(expr))}"]}
     if "imaginary part" in ql:
         return {"type": "complex", "op": "imaginary_part",
-                "answer": fmt(sp.im(expr)),
-                "steps": [f"Imaginary part of {fmt(expr)} is "
-                          f"{fmt(sp.im(expr))}"]}
+                "answer": _fmt_complex(sp.im(expr)),
+                "steps": [f"Imaginary part of {_fmt_complex(expr)} is "
+                          f"{_fmt_complex(sp.im(expr))}"]}
 
     res = sp.expand(expr)
     steps = [
-        f"Work with i as the imaginary unit, i^2 = -1: {fmt(expr)}",
+        f"Work with i as the imaginary unit, i^2 = -1: {_fmt_complex(expr)}",
         "Expand and collect the real and imaginary parts.",
-        f"= {fmt(res)}",
+        f"= {_fmt_complex(res)}",
     ]
     return {"type": "complex", "op": "evaluate",
-            "answer": fmt(res), "steps": steps}
+            "answer": _fmt_complex(res), "steps": steps}
