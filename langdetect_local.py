@@ -252,23 +252,78 @@ _HINGLISH_COMMON_EXTRA = {
 _HI_COMMON.update(_HINGLISH_COMMON_EXTRA)
 
 
+def _edit_distance_at_most_one(left, right):
+    """Return whether two tokens differ by at most one edit.
+
+    This deliberately small typo tolerance is applied only to known
+    Hindi conversational markers, never to arbitrary English/math tokens.
+    """
+    if left == right:
+        return True
+    if abs(len(left) - len(right)) > 1:
+        return False
+    i = j = edits = 0
+    while i < len(left) and j < len(right):
+        if left[i] == right[j]:
+            i += 1
+            j += 1
+            continue
+        edits += 1
+        if edits > 1:
+            return False
+        if len(left) > len(right):
+            i += 1
+        elif len(right) > len(left):
+            j += 1
+        else:
+            i += 1
+            j += 1
+    if i < len(left) or j < len(right):
+        edits += 1
+    return edits <= 1
+
+
+# Fuzzy matching is intentionally limited to Hindi-language evidence.
+# This catches unseen one-character typos while protecting English words,
+# identifiers, numbers and mathematical notation from aggressive rewriting.
+_HINGLISH_FUZZY_MARKERS = frozenset(
+    token for token in (
+        set(_HI_STRONG) | set(_HI_ALL)
+        | {"mujhe", "nahi", "samjhao", "samajh", "batao", "kaise",
+           "kyun", "pichhle", "phir", "karo", "karna", "wala", "wale"}
+    ) if len(token) >= 4
+)
+
+
+def _canonical_hinglish_token(token):
+    direct = _HINGLISH_SPELLING_ALIASES.get(token, token)
+    if direct != token:
+        return direct
+    # Collapse accidental repeated letters first ("mujhhe", "samjhaoo").
+    compact = re.sub(r"(.)\\1+", r"\\1", token)
+    direct = _HINGLISH_SPELLING_ALIASES.get(compact, compact)
+    if direct != compact:
+        return direct
+    if len(compact) < 4:
+        return token
+    matches = [candidate for candidate in _HINGLISH_FUZZY_MARKERS
+               if _edit_distance_at_most_one(compact, candidate)]
+    return matches[0] if len(matches) == 1 else token
+
+
 def normalize_hinglish_tokens(text):
-    """Return Roman tokens with common WhatsApp spellings canonicalised."""
-    return [_HINGLISH_SPELLING_ALIASES.get(token, token)
+    """Canonicalise common spellings plus conservative unseen one-edit typos."""
+    return [_canonical_hinglish_token(token)
             for token in re.findall(r"[a-z]+", str(text or "").lower())]
 
 
 def normalize_hinglish_text(text):
-    """Canonicalise common Roman-Hindi spellings without changing maths.
-
-    Only whole alphabetic tokens in a conservative alias table are
-    rewritten; operators, digits, identifiers and ordinary English words
-    remain untouched. Use this on detector/parser input, not display text.
-    """
+    """Canonicalise Roman-Hindi spelling variation without changing maths."""
     return re.sub(
         r"[A-Za-z]+",
-        lambda match: _HINGLISH_SPELLING_ALIASES.get(
-            match.group(0).lower(), match.group(0)),
+        lambda match: _canonical_hinglish_token(match.group(0).lower())
+        if _canonical_hinglish_token(match.group(0).lower()) != match.group(0).lower()
+        else match.group(0),
         str(text or ""),
     )
 
