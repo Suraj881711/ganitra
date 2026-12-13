@@ -63,7 +63,10 @@ def _has_math_payload(text: str) -> bool:
     computational_asks = (
         r"\b(find|solve|calculate|compute|evaluate|simplify|factor|"
         r"integrate|differentiate|determine|what is|how much|how many|"
-        r"kitna|kitne|kitni|nikalo|batao|gyat|nikaliye|hal karo)\b|"
+        r"kitna|kitne|kitni|nikalo|batao|gyat|nikaliye|hal karo|"
+        r"jod\w*|ghata\w*|guna\w*|bhag\w*|baant\w*|"
+        r"sum|difference|product|addition|subtraction|multiply|"
+        r"multiplication|divide|division|plus|minus|times)\b|"
         r"(निकालो|निकालिए|गणना करो|हल करो|बताओ|बताइए|जोड़ो|जोड़िए|"
         r"घटाओ|गुणा करो|भाग करो|मान ज्ञात करो)"
     )
