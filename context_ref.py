@@ -278,6 +278,15 @@ def parse_context_ref(question):
     if any(p in text for p in _CONCEPT_VETO):
         return None
 
+    # Explicit confusion is owned by the doubt layer (Wave 96), not
+    # by this whole-answer re-explain resolver. This includes a
+    # confusion phrase followed by a simpler/detail request; the
+    # caller's dedicated layers decide which explicit request wins.
+    if (wordset & {"samajh", "समझ"}
+            and wordset & {"nahi", "nhi", "नहीं", "नही"}
+            and wordset & {"aaya", "aayi", "aya", "आया", "आयी"}):
+        return None
+
     # ---- intent ------------------------------------------------
     intent = None
     if wordset & {"tarika", "tarike", "तरीका", "तरीके",
