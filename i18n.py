@@ -6165,3 +6165,17 @@ STRINGS["bn"].update({
         "এবং ৮০% বা তার বেশি নম্বর পাওয়া প্রতিটি পরীক্ষার জন্য আরও ১টি তারকা।"
     ),
 })
+
+# Wave 386: keep Marathi aligned with the newer quiz and
+# parent-account summary keys as well.
+STRINGS["mr"].update({
+    "quiz_topic_circles": "वर्तुळे",
+    "parent_account_note": (
+        "लक्षात ठेवा: ही मोजणी विद्यार्थ्याच्या Ganitra खात्यातून घेतली आहे — "
+        "My Progress मध्ये दाखवलेली प्रश्न विचारण्याची आणि उत्तर देण्याची तीच मोजणी."
+    ),
+    "parent_account_stars_rule": (
+        "ताऱ्यांची मोजणी: प्रत्येक ५ उत्तर दिलेल्या प्रश्नांसाठी १ तारा, "
+        "आणि ८०% किंवा अधिक गुण मिळवलेल्या प्रत्येक चाचणीसाठी आणखी १ तारा."
+    ),
+})
