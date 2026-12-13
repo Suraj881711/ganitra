@@ -5029,19 +5029,22 @@ def _hinglish_schemas(q):
                 "value": v}
     # --- average of a list ("5, 10, 15 ka average")
     if "average" in q or "ausat" in q or "osat" in q:
-        seg = re.split(r"average|ausat|osat", q)[0]
+        parts = re.split(r"average|ausat|osat", q, maxsplit=1)
+        seg = parts[0]
         nums = [_num(x) for x in re.findall(r"(" + _NUM + r")",
                                             seg)]
-        # Wave 65: this block averaged EVERY number before
-        # the word "average" — including journey givens, so
-        # "120 km at 60 km/h and 120 km at 40 km/h, average
-        # speed?" answered 85 (the mean of 120, 60, 120, 40)
-        # and "24 km in 6 hours, back in 3, average speed?"
-        # answered 11. A bare list carries no journey/money
-        # units; when units are present it is not a list ask.
+        # Wave 65: journey givens are not a bare data list. Also
+        # accept spoken order such as "osat btao: 3, 6, 9, 12",
+        # where the values follow the average keyword.
         if re.search(r"km|hour|ghant|minute|second|speed|"
-                     r"rs\b|rupees|meter|metre", seg):
+                     r"rs\\b|rupees|meter|metre", q):
             nums = []
+        elif len(nums) < 3 and len(parts) > 1:
+            suffix = parts[1]
+            if re.search(r"[:：]\\s*\\d|(?:batao|btao|nikalo|bata)\\D{0,20}\\d",
+                         suffix):
+                nums = [_num(x) for x in re.findall(
+                    r"(" + _NUM + r")", suffix)]
         if len(nums) >= 3:
             v = sum(nums) / len(nums)
             return {"type": "applied", "op": "hinglish_average",
