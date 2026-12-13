@@ -223,6 +223,22 @@ def test_generic_dependent_part_declines():
     assert r["answer"] == "x = 2"
 
 
+def test_generic_shared_operand_reference_declines_split():
+    # "These numbers" refers back to the operands in the first
+    # clause. Solving the second clause in isolation loses them;
+    # keep the full HCF+LCM question intact for the number solver.
+    question = (
+        "Find HCF of 2211 and 5025 by division method. "
+        "Find LCM of these numbers on this basis.")
+    assert split_parts(question) is None
+    result = solve_question(question)
+    assert result is not None
+    assert result.get("type") != "Multipart"
+    assert result.get("op") == "hcf_lcm"
+    assert "HCF = 201" in result.get("answer", "")
+    assert "LCM = 55275" in result.get("answer", "")
+
+
 def test_generic_indistinguishable_parts_decline():
     # The story solver answers both asks with the same
     # subtraction — serving it twice would be a lie, so the
