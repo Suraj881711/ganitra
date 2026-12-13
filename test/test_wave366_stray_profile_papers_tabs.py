@@ -56,9 +56,9 @@ def test_papers_search_tokens():
 
 
 def test_my_tabs_other_page():
-    assert 'window.localStorage.getItem("ganitra-open-tabs")' in MENU
-    assert 'window.localStorage.setItem(\n              "ganitra-open-tabs"' in MENU \
-        or 'localStorage.setItem(\n              "ganitra-open-tabs"' in MENU
+    assert 'window.localStorage.getItem("ganitra-open-tabs-v2")' in MENU
+    assert 'window.localStorage.setItem(\n              "ganitra-open-tabs-v2"' in MENU \
+        or 'localStorage.setItem(\n              "ganitra-open-tabs-v2"' in MENU
     assert "No open tabs" in MENU
     assert "window.localStorage.setItem(TABS_KEY" in INDEX
     # click toggle + default band barkarar
