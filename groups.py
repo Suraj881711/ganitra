@@ -489,6 +489,18 @@ def is_member(group_id, user_id):
     finally:
         conn.close()
 
+def is_active_member(group_id, user_id):
+    """Membership plus an open group, for state-changing actions."""
+    conn = _connect()
+    try:
+        return conn.execute(
+            "SELECT 1 FROM group_members m JOIN study_groups g "
+            "ON g.id = m.group_id WHERE m.group_id = ? AND "
+            "m.user_id = ? AND g.closed_at IS NULL",
+            (group_id, user_id)).fetchone() is not None
+    finally:
+        conn.close()
+
 
 def get_group(group_id):
     conn = _connect()
@@ -1322,7 +1334,7 @@ def toggle_reaction(group_id, user_id, post_id, emoji):
     Same user + same emoji again removes it (no duplicates)."""
     if emoji not in ALLOWED_REACTIONS:
         return False, "Ye emoji allowed nahi hai."
-    if not is_member(group_id, user_id):
+    if not is_active_member(group_id, user_id):
         return False, "Tum is group ke member nahi ho."
     conn = _connect()
     try:
@@ -1418,7 +1430,7 @@ def _ensure_extra(conn):
     """)
 
 def touch_presence(group_id, user_id):
-    if not is_member(group_id, user_id):
+    if not is_active_member(group_id, user_id):
         return 0
     conn=_connect()
     try:
@@ -1428,7 +1440,7 @@ def touch_presence(group_id, user_id):
     finally: conn.close()
 
 def pin_post(group_id, actor_id, post_id):
-    if not is_member(group_id, actor_id):
+    if not is_active_member(group_id, actor_id):
         return False
     conn=_connect()
     try:
@@ -1479,7 +1491,11 @@ def vote_poll(poll_id, user_id, choice):
         poll = conn.execute("SELECT group_id, options FROM group_polls WHERE id=?", (poll_id,)).fetchone()
         if poll is None:
             return False
-        if not conn.execute("SELECT 1 FROM group_members WHERE group_id=? AND user_id=?", (poll["group_id"], user_id)).fetchone():
+        if not conn.execute(
+                "SELECT 1 FROM group_members m JOIN study_groups g "
+                "ON g.id=m.group_id WHERE m.group_id=? AND m.user_id=? "
+                "AND g.closed_at IS NULL",
+                (poll["group_id"], user_id)).fetchone():
             return False
         import json as _j
         try:
@@ -1514,7 +1530,11 @@ def done_task(task_id, user_id):
         task = conn.execute("SELECT group_id FROM group_tasks WHERE id=?", (task_id,)).fetchone()
         if task is None:
             return False
-        if not conn.execute("SELECT 1 FROM group_members WHERE group_id=? AND user_id=?", (task["group_id"], user_id)).fetchone():
+        if not conn.execute(
+                "SELECT 1 FROM group_members m JOIN study_groups g "
+                "ON g.id=m.group_id WHERE m.group_id=? AND m.user_id=? "
+                "AND g.closed_at IS NULL",
+                (task["group_id"], user_id)).fetchone():
             return False
         conn.execute("UPDATE group_tasks SET done_by=? WHERE id=?",(user_id,task_id)); conn.commit(); return True
     finally: conn.close()
