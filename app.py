@@ -4022,6 +4022,8 @@ def create_app():
         if not isinstance(text, str):
             return None
         t = text.strip().replace("−", "-").replace(",", "")
+        # Fractions are commonly typed with spaces around the slash.
+        t = re.sub(r"\s*/\s*", "/", t)
         t = re.sub(r"^(x\s*=|answer\s*:)\s*", "", t,
                    flags=re.IGNORECASE)
         if not t:
