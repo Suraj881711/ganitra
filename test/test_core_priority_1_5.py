@@ -384,3 +384,54 @@ def test_alternative_method_answer_check_rejects_numeric_substring_match():
 
     assert not _answer_check("2", "12")
     assert _answer_check("0.5", "1/2")
+
+
+
+def test_step_checker_does_not_hide_wrong_exact_equality_before_approximation():
+    ok, reason = aiverify.step_check({
+        "steps": ["2 + 2 = 5 ≈ 4"],
+        "answer": "Answer: 4",
+    })
+    assert not ok
+    assert reason == "step_unbalanced"
+
+
+def test_step_checker_allows_standalone_approximation():
+    ok, reason = aiverify.step_check({
+        "steps": ["sqrt(2) ≈ 1.414"],
+        "answer": "Answer: 1.414",
+    })
+    assert ok
+    assert reason is None
+
+
+def test_second_derivative_is_verified_symbolically():
+    question = "Find the second derivative of x^3"
+    good = {"answer": "Answer: 6*x", "steps": ["d2/dx2 (x^3) = 6*x"]}
+    bad = {"answer": "Answer: 3*x^2", "steps": ["d2/dx2 (x^3) = 3*x^2"]}
+    assert aiverify.deterministic_check(question, good) == (
+        "pass", "derivative"
+    )
+    assert aiverify.deterministic_check(question, bad) == (
+        "fail", "derivative"
+    )
+
+
+def test_multivariable_derivative_uses_the_explicit_variable():
+    question = "Find the derivative of x^2*y with respect to y"
+    good = {"answer": "Answer: x^2", "steps": ["d/dy (x^2*y) = x^2"]}
+    assert aiverify.deterministic_check(question, good) == (
+        "pass", "derivative"
+    )
+
+
+def test_definite_integral_is_checked_against_its_bounds():
+    question = "Find the definite integral of x^2 from 0 to 1"
+    good = {"answer": "Answer: 1/3", "steps": ["Integral = 1/3"]}
+    bad = {"answer": "Answer: 1/2", "steps": ["Integral = 1/2"]}
+    assert aiverify.deterministic_check(question, good) == (
+        "pass", "integral"
+    )
+    assert aiverify.deterministic_check(question, bad) == (
+        "fail", "integral"
+    )
