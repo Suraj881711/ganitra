@@ -432,9 +432,9 @@ def _normalize_spelling(question: str) -> str:
     # scanned linear equations (for example, "3” + 4 = 25").
     # Repair only inside an explicit equation ask and only when
     # the glyph sits between a coefficient and an operator.
-    if re.search(r"\\b(?:solve|find)\\s+(?:the\\s+)?equation\\b",
+    if re.search(r"\b(?:solve|find)\s+(?:the\s+)?equation\b",
                   text, re.I):
-        text = re.sub(r"(?<=\\d)\\s*[”″“\\\"](?=\\s*[+*/=\\-])",
+        text = re.sub(r'(?<=\d)\s*[”″“"](?=\s*[+*/=-])',
                       "x", text)
     repaired = _nospace_repair(text.lower())
     if repaired is not None:
