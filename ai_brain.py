@@ -150,6 +150,19 @@ def brain_answer(
             a = turn.get("answer", "")
             if q:
                 prompt_parts.append(f"Earlier student turn: {q}\nEarlier tutor answer: {a}")
+        profile = _brain_turn.get("learning_profile") or {}
+        weak_topics = profile.get("weak_topics") or []
+        if weak_topics:
+            topics = ", ".join(
+                f"{row['topic']} ({row['accuracy_percent']}% observed accuracy)"
+                for row in weak_topics)
+            prompt_parts.append(
+                "Verified student learning profile: " + topics + ". "
+                "If the current question concerns one of these topics, "
+                "teach in smaller steps and add one brief check for "
+                "understanding. Never alter correct maths or assume a "
+                "misconception; ignore this profile for unrelated topics."
+            )
         if _brain_turn["needs_context"] and _brain_turn["recent_context"]:
             prompt_parts.append(
                 "The current message refers to earlier work. Resolve that "
