@@ -2091,7 +2091,10 @@ def solve_statistics(question: str):
         _listed = re.search(
             r'(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)'
             r'\s+of\s+(?:the\s+)?(?:numbers|values|observations)'
-            r'\s+(?:are|:)\s*([0-9,\s]+)', ql[_mm.end():])
+            r'\s+(?:are|:)\s*'
+            r'((?:\d+(?:\.\d+)?)(?:\s*(?:,|and|&)\s*'
+            r'\d+(?:\.\d+)?)*)(?=[.!?]|\s*$)',
+            ql[_mm.end():])
         _known = (_extract_list(_listed.group(1)) if _listed
                   else _extract_list(ql[_mm.end():]))
         if _n >= 2 and len(_known) == _n - 1:
