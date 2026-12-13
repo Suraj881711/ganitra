@@ -301,7 +301,9 @@ def test_consensus_stops_at_first_agreeing_pair(db):
             ("openrouter",
              leg("openrouter", _ai("openrouter", AGES_WRONG)))]
     out = aiverify.verify_chain(AGES_Q, legs)
-    assert out["ai_verification"] == "consensus"
+    assert out["ai_verification"] == "unverified_consensus"
+    assert out["ai_verified"] is False
+    assert out["ai_confidence"] == "low"
     assert calls == ["gemini", "groq", "openrouter"]
 
 
@@ -314,7 +316,9 @@ def test_consensus_third_leg_breaks_the_tie(db):
     out = aiverify.verify_chain(AGES_Q, legs)
     assert out["fallback_kind"] == "groq"
     assert out["answer"] == AGES_RIGHT
-    assert out["ai_verification"] == "consensus"
+    assert out["ai_verification"] == "unverified_consensus"
+    assert out["ai_verified"] is False
+    assert out["ai_confidence"] == "low"
 
 
 def test_consensus_no_majority_serves_nothing(db):
@@ -343,8 +347,10 @@ def test_consensus_same_wrong_answer_is_the_documented_limit(db):
                  groq=_ai("groq", AGES_WRONG),
                  openrouter=None)
     out = aiverify.verify_chain(AGES_Q, legs)
-    assert out is not None
-    assert out["ai_verification"] == "consensus"
+    assert out is None
+    assert aiverify.all_rejections()
+    assert out["ai_verified"] is False
+    assert out["ai_confidence"] == "low"
 
 
 def test_single_available_leg_fails_closed(db):
@@ -450,8 +456,8 @@ def test_e2e_consensus_stays_pending(db, monkeypatch):
                groq=_ai("groq", AGES_RIGHT),
                openrouter=None)
     res = with_fallback(AGES_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["ai_verification"] == "consensus"
+    assert res["fallback_kind"] == "unverified"
+    assert "ai_verification" not in res
     rows = livebank.all_rows()
     assert len(rows) == 1
     assert rows[0]["status"] == "pending"

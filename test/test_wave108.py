@@ -350,7 +350,9 @@ def test_openrouter_consulted_for_consensus_when_gemini_answers(
     state["gemini"] = "ok"
     result = _solve_friendly(AGES_Q)
     assert result.get("fallback_kind") == "gemini", result
-    assert result.get("ai_verification") == "consensus"
+    assert result.get("ai_verification") == "unverified_consensus"
+    assert result.get("ai_verified") is False
+    assert result.get("ai_confidence") == "low"
     assert order == ["gemini", "groq", "openrouter"]
 
 
