@@ -687,7 +687,7 @@ def test_jsdom_answer_sequence(client, tmp_path):
                            "methods"]
     assert s2["cardOrder"] == ["steps", "answer"]
     assert s2["rowInBubble"] is False
-    assert s2["actions"] == ["copy", "listen", "methods"]
+    assert s2["actions"] == ["copy", "listen", "reply", "methods"]
     assert s2["advicePresent"] is False
     assert s2["panelHidden"] is True
     assert s2["teachBtnPresent"] is False
