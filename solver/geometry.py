@@ -2910,7 +2910,8 @@ def _wave140_with_unit(question, op, answer):
     # never on a natural-language verdict such as
     # "Yes, it is a right-angled triangle". Keep symbolic pi
     # expressions eligible, but leave prose answers untouched.
-    if re.search(r"[A-Za-z]", a) and not re.search(r"\bpi\b", a):
+    if re.search(r"[A-Za-z]", a) and not re.search(r"\bpi\b", a) \
+            and not re.search(r"\b(?:square|cubic) units\b", a):
         return answer
     if "units" in a:
         # "201.062 square units" for a cm question is the
