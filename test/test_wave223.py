@@ -37,7 +37,9 @@ never split, and the Wave 221/222 regression guards.
 """
 import pytest
 
-from solver.multipart223 import split_parts, solve_multipart223
+from solver.multipart223 import (
+    _dependent_parts, split_parts, solve_multipart223,
+)
 from solver.router import solve_question
 
 
@@ -230,7 +232,10 @@ def test_generic_shared_operand_reference_declines_split():
     question = (
         "Find HCF of 2211 and 5025 by division method. "
         "Find LCM of these numbers on this basis.")
-    assert split_parts(question) is None
+    parts = split_parts(question)
+    assert parts is not None
+    assert _dependent_parts(parts)
+    assert solve_multipart223(question) is None
     result = solve_question(question)
     assert result is not None
     assert result.get("type") != "Multipart"
