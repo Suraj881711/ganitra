@@ -208,3 +208,21 @@ def test_numeric_word_problem_without_operator_is_still_a_solve():
     assert prepare_turn(
         "Find the area of a rectangle with length 5 cm and width 3 cm"
     )["intent"] == "solve"
+
+
+def test_spelling_variants_and_incomplete_followups_keep_their_intent():
+    from brain.orchestrator import prepare_turn
+
+    assert prepare_turn("smjhao na")["intent"] == "explain"
+    turn = prepare_turn("pichly wle ka ans btao")
+    assert turn["intent"] == "understand"
+    assert turn["needs_context"] is True
+
+
+def test_general_factual_question_is_distinct_from_a_learning_doubt():
+    from brain.orchestrator import prepare_turn
+
+    assert prepare_turn("Who invented algebra?")["intent"] == "general_information"
+    assert prepare_turn("Why is zero important?")["intent"] == "understand"
+    assert prepare_turn("What is algebra?")["intent"] == "learn_concept"
+
