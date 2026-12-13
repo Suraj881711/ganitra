@@ -211,13 +211,11 @@ const sleep = function (ms) {
     if (document.readyState === "complete") r();
     else window.addEventListener("load", r);
   });
-  const eagle = document.getElementById("scene-eagle");
-  if (eagle) {
-    const cs = window.getComputedStyle(eagle);
-    out.eagle = { w: cs.width, h: cs.height,
-                  opacity: cs.opacity, visibility: cs.visibility,
-                  attrW: eagle.getAttribute("width") };
-  }
+  /* Wave 70: scene actors are intentionally parked. */
+  out.sceneParked = !document.getElementById("scene-stage")
+    && !document.getElementById("scene-eagle")
+    && !document.getElementById("scene-tiger")
+    && !document.getElementById("scene-boy");
   document.getElementById("q").value = "solve 2x+3=7";
   document.getElementById("chat-form").dispatchEvent(
     new window.Event("submit", { bubbles: true, cancelable: true }));
@@ -305,11 +303,8 @@ def test_jsdom_wave25_fixes(client, tmp_path):
     if out.get("skipped"):
         pytest.skip("jsdom unavailable")
 
-    # Sprites: spec size + hidden at rest + attribute pin.
-    assert out["eagle"]["w"] == "92px" and out["eagle"]["h"] == "92px"
-    assert out["eagle"]["opacity"] == "0"
-    assert out["eagle"]["visibility"] == "hidden"
-    assert out["eagle"]["attrW"] == "92"
+    # Wave 70 superseded the old actor animation.
+    assert out["sceneParked"] is True
     # Bug 2: labelled answer line, last in the card.
     assert out["answerText"] == "Answer: x = 2"
     assert out["answerIsLast"] is True
