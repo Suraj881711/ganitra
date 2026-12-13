@@ -309,6 +309,14 @@ def parse_human_followup(text):
     docstring): a fresh question is never claimed."""
     if not text:
         return None
+    # The live chat route calls this detector directly. Apply the same
+    # conservative spelling normaliser used by the brain planner so
+    # "smjhao na" and "samjhao na" receive identical treatment.
+    try:
+        from langdetect_local import normalize_hinglish_text
+        text = normalize_hinglish_text(str(text))
+    except Exception:
+        pass
     t = _clean(text)
     if len(t) > 60:
         return None
