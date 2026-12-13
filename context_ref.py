@@ -111,7 +111,7 @@ _ORDINALS = {"dusra", "doosra", "dusre", "doosre", "another",
 _SHOW_VERBS = {"batao", "bata", "do", "dikhao", "dedo", "de",
                "show", "give", "बताओ", "बता", "दो", "दिखाओ"}
 _EXPLAIN_WORDS = {"samjhao", "samjhaiye", "samjhaye", "samjhado",
-                  "samjha", "explain", "समझाओ", "समझाइए", "समझा"}
+                  "samjha", "samajh", "explain", "समझाओ", "समझाइए", "समझा"}
 
 # A fresh concept ask is never a reference.
 _CONCEPT_VETO = (
