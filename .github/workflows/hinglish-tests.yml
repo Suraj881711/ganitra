@@ -27,7 +27,9 @@ jobs:
           pip-audit --progress-spinner off
       - name: Syntax-check browser JavaScript
         run: |
-          find static -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
+          find static -type f -name '*.js' -print0 | while IFS= read -r -d '' file; do
+            node --check --input-type=module < "$file"
+          done
       - name: Compile core maths and language modules
         run: python -m py_compile api.py solver/router.py solver/rekha.py solver/geometry.py solver/applied.py ai_brain.py aiverify.py fallback.py maths_meta.py brain/orchestrator.py student_intelligence.py ai_benchmark.py
       - name: Run focused maths, language, and verification regressions
