@@ -573,9 +573,11 @@ def test_jsdom_answer_sequence(client, tmp_path):
     if not cands:
         pytest.skip("jsdom unavailable")
     r = client.post("/signup", data={
-        "name": "W24 Sequence Tester", "class": "10",
+        "name": "W24 Sequence Tester", "username": "w24.sequence",
+        "email": "w24.sequence@example.test", "class": "10",
         "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
-        "favourite": "Pizza", "password": "w24-sequence-pass"})
+        "favourite": "Pizza", "password": "w24-sequence-pass",
+        "confirm": "w24-sequence-pass"})
     assert r.status_code in (200, 302)
     page = client.get("/").get_data(as_text=True)
     page, n_in = re.subn(
