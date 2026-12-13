@@ -348,9 +348,9 @@ def test_consensus_same_wrong_answer_is_the_documented_limit(db):
                  openrouter=None)
     out = aiverify.verify_chain(AGES_Q, legs)
     assert out is None
-    assert aiverify.all_rejections()
-    assert out["ai_verified"] is False
-    assert out["ai_confidence"] == "low"
+    rows = aiverify.all_rejections()
+    assert len(rows) == 2
+    assert all(r["check_name"] == "single_unverified" for r in rows)
 
 
 def test_single_available_leg_fails_closed(db):
@@ -459,8 +459,9 @@ def test_e2e_consensus_stays_pending(db, monkeypatch):
     assert res["fallback_kind"] == "unverified"
     assert "ai_verification" not in res
     rows = livebank.all_rows()
-    assert len(rows) == 1
-    assert rows[0]["status"] == "pending"
+    # Two providers are not a consensus vote; no unverified
+    # candidate may be persisted to the Live Bank.
+    assert rows == []
     assert livebank.lookup_live_result(AGES_Q, "en") is None
 
 
