@@ -322,7 +322,7 @@ def parse_human_followup(text):
     # previous explanation, not a new topic. Keep this narrow so
     # topic-bearing messages still reach their own solver.
     if re.fullmatch(
-            r"(?:mujhe\\s+)?samajh\\s+nahi\\s+(?:aaya|aayi|aaye)",
+            r"(?:mujhe\s+)?samajh\s+nahi\s+(?:aaya|aayi|aaye)",
             t):
         return "explain"
     if _STEP_WORD_RE.search(t):
