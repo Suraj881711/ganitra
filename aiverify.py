@@ -487,24 +487,30 @@ def _check_equation(question, claim):
 
     if not all(_satisfies(v) for v in roots_claimed):
         return "fail", "equation"
-    # Completeness when SymPy can solve the extracted
-    # equation outright: the claimed set must be ALL roots.
+    # Completeness is mandatory: substitution proves only that
+    # each claimed value is a root, not that the list contains ALL
+    # roots. Accept only a finite, explicitly enumerated solution set.
     try:
-        true_roots = [r for r in sp.solve(diff, var)
-                      if r.is_number]
+        solution_set = sp.solveset(diff, var, domain=sp.S.Complexes)
     except Exception:
-        true_roots = []
-    if true_roots:
-        true_vals = []
-        for r in true_roots:
+        return "none", "equation_roots_incomplete"
+    if not isinstance(solution_set, sp.FiniteSet):
+        return "none", "equation_roots_incomplete"
+    true_roots = list(solution_set)
+    true_vals = []
+    for root in true_roots:
+        if not getattr(root, "is_number", False):
+            return "none", "equation_roots_incomplete"
+        try:
+            true_vals.append(Fraction(sp.nsimplify(root, rational=True)))
+        except Exception:
             try:
-                true_vals.append(
-                    Fraction(sp.nsimplify(r, rational=True)))
+                true_vals.append(Fraction(float(root)))
             except Exception:
-                true_vals.append(Fraction(float(r)))
-        if not _values_match_set(
-                {"values": roots_claimed}, true_vals, rel=1e-4):
-            return "fail", "equation"
+                return "none", "equation_roots_incomplete"
+    if not _values_match_set({"values": roots_claimed}, true_vals,
+                             rel=1e-4):
+        return "fail", "equation"
     return "pass", "equation"
 
 
@@ -1074,6 +1080,81 @@ def unit_dimension_check(question, result):
     return "none", "unit_dimension"
 
 
+_CONVERT_UNITS = {
+    # Exact scale factors to SI base units.
+    "mm": ("length", Fraction(1, 1000)), "millimeter": ("length", Fraction(1, 1000)),
+    "millimeters": ("length", Fraction(1, 1000)), "millimetre": ("length", Fraction(1, 1000)),
+    "millimetres": ("length", Fraction(1, 1000)),
+    "cm": ("length", Fraction(1, 100)), "centimeter": ("length", Fraction(1, 100)),
+    "centimeters": ("length", Fraction(1, 100)), "centimetre": ("length", Fraction(1, 100)),
+    "centimetres": ("length", Fraction(1, 100)),
+    "m": ("length", Fraction(1)), "meter": ("length", Fraction(1)),
+    "meters": ("length", Fraction(1)), "metre": ("length", Fraction(1)),
+    "metres": ("length", Fraction(1)),
+    "km": ("length", Fraction(1000)), "kilometer": ("length", Fraction(1000)),
+    "kilometers": ("length", Fraction(1000)), "kilometre": ("length", Fraction(1000)),
+    "kilometres": ("length", Fraction(1000)),
+    "mg": ("mass", Fraction(1, 1000000)), "g": ("mass", Fraction(1, 1000)),
+    "gram": ("mass", Fraction(1, 1000)), "grams": ("mass", Fraction(1, 1000)),
+    "kg": ("mass", Fraction(1)), "kilogram": ("mass", Fraction(1)),
+    "kilograms": ("mass", Fraction(1)),
+    "ms": ("time", Fraction(1, 1000)), "millisecond": ("time", Fraction(1, 1000)),
+    "milliseconds": ("time", Fraction(1, 1000)), "s": ("time", Fraction(1)),
+    "sec": ("time", Fraction(1)), "second": ("time", Fraction(1)),
+    "seconds": ("time", Fraction(1)), "min": ("time", Fraction(60)),
+    "minute": ("time", Fraction(60)), "minutes": ("time", Fraction(60)),
+    "h": ("time", Fraction(3600)), "hr": ("time", Fraction(3600)),
+    "hour": ("time", Fraction(3600)), "hours": ("time", Fraction(3600)),
+    "m/s": ("speed", Fraction(1)), "km/h": ("speed", Fraction(5, 18)),
+}
+
+def _unit_key(value):
+    key = re.sub(r"\\s+", "", str(value or "").lower().strip())
+    return key
+
+def _check_unit_conversion(question, claim):
+    """Verify explicit numeric unit conversions using exact SI factors."""
+    q = _dev_to_ascii(str(question or "")).lower()
+    patterns = (
+        r"(?:convert\\s+)?(-?\\d+(?:\\.\\d+)?)\\s*"
+        r"(km/h|m/s|millimeters?|millimetres?|centimeters?|centimetres?|"
+        r"kilometers?|kilometres?|meters?|metres?|mm|cm|km|m|"
+        r"kilograms?|kg|grams?|g|milligrams?|mg|milliseconds?|ms|"
+        r"seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|hr|h)"
+        r"\\s+(?:to|into|in)\\s+"
+        r"(km/h|m/s|millimeters?|millimetres?|centimeters?|centimetres?|"
+        r"kilometers?|kilometres?|meters?|metres?|mm|cm|km|m|"
+        r"kilograms?|kg|grams?|g|milligrams?|mg|milliseconds?|ms|"
+        r"seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|hr|h)\\b"
+    )
+    match = re.search(patterns[0] + patterns[1] + patterns[2], q, re.I)
+    if not match:
+        return "none", "unit_conversion"
+    source = _unit_key(match.group(2))
+    target = _unit_key(match.group(3))
+    source_data = _CONVERT_UNITS.get(source)
+    target_data = _CONVERT_UNITS.get(target)
+    if not source_data or not target_data:
+        return "none", "unit_conversion"
+    if source_data[0] != target_data[0]:
+        return "fail", "unit_conversion_dimension"
+    expected = Fraction(match.group(1)) * source_data[1] / target_data[1]
+    answer = str((claim or {}).get("raw") or "")
+    # The converted value must be explicitly paired with the requested
+    # target unit; numbers in intermediate working are not the final claim.
+    target_pattern = re.escape(target).replace(r"\\/", r"\\s*/\\s*")
+    candidates = re.findall(
+        r"(-?\\d+(?:\\.\\d+)?)\\s*" + target_pattern + r"\\b",
+        answer.lower())
+    if not candidates:
+        return "fail", "unit_conversion_target_missing"
+    try:
+        final_value = Fraction(candidates[-1])
+    except (ValueError, ZeroDivisionError):
+        return "fail", "unit_conversion_value_unreadable"
+    return ("pass" if _close(final_value, expected, rel=1e-6)
+            else "fail"), "unit_conversion"
+
 def _check_fraction_addsub(question, claim):
     try:
         from fallback import _fraction_ask_value
@@ -1131,7 +1212,8 @@ _CHECKS = (_check_hcf_lcm, _check_equation, _check_area_between,
            _check_percent_of, _check_simple_interest,
            _check_two_numbers, _check_train_length,
            _check_divide_ratio, _check_mensuration,
-           _check_fraction_addsub, _check_arithmetic_chain)
+           _check_fraction_addsub, _check_arithmetic_chain,
+           _check_unit_conversion)
 
 
 def deterministic_check(question, result):
