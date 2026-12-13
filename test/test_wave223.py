@@ -234,7 +234,7 @@ def test_generic_shared_operand_reference_declines_split():
         "Find LCM of these numbers on this basis.")
     parts = split_parts(question)
     assert parts is not None
-    assert _dependent_parts(parts)
+    assert _dependent_parts(parts["parts"])
     assert solve_multipart223(question) is None
     result = solve_question(question)
     assert result is not None
