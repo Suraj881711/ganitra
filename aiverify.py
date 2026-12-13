@@ -1061,6 +1061,8 @@ def unit_dimension_check(question, result):
     # higher-order dimension is the actual unit, not length.
     if "area" in found or "volume" in found:
         found = [dim for dim in found if dim != "length"]
+    if "speed" in found:
+        found = [dim for dim in found if dim not in ("length", "time")]
     # Compound answer strings can mention units in working; inspect only
     # the final answer field and reject only one unambiguous wrong dimension.
     if not found:
