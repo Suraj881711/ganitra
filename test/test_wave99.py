@@ -145,7 +145,7 @@ def test_ring_with_one_plain_radius_stays_true_pi():
     ans, _steps = _ans(
         "area between two concentric circles with radii 14 cm "
         "and 10 cm")
-    assert ans == "301.593 square units"
+    assert ans == "301.593 cm²"
 
 
 # --- alternate methods survive the clean 22/7 answers ----------
