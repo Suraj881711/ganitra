@@ -6,7 +6,7 @@ from solver.methods import _answer_check
 
 
 def test_class_3_to_12_benchmark_covers_all_classes_and_languages():
-    corpus = list(CASES) + list(_generated_cases())
+    corpus = list(CASES)
     assert len(corpus) == 1018
     assert {row[0] for row in corpus} == set(range(3, 13))
     assert {"en", "hi", "hinglish"} <= {row[1] for row in corpus}
