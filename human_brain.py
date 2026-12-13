@@ -278,7 +278,7 @@ _REDO_PHRASES = (
 _EXPLAIN_PHRASES = (
     "samjhao", "samajhao", "samajhaao", "samjha do", "samjhaao",
     "explain karo",
-    "explain kar do", "explain", "samjha", "nahi samjha",
+    "explain kar do", "explain", "samjha", 
 )
 
 _STEP_WORD_RE = re.compile(
