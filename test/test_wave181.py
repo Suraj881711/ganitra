@@ -219,10 +219,16 @@ def test_signed_in_home_renders_mascot(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     client = app.test_client()
-    client.post("/signup", data={
-        "name": "W181 Tester", "class": "8", "board": "CBSE",
+    client.environ_base["REMOTE_ADDR"] = "198.51.100." + str(
+        (sum(str(tmp_path).encode()) % 200) + 1)
+    signup = client.post("/signup", data={
+        "name": "W181 Tester", "username": "w181.tester",
+        "email": "w181.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w181-test-pass"})
+        "password": "w181-test-pass", "confirm": "w181-test-pass"})
+    assert signup.status_code == 302
+    with client.session_transaction() as sess:
+        assert sess.get("user_id")
     page = client.get("/").get_data(as_text=True)
     assert 'class="mascot-circle"' in page
     assert "robot-wave.webp" in page

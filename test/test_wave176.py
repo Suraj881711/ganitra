@@ -58,10 +58,16 @@ def client(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     c = app.test_client()
-    c.post("/signup", data={
-        "name": "W176 Tester", "class": "8", "board": "CBSE",
+    c.environ_base["REMOTE_ADDR"] = "198.51.100." + str(
+        (sum(str(tmp_path).encode()) % 200) + 1)
+    signup = c.post("/signup", data={
+        "name": "W176 Tester", "username": "w176.tester",
+        "email": "w176.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w176-pass"})
+        "password": "w176-pass", "confirm": "w176-pass"})
+    assert signup.status_code == 302
+    with c.session_transaction() as sess:
+        assert sess.get("user_id")
     return c
 
 

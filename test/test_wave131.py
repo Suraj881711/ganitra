@@ -358,10 +358,15 @@ def _client(tmp_path, monkeypatch, stream_on):
     app = create_app()
     app.config["TESTING"] = True
     client = app.test_client()
-    client.post("/signup", data={
+    client.environ_base["REMOTE_ADDR"] = "198.51.100." + str(
+        (sum(str(tmp_path).encode()) % 200) + 1)
+    signup = client.post("/signup", data={
         "name": "W131 Tester", "username": "w131.tester", "email": "w131.tester@example.test", "class": "10", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
         "password": "w131-test-pass", "confirm": "w131-test-pass"})
+    assert signup.status_code == 302
+    with client.session_transaction() as sess:
+        assert sess.get("user_id")
     return client
 
 
