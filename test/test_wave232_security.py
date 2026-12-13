@@ -30,11 +30,24 @@ import os
 import re
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import accounts  # noqa: E402
 import security  # noqa: E402
 from app import create_app  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _isolate_security_database_and_flags(tmp_path, monkeypatch):
+    # This module runs in both the focused Phase 3-5 gate and the
+    # full suite. Every test gets a fresh DB so the first invocation
+    # cannot leave duplicate accounts for the second invocation.
+    monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "wave232.db"))
+    monkeypatch.delenv("GANITRA_CSRF_PROTECT", raising=False)
+    monkeypatch.delenv("GANITRA_SECURE_COOKIES", raising=False)
+
 
 ORIGIN = {"Origin": "http://localhost"}
 

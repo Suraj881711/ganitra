@@ -109,6 +109,18 @@ def _solve(idx):
                            student_class=row["cls"])
 
 
+def test_compound_hcf_lcm_control_has_a_verified_native_result():
+    row = FED[3879]
+    from solver.number_theory import solve_number_theory
+    from fallback import _w150_veto
+
+    result = solve_number_theory(row["q"])
+    assert result and result.get("op") == "hcf_lcm", repr(result)
+    assert "201" in result.get("answer", "")
+    assert "55275" in result.get("answer", "")
+    assert not _w150_veto(row["q"], result), repr(result)
+
+
 @pytest.mark.parametrize("idx", sorted(WRONG))
 def test_wave150_wrong_rows_no_longer_served_wrong(idx):
     fam, mode, tokens, absent = WRONG[idx]
@@ -149,7 +161,7 @@ def test_wave150_control_rows_still_served(idx):
             "final": r,
         })
         pytest.fail(f"control idx 3879 diagnostic: {detail!r}")
-    assert _served(r), f"control idx {idx} regressed to a decline"
+    assert _served(r), f"control idx {idx} regressed to a decline: {r!r}"
     ans = r.get("answer") or ""
     assert CORRECT[idx] in ans, (
         f"control idx {idx} answer changed: {ans[:120]}")

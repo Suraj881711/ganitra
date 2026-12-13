@@ -6049,6 +6049,7 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
   </script>
   {% endif %}
 
+  {% if scene_enabled %}
   <script>
     /* ---------- Wave 61/62: 3D Logo Jungle bootstrap -------
        Lazily imports static/scene3d.js once the page is idle
@@ -6104,4 +6105,5 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
       } catch (e) { /* decoration only — never break the page */ }
     })();
   </script>
-{% endblock %}
+
+  {% endif %}{% endblock %}
