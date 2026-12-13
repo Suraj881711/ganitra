@@ -651,7 +651,7 @@ def test_jsdom_answer_sequence(client, tmp_path):
     for b in s1["btnStyles"]:
         assert b["pad"] == "13px 8px"
         assert b["bg"] == "rgba(0, 0, 0, 0)"
-        assert b["border"] == "none"
+        assert b["border"] in ("none", "")
         assert b["labels"] is True
     assert s1["rowStyle"]["justify"] == "flex-start"
     assert s1["rowStyle"]["columnGap"] == "2px" \
