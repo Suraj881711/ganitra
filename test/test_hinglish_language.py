@@ -47,3 +47,13 @@ def test_english_question_does_not_become_hinglish():
 
 def test_pure_math_does_not_trigger_language_switch():
     assert detect_language_confident("2x^2 - 5x + 3 = 0") == ("en", False)
+
+
+def test_short_chat_spellings_are_canonicalised_consistently():
+    assert normalize_hinglish_tokens("smjhao nhi btao plz kese") == [
+        "samjhao", "nahi", "batao", "please", "kaise"
+    ]
+    assert detect_language_confident(
+        "muje algebra smjhao plz"
+    ) == ("hi", True)
+
