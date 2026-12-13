@@ -75,7 +75,8 @@ def _learning_profile(history: Any) -> dict[str, Any]:
                     accuracy = float(row.get("accuracy", 1.0))
                 except (TypeError, ValueError):
                     continue
-                if (topic not in allowed_topics or attempts < 2
+                if (not isinstance(topic, str)
+                        or topic not in allowed_topics or attempts < 2
                         or not 0 <= accuracy < 0.7):
                     continue
                 weak.append({
