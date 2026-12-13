@@ -37,6 +37,14 @@ import security  # noqa: E402
 from app import create_app  # noqa: E402
 
 ORIGIN = {"Origin": "http://localhost"}
+
+
+@pytest.fixture(autouse=True)
+def _hermetic_security_database(tmp_path, monkeypatch):
+    """Each security case owns a fresh account store; never reuse the
+    developer/CI default SQLite database across independent clients."""
+    monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "security.sqlite3"))
+    monkeypatch.setenv("MPLCONFIGDIR", "/tmp/mplconfig")
 SIGNUP = {
     "class": "10", "board": "CBSE", "goal": "Doctor",
     "hobby": "Cricket", "favourite": "Pizza",
