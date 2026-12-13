@@ -237,7 +237,7 @@ def test_gibberish_never_reaches_ai_block(
 
 
 # ---------------------------------------------------------------------------
-# The picker itself
+# The retired picker cannot resurrect rejected candidates
 # ---------------------------------------------------------------------------
 
 def _rec(leg, answer, check="det_fail"):
@@ -252,6 +252,7 @@ def test_picker_never_resurrects_rejected_candidates(db):
         AREA_Q, [{"leg": "gemini", "result": None}]) is None
     assert fallback._last_resort_ai_answer(
         AREA_Q, [_rec("gemini", "  ")]) is None
+
     majority = [_rec("gemini", "1/4 square units"),
                 _rec("groq", "1/3 square units"),
                 _rec("openrouter", "1/3 square units")]
@@ -262,25 +263,3 @@ def test_picker_never_resurrects_rejected_candidates(db):
         AREA_Q, [_rec("groq", "7"), _rec("gemini", "9")]) is None
     assert all("ai_verification" not in item["result"]
                for item in majority)
-
-
-undefined
-
-db):
-    bundle = [_rec("gemini", "1/4 square units"),
-              _rec("groq", "1/3 square units"),
-              _rec("openrouter", "1/3 square units")]
-    out = fallback._last_resort_ai_answer(AREA_Q, bundle)
-    assert out["fallback_kind"] == "groq"
-    assert out["ai_last_resort"] == "majority"
-    # Bundle order does not matter; chain order does.
-    out = fallback._last_resort_ai_answer(
-        AREA_Q, list(reversed(bundle)))
-    assert out["fallback_kind"] == "groq"
-    out = fallback._last_resort_ai_answer(
-        AREA_Q, [_rec("groq", "7"), _rec("gemini", "9")])
-    assert out["fallback_kind"] == "gemini"
-    assert out["ai_last_resort"] == "single"
-    # The picked candidate is a copy — the bundle's own
-    # dict is never marked.
-    assert "ai_verification" not in bundle[0]["result"]
