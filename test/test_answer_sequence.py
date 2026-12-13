@@ -649,7 +649,7 @@ def test_jsdom_answer_sequence(client, tmp_path):
     # Borderless row, equal tap padding, tight cluster.
     assert len(s1["btnStyles"]) == 5
     for b in s1["btnStyles"]:
-        assert b["pad"] == "10px 2px"
+        assert b["pad"] == "13px 8px"
         assert b["bg"] == "rgba(0, 0, 0, 0)"
         assert b["border"] == "none"
         assert b["labels"] is True
