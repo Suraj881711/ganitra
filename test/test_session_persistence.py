@@ -1,24 +1,19 @@
-"""Wave 20 (Suraj, 12 Nov 2026): "login once, stay logged in".
+"""Persistent-session contract after the Wave 248 auth cleanup.
 
-Bug: app.py configured PERMANENT_SESSION_LIFETIME=30 days but no
-sign-in path ever set session.permanent, so Flask sent a browser
-SESSION cookie (no Expires/Max-Age) and Chrome/Brave dropped the
-login whenever the browser session ended — students had to sign
-in again and again.
-
-Fix: _set_account_session (the one helper behind /signup, /login
-and /login-favourite) sets session.permanent = True. These tests
-prove every sign-in path now returns a session cookie carrying a
-~30-day Max-Age, with the Wave-17 flags (HttpOnly, SameSite=Lax)
-intact.
+Signup and password login use _set_account_session and must issue
+a ~30-day HttpOnly/SameSite=Lax cookie. The legacy favourite-login
+route was removed in Wave 248 and must redirect to email OTP without
+authenticating the visitor.
 """
 import re
 
 import pytest
 
-SIGNUP = {"name": "W20 User", "class": "8", "board": "CBSE",
-          "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-          "password": "w20-pass"}
+SIGNUP = {"name": "W20 User", "username": "w20.user",
+          "email": "w20.user@example.test", "class": "8",
+          "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
+          "favourite": "Pizza", "password": "w20-pass",
+          "confirm": "w20-pass"}
 
 THIRTY_DAYS = 30 * 24 * 3600
 
@@ -70,21 +65,25 @@ def test_signup_cookie_is_persistent(client):
 def test_login_cookie_is_persistent(client):
     client.post("/signup", data=SIGNUP)
     client.get("/logout")
-    r = client.post("/login", data={"name": SIGNUP["name"],
+    r = client.post("/login", data={"name": SIGNUP["username"],
                                     "password": SIGNUP["password"]})
     assert r.status_code == 302
     _assert_persistent(_session_cookie(r))
 
 
-def test_favourite_login_cookie_is_persistent(client):
-    client.post("/signup", data=SIGNUP)
+def test_legacy_favourite_login_redirects_to_email_otp(client):
+    signup = client.post("/signup", data=SIGNUP)
+    assert signup.status_code == 302
     client.get("/logout")
     r = client.post("/login-favourite",
-                    data={"name": SIGNUP["name"],
+                    data={"name": SIGNUP["username"],
                           "favourite": SIGNUP["favourite"],
                           "new_password": "w20-new-pass"})
     assert r.status_code == 302
-    _assert_persistent(_session_cookie(r))
+    assert r.headers["Location"].endswith("/forgot")
+    body = client.get("/").get_data(as_text=True)
+    assert 'id="signup-card"' in body
+    assert 'id="chat-form"' not in body
 
 
 def test_persistent_session_still_logs_in(client):
