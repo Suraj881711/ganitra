@@ -568,14 +568,45 @@ def _check_integral(question, claim):
         return "none", "integral"
     integrand = _extract_calculus_target(q, [
         r"integral\s+of\s+(.+?)(?:\s+with\s+respect\s+to|"
-        r"\s+dx\b|[?.!,]|$)",
+        r"\s+dx\b|\s+from\s+-?\d+(?:\.\d+)?\s+to\s+"
+        r"-?\d+(?:\.\d+)?|[?.!,]|$)",
         r"integrate\s+(.+?)(?:\s+with\s+respect\s+to|"
-        r"\s+dx\b|[?.!,]|$)",
+        r"\s+dx\b|\s+from\s+-?\d+(?:\.\d+)?\s+to\s+"
+        r"-?\d+(?:\.\d+)?|[?.!,]|$)",
         r"∫\s*(.+?)(?:\s*dx\b|[?.!,]|$)",
     ])
     if integrand is None or not integrand.free_symbols:
         return "none", "integral"
-    var = next(iter(integrand.free_symbols))
+    var_match = re.search(
+        r"\bwith\s+respect\s+to\s+([a-z])\b|"
+        r"\b(?:wrt|w\.r\.t\.)\s*([a-z])\b", q, re.I)
+    if var_match:
+        var = sp.Symbol(next(g for g in var_match.groups() if g))
+        if var not in integrand.free_symbols:
+            return "none", "integral"
+    elif len(integrand.free_symbols) == 1:
+        var = next(iter(integrand.free_symbols))
+    else:
+        return "none", "integral"
+    bounds = re.search(
+        r"\bfrom\s+(-?\d+(?:\.\d+)?)\s+to\s+"
+        r"(-?\d+(?:\.\d+)?)", q, re.I)
+    if bounds:
+        if not _claim_or_fail(claim):
+            return "fail", "integral"
+        try:
+            lo, hi = (sp.Rational(bounds.group(1)),
+                      sp.Rational(bounds.group(2)))
+            expected = sp.integrate(integrand, (var, lo, hi))
+            if expected.is_real is False:
+                return "none", "integral"
+            expected_value = float(expected.evalf())
+        except Exception:
+            return "none", "integral"
+        ok = any(abs(float(v) - expected_value) <=
+                 1e-4 * max(1.0, abs(expected_value))
+                 for v in claim["values"])
+        return ("pass" if ok else "fail"), "integral"
     if claim is None or claim["expr"] is None:
         return "fail", "integral"
     anti = claim["expr"]
@@ -596,9 +627,11 @@ def _check_derivative(question, claim):
     q = str(question or "")
     if not re.search(r"derivative|differentiat|dy/dx|अवकलज", q, re.I):
         return "none", "derivative"
-    if re.search(r"second\s+derivative|दूसरा\s+अवकलज", q, re.I):
-        return "none", "derivative"  # v1 checks the first only
+    second = bool(re.search(
+        r"\b(?:second|2nd)\s+derivative\b|d\s*²|d\^2", q, re.I))
     func = _extract_calculus_target(q, [
+        r"(?:second|2nd)\s+derivative\s+of\s+(.+?)(?:\s+with\s+respect\s+to|"
+        r"\s+at\b|[?.!,]|$)",
         r"derivative\s+of\s+(.+?)(?:\s+with\s+respect\s+to|"
         r"\s+at\b|[?.!,]|$)",
         r"differentiate\s+(.+?)(?:\s+with\s+respect\s+to|"
@@ -606,11 +639,27 @@ def _check_derivative(question, claim):
     ])
     if func is None or not func.free_symbols:
         return "none", "derivative"
-    var = next(iter(func.free_symbols))
+    var_match = re.search(
+        r"\bwith\s+respect\s+to\s+([a-z])\b|"
+        r"\b(?:wrt|w\.r\.t\.)\s*([a-z])\b|"
+        r"\bd\s*/\s*d([a-z])\b", q, re.I)
+    if var_match:
+        var_name = next(g for g in var_match.groups() if g)
+        var = sp.Symbol(var_name)
+        if var not in func.free_symbols:
+            return "none", "derivative"
+    elif len(func.free_symbols) == 1:
+        var = next(iter(func.free_symbols))
+    else:
+        # A multivariable derivative without a stated variable is
+        # ambiguous; do not silently choose an arbitrary symbol.
+        return "none", "derivative"
     if claim is None:
         return "fail", "derivative"
-    true_deriv = sp.diff(func, var)
-    at = re.search(r"\bat\s+(?:x\s*=\s*)?(-?\d+(?:\.\d+)?)", q)
+    true_deriv = sp.diff(func, var, 2 if second else 1)
+    at = re.search(
+        rf"\bat\s+(?:{re.escape(str(var))}\s*=\s*)?"
+        r"(-?\d+(?:\.\d+)?)", q, re.I)
     if at and claim["values"]:
         point = Fraction(at.group(1))
         try:
@@ -1123,19 +1172,21 @@ def step_check(result):
             lines.append(str(st))
         lines.append(str((result or {}).get("answer") or ""))
         for line in lines:
-            if "≈" in line or "~" in line:
-                continue
             for seg in re.split(r"[;\n]", line):
-                if seg.count("=") < 1:
-                    continue
-                parts = seg.split("=")
-                vals = [_numeric_side(p) for p in parts]
-                for a, b in zip(vals, vals[1:]):
-                    if a is None or b is None:
+                # An approximation marker should exempt only the
+                # approximate comparison, not an exact equality earlier
+                # on the same line (e.g. "2 + 2 = 5 ≈ 4").
+                for exact_part in re.split(r"[≈~]", seg):
+                    if exact_part.count("=") < 1:
                         continue
-                    tol = max(0.011, 2e-3 * max(abs(a), abs(b)))
-                    if abs(a - b) > tol:
-                        return False, "step_unbalanced"
+                    parts = exact_part.split("=")
+                    vals = [_numeric_side(p) for p in parts]
+                    for a, b in zip(vals, vals[1:]):
+                        if a is None or b is None:
+                            continue
+                        tol = max(0.011, 2e-3 * max(abs(a), abs(b)))
+                        if abs(a - b) > tol:
+                            return False, "step_unbalanced"
         return True, None
     except Exception:
         # A verifier exception is not evidence that the candidate is
