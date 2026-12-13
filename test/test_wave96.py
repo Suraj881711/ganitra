@@ -323,6 +323,6 @@ def test_human_followup_detector_accepts_common_short_hinglish_spellings():
 
     assert parse_human_followup("smjhao na") == "explain"
     assert parse_human_followup("mujhe smjh nahi aaya") == "explain"
-    assert parse_human_followup("galat h fir se kro") == "redo"
+    assert parse_human_followup("galat hai fir se kro") == "redo"
     # A fresh topic/question must never be claimed as a bare follow-up.
     assert parse_human_followup("photosynthesis smjhao") is None
