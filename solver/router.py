@@ -428,6 +428,14 @@ def normalize_spelling(question: str) -> str:
 def _normalize_spelling(question: str) -> str:
     text = _superscripts_to_caret(str(question))
     text = text.translate(_DEV_DIGIT_TABLE)
+    # OCR commonly renders a lowercase x as a closing quote in
+    # scanned linear equations (for example, "3” + 4 = 25").
+    # Repair only inside an explicit equation ask and only when
+    # the glyph sits between a coefficient and an operator.
+    if re.search(r"\\b(?:solve|find)\\s+(?:the\\s+)?equation\\b",
+                  text, re.I):
+        text = re.sub(r"(?<=\\d)\\s*[”″“\\\"](?=\\s*[+*/=\\-])",
+                      "x", text)
     repaired = _nospace_repair(text.lower())
     if repaired is not None:
         text = repaired
