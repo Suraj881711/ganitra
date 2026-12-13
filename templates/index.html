@@ -3110,10 +3110,12 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
                the hook is never defined now (the boy left the
                3D scene), so the sprite always serves — the
                pre-61 behaviour. */
+            {% if scene_enabled %}
             if (window.__ganitraBoyWriter3D) {
               try { boyWriter = window.__ganitraBoyWriter3D(); }
               catch (e) { boyWriter = null; }
             }
+            {% endif %}
             if (boyWriter) {
               boyWriter.className = "boy-writer at-board boy-writer-3d";
               boyWriter.setAttribute("aria-hidden", "true");
