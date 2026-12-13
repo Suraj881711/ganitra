@@ -360,40 +360,17 @@ def _node_modules_candidates():
     return [p for p in cands if (Path(p) / "jsdom").is_dir()]
 
 
-def test_boot_smoke_scenes_play_on_every_load(client, tmp_path):
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node unavailable")
-    cands = _node_modules_candidates()
-    if not cands:
-        pytest.skip("jsdom unavailable")
+def test_scene_director_remains_parked_by_approved_ui(client):
+    # Wave 70: Suraj explicitly parked the animated scene and
+    # removed its actors. The still logo remains; the old boot
+    # animation smoke must not require a stage that no longer ships.
     page = client.get("/").get_data(as_text=True)
-    (tmp_path / "page.html").write_text(page, encoding="utf-8")
-    (tmp_path / "boot.js").write_text(BOOT_DRIVER_JS,
-                                      encoding="utf-8")
-    env = dict(os.environ)
-    env["NODE_PATH"] = os.pathsep.join(cands)
-    r = subprocess.run(
-        [node, str(tmp_path / "boot.js"), str(tmp_path / "page.html")],
-        capture_output=True, text=True, env=env, timeout=180)
-    assert r.returncode == 0, (
-        f"jsdom process exited {r.returncode}; "
-        f"stdout={r.stdout!r}; stderr={r.stderr!r}")
-    assert r.stdout.strip(), f"jsdom produced no output: {r.stderr!r}"
-    out = json.loads(r.stdout.strip().splitlines()[-1])
-    if out.get("skipped"):
-        pytest.skip(out["skipped"])
-    for name in ("fresh", "second", "hiddenflip", "brokeneagle"):
-        s = out[name]
-        # ANY window error during boot fails the smoke test.
-        assert s["errors"] == [], f"{name}: {s['errors']}"
-        # A scene timer inside the 2-4s window was scheduled…
-        assert s["firstBandCount"] >= 1, f"{name}: {s}"
-        # …the empty state was really up…
-        assert s["emptyPresent"] is True, f"{name}: {s}"
-        # …and a scene actually played.
-        assert s["scene"] in ("eagle", "tiger", "chase"), \
-            f"{name}: {s}"
-    # With the eagle broken, its scene must never be the one
-    # that plays — the others carry on.
-    assert out["brokeneagle"]["scene"] in ("tiger", "chase")
+    assert 'class="scene-stage"' in page
+    assert 'id="scene-logo"' in page
+    assert 'id="scene-stage"' not in page
+    for actor in ("scene-eagle", "scene-tiger", "scene-boy",
+                  "scene-stick", "scene3d-layer"):
+        assert ('id="' + actor + '"') not in page
+    # The parked director must guard on the absent stage before
+    # attempting to read or mutate scene DOM.
+    assert 'if (!stage) return;' in INDEX
