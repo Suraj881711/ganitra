@@ -271,8 +271,8 @@ def solve_number_theory(question: str):
     # The central spoken-number normaliser may canonicalise the
     # word "one" to "1" before this solver sees it. Accept both
     # forms so the HCF × LCM relation survives normalisation.
-    _mo = re.search(r"(?:one|1)\\s+(?:of\\s+(?:the\\s+)?(?:two\\s+)?)?"
-                    r"numbers?\\s+is\\s+(\\d+)", q)
+    _mo = re.search(r"(?:one|1)\s+(?:of\s+(?:the\s+)?(?:two\s+)?)?"
+                    r"numbers?\s+is\s+(\d+)", q)
     if _mh and _ml and _mo and "other" in q:
         _h, _l, _one = (int(_mh.group(1)), int(_ml.group(1)),
                         int(_mo.group(1)))
