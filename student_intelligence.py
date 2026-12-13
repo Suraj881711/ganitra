@@ -51,7 +51,7 @@ _TOPIC_RULES = (
     ("trigonometry", r"trigonometry|\bsin\b|\bcos\b|\btan\b|\btrig\b"),
     ("statistics", r"statistics|mean|median|mode|average|probability|\bdata\b"),
     ("number_system", r"integer|rational|irrational|decimal|\bnumber line\b|\bsankhya\b"),
-    ("calculus", r"calculus|derivative|differentiat|integrat|limit|\b अवकलन\b"),
+    ("calculus", r"calculus|derivative|differentiat|integrat|limit|अवकलन"),
     ("arithmetic", r"add|addition|subtract|multiply|divide|plus|minus|jod|ghata|guna|bhaag|\d\s*[+×÷*/-]\s*\d"),
 )
 
@@ -154,12 +154,20 @@ def learning_profile(user_id: Any, *, limit: int = 200) -> dict:
     uid = _clean(str(user_id or ""), 128)
     if not uid:
         return {"assessed": 0, "topics": [], "weak_topics": []}
+    try:
+        limit = max(1, min(int(limit), 1000))
+    except (TypeError, ValueError):
+        limit = 200
     conn = _connect()
     try:
+        # Bound profile work to the most recent assessed attempts. The
+        # id tie-breaker makes equal-timestamp submissions deterministic.
         rows = conn.execute(
-            "SELECT topic, outcome, COUNT(*) AS n FROM student_learning_events "
-            "WHERE user_id=? AND outcome IN ('correct','incorrect') "
-            "GROUP BY topic,outcome", (uid,)
+            "SELECT topic, outcome, COUNT(*) AS n FROM ("
+            " SELECT topic, outcome FROM student_learning_events "
+            " WHERE user_id=? AND outcome IN ('correct','incorrect') "
+            " ORDER BY created_at DESC, id DESC LIMIT ?"
+            ") GROUP BY topic,outcome", (uid, limit)
         ).fetchall()
     finally:
         conn.close()
