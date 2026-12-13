@@ -272,12 +272,12 @@ def test_lockout_expiry_gives_a_fair_window_over_http(app, client):
     # One wrong password after expiry: the generic error, NOT
     # an instant fresh 30-minute lockout.
     r = fresh.post("/login", data={
-        "name": SIGNUP["name"], "password": "bad-pass"})
+        "name": SIGNUP["username"], "password": "bad-pass"})
     body = r.get_data(as_text=True)
     assert login_err in body and lockout not in body
     # And the student's correct password works right after.
     r = fresh.post("/login", data={
-        "name": SIGNUP["name"], "password": SIGNUP["password"]})
+        "name": SIGNUP["username"], "password": SIGNUP["password"]})
     assert r.status_code == 302
 
 
