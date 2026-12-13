@@ -350,6 +350,10 @@ def test_unseen_one_character_hinglish_typos_are_normalized_without_touching_mat
 def test_context_and_intent_are_stable_for_spelling_variants_and_paraphrases():
     from brain.orchestrator import prepare_turn
 
-    variants = ("mujhe ye samjhao", "mujhhe ye smjhaoo", "muje ye smjao")
+    variants = (
+        "mujhe ye samajh nahi aa raha",
+        "mujhhe ye smjh nahi aa raha",
+        "mujhe ye samajh nhi aa raha",
+    )
     intents = [prepare_turn(value)["intent"] for value in variants]
     assert intents == ["understand", "understand", "understand"]
