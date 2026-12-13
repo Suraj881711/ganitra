@@ -324,12 +324,13 @@ def test_orchestrator_mid_stream_failure_next_leg(monkeypatch):
     assert result is not None
     assert result["answer"] == "1/6 square units"
     kinds = [e["type"] for e in events]
-    # Gemini's two shown pieces, then a reset, then Groq's.
-    assert kinds[0] == "delta" and "reset" in kinds
-    shown_after_reset = "".join(
-        e["text"] for e in events[kinds.index("reset") + 1:]
-        if e["type"] == "delta")
-    assert shown_after_reset == FULL_TEXT
+    # Wave 231 buffers every provider until verification. Gemini's
+    # partial failed stream must never leak; only the complete,
+    # verified Groq answer is revealed, with no client-side reset.
+    assert kinds and kinds[0] == "delta"
+    assert "reset" not in kinds
+    shown = "".join(e["text"] for e in events if e["type"] == "delta")
+    assert shown == FULL_TEXT
 
 
 def test_orchestrator_all_legs_down_returns_none(monkeypatch):
@@ -399,7 +400,7 @@ def test_flag_on_page_arms_streaming(tmp_path, monkeypatch):
     client = _client(tmp_path, monkeypatch, stream_on=True)
     page = client.get("/").get_data(as_text=True)
     assert "var AI_STREAM = true" in page
-    assert "style.css?v=61" in page
+    assert "style.css?v=75" in page
 
 
 def test_solver_question_streams_as_single_final(
