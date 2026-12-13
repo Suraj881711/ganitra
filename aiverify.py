@@ -1115,19 +1115,13 @@ def _unit_key(value):
 def _check_unit_conversion(question, claim):
     """Verify explicit numeric unit conversions using exact SI factors."""
     q = _dev_to_ascii(str(question or "")).lower()
-    patterns = (
-        r"(?:convert\\s+)?(-?\\d+(?:\\.\\d+)?)\\s*"
-        r"(km/h|m/s|millimeters?|millimetres?|centimeters?|centimetres?|"
-        r"kilometers?|kilometres?|meters?|metres?|mm|cm|km|m|"
-        r"kilograms?|kg|grams?|g|milligrams?|mg|milliseconds?|ms|"
-        r"seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|hr|h)"
-        r"\\s+(?:to|into|in)\\s+"
-        r"(km/h|m/s|millimeters?|millimetres?|centimeters?|centimetres?|"
-        r"kilometers?|kilometres?|meters?|metres?|mm|cm|km|m|"
-        r"kilograms?|kg|grams?|g|milligrams?|mg|milliseconds?|ms|"
-        r"seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|hr|h)\\b"
-    )
-    match = re.search(patterns[0] + patterns[1] + patterns[2], q, re.I)
+    unit = (r"(km/h|m/s|millimeters?|millimetres?|centimeters?|centimetres?|"
+            r"kilometers?|kilometres?|meters?|metres?|mm|cm|km|m|"
+            r"kilograms?|kg|grams?|g|milligrams?|mg|milliseconds?|ms|"
+            r"seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|hr|h)")
+    match = re.search(
+        r"(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*" + unit +
+        r"\s+(?:to|into|in)\s+" + unit + r"\b", q, re.I)
     if not match:
         return "none", "unit_conversion"
     source = _unit_key(match.group(2))
@@ -1140,11 +1134,9 @@ def _check_unit_conversion(question, claim):
         return "fail", "unit_conversion_dimension"
     expected = Fraction(match.group(1)) * source_data[1] / target_data[1]
     answer = str((claim or {}).get("raw") or "")
-    # The converted value must be explicitly paired with the requested
-    # target unit; numbers in intermediate working are not the final claim.
-    target_pattern = re.escape(target).replace(r"\\/", r"\\s*/\\s*")
+    target_pattern = re.escape(target)
     candidates = re.findall(
-        r"(-?\\d+(?:\\.\\d+)?)\\s*" + target_pattern + r"\\b",
+        r"(-?\d+(?:\.\d+)?)\s*" + target_pattern + r"\b",
         answer.lower())
     if not candidates:
         return "fail", "unit_conversion_target_missing"
