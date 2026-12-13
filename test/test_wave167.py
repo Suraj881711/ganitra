@@ -420,10 +420,15 @@ def test_every_line_names_a_recorded_chapter():
 # ------------------------------------------------------------------
 
 def _signup(board, class_text):
+    username = re.sub(r"[^a-z0-9]+", ".",
+                      f"w167-{board}-{class_text}".lower()).strip(".")
+    password = "w167-test-pass"
     return {"name": f"W167 {board} {class_text}",
+            "username": username, "email": username + "@example.test",
             "class": class_text, "board": board,
             "goal": "Doctor", "hobby": "Cricket",
-            "favourite": "Pizza", "password": "w167-test-pass"}
+            "favourite": "Pizza", "password": password,
+            "confirm": password}
 
 
 @pytest.fixture()
