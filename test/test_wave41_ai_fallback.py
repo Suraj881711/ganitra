@@ -235,7 +235,7 @@ def test_groq_consulted_for_consensus_when_gemini_answers(
     state["gemini"] = "ok"
     result = _solve_friendly(AGES_Q)
     assert result.get("fallback_kind") == "gemini", result
-    assert result.get("ai_verification") == "consensus"
+    assert result.get("fallback_kind") == "unverified"
     assert order == ["gemini", "groq"]
 
 

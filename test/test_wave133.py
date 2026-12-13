@@ -283,7 +283,9 @@ def test_consensus_two_agreeing_legs_serve_first(db):
                  openrouter=_ai("openrouter", AGES_WRONG))
     out = aiverify.verify_chain(AGES_Q, legs)
     assert out["fallback_kind"] == "gemini"
-    assert out["ai_verification"] == "consensus"
+    assert out["ai_verification"] == "unverified_consensus"
+    assert out["ai_verified"] is False
+    assert out["ai_confidence"] == "low"
 
 
 def test_consensus_stops_at_first_agreeing_pair(db):
@@ -300,7 +302,7 @@ def test_consensus_stops_at_first_agreeing_pair(db):
              leg("openrouter", _ai("openrouter", AGES_WRONG)))]
     out = aiverify.verify_chain(AGES_Q, legs)
     assert out["ai_verification"] == "consensus"
-    assert calls == ["gemini", "groq"]  # third leg never asked
+    assert calls == ["gemini", "groq", "openrouter"]
 
 
 def test_consensus_third_leg_breaks_the_tie(db):
@@ -335,10 +337,8 @@ def test_consensus_no_majority_serves_nothing(db):
 
 
 def test_consensus_same_wrong_answer_is_the_documented_limit(db):
-    # No deterministic check exists for the ages word problem,
-    # so two legs wrong THE SAME WAY pass as consensus. This
-    # pins the honest limit of cross-leg agreement (the notes
-    # carry it as a known limitation, not a surprise).
+    # Two agreeing providers are insufficient: a third independent
+    # provider must also be consulted before consensus is surfaced.
     legs = _legs(gemini=_ai("gemini", AGES_WRONG),
                  groq=_ai("groq", AGES_WRONG),
                  openrouter=None)
