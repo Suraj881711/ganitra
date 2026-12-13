@@ -338,3 +338,17 @@ def test_context_reference_accepts_short_hinglish_paraphrases(message, intent):
     assert parsed is not None
     assert parsed["intent"] == intent
 
+
+def test_live_chat_resolves_misspelled_previous_turn_reference(client):
+    ask(client, HCF_Q)
+    ask(client, LCM_Q)
+    result = ask(client, "pichly wle ka ans btao")
+    assert result["op"] == "show_answer"
+    assert result["answer"] == "6"
+
+
+def test_live_chat_explains_previous_turn_from_short_hinglish_reference(client):
+    first = ask(client, HCF_Q)
+    result = ask(client, "ye smjhao")
+    assert result["op"] == "reexplain"
+    assert result["answer"] == first["answer"] == "6"
