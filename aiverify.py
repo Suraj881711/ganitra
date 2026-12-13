@@ -1109,7 +1109,7 @@ _CONVERT_UNITS = {
 }
 
 def _unit_key(value):
-    key = re.sub(r"\\s+", "", str(value or "").lower().strip())
+    key = re.sub(r"\s+", "", str(value or "").lower().strip())
     return key
 
 def _check_unit_conversion(question, claim):
