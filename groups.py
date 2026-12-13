@@ -1462,7 +1462,7 @@ def pinned_post(group_id):
 
 def create_poll(group_id, user_id, question, options):
     import json as _j
-    if not is_member(group_id, user_id):
+    if not is_active_member(group_id, user_id):
         return False
     opts=[o.strip()[:80] for o in options if o.strip()][:4]
     if not question.strip() or len(opts)<2: return False
@@ -1508,7 +1508,7 @@ def vote_poll(poll_id, user_id, choice):
     finally: conn.close()
 
 def add_task(group_id, user_id, title):
-    if not is_member(group_id, user_id): return False
+    if not is_active_member(group_id, user_id): return False
     if not title.strip(): return False
     conn=_connect()
     try:
