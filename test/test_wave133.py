@@ -546,3 +546,37 @@ def test_e2e_prose_meta_flow_unchanged(db, monkeypatch):
     res = fallback_answer(EULER_Q, lang="en")
     assert res.get("answer") == "AI sentinel"
     assert "ai_verification" not in res
+
+
+# Answer verification: explicit output dimensions must match the requested
+# quantity. Unknown/missing units remain unjudged; they are not guessed.
+@pytest.mark.parametrize("question,answer,expected", [
+    ("Find the area of a rectangle", "60 cm", ("fail", "unit_dimension")),
+    ("Find the area of a rectangle", "60 cm²", ("pass", "unit_dimension")),
+    ("Find the length of a rope", "12 cm²", ("fail", "unit_dimension")),
+    ("Find the volume of a box", "24 cm³", ("pass", "unit_dimension")),
+    ("Find the time taken", "30 seconds", ("pass", "unit_dimension")),
+    ("Find the speed", "60 km/h", ("pass", "unit_dimension")),
+    ("Find the area", "60 bananas", ("none", "unit_dimension")),
+])
+def test_explicit_answer_units_match_requested_dimension(
+        question, answer, expected):
+    assert aiverify.unit_dimension_check(
+        question, {"answer": answer}) == expected
+
+
+def test_wrong_unit_dimension_rejects_ai_candidate_and_tries_next(db):
+    question = "Find the area of a rectangle whose length is 12 cm and breadth is 5 cm."
+    legs = _legs(
+        gemini=_ai("gemini", "60 cm"),
+        groq=_ai("groq", "60 cm²"),
+        openrouter=None,
+    )
+    out = aiverify.verify_chain(question, legs)
+    assert out is not None
+    assert out["answer"] == "60 cm²"
+    assert out["ai_verification"] == "deterministic"
+    assert out["ai_verify_check"] == "mensuration"
+    rows = aiverify.all_rejections()
+    assert any(row["check_name"] == "unit_dimension"
+               for row in rows)
