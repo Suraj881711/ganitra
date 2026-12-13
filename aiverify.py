@@ -1494,6 +1494,15 @@ def _expects_value(question):
 def _mark(result, method, check=None):
     out = dict(result)
     out["ai_verification"] = method
+    if method == "unverified_consensus":
+        # Agreement is corroboration, not mathematical proof.
+        # Keep this machine-readable so renderers/analytics can
+        # distinguish it from a deterministic verification.
+        out["ai_verified"] = False
+        out["ai_confidence"] = "low"
+    elif method == "deterministic":
+        out["ai_verified"] = True
+        out["ai_confidence"] = "high"
     if check:
         out["ai_verify_check"] = check
     return out
@@ -1606,10 +1615,15 @@ def _verify_chain(question, legs, on_rejected, holder):
                              "check": "no_claim"})
             continue
         valued.append((name, result, claim))
+    # Two models can share the same blind spot. Require all three
+    # independent provider legs to return a sane candidate before
+    # even considering a 2-of-3 agreement. This remains explicitly
+    # UNVERIFIED: it is low-confidence corroboration, never proof.
+    if len(valued) >= 3:
         winner = _consensus_winner(question, valued)
         if winner is not None:
             _flush_rejections(question, rejected)
-            return _mark(winner, "consensus", "cross_leg")
+            return _mark(winner, "unverified_consensus", "three_leg_agreement")
     if len(valued) == 1:
         # Wave 226 (BUG-001, ChatGPT audit): exactly one leg
         # produced an unjudged claim (the others are
