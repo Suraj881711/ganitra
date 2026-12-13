@@ -505,7 +505,7 @@ def test_correct_ai_answer_byte_identical(db, monkeypatch):
                            "ai_verify_check")}
     assert served == good
     assert without_deep["ai_verification"] in (
-        "deterministic", "consensus")
+        "deterministic", "unverified_consensus")
 
 
 def test_kill_switch_restores_stock(db, no_ai, monkeypatch):
