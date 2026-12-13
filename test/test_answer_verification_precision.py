@@ -79,3 +79,29 @@ def test_area_volume_and_length_dimensions_cannot_be_mixed():
         claim = aiverify.extract_claim(answer, question)
         assert aiverify._check_unit_conversion(question, claim)[0] == "fail"
 
+def test_each_deterministic_check_is_exception_safe_for_unrelated_age_question():
+    question = ("Ten years ago, a father was twelve times as old "
+                "as his son and ten years hence, he will be twice "
+                "as old as his son. Find their present ages.")
+    claim = aiverify.extract_claim(
+        "The present ages are 34 and 12.", question)
+    for check in aiverify._CHECKS:
+        try:
+            check(question, claim)
+        except Exception as exc:
+            raise AssertionError(
+                f"{check.__name__} raised {type(exc).__name__}: {exc}"
+            ) from exc
+
+
+def test_each_deterministic_check_is_exception_safe_for_prose_question():
+    question = "Euler kaun the?"
+    claim = aiverify.extract_claim("Euler was a mathematician.", question)
+    for check in aiverify._CHECKS:
+        try:
+            check(question, claim)
+        except Exception as exc:
+            raise AssertionError(
+                f"{check.__name__} raised {type(exc).__name__}: {exc}"
+            ) from exc
+
