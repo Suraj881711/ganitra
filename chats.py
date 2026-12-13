@@ -273,15 +273,15 @@ def list_chats(user_id):
 
 
 def create_chat(user_id):
-    # Reuse only a truly empty thread. A bot-only or generic-turn
-    # thread can have no title/preview while still containing messages;
-    # treating it as empty would overwrite the student's saved history.
-    # Query the compact empty marker directly instead of parsing every
-    # saved thread through list_chats() on each New chat click.
+    # Reuse a thread only when it has no meaningful student question.
+    # Whitespace-only and bot-only orphan threads have user_turns = 0
+    # and are safe to recycle; any thread containing a real user turn
+    # (including a generic follow-up) remains intact. The indexed counter
+    # avoids parsing every saved thread on each New chat click.
     conn = _connect()
     try:
         row = conn.execute(
-            "SELECT * FROM chats WHERE user_id = ? AND messages_json = '[]'"
+            "SELECT * FROM chats WHERE user_id = ? AND user_turns = 0"
             " ORDER BY updated_at DESC, id DESC LIMIT 1",
             (user_id,)).fetchone()
         if row:

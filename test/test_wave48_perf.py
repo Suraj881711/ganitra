@@ -219,7 +219,7 @@ def test_stats_match_legacy_parse_and_track_writes(db):
 
     # Deletes take their counts with them.
     chats.delete_chat(uid, c3["id"])
-    assert accounts.chats_count(uid) == 3
+    assert accounts.chats_count(uid) == 2
     assert accounts.questions_count(uid) == 15 + 100 - 5
     chats.delete_all_chats(uid)
     assert accounts.chats_count(uid) == 0
