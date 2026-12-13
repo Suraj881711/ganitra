@@ -36,6 +36,8 @@ Hindi/Hinglish coin asks have no patterns anywhere in the
 solver (checked), so there is nothing to extend consistently
 — out of scope for this wave.
 """
+import re
+
 import pytest
 
 from api import _solve_friendly
@@ -76,7 +78,7 @@ def test_failing_question_uses_the_four_outcome_sample_space():
     res = _exact(FAILING)
     steps = " ".join(res.get("steps") or [])
     assert "HH, HT, TH, TT" in steps, steps
-    assert "at most one head" in steps, steps
+    assert re.search(r"at most (?:one|1) head", steps), steps
     # The single-coin shortcut text must NOT be what answered.
     assert "A fair coin has 2 equally likely" not in steps, steps
 
