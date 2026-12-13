@@ -182,22 +182,25 @@ def _w159_problem_shapes(q):
 
 
 def is_zero_count_fact_question(question):
-    """A count of the zeros in a named large-number unit is
-    a curated knowledge fact, not a two-number computation.
-    deep_solve.digitise turns the word 'zero' into 0; without
-    this narrow exception, '1 crore me kitne zero' becomes
-    the false numeric pair (1, 0) and is vetoed as a problem."""
+    """A 'how many zeros' count is a knowledge ask, not a
+    two-number computation. digitise() turns the word 'zero'
+    into 0, which otherwise creates a false numeric pair.
+    Keep actual algebra/root-count problems on the solver path."""
     q = str(question or "").lower()
-    has_unit = re.search(
-        r"\b(?:lakh|crore|million|billion|arab)\b"
-        r"|लाख|करोड़|करोड़|मिलियन|अरब", q, re.I)
     has_zero = re.search(
         r"\b(?:zero|zeros|shunya)\b|शून्य|शुन्य", q, re.I)
     has_count_ask = re.search(
         r"\b(?:how\s+many|kitne|kitna|kitni)\b"
         r"|कितने|कितनी|कितना", q, re.I)
-    return bool(has_unit and has_zero and has_count_ask)
-
+    if not (has_zero and has_count_ask):
+        return False
+    # Do not capture a genuine expression such as "how many
+    # zeros does x^2 - 1 have?" or an explicit calculation.
+    if re.search(
+        r"\b(?:solve|simplify|factor|polynomial)\b"
+        r"|[=+*/]|\d\s*-\s*\d|[a-z]\s*\^\s*\d", q, re.I):
+        return False
+    return True
 
 def _has_fresh_problem(q):
     """True when the text carries a real problem to solve

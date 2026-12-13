@@ -3327,8 +3327,9 @@ def _w185_veto_inner(question, result):
         return False
     try:
         from maths_meta import is_knowledge_shaped, \
-            is_meta_shaped
-        if is_meta_shaped(question) \
+            is_meta_shaped, is_zero_count_fact_question
+        if is_zero_count_fact_question(question) \
+                or is_meta_shaped(question) \
                 or is_knowledge_shaped(question):
             return True
     except Exception:

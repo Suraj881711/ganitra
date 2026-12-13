@@ -108,6 +108,8 @@ def test_solver_no_longer_succeeds_on_live_questions():
     "1 lakh me kitne zero hote hai",
     "1 million me kitne zero hote hai",
     "How many zeros are there in 1 crore?",
+    "1 me kitne zero hote hai",
+    "How many zeros are in 1000?",
 ])
 def test_zero_count_knowledge_is_not_digitised_into_a_problem(q):
     # digitise("zero") -> "0" used to make these fact asks
