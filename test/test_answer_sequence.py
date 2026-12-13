@@ -616,7 +616,7 @@ def test_jsdom_answer_sequence(client, tmp_path):
     assert s1["rowInBubble"] is False
     assert s1["rowParentWrap"] is True
     assert "answer-wrap" in s1["wrapClass"]
-    assert s1["firstChildClass"] == "badge"
+    assert s1["firstChildClass"] == "steps-section"
     # Steps: open section, payload order, NO numbering UI.
     assert s1["detOpen"] is True
     assert "seq" not in s1["olClasses"]
