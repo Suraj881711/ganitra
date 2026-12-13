@@ -2457,7 +2457,9 @@ def solve_statistics(question: str):
         op = "mode"
     elif "range" in ql:
         op = "range"
-    elif "mean" in ql or "average" in ql:
+    elif ("mean" in ql or "average" in ql
+          or re.search(r"\bausat\b", ql)):
+        # Roman-Hinglish "ausat" is the student's ordinary word for mean.
         op = "mean"
     if op:
         # Wave 146 (CISCE audit): the bare-keyword op choice
