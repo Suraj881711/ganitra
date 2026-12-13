@@ -710,8 +710,15 @@ def create_app():
         # the moment an account session exists.
         security.rotate_csrf_token()
         session["user_id"] = user["id"]
-        session["user_name"] = user["name"]
-        session["saathi_name"] = user["name"]
+        # Wave 246: the login key remains the username, but the
+        # student's visible identity is the separately stored
+        # display_name. Prefer it for the menu and Saathi greeting;
+        # legacy accounts without one keep their original name.
+        display_name = _clean_saathi_name(
+            user["display_name"] if "display_name" in user.keys()
+            else "") or user["name"]
+        session["user_name"] = display_name
+        session["saathi_name"] = display_name
         session["saathi_class"] = user["class_num"]
         session["saathi_skipped"] = False
         session["board"] = user["board"]
