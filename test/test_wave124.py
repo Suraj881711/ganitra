@@ -223,7 +223,10 @@ def test_skip_and_seen_counted_separately(env):
 def test_solve_karke_do_shows_solution_and_scores_zero(env):
     client, db = env
     chat_id = _new_chat(client)
-    _solve(client, "2 sawal ka test do", chat_id)
+    started = _solve(client, "2 sawal ka test do", chat_id)
+    # Keep test creation and the solve command as separate contracts.
+    assert started.get("result", {}).get("fallback_kind") == "chat_test", started
+    assert _state(db, chat_id) is not None
     data = _solve(client, "solve karke do", chat_id)
     result = data["result"]
     # The normal solved card — NOT a plain test turn.
