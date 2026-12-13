@@ -33,9 +33,9 @@ def client(tmp_path, monkeypatch):
 
 def _signup(client):
     r = client.post("/signup", data={
-        "name": "W109 Syntax Tester", "class": "10",
+        "name": "W109 Syntax Tester", "username": "w109.syntax.tester", "email": "w109.syntax.tester@example.test", "class": "10",
         "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
-        "favourite": "Pizza", "password": "w109-syntax-pass"})
+        "favourite": "Pizza", "password": "w109-syntax-pass", "confirm": "w109-syntax-pass"})
     assert r.status_code in (200, 302)
 
 

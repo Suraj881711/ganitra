@@ -75,9 +75,9 @@ def client(tmp_path, monkeypatch):
 
 def _signup(client):
     r = client.post("/signup", data={
-        "name": "W144 Photo Tester", "class": "8", "board": "CBSE",
+        "name": "W144 Photo Tester", "username": "w144.photo.tester", "email": "w144.photo.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w144-photo-pass"})
+        "password": "w144-photo-pass", "confirm": "w144-photo-pass"})
     assert r.status_code in (200, 302)
 
 

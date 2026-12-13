@@ -299,9 +299,9 @@ def _signed_in_client(tmp_path, monkeypatch, name="W155 Tester"):
     app.config["TESTING"] = True
     client = app.test_client()
     client.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
+        "name": name, "username": name.lower().replace(" ", "."), "email": name.lower().replace(" ", ".") + "@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w155-test-pass"})
+        "password": "w155-test-pass", "confirm": "w155-test-pass"})
     return client
 
 
