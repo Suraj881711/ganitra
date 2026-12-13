@@ -1106,6 +1106,39 @@ _CONVERT_UNITS = {
     "h": ("time", Fraction(3600)), "hr": ("time", Fraction(3600)),
     "hour": ("time", Fraction(3600)), "hours": ("time", Fraction(3600)),
     "m/s": ("speed", Fraction(1)), "km/h": ("speed", Fraction(5, 18)),
+    # Area units, exact square-metre scale factors.
+    "mm2": ("area", Fraction(1, 1000000)), "mm^2": ("area", Fraction(1, 1000000)),
+    "cm2": ("area", Fraction(1, 10000)), "cm^2": ("area", Fraction(1, 10000)),
+    "m2": ("area", Fraction(1)), "m^2": ("area", Fraction(1)),
+    "km2": ("area", Fraction(1000000)), "km^2": ("area", Fraction(1000000)),
+    "squaremillimeter": ("area", Fraction(1, 1000000)),
+    "squaremillimeters": ("area", Fraction(1, 1000000)),
+    "squarecentimeter": ("area", Fraction(1, 10000)),
+    "squarecentimeters": ("area", Fraction(1, 10000)),
+    "squaremeter": ("area", Fraction(1)), "squaremeters": ("area", Fraction(1)),
+    "squarekilometer": ("area", Fraction(1000000)),
+    "squarekilometers": ("area", Fraction(1000000)),
+    # Volume units, exact cubic-metre scale factors.
+    "mm3": ("volume", Fraction(1, 1000000000)),
+    "mm^3": ("volume", Fraction(1, 1000000000)),
+    "cm3": ("volume", Fraction(1, 1000000)),
+    "cm^3": ("volume", Fraction(1, 1000000)),
+    "m3": ("volume", Fraction(1)), "m^3": ("volume", Fraction(1)),
+    "km3": ("volume", Fraction(1000000000)),
+    "km^3": ("volume", Fraction(1000000000)),
+    "cubicmillimeter": ("volume", Fraction(1, 1000000000)),
+    "cubicmillimeters": ("volume", Fraction(1, 1000000000)),
+    "cubiccentimeter": ("volume", Fraction(1, 1000000)),
+    "cubiccentimeters": ("volume", Fraction(1, 1000000)),
+    "cubicmeter": ("volume", Fraction(1)), "cubicmeters": ("volume", Fraction(1)),
+    "ml": ("volume", Fraction(1, 1000000)),
+    "milliliter": ("volume", Fraction(1, 1000000)),
+    "milliliters": ("volume", Fraction(1, 1000000)),
+    "millilitre": ("volume", Fraction(1, 1000000)),
+    "millilitres": ("volume", Fraction(1, 1000000)),
+    "l": ("volume", Fraction(1, 1000)),
+    "liter": ("volume", Fraction(1, 1000)), "liters": ("volume", Fraction(1, 1000)),
+    "litre": ("volume", Fraction(1, 1000)), "litres": ("volume", Fraction(1, 1000)),
 }
 
 def _unit_key(value):
@@ -1115,7 +1148,7 @@ def _unit_key(value):
 def _check_unit_conversion(question, claim):
     """Verify explicit numeric unit conversions using exact SI factors."""
     q = _dev_to_ascii(str(question or "")).lower()
-    unit = (r"(km/h|m/s|millimeters?|millimetres?|centimeters?|centimetres?|"
+    unit = (r"(km/h|m/s|square\\s+(?:millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|kilometers?|kilometres?)|cubic\\s+(?:millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|kilometers?|kilometres?)|(?:km|cm|mm|m)\\^?[23]|(?:km|cm|mm|m)[²³]|milliliters?|millilitres?|liters?|litres?|ml|l|millimeters?|millimetres?|centimeters?|centimetres?|"
             r"kilometers?|kilometres?|meters?|metres?|mm|cm|km|m|"
             r"kilograms?|kg|grams?|g|milligrams?|mg|milliseconds?|ms|"
             r"seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|hr|h)")
