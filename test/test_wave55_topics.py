@@ -124,3 +124,16 @@ def test_legacy_subject_cards_kept_their_methods(client):
     assert "Method: Work step by step" in html
     assert "Example: Find the Taylor series of eˣ" in html
     assert "Example: Convert 5 km into metres" in html
+
+def test_congruent_triangle_parser_accepts_brain_normalized_one():
+    from human_brain import normalize_human_text
+    from solver.geometry import solve_geometry
+
+    original = ("Two triangles are congruent. The sides of one triangle "
+                "are 4 cm, 5 cm and 6 cm. Find the perimeter of the "
+                "other triangle")
+    normalized = normalize_human_text(original)
+    assert "sides of 1 triangle" in normalized.lower()
+    result = solve_geometry(normalized)
+    assert result["op"] == "perimeter", result
+    assert result["answer"] == "15 cm", result
