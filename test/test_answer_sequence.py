@@ -693,5 +693,11 @@ def test_jsdom_answer_sequence(client, tmp_path):
     assert s2["teachBtnPresent"] is False
     assert s2["fullFormInPanel"] is True
     assert s2["formsOutsidePanel"] == 0
-    assert all(b["pad"] == "10px 2px" and b["border"] == "none"
+    # Solved and plain cards share the same approved borderless
+    # action-button sizing; the previous 10px 2px expectation was
+    # left over from an obsolete intermediate layout.
+    assert len(s2["btnStyles"]) == 4
+    assert all(b["pad"] == "13px 8px"
+               and b["border"] in ("none", "")
+               and b["bg"] == "rgba(0, 0, 0, 0)"
                for b in s2["btnStyles"])
