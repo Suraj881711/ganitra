@@ -1378,9 +1378,15 @@ def api_solve():
     # belongs to Wave 96 even if a neighbouring bare-view/teach
     # detector is broadened later. This prevents a generic re-explain
     # response from swallowing "samajh nahi aaya".
-    _wave96_doubt_owns = parse_followup(question) is not None
-    _view = (None if _wave96_doubt_owns
-             else parse_bare_view_request(question))
+    from simpler import parse_bare_simple_request
+    _wave166_simple_owns = parse_bare_simple_request(question)
+    _view_candidate = parse_bare_view_request(question)
+    _wave96_doubt_owns = (
+        parse_followup(question) is not None
+        and not _wave166_simple_owns
+        and _view_candidate is None
+    )
+    _view = None if _wave96_doubt_owns else _view_candidate
     if _view is not None:
         _prev_r = session.get("last_result")
         _prev_q = session.get("last_question")
@@ -1448,7 +1454,7 @@ def api_solve():
         _is_solved_166
     from simpler import parse_bare_simple_request, \
         simplify_result
-    if not _wave96_doubt_owns and parse_bare_simple_request(question):
+    if _wave166_simple_owns:
         _prev_r = session.get("last_result")
         _prev_q = session.get("last_question")
         if _is_solved_166(_prev_r) \
