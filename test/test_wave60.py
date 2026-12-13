@@ -30,11 +30,13 @@ def client(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     c = app.test_client()
-    c.post("/signup", data={
+    signup = c.post("/signup", data={
         "name": "W60 Test Tester", "username": "w60.test.tester",
-        "email": "w60.test.tester@example.test", "class": "10", "board": "CBSE",
-        "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w60-test-pass", "confirm": "w60-test-pass"})
+        "email": "w60.test.tester@example.test", "class": "10",
+        "board": "CBSE", "goal": "Engineer", "hobby": "Football",
+        "favourite": "Mango", "password": "w60-test-pass",
+        "confirm": "w60-test-pass"})
+    assert signup.status_code == 302
     return c
 
 
@@ -93,14 +95,16 @@ def test_backnav_map(path, want):
 def test_inner_pages_use_the_global_menu_not_a_back_bar(client, path, fallback):
     body = client.get(path).get_data(as_text=True)
     assert 'class="chat-header"' in body
-    assert 'class="nav-menu"' in body
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in body
+    assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
 def test_paper_view_uses_global_menu_navigation(client):
     body = client.get(
         "/papers/" + papers_data.PAPERS[0]["id"]).get_data(as_text=True)
-    assert 'class="nav-menu"' in body
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in body
+    assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
@@ -111,14 +115,16 @@ def test_chat_home_has_no_bar(client):
 
 def test_chapter_test_uses_global_menu_navigation(client):
     body = client.get("/test").get_data(as_text=True)
-    assert 'class="nav-menu"' in body
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in body
+    assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
 def test_answer_page_uses_global_menu_navigation(client):
     body = client.post(
         "/solve", data={"question": "2 + 2"}).get_data(as_text=True)
-    assert 'class="nav-menu"' in body
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in body
+    assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
