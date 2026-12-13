@@ -230,6 +230,7 @@ _HINGLISH_SPELLING_ALIASES = {
     "smjhao": "samjhao", "smjao": "samjhao", "smjhaao": "samjhao",
     "samjao": "samjhao", "samjhaao": "samjhao",
     "smjha": "samjha", "samja": "samjha",
+    "smjh": "samajh", "fir": "phir",
     "samjhaye": "samjhaiye", "samjhayiye": "samjhaiye",
     "nahii": "nahi", "nahee": "nahi",
     "btau": "batao", "btaado": "batao", "btado": "batado",
