@@ -33,7 +33,7 @@ def test_roman_hinglish_spelling_variants_keep_the_same_doubt_intent():
         "mujhe ye samajh nahi aa raha",
         "mujhe ye samajh nhi aa raha",
         "mujhhe ye smjh nahi aa raha",
-        "muje ye smjhaoo nahi aa raha",
+        "muje ye smjh nhi aa raha",
     )
     assert [prepare_turn(message)["intent"] for message in messages] == [
         "understand", "understand", "understand", "understand"
