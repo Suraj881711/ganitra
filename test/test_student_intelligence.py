@@ -62,6 +62,23 @@ def test_weak_area_uses_only_explicit_assessment_outcomes(tmp_path, monkeypatch)
     assert geometry in profile["weak_topics"]
 
 
+def test_learning_profile_honours_recent_attempt_limit(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    si.record_assessment("s1", "Solve linear equation", is_correct=True, now=1)
+    si.record_assessment("s1", "Solve polynomial equation", is_correct=False, now=2)
+    si.record_assessment("s1", "Solve linear equation", is_correct=False, now=3)
+    profile = si.learning_profile("s1", limit=2)
+    algebra = next(row for row in profile["topics"]
+                   if row["topic"] == "algebra")
+    assert algebra["attempts"] == 2
+    assert algebra["correct"] == 0
+    assert algebra["incorrect"] == 2
+
+
+def test_hindi_calculus_topic_is_classified():
+    assert si.infer_topic("अवकलन x^2 का कीजिए") == "calculus"
+
+
 def test_recommendations_are_class_aware_and_explain_why(tmp_path, monkeypatch):
     _db(tmp_path, monkeypatch)
     si.record_assessment("s1", "Solve linear equation", is_correct=False)
