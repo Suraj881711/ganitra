@@ -637,19 +637,17 @@ def test_jsdom_answer_sequence(client, tmp_path):
     # line — test_wave122.py pins both sides.
     assert s1["answerStyle"]["bg"] == "rgb(253, 246, 224)"
     assert s1["answerStyle"]["border"] == "solid"
-    # Four signs in order (Wave 120: the play/teach sign
-    # is gone — speaker only); methods panel hidden; the
-    # advice card hidden by default and toggled by the
-    # bulb sign.
+    # Current action row includes the reply action as well as
+    # copy/listen/advice/methods; advice remains on-demand.
     assert s1["panelHidden"] is True
-    assert s1["actions"] == ["copy", "listen", "advice",
+    assert s1["actions"] == ["copy", "listen", "reply", "advice",
                              "methods"]
     assert s1["advicePresent"] is True
     assert s1["adviceHiddenDefault"] is True
     assert s1["adviceOpensOnTap"] is True
     assert s1["adviceClosesOnTap"] is True
     # Borderless row, equal tap padding, tight cluster.
-    assert len(s1["btnStyles"]) == 4
+    assert len(s1["btnStyles"]) == 5
     for b in s1["btnStyles"]:
         assert b["pad"] == "10px 2px"
         assert b["bg"] == "rgba(0, 0, 0, 0)"
