@@ -1174,7 +1174,7 @@ def _check_unit_conversion(question, claim):
     answer = str((claim or {}).get("raw") or "")
     target_pattern = re.escape(target)
     candidates = re.findall(
-        r"(-?\d+(?:\.\d+)?)\s*" + target_pattern + r"\b",
+        r"(-?\d+(?:\.\d+)?)\s*" + target_pattern + r"(?![a-z0-9²³])",
         answer.lower())
     if not candidates:
         return "fail", "unit_conversion_target_missing"
