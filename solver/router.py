@@ -4663,8 +4663,8 @@ def _solve_question_uncached(question: str):
     # statistics, not an arithmetic progression asking for its next term.
     # Claim this explicit mean schema before the generic sequence detector.
     _mean_list = re.search(
-        r"\\b(?:ausat|average|mean)\\b[^:]*:\\s*"
-        r"((-?\\d+(?:\\.\\d+)?\\s*,\\s*)+-?\\d+(?:\\.\\d+)?)",
+        r"\b(?:ausat|average|mean)\b[^:]*:\s*"
+        r"((-?\d+(?:\.\d+)?\s*,\s*)+-?\d+(?:\.\d+)?)",
         folded, re.I)
     if _mean_list:
         try:
