@@ -100,36 +100,38 @@ def client(tmp_path, monkeypatch):
 def test_chat_assembly_single_ordered_block():
     asm = INDEX[INDEX.index("/* Wave 24: THE reading sequence"):]
     asm = asm[:asm.index("log.appendChild(wrap);")]
-    seq = ["div.appendChild(badge);",
-           # Wave 68: the explanation slot became the intro
-           # line (the givens/framing step, when present).
-           "if (introEl) div.appendChild(introEl);",
-           "if (stepsSection) div.appendChild(stepsSection);",
-           "if (graphImg) div.appendChild(graphImg);",
-           "div.appendChild(ans);",
-           "wrap.appendChild(div);",
-           "if (actions.children.length) wrap.appendChild(actions);",
-           "if (adviceEl) wrap.appendChild(adviceEl);",
-           "if (methodsPanel) wrap.appendChild(methodsPanel);"]
-    pos = [asm.find(s) for s in seq]
-    assert all(p >= 0 for p in pos)
+    # Wave 212 removed the internal badge. The current card is
+    # intro -> working -> graph/figure -> answer; all extras
+    # stay outside the card in the answer-wrap.
+    seq = [
+        "if (introEl) div.appendChild(introEl);",
+        "if (stepsSection) div.appendChild(stepsSection);",
+        "if (graphImg) div.appendChild(graphImg);",
+        "if (figureEl) div.appendChild(figureEl);",
+        "div.appendChild(ans);",
+        "wrap.appendChild(div);",
+        "if (actions.children.length) wrap.appendChild(actions);",
+        "if (chipsEl) wrap.appendChild(chipsEl);",
+        "if (adviceEl) wrap.appendChild(adviceEl);",
+        "if (methodsPanel) wrap.appendChild(methodsPanel);",
+    ]
+    pos = [asm.find(item) for item in seq]
+    assert all(p >= 0 for p in pos), list(zip(seq, pos))
     assert pos == sorted(pos)
 
-
 def test_chat_no_early_appends():
-    # badge/ans/full are appended exactly once (in the
-    # assembly); the old immediate appends are gone.
-    assert INDEX.count("div.appendChild(badge);") == 1
+    # The solve card and answer extras each enter the DOM once.
     assert INDEX.count("div.appendChild(ans);") == 1
-    # Wave 120: the Full Solution form no longer hangs
-    # under the card — it rides inside the ••• panel.
+    assert INDEX.count("wrap.appendChild(div);") == 1
+    assert "div.appendChild(badge);" not in INDEX
+    # Wave 120's old Full Solution form was removed from the
+    # chat flow; no hidden/early copy may be appended.
     assert "wrap.appendChild(full);" not in INDEX
-    assert INDEX.count("methodsPanel.appendChild(full);") == 1
+    assert "methodsPanel.appendChild(full);" not in INDEX
     for gone in ("div.appendChild(expl);",
                  "div.appendChild(card);", "div.appendChild(det);",
                  "div.appendChild(img);"):
         assert gone not in INDEX
-
 
 def test_chat_steps_open_unnumbered_and_answer_plain():
     assert 'det.className = "steps-section";' in INDEX
@@ -174,40 +176,39 @@ def test_teach_and_boy_hooks_survive():
 
 
 def test_answer_template_sequence():
-    order = [ANSWER.index('{% if explanation %}'),
-             ANSWER.index('{% if result.steps %}'),
-             ANSWER.index('{% if result.image %}'),
-             ANSWER.index('class="final-answer"'),
-             ANSWER.index('{% if advice %}'),
-             ANSWER.index('{% if methods %}'),
-             ANSWER.index('{% if teach %}')]
+    order = [
+        ANSWER.index("{%- if lang_requested and explanation %}"),
+        ANSWER.index("{% if result.steps %}"),
+        ANSWER.index("{% if result.image %}"),
+        ANSWER.index("{% if result.figure %}"),
+        ANSWER.index('class="final-answer"'),
+        ANSWER.index('class="ans-icons"'),
+        ANSWER.index('class="advice-card"'),
+    ]
     assert order == sorted(order)
-    # Pinned hooks from earlier waves stay byte-identical.
-    assert 'class="steps notebook handwriting-on" id="steps-list"' \
-        in ANSWER
+    # Current classic answer-page hooks remain intact.
+    assert 'class="steps notebook handwriting-on" id="steps-list"' in ANSWER
     assert 'id="hw-toggle"' in ANSWER
+    assert 'id="teach-toggle"' in ANSWER
     assert 'class="answer-big"' in ANSWER
-
 
 # --- CSS pins ----------------------------------------------------
 
 def test_final_answer_box_css():
-    # The .final-answer box survives ONLY as the /solve
-    # answer PAGE's document box.
+    # The classic /solve page keeps its answer box.
     assert ".final-answer {" in CSS
     assert "border-left: 4px solid var(--accent);" in CSS
-    assert "rgba(47, 125, 110, .10)" in CSS  # brand teal tint
+    assert "rgba(47, 125, 110, .10)" in CSS
     assert ".final-answer .answer-big { margin: 0; }" in CSS
-    # The CHAT answer line is plain: no background, no
-    # border — just the 14.5px bold line inside the card.
-    fa = CSS[CSS.rindex("body.chat-page .bubble .answer-big {"):]
+    # The chat answer remains plain and unboxed at 14.5px.
+    marker = "body.chat-page .bubble .answer-big {\\n  font-size: 14.5px"
+    assert marker in CSS
+    fa = CSS[CSS.index(marker):]
     fa = fa[:fa.index("}")]
     assert "background" not in fa and "border" not in fa
-    assert "font-size: 14.5px" in fa
-    # The wrap exists and the row hugs the card from outside.
+    # The wrap exists and extras sit outside the solve card.
     assert ".answer-wrap { min-width: 0; }" in CSS
     assert "padding-top: 2px; margin-top: 6px;" in CSS
-
 
 def test_no_step_numbering_css():
     # Numbering REMOVED: no counter badges anywhere, and the
