@@ -240,6 +240,7 @@ _HINGLISH_SPELLING_ALIASES = {
     "krti": "karti", "krte": "karte", "krdo": "kardo",
     "pichly": "pichhle", "wla": "wala", "wle": "wale",
     "wli": "wali",
+    "ans": "answer", "ansr": "answer",
 }
 
 _HINGLISH_COMMON_EXTRA = {
