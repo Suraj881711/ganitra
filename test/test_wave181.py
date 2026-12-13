@@ -72,7 +72,8 @@ def test_home_circle_markup_and_pose_order():
     assert home < circle
     # Wave 217: bob belongs to the wave pose, not the circle
     # container; reduced motion disables that pose animation.
-    assert "animation" not in rule
+    circle_rule = _rule(".mascot-circle")
+    assert "animation" not in circle_rule
     wave = _rule(".mascot-pose-wave")
     assert "animation: mascot-bob 3.2s ease-in-out infinite" in wave
     assert "@keyframes mascot-bob" in CSS
