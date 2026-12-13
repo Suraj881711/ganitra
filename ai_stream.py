@@ -199,7 +199,9 @@ def stream_ai_events(question, hindi, lang_request=None,
     # and compare with the buffered candidates.
     stripped = {k: v for k, v in winner.items()
                 if k not in ("ai_verification",
-                             "ai_verify_check")}
+                             "ai_verify_check",
+                             "ai_verified",
+                             "ai_confidence")}
     for _name, (pieces, shaped) in buffered.items():
         if shaped is not None and shaped == stripped:
             for piece in pieces:
