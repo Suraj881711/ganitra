@@ -159,7 +159,7 @@ def test_chat_page_renders_english_offline_note_in_hindi(client):
         "confirm": "w139-test-pass"})
     assert r.status_code == 302
     _ask(client, TRIANGLE_HI)  # session language now Hindi
-    home = client.get("/").get_data(as_text=True)
+    home = client.get("/", follow_redirects=True).get_data(as_text=True)
     # tojson escapes the em dash, so assert on the ASCII fragment
     assert "Internet is not available right now" in home
     assert OFFLINE_HI_OLD not in home
