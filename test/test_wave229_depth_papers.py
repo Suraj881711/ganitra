@@ -341,7 +341,7 @@ def test_sheet_header_block_and_look_hooks(client):
     base = (ROOT / "templates" / "base.html").read_text()
     sw = (ROOT / "static" / "sw.js").read_text()
     assert "v='75'" in base
-    assert 'GANITRA_CACHE = "ganitra-static-v41"' in sw
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in sw
     assert '"/static/style.css?v=75"' in sw
 
 
