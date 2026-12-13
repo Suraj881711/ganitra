@@ -144,26 +144,6 @@ def _solve_friendly(question, lang=None, student_class=None,
     streaming endpoint's solves stop at the AI legs and come
     back with the chain's deferred marker instead of a
     finished answer (see api_solve_stream)."""
-    # Attach only assessment-backed learning signals for the authenticated
-    # account. This metadata is consumed by the AI context builder, excluded
-    # from conversational history, and never used as a correctness score.
-    try:
-        _student_id = session.get("user_id")
-        if _student_id:
-            import student_intelligence
-            _profile = student_intelligence.learning_profile(_student_id)
-            if _profile.get("weak_topics"):
-                history = list(history or [])
-                history.insert(0, {
-                    "_ganitra_learning_profile": {
-                        "assessed": _profile.get("assessed", 0),
-                        "weak_topics": _profile.get("weak_topics", [])[:3],
-                    }
-                })
-    except Exception:
-        # Personalisation is optional; a memory-store fault must not block maths.
-        pass
-
     # Central Brain Orchestrator: every solve entry point uses the same
     # safe message preparation before mistake-checking, deterministic
     # solving and AI fallback. The student's original display/history text
