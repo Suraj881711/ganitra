@@ -226,3 +226,22 @@ def test_general_factual_question_is_distinct_from_a_learning_doubt():
     assert prepare_turn("Why is zero important?")["intent"] == "understand"
     assert prepare_turn("What is algebra?")["intent"] == "learn_concept"
 
+
+def test_short_question_uses_recent_chat_context_only_when_available():
+    from brain.orchestrator import prepare_turn
+
+    history = [{"question": "2x + 5 = 15", "answer": "x = 5"}]
+    contextual = prepare_turn("why?", history=history)
+    assert contextual["intent"] == "understand"
+    assert contextual["needs_context"] is True
+
+    standalone = prepare_turn("why?")
+    assert standalone["needs_context"] is False
+
+
+def test_factual_information_request_is_not_mislabelled_as_concept_learning():
+    from brain.orchestrator import prepare_turn
+
+    assert prepare_turn("What is the capital of India?")["intent"] == "general_information"
+    assert prepare_turn("Who discovered zero?")["intent"] == "general_information"
+    assert prepare_turn("What is a fraction?")["intent"] == "learn_concept"
