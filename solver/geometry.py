@@ -3093,7 +3093,7 @@ def solve_geometry(question: str):
     # Multipart answer cards carry units in each labelled answer
     # part. Do not append the final part's unit to the last working line.
     _multipart_answer = bool(re.search(
-        r"\\([a-z]\\).*;\\s*\\([a-z]\\)", str(answer), re.I))
+        r"\([a-z]\).*;\s*\([a-z]\)", str(answer), re.I))
     if _um and steps and not _multipart_answer:
         _unit = _um.group(1) + (_um.group(2) or "")
         if re.search(r"(?:=|≈)\s*-?\d+(?:\.\d+)?\s*$",
