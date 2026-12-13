@@ -1429,11 +1429,16 @@ def parse_formula_request(text):
         return {"topic": topic}
     # One named formula, by name.
     named = _named_of(t, has_formula)
-    # A named theorem/concept question ("Pythagoras theorem
-    # kya hai?") is not a formula-list request. Only capture a
-    # named formula when the student explicitly asks for a
-    # formula/sutra; the concept and solver layers own the rest.
-    if named and has_formula:
+    # Some names are self-identifying formula requests when the
+    # student asks for them by name ("product rule batao", "heron
+    # batao"). A theorem/concept ask such as "Pythagoras theorem
+    # kya hai?" must remain with the concept teacher.
+    proper_named_ask = any(
+        proper and not re.search(r"\\btheorem\\b", t, re.I)
+        and any(_alias_hit(t, alias) for alias in aliases)
+        for aliases, _title, _lines, proper in _NAMED
+    ) and asks
+    if named and (has_formula or proper_named_ask):
         return {"named": named}
     if topic and has_formula:
         return {"topic": topic}
