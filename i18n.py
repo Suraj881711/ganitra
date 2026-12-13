@@ -6148,3 +6148,17 @@ STRINGS["te"].update({
                          "ప్రయత్నించండి.",
     "error_page_home": "Ganitra కు తిరిగి వెళ్లండి",
 })
+
+# Wave 386: complete Bengali labels for the newer quiz and
+# parent-account summaries (keep every supported language key-aligned).
+STRINGS["bn"].update({
+    "quiz_topic_circles": "বৃত্ত",
+    "parent_account_note": (
+        "মনে রাখুন: এই গণনাগুলি শিক্ষার্থীর Ganitra অ্যাকাউন্ট থেকে নেওয়া — "
+        "My Progress-এ দেখানো প্রশ্ন করা ও প্রশ্নের উত্তর দেওয়ার একই গণনা।"
+    ),
+    "parent_account_stars_rule": (
+        "তারকা গণনার নিয়ম: প্রতি ৫টি উত্তর দেওয়া প্রশ্নের জন্য ১টি তারকা, "
+        "এবং ৮০% বা তার বেশি নম্বর পাওয়া প্রতিটি পরীক্ষার জন্য আরও ১টি তারকা।"
+    ),
+})
