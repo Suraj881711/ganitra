@@ -790,14 +790,10 @@ def _dependent_parts(parts):
         # these numbers on this basis"). Generic parts are solved
         # independently, with no shared operand context; splitting
         # such a clause turns "these numbers" into letter soup.
-        if re.search(r"\\bits\\s+value\\b|\\bthis\\s+value\\b|"
-                     r"\\bthese\\s+values\\b|\\bthe\\s+obtained\\b|"
-                     r"\\bso\\s+obtained\\b|"
-                     r"\\bthese?\\s+(?:same\\s+)?numbers\\b|"
-                     r"\\bthose\\s+numbers\\b|"
-                     r"\\bthe\\s+above\\s+numbers\\b|"
-                     r"\\bon\\s+this\\s+basis\\b|"
-                     r"\\busing\\s+this\\s+basis\\b", pl):
+        if re.search(r"its\s+value|this\s+value|these\s+values|the\s+obtained|"
+                     r"so\s+obtained|these?\s+(?:same\s+)?numbers|"
+                     r"those\s+numbers|the\s+above\s+numbers|"
+                     r"on\s+this\s+basis|using\s+this\s+basis", pl):
             return True
         for var in solved_for:
             if re.search(r"(?:\d\s*" + var + r"\b|\b" + var +
