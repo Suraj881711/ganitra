@@ -181,6 +181,45 @@ def test_verified_learning_profile_personalises_ai_context_without_becoming_chat
     assert "Do not assume the student is wrong" in prompt
 
 
+def test_authenticated_account_profile_is_attached_at_shared_fallback_boundary(monkeypatch):
+    from flask import Flask, session
+    import fallback
+    import student_intelligence
+
+    app = Flask("ganitra-learning-profile-test")
+    app.secret_key = "test-only"
+    monkeypatch.setattr(
+        student_intelligence, "learning_profile",
+        lambda user_id: {
+            "assessed": 4,
+            "weak_topics": [{
+                "topic": "algebra", "attempts": 4,
+                "accuracy": 0.5,
+            }],
+        })
+    original_history = [{"question": "2 + 2", "answer": "4"}]
+    with app.test_request_context("/"):
+        session["user_id"] = "student-1"
+        enriched = fallback._with_student_learning_profile(
+            original_history)
+    assert enriched is not original_history
+    assert enriched[0]["_ganitra_learning_profile"]["weak_topics"][0][
+        "topic"
+    ] == "algebra"
+    assert original_history == [{"question": "2 + 2", "answer": "4"}]
+
+
+def test_anonymous_fallback_does_not_receive_another_students_profile():
+    from flask import Flask
+    import fallback
+
+    app = Flask("ganitra-anonymous-profile-test")
+    app.secret_key = "test-only"
+    history = [{"question": "2 + 2", "answer": "4"}]
+    with app.test_request_context("/"):
+        assert fallback._with_student_learning_profile(history) is history
+
+
 def test_learning_profile_context_rejects_unverified_or_malformed_signals():
     from brain.orchestrator import prepare_turn
 
