@@ -333,3 +333,23 @@ def test_general_fact_and_student_learning_doubt_remain_distinct():
     assert prepare_turn("Who discovered zero?")["intent"] == "general_information"
     assert prepare_turn("zero samjhao")["intent"] == "learn_concept"
     assert prepare_turn("mujhe fractions me doubt hai")["intent"] == "understand"
+
+
+def test_unseen_one_character_hinglish_typos_are_normalized_without_touching_math_or_english():
+    from langdetect_local import normalize_hinglish_text, detect_language_confident
+
+    text = "mujhhe ye smjhaoo, why is 2x + 5 = 15?"
+    normalized = normalize_hinglish_text(text)
+    assert "mujhe" in normalized
+    assert "samjhao" in normalized
+    assert "2x + 5 = 15" in normalized
+    assert "why" in normalized
+    assert detect_language_confident("mujhhe ye smjhaoo") == ("hi", True)
+
+
+def test_context_and_intent_are_stable_for_spelling_variants_and_paraphrases():
+    from brain.orchestrator import prepare_turn
+
+    variants = ("mujhe ye samjhao", "mujhhe ye smjhaoo", "muje ye smjao")
+    intents = [prepare_turn(value)["intent"] for value in variants]
+    assert intents == ["understand", "understand", "understand"]
