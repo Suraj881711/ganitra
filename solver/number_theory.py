@@ -363,6 +363,32 @@ def solve_number_theory(question: str):
         nums = _pair_operands(question, q, "both")
         if len(nums) >= 2:
             import math
+            if re.search(r"division\\s+method|euclid", q):
+                # Honour the method the student explicitly requested.
+                # The old combined HCF/LCM path always printed prime
+                # factorisation, so the answer was vetoed for a
+                # division-method question even though the values were right.
+                h = abs(nums[0])
+                steps = ["Use Euclid's division algorithm:"]
+                for value in nums[1:]:
+                    a, b = h, abs(value)
+                    while b:
+                        quotient, remainder = divmod(a, b)
+                        steps.append(
+                            f"{a} = {b} × {quotient} + {remainder}")
+                        a, b = b, remainder
+                    h = a
+                l = abs(nums[0])
+                for value in nums[1:]:
+                    l = l * abs(value) // math.gcd(l, abs(value))
+                steps.extend([
+                    f"HCF = {h}",
+                    f"LCM = product of the numbers ÷ HCF "
+                    f"= {math.prod(nums)} ÷ {h} = {l}",
+                ])
+                return {"type": "number_theory", "op": "hcf_lcm",
+                        "answer": f"HCF = {h}, LCM = {l}",
+                        "value": [h, l], "steps": steps}
             g, l = nums[0], nums[0]
             for v in nums[1:]:
                 g = math.gcd(g, v)
