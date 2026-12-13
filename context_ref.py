@@ -290,11 +290,18 @@ def parse_context_ref(question):
         intent = "answer"
     elif (("phir se" in text or "dobara" in text
            or "फिर से" in text or "दोबारा" in text
-           or "repeat" in wordset)
+           or "repeat" in wordset
+           or ("samajh" in wordset and
+               wordset & {"nahi", "aaya", "aayi", "आया"}))
           and wordset & (_EXPLAIN_WORDS | _SHOW_VERBS)) \
             or (wordset & {"aasan", "asaan", "सरल"}
                 and wordset & _EXPLAIN_WORDS):
         intent = "reexplain"
+    elif (wordset & (_REF_LAST | _REF_PREV | _ORDINALS)
+          and wordset & _SHOW_VERBS):
+        # Elliptical requests such as "same dikhao" still refer to
+        # the previous turn when the reference is explicit.
+        intent = "answer"
     if intent is None:
         return None
 
