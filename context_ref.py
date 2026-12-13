@@ -284,7 +284,10 @@ def parse_context_ref(question):
     # caller's dedicated layers decide which explicit request wins.
     if (wordset & {"samajh", "समझ"}
             and wordset & {"nahi", "nhi", "नहीं", "नही"}
-            and wordset & {"aaya", "aayi", "aya", "आया", "आयी"}):
+            and wordset & {"aaya", "aayi", "aya", "आया", "आयी"}
+            and not (wordset & (
+                _REF_LAST | _REF_PREV | _ORDINALS | _POSSESSIVE
+            ))):
         return None
 
     # ---- intent ------------------------------------------------
