@@ -594,6 +594,10 @@ def test_jsdom_answer_sequence(client, tmp_path):
         [node, str(tmp_path / "driver.js"), str(tmp_path / "page.html"),
          str(tmp_path / "payloads.json")],
         capture_output=True, text=True, env=env)
+    assert p.returncode == 0, (
+        f"jsdom process exited {p.returncode}; "
+        f"stdout={p.stdout!r}; stderr={p.stderr!r}")
+    assert p.stdout.strip(), f"jsdom produced no output: {p.stderr!r}"
     out = json.loads(p.stdout.strip().splitlines()[-1])
     if out.get("skipped"):
         pytest.skip("jsdom unavailable")
