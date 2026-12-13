@@ -219,13 +219,16 @@ def prepare_turn(message: Any, *, language: str | None = None,
         r"(?:why|how|what next|then what|and then|next|next step|"
         r"aur|phir|kyu|kyun|kaise|ab kya|uske baad|what about that)[?.! ]*",
         normalized.lower().strip()))
-    needs_context = bool(re.search(
-        r"\b(it|that|this|previous|pichhle|pichla|uska|iska|is\\s+ka|us\\s+ka|"
+    reference_only = (not _has_math_payload(normalized) and bool(re.search(
+        r"\b(it|that|this|previous|pichhle|pichla|uska|iska|is\s+ka|us\s+ka|"
         r"same|again|phir|dobara|wahi|ye wala|us wale|last one)\b",
         normalized.lower()
-    )) or bool(context and short_followup)
-    if context and short_followup:
-        intent = "understand"
+    )))
+    needs_context = reference_only or bool(context and short_followup)
+    # Elliptical follow-ups have no standalone referent. Resolve them only
+    # from this chat; without history, ask instead of inventing context.
+    if needs_context or short_followup:
+        intent = "understand" if context else "clarify"
     plans = {
         "solve": ["understand", "extract_given_data", "choose_math_method",
                   "solve_deterministically", "verify", "teach"],
