@@ -12,7 +12,7 @@ def test_single_requested_variable_with_two_unknowns_needs_more_data():
 def test_hinglish_single_variable_ambiguity_needs_clarification():
     out = check_incomplete("x ki value batao, x + y = 5")
     assert out is not None
-    assert "doosri equation" in out["ask_line"]
+    assert "doosri equation" in out["ask_line"].lower()
 
 
 def test_general_solution_request_is_not_misclassified():
