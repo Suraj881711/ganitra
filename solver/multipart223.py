@@ -785,9 +785,19 @@ def _dependent_parts(parts):
             solved_for.add((m.group(1) or m.group(2)).lower())
     for part in parts[1:]:
         pl = part.lower()
-        if re.search(r"\bits\s+value\b|\bthis\s+value\b|"
-                     r"\bthese\s+values\b|\bthe\s+obtained\b|"
-                     r"\bso\s+obtained\b", pl):
+        # A later clause may depend on numbers/data stated in an
+        # earlier ask ("Find HCF of 2211 and 5025. Find LCM of
+        # these numbers on this basis"). Generic parts are solved
+        # independently, with no shared operand context; splitting
+        # such a clause turns "these numbers" into letter soup.
+        if re.search(r"\\bits\\s+value\\b|\\bthis\\s+value\\b|"
+                     r"\\bthese\\s+values\\b|\\bthe\\s+obtained\\b|"
+                     r"\\bso\\s+obtained\\b|"
+                     r"\\bthese?\\s+(?:same\\s+)?numbers\\b|"
+                     r"\\bthose\\s+numbers\\b|"
+                     r"\\bthe\\s+above\\s+numbers\\b|"
+                     r"\\bon\\s+this\\s+basis\\b|"
+                     r"\\busing\\s+this\\s+basis\\b", pl):
             return True
         for var in solved_for:
             if re.search(r"(?:\d\s*" + var + r"\b|\b" + var +
