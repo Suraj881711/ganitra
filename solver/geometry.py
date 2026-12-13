@@ -3090,7 +3090,11 @@ def solve_geometry(question: str):
     # step ending in a bare "= number", only when the
     # answer itself carries a length unit).
     _um = re.search(r"\s(cm|mm|km|m)([²³])?\s*$", str(answer))
-    if _um and steps:
+    # Multipart answer cards carry units in each labelled answer
+    # part. Do not append the final part's unit to the last working line.
+    _multipart_answer = bool(re.search(
+        r"\\([a-z]\\).*;\\s*\\([a-z]\\)", str(answer), re.I))
+    if _um and steps and not _multipart_answer:
         _unit = _um.group(1) + (_um.group(2) or "")
         if re.search(r"(?:=|≈)\s*-?\d+(?:\.\d+)?\s*$",
                      str(steps[-1])):
