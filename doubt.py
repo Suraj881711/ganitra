@@ -118,6 +118,8 @@ _EXPLAIN_WORDS = {"samjhao", "samajhao", "samajhaao",
 _CONFUSION = (
     "samajh nahi", "samajh nhi", "samjh nahi", "samajh me nahi",
     "samajh mein nahi", "nahi samajh", "nhi samajh",
+    "nahi samjha", "nahi samjhi", "nahi samjhe",
+    "samajh nahi aya", "samajh nhi aya",
     "समझ नहीं", "समझ नही", "समझ में नहीं",
     "don't understand", "do not understand", "did not understand",
     "not understand", "samajh nahi aaya", "समझ नहीं आया",
