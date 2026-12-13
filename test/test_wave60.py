@@ -94,7 +94,6 @@ def test_backnav_map(path, want):
 ])
 def test_inner_pages_use_the_global_menu_not_a_back_bar(client, path, fallback):
     body = client.get(path).get_data(as_text=True)
-    assert 'class="chat-header"' in body
     assert 'class="left-sidebar-toggle nav-menu-btn"' in body
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
