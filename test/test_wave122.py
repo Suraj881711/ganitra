@@ -48,9 +48,11 @@ BASE = (ROOT / "templates" / "base.html").read_text(
     encoding="utf-8")
 SW = (ROOT / "static" / "sw.js").read_text(encoding="utf-8")
 
-SIGNUP = {"name": "W122 Tester", "class": "10", "board": "CBSE",
-          "goal": "Doctor", "hobby": "Cricket",
-          "favourite": "Pizza", "password": "w122-test-pass"}
+SIGNUP = {"name": "W122 Tester", "username": "w122.tester",
+          "email": "w122.tester@example.test", "class": "10",
+          "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
+          "favourite": "Pizza", "password": "w122-test-pass",
+          "confirm": "w122-test-pass"}
 
 
 @pytest.fixture()
