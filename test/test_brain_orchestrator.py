@@ -245,3 +245,10 @@ def test_factual_information_request_is_not_mislabelled_as_concept_learning():
     assert prepare_turn("What is the capital of India?")["intent"] == "general_information"
     assert prepare_turn("Who discovered zero?")["intent"] == "general_information"
     assert prepare_turn("What is a fraction?")["intent"] == "learn_concept"
+
+def test_explicit_student_confusion_is_classified_as_a_learning_doubt():
+    from brain.orchestrator import prepare_turn
+
+    assert prepare_turn("I don't understand step 2")["intent"] == "understand"
+    assert prepare_turn("I have a doubt in fractions")["intent"] == "understand"
+    assert prepare_turn("mujhe ye samajh nahi aa raha")["intent"] == "understand"
