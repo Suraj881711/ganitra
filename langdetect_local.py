@@ -286,13 +286,13 @@ def _edit_distance_at_most_one(left, right):
 # Fuzzy matching is intentionally limited to Hindi-language evidence.
 # This catches unseen one-character typos while protecting English words,
 # identifiers, numbers and mathematical notation from aggressive rewriting.
-_HINGLISH_FUZZY_MARKERS = frozenset(
-    token for token in (
-        set(_HI_STRONG) | set(_HI_ALL)
-        | {"mujhe", "nahi", "samjhao", "samajh", "batao", "kaise",
-           "kyun", "pichhle", "phir", "karo", "karna", "wala", "wale"}
-    ) if len(token) >= 4
-)
+_HINGLISH_FUZZY_MARKERS = frozenset({
+    # Only distinctive conversational markers are eligible. Broadly
+    # fuzzy-matching every Hindi/common token caused collisions with
+    # ordinary English words and legacy parser phrases.
+    "mujhe", "nahi", "samjhao", "samajh", "batao", "kaise",
+    "kyun", "pichhle", "phir", "karo", "karna", "wala", "wale",
+})
 
 
 def _canonical_hinglish_token(token):
