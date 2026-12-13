@@ -318,6 +318,13 @@ def parse_human_followup(text):
     t = _clean(text)
     if len(t) > 60:
         return None
+    # A common full-sentence confusion is a request to revisit the
+    # previous explanation, not a new topic. Keep this narrow so
+    # topic-bearing messages still reach their own solver.
+    if re.fullmatch(
+            r"(?:mujhe\\s+)?samajh\\s+nahi\\s+(?:aaya|aayi|aaye)",
+            t):
+        return "explain"
     if _STEP_WORD_RE.search(t):
         return None  # Wave 96 doubt layer owns step references
     if _PAYLOAD_RE.search(t):
