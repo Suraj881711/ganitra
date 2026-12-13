@@ -201,10 +201,14 @@ def test_sw_precaches_the_chat_shell():
                 "/static/favicon.png",
                 "/manifest.webmanifest"):
         assert '"%s"' % url in SW, url
-    # Install waits for the precache, tolerating single
-    # failures, and still activates immediately.
+    # Install revalidates each shell URL and writes successful
+    # responses into the new cache; individual failures are
+    # tolerated so one missing asset cannot block activation.
     install = SW[SW.index('"install"'):SW.index('"activate"')]
-    assert "cache.add(url)" in install
+    assert "Promise.all(GANITRA_SHELL.map(function (url)" in install
+    assert 'fetch(url, { cache: "reload" })' in install
+    assert "cache.put(url, resp)" in install
+    assert "cache.add(url)" not in install
     assert "skipWaiting" in install
     # The fetch rules are the Wave-25/26 ones, unchanged:
     # code network-first with revalidation, navigations

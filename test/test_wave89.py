@@ -246,11 +246,12 @@ def test_progress_link_is_in_the_global_sidebar(app_env):
     app, _db = app_env
     client, _uid = _signup(app, "W89 Menu Check")
     body = client.get("/").get_data(as_text=True)
-    assert 'class="left-sidebar"' in body
+    assert 'id="left-sidebar"' in body
+    assert 'class="left-sidebar nav-dropdown menu-panel"' in body
     assert 'href="/progress"' in body
     # The V2 sidebar replaces the old parent-report navigation item.
     assert 'href="/parent-report"' not in body
-    assert body.index('class="left-sidebar"') < body.index('href="/progress"')
+    assert body.index('id="left-sidebar"') < body.index('href="/progress"')
 
 
 def test_backnav_covers_progress():

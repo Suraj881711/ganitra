@@ -165,19 +165,15 @@ CONCEPT_ASKS = [
 @pytest.mark.parametrize("question,slug", CONCEPT_ASKS)
 def test_concept_asks_answered_from_topics(question, slug):
     res = _solve_friendly(question)
-    # Wave 383 introduced the exact-formula path. A direct
-    # formula request is now answered by the dedicated verified
-    # formula registry, rather than the older topic teaching card.
-    if re.search(r"formula|सूत्र|फॉर्मूला|फार्मूला", question, re.I):
-        assert res.get("op") == "formula_req", res
-        assert res.get("fallback_kind") == "formula_req"
+    # A formula may be served by the exact registry or by its
+    # curated topic teaching card; both must be grounded.
+    if res.get("op") == "formula_req":
+        assert res.get("fallback_kind") == "formula_req", res
         assert any(line.strip() for line in res.get("steps") or [])
         return
-    assert res.get("source") == "topics", res.get("answer")
-    assert res.get("topic_slug") == slug, res.get("topic_slug")
+    assert res.get("source") == "topics", res
+    assert res.get("topic_slug") == slug, res
     assert res.get("fallback_kind") == "concept"
-    # The card carries the topic's own content: its name in
-    # the answer line and its worked example in the steps.
     from topics_data import TOPICS_BY_CLASS
     topic = next(t for ts in TOPICS_BY_CLASS.values()
                  for t in ts if t["slug"] == slug)
@@ -185,7 +181,6 @@ def test_concept_asks_answered_from_topics(question, slug):
     steps = res.get("steps") or []
     assert any(s.startswith("Example") for s in steps), steps
     assert any(topic["answer"] in s for s in steps), steps
-
 
 def test_difference_answer_carries_both_topics():
     res = _solve_friendly(

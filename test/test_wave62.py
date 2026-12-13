@@ -37,10 +37,13 @@ def client(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     c = app.test_client()
-    c.post("/signup", data={
-        "name": "W62 Test Tester", "class": "10", "board": "CBSE",
-        "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w62-test-pass"})
+    signup = c.post("/signup", data={
+        "name": "W62 Test Tester", "username": "w62.test.tester",
+        "email": "w62.test.tester@example.test", "class": "10",
+        "board": "CBSE", "goal": "Engineer", "hobby": "Football",
+        "favourite": "Mango", "password": "w62-test-pass",
+        "confirm": "w62-test-pass"})
+    assert signup.status_code == 302
     return c
 
 
@@ -173,4 +176,5 @@ def test_served_page_uses_current_menu_shell_not_parked_3d_scene(client):
     assert 'id="scene-3d"' not in page and 'id="scene-stage"' not in page
     assert "__ganitraBoyWriter3D" not in page
     assert "style.css?v=75" in page
-    assert 'class="nav-menu"' in page
+    assert 'class="left-sidebar-toggle nav-menu-btn"' in page
+    assert 'id="left-sidebar"' in page
