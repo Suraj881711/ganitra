@@ -298,6 +298,11 @@ def parse_context_ref(question):
                 and wordset & _EXPLAIN_WORDS):
         intent = "reexplain"
     elif (wordset & (_REF_LAST | _REF_PREV | _ORDINALS)
+          and wordset & _EXPLAIN_WORDS):
+        # Short references such as "ye samjhao" are re-explanations,
+        # not new concept questions.
+        intent = "reexplain"
+    elif (wordset & (_REF_LAST | _REF_PREV | _ORDINALS)
           and wordset & _SHOW_VERBS):
         # Elliptical requests such as "same dikhao" still refer to
         # the previous turn when the reference is explicit.
