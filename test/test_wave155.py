@@ -237,20 +237,20 @@ def test_mascot_images_are_local_files_and_logo_free():
 
 
 def test_mascot_animation_css_and_reduced_motion():
-    # Wave 181: the circle crossfades the four poses and
-    # gently bobs; reduced motion rests it on the wave pose.
-    # Wave 197 (Suraj, 20 Nov): name/motion removed on his
-    # order — the circle is completely still (no bob, no
-    # crossfade) and reduced motion only drops the pop zoom.
+    # Wave 217 reintroduced a gentle bob on the single wave pose;
+    # the four-pose crossfade remains removed and reduced motion
+    # explicitly disables that bob.
     assert ".mascot-circle {" in CSS
     assert "@keyframes mascot-cycle" not in CSS
-    assert "@keyframes mascot-bob" not in CSS
+    assert "@keyframes mascot-bob" in CSS
+    wave = CSS[CSS.index(".mascot-pose-wave {"):]
+    wave = wave[:wave.index("}")]
+    assert "animation: mascot-bob 3.2s ease-in-out infinite" in wave
+    assert ".mascot-pose-wave { animation: none; }" in CSS
     assert ".empty-hello {" in CSS
     assert ".empty-thought {" in CSS
     assert ".mascot-pose { opacity: 0; }" not in CSS
-    assert ".mascot-pop img { transition: none; transform: none; }" \
-        in CSS
-
+    assert ".mascot-pop img { transition: none; transform: none; }" in CSS
 
 def test_context_processor_serves_greeting_and_thought():
     assert "import thoughts" in APP

@@ -38,13 +38,12 @@ def _rule(selector):
 
 def test_buddy_markup_is_the_wave_portrait_circle():
     buddy = INDEX.index('<div class="mascot-buddy"')
-    assert 'src="{{ url_for(\'static\', filename=\'robot-wave.webp\') }}"' \
-        in INDEX[buddy:buddy + 400]
-    # The buddy lives in the chat header (its Wave 161 seat)
-    # and comes before the scrolling thread.
-    assert INDEX.index('<header class="chat-header">') < buddy
-    assert buddy < INDEX.index('<div class="chat-scroll"')
-
+    assert 'src="{{ url_for(\'static\', filename=\'robot-wave.webp\') }}"' in INDEX[buddy:buddy + 400]
+    # The chat header has a style attribute in the current redesign;
+    # the portrait still sits between the header and scrolling thread.
+    header = INDEX.index('<header class="chat-header"')
+    scroll = INDEX.index('<div class="chat-scroll', buddy)
+    assert header < buddy < scroll
 
 def test_buddy_shows_only_during_active_chat():
     assert "body.chat-active .mascot-buddy { display: block; }" in CSS

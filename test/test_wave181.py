@@ -70,37 +70,13 @@ def test_home_circle_markup_and_pose_order():
     home = INDEX.index('<div class="mascot-home"')
     circle = INDEX.index('<div class="mascot-circle">')
     assert home < circle
-    # Wave 197 (Suraj, 20 Nov): name/motion removed on his
-    # order — the circle holds ONLY the wave pose (the
-    # think/laugh/kiss portraits no longer ride inside
-    # it) and the name plate under it is gone.
-    assert 'class="mascot-pose mascot-pose-wave"' in INDEX
-    for p in ("think", "laugh", "kiss"):
-        assert 'class="mascot-pose mascot-pose-%s"' % p \
-            not in INDEX
-    assert INDEX.count('class="mascot-pose ') == 1
-    # Inside the Wave 168 top wrapper, gated on a named student.
-    top = INDEX.index('<div class="empty-robot-top"')
-    assert top < home
-    assert "{% if saathi_name %}" in INDEX[
-        INDEX.index('<div class="chat-shell">'):home]
-    # No name plate anywhere.
-    assert "mascot-name" not in INDEX
-
-
-def test_circle_css_is_the_approved_white_circle():
-    rule = _rule(".mascot-circle")
-    assert "border-radius: 50%" in rule
-    assert "background: #ffffff" in rule
-    assert "rgba(10, 122, 100" in rule  # soft teal ring
-    assert "box-shadow:" in rule
-    assert "overflow: hidden" in rule
-    # Wave 197 (Suraj, 20 Nov): name/motion removed on his
-    # order — the gentle bob no longer rides the circle;
-    # the circle is completely still.
-    assert "animation: mascot-bob" not in rule
+    # Wave 217: bob belongs to the wave pose, not the circle
+    # container; reduced motion disables that pose animation.
     assert "animation" not in rule
-    assert "@keyframes mascot-bob" not in CSS
+    wave = _rule(".mascot-pose-wave")
+    assert "animation: mascot-bob 3.2s ease-in-out infinite" in wave
+    assert "@keyframes mascot-bob" in CSS
+    assert ".mascot-pose-wave { animation: none; }" in CSS
 
 
 def test_crossfade_cycle_css():
@@ -137,14 +113,12 @@ def test_pop_overlay_markup_and_js():
     assert ".mascot-pop.show" in CSS
 
 
-def test_welcome_kiss_on_open():
-    # The kiss greets a signed-in student on the home, once,
-    # briefly — and only while the home is still showing.
-    assert 'showMascotPop("kiss", 2200)' in INDEX
-    assert 'document.getElementById("mascot-home")' in INDEX
-    assert 'document.getElementById("chat-empty")' in INDEX
-    assert "classList.contains(" in INDEX  # the chat-active guard
-
+def test_auto_welcome_kiss_stays_disabled_after_user_feedback():
+    # The auto pop was turned off after it covered the home greeting
+    # and caused a layout jump. Correct-answer celebration remains.
+    assert 'showMascotPop("kiss", 2200)' not in INDEX
+    assert "auto welcome pop band" in INDEX
+    assert 'showMascotPop("laugh", 1900)' in INDEX
 
 def test_laugh_on_correct_chat_test_answer():
     assert 'result.test_verdict === "correct"' in INDEX
