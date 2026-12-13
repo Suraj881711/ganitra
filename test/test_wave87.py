@@ -20,7 +20,7 @@ import weak_practice as wp
 
 
 def _mistake(topic, source="quiz", n=1):
-    return [{"question": f"q{i}", "expected": "1", "given": "2",
+    return [{"question": f"{topic} q{i}", "expected": "1", "given": "2",
              "topic": topic, "source": source} for i in range(n)]
 
 

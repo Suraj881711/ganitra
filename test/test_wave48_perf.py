@@ -203,7 +203,8 @@ def test_stats_match_legacy_parse_and_track_writes(db):
     c3 = chats.create_chat(uid)
     chats.save_chat(uid, c3["id"], _turns(5) + ["junk", 42])
 
-    assert accounts.chats_count(uid) == 3
+    # Bot-only threads have no user question and are not active chats.
+    assert accounts.chats_count(uid) == 2
     assert accounts.questions_count(uid) == 8
     assert accounts.questions_count(uid) == _legacy_questions(uid)
 

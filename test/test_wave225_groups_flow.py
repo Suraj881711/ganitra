@@ -87,18 +87,19 @@ def group_ab(app, trio):
 # 1. WhatsApp-order creation page
 # ---------------------------------------------------------------------------
 
-def test_create_page_members_step_comes_before_name_step(app, trio):
+def test_create_page_uses_the_current_single_form_layout(app, trio):
     owner, _a, _b = trio
     body = owner.get("/groups").get_data(as_text=True)
-    members_at = body.index('id="gs-step-members"')
-    name_at = body.index('id="gs-step-name"')
-    assert members_at < name_at
-    # The backend contract is untouched: one form posting
-    # name + member_phones to /groups/create.
-    assert 'action="/groups/create"' in body
-    assert 'name="member_phones"' in body
-    assert 'name="name"' in body
-
+    form_at = body.index('<form method="post" action="/groups/create"')
+    group_name_at = body.index('id="lc-group-name"', form_at)
+    members_at = body.index("<h3>Add Members</h3>", group_name_at)
+    member_name_at = body.index('id="gs-member-name"', members_at)
+    member_mobile_at = body.index('id="gs-member-mobile"', members_at)
+    assert form_at < group_name_at < members_at < member_name_at < member_mobile_at
+    form = body[form_at:body.index("</form>", form_at)]
+    assert 'name="name"' in form
+    assert 'name="member_mobile"' in form
+    assert 'id="gs-create"' in form
 
 def test_create_group_route_unchanged(app, trio):
     owner, a, b = trio

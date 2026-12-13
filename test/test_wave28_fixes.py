@@ -54,10 +54,11 @@ def client(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     c = app.test_client()
-    c.post("/signup", data={
-        "name": "W28 Fixes Tester", "class": "8", "board": "CBSE",
-        "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w28-fixes-pass"})
+    response = c.post("/signup", data={
+        "name": "W28 Fixes Tester", "username": "w28fixes",
+        "email": "w28@example.com", "class": "8", "board": "CBSE",
+        "password": "w28-fixes-pass", "confirm": "w28-fixes-pass"})
+    assert response.status_code == 302
     return c
 
 

@@ -288,7 +288,7 @@ def test_call_controls_present():
     bar = INDEX[INDEX.index('class="chat-bar-tools"'):
                 INDEX.index('id="attach-menu"')]
     assert bar.index('id="mic-btn"') < bar.index('id="call-btn"') \
-        < bar.index('id="attach-btn"')
+        < bar.index('id="file-btn"')
 
 
 def test_call_functions_and_bridge_present():
