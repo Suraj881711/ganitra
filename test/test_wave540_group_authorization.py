@@ -103,3 +103,24 @@ def test_nonmember_post_response_never_renders_private_group_content(
     assert "Private Algebra Room" not in body
     assert not any(p["body"] == "unauthorised post"
                    for p in study_groups.list_posts(gid))
+
+def test_closed_group_rejects_all_new_activity(group_world):
+    w = group_world
+    gid, member_id, admin_id = (
+        w["group_id"], w["member_id"], w["admin_id"])
+    post, _answers, error = study_groups.post_message(
+        gid, member_id, "before close")
+    assert error is None and post
+    assert study_groups.create_poll(
+        gid, member_id, "Before close?", ["Yes", "No"]) is True
+    poll = study_groups.list_polls(gid)[0]
+    assert study_groups.add_task(gid, member_id, "Before close") is True
+    task = study_groups.list_tasks(gid)[0]
+    assert study_groups.close_group(gid, admin_id) == (True, None)
+    assert study_groups.touch_presence(gid, member_id) == 0
+    assert study_groups.pin_post(gid, admin_id, post["id"]) is False
+    assert study_groups.create_poll(
+        gid, member_id, "After close?", ["Yes", "No"]) is False
+    assert study_groups.vote_poll(poll["id"], member_id, 0) is False
+    assert study_groups.add_task(gid, member_id, "After close") is False
+    assert study_groups.done_task(task["id"], member_id) is False
