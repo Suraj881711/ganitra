@@ -109,3 +109,15 @@ def test_doubt_followup_normalization_does_not_change_math_payload():
     from doubt import parse_followup
 
     assert parse_followup("samajh nhi aaya, step 2 samjhao")["index"] == 1
+
+
+def test_bare_confusion_belongs_to_doubt_not_generic_reexplanation():
+    from human_brain import parse_human_followup
+    from doubt import parse_followup
+
+    for message in ("samajh nahi aaya", "mujhe samajh nahi aaya",
+                    "samajh me nahi aaya", "nahi samjha"):
+        assert parse_human_followup(message) is None, message
+        assert parse_followup(message) is not None, message
+
+    assert parse_human_followup("samjhao na") == "explain"
