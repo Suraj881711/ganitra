@@ -914,7 +914,7 @@ def _w150_veto_inner(question, result):
                  r"म\.स\.[^.।]{0,40}?ल\.स\.|"
                  r"ल\.स\.[^.।]{0,40}?म\.स\.|"
                  r"महत्तम\s+समापवर्तक[^.।]{0,40}?"
-                 r"लघुत्तम", ql + q) and re.fullmatch(r"\\s*-?\\d+(?:\\.\\d+)?\\s*", ans.strip()):
+                 r"लघुत्तम", ql + q) and re.fullmatch(r"\s*-?\d+(?:\.\d+)?\s*", ans.strip()):
         return True
 
     # W9 — given echoes: the answer restates a given

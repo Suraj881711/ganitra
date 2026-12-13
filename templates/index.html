@@ -295,12 +295,14 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
      page dynamically imports the module, long after first
      paint. The vendored three.js files ride the service
      worker's network-first code path like any other script. #}
+  {% if scene_enabled %}
   <script type="importmap">
   {"imports": {
     "three": "{{ url_for('static', filename='vendor/three.module.js') }}",
     "three/addons/": "{{ url_for('static', filename='vendor/addons/') }}"
   }}
   </script>
+  {% endif %}
 {% endblock %}
 {% block header %}
   {# Header saaf (Suraj, 11 Dec 2026): sirf beech me robot,
@@ -5734,6 +5736,7 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
     })();
   </script>
 
+  {% if scene_enabled %}
   <script>
     /* ---------- Wave 23: Logo Jungle scene director ----------
        Suraj (12 Nov 2026, ~23:21-23:25 IST): "jaise Muse beech
@@ -6042,6 +6045,7 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
       schedule(true);
     })();
   </script>
+  {% endif %}
 
   <script>
     /* ---------- Wave 61/62: 3D Logo Jungle bootstrap -------
