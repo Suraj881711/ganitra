@@ -81,6 +81,13 @@ def _classify_intent(message: str) -> str:
     text = message.lower().strip()
     if not text:
         return "empty"
+    # Canonicalise common Roman-Hindi spelling variants before matching.
+    # The original student message remains unchanged for display/history.
+    try:
+        from langdetect_local import normalize_hinglish_text
+        text = normalize_hinglish_text(text).lower().strip()
+    except Exception:
+        pass
     try:
         from human_brain import parse_human_followup
         followup = parse_human_followup(text)
@@ -152,8 +159,18 @@ def _classify_intent(message: str) -> str:
 
     if _has_math_payload(text):
         return "solve"
-    if re.search(r"\b(explain|samjhao|samjha|why|kyun|kaise)\b", text):
+    if re.search(r"\\b(explain|samjhao|samjha|why|kyun|kaise|samajh)\\b", text):
         return "understand"
+
+    # Separate factual/general-information requests from a learning doubt.
+    # Facts still go through the existing retrieval and verification path.
+    if re.search(
+        r"\\b(who|when|where|which|whose|how many|how much|tell me about|"
+        r"who invented|who discovered|history of|capital of)\\b", text
+    ) and not re.search(
+        r"\\b(explain|samjhao|samjha|why|kyun|kaise|meaning|define)\\b", text
+    ):
+        return "general_information"
     if len(text.split()) >= 2:
         return "question"
     return "clarify"
@@ -190,6 +207,9 @@ def prepare_turn(message: Any, *, language: str | None = None,
                      "verify_facts", "explain"],
         "learn_concept": ["identify_concept", "retrieve_knowledge",
                           "check_example", "teach_at_class_level"],
+        "general_information": ["identify_fact_requested",
+                                "retrieve_reliable_knowledge",
+                                "verify_factual_answer", "explain_clearly"],
         "understand": ["retrieve_recent_context", "locate_confusing_step",
                        "simplify_explanation", "check_understanding"],
         "explain": ["retrieve_recent_context", "identify_requested_detail",
