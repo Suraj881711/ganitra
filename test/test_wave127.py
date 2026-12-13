@@ -326,3 +326,15 @@ def test_parse_positives(msg, intent):
 ])
 def test_parse_negatives(msg):
     assert parse_context_ref(msg) is None, msg
+
+
+@pytest.mark.parametrize("message,intent", [
+    ("pichly wle ka ans btao", "answer"),
+    ("ye smjhao", "reexplain"),
+    ("samajh nahi aaya, ye wala", "reexplain"),
+])
+def test_context_reference_accepts_short_hinglish_paraphrases(message, intent):
+    parsed = parse_context_ref(message)
+    assert parsed is not None
+    assert parsed["intent"] == intent
+
