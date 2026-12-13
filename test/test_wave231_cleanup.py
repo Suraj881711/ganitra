@@ -345,6 +345,8 @@ def test_stream_verified_leg_revealed_verbatim(monkeypatch):
     assert result["answer"] == "1/6 square units"
     # The gate's mark rides the result, as on the classic path.
     assert result.get("ai_verification") == "deterministic"
+    assert result.get("ai_verified") is True
+    assert result.get("ai_confidence") == "high"
 
 
 def test_stream_wrong_answer_reveals_nothing(monkeypatch):
