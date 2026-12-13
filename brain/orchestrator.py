@@ -63,12 +63,18 @@ def _has_math_payload(text: str) -> bool:
     computational_asks = (
         r"\b(find|solve|calculate|compute|evaluate|simplify|factor|"
         r"integrate|differentiate|determine|what is|how much|how many|"
-        r"kitna|kitne|kitni|nikalo|batao|gyat|nikaliye|hal karo)\b"
+        r"kitna|kitne|kitni|nikalo|batao|gyat|nikaliye|hal karo)\b|"
+        r"(निकालो|निकालिए|गणना करो|हल करो|बताओ|बताइए|जोड़ो|जोड़िए|"
+        r"घटाओ|गुणा करो|भाग करो|मान ज्ञात करो)"
     )
     maths_schema = (
         r"\b(hcf|lcm|gcd|area|perimeter|volume|radius|diameter|"
         r"mean|median|mode|average|probability|ratio|percentage|"
-        r"interest|speed|distance|time|table|pahada)\b"
+        r"interest|speed|distance|time|table|pahada)\b|"
+        r"(भिन्न|क्षेत्रफल|परिमाप|आयतन|त्रिज्या|व्यास|औसत|माध्य|"
+        r"मध्यिका|बहुलक|प्रायिकता|अनुपात|प्रतिशत|ब्याज|गति|दूरी|"
+        r"समय|जोड़|घटाव|गुणा|भाग|गुणनखंड|महत्तम समापवर्तक|"
+        r"लघुत्तम समापवर्त्य)"
     )
     measurement = r"\d\s*(?:%|cm|mm|km|m|kg|g|litre|liter|degree|°)\b"
     return bool(re.search(computational_asks, value)
@@ -155,7 +161,10 @@ def _classify_intent(message: str) -> str:
         r"\b(i don't understand|i dont understand|don't get it|dont get it|"
         r"not clear|confused|stuck|have a doubt|my doubt|doubt in|doubt\s+(?:hai|h|he)|(?:me|mein)\s+doubt\b|"
         r"samajh nahi|samajh nhi|samajh nahi aa|clear nahi|"
-        r"dikkat ho rahi|problem aa rahi)\b", text
+        r"dikkat ho rahi|problem aa rahi)\b|"
+        r"(समझ नहीं|समझ नही|समझ में नहीं|समझ नहीं आया|"
+        r"समझ नहीं आ रहा|समझ नहीं आ रही|स्पष्ट नहीं|उलझन|"
+        r"अटक गया|अटक गई|मुझे संदेह|मेरा संदेह)", text
     ):
         return "understand"
 
@@ -163,9 +172,12 @@ def _classify_intent(message: str) -> str:
     # Facts still go through the existing retrieval and verification path.
     if re.search(
         r"\b(who|when|where|which|whose|how many|how much|tell me about|"
-        r"who invented|who discovered|history of|capital of)\b", text
-    ) and not re.search(
-        r"\b(explain|samjhao|samjha|why|kyun|kaise|meaning|define)\b", text
+        r"who invented|who discovered|history of|capital of)\b|"
+        r"(किसने|कब|कहाँ|कहां|कौन|किसका|किसकी|किसके|"
+        r"राजधानी|आविष्कार|खोज किसने|इतिहास)", text
+    ) and not _has_math_payload(text) and not re.search(
+        r"\b(explain|samjhao|samjha|why|kyun|kaise|meaning|define)\b|"
+        r"(समझाओ|समझाइए|समझा दो|क्यों|कैसे|अर्थ बताओ|परिभाषा)", text
     ):
         return "general_information"
 
@@ -174,7 +186,8 @@ def _classify_intent(message: str) -> str:
     if not _has_math_payload(text) and re.search(
         r"\b(what is|define|meaning of|kya hota|kya hote|kise kahte|"
         r"kise kehte|matlab|samjha do|samjhao)\b|"
-        r"(क्या है|क्या होता|किसे कहते|किसे कहते हैं|परिभाषा)", text
+        r"(क्या है|क्या होता|किसे कहते|किसे कहते हैं|परिभाषा|"
+        r"समझाओ|समझाइए|समझा दो|समझा दीजिए|अर्थ बताओ|मतलब क्या)", text
     ):
         return "learn_concept"
 
