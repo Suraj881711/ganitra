@@ -129,8 +129,8 @@ def test_indicator_lifecycle_wiring():
 def test_offline_note_gated_on_browser_offline():
     assert "navigator.onLine === false" in INDEX
     gate = INDEX.index("var browserOffline")
-    note = INDEX.index('addBubble("bot", CHAT.offlineNote', gate)
-    slow = INDEX.index('addBubble("bot", CHAT.serverSlow', gate)
+    note = INDEX.index('addFailureBubble(question, CHAT.offlineNote', gate)
+    slow = INDEX.index('addFailureBubble(question, CHAT.serverSlow', gate)
     assert gate < note < slow
     # the gate sits inside the fetch catch, after the offline
     # evaluator has had its chance (Wave 98 order preserved)
@@ -191,9 +191,11 @@ def _fresh_page(browser, server, init_script=None):
     name = "W145 Tester %d" % _user_n[0]
     client = server["app"].test_client()
     r = client.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
+        "name": name, "username": "w145.user.%d" % _user_n[0],
+        "email": "w145.user.%d@example.test" % _user_n[0],
+        "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w145-test-pass"})
+        "password": "w145-test-pass", "confirm": "w145-test-pass"})
     assert r.status_code in (200, 302)
     cookie = None
     get_cookie = getattr(client, "get_cookie", None)
