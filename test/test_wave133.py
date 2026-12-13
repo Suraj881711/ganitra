@@ -580,3 +580,31 @@ def test_wrong_unit_dimension_rejects_ai_candidate_and_tries_next(db):
     rows = aiverify.all_rejections()
     assert any(row["check_name"] == "unit_dimension"
                for row in rows)
+
+
+def test_incomplete_questions_request_the_missing_information():
+    import incomplete_q
+
+    age = incomplete_q.check_incomplete("Father ki age kitni hai?")
+    assert age and "age" in age["missing"]
+    percent = incomplete_q.check_incomplete("20% kitna hoga?")
+    assert percent and "base" in percent["missing"]
+    dangling = incomplete_q.check_incomplete("Solve 12 +")
+    assert dangling and "cut off" in dangling["missing"]
+
+
+def test_complete_or_concept_questions_are_not_mislabelled_incomplete():
+    import incomplete_q
+
+    assert incomplete_q.check_incomplete("20% of 150 kitna hai?") is None
+    assert incomplete_q.check_incomplete("Percentage kya hota hai?") is None
+
+
+def test_equation_verifier_requires_all_valid_roots():
+    question = "Solve x^2 - 5x + 6 = 0"
+    assert aiverify.deterministic_check(
+        question, {"answer": "x = 2 and x = 3"}) == ("pass", "equation")
+    assert aiverify.deterministic_check(
+        question, {"answer": "x = 2"}) == ("fail", "equation")
+    assert aiverify.deterministic_check(
+        question, {"answer": "x = 2 and x = 4"}) == ("fail", "equation")
