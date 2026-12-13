@@ -4659,6 +4659,23 @@ def _solve_question_uncached(question: str):
     was_translated = translated.strip().lower() != question.strip().lower()
     working = translated if was_translated else question
 
+    # A comma-delimited list introduced by "ausat" is descriptive
+    # statistics, not an arithmetic progression asking for its next term.
+    # Claim this explicit mean schema before the generic sequence detector.
+    _mean_list = re.search(
+        r"\\b(?:ausat|average|mean)\\b[^:]*:\\s*"
+        r"((-?\\d+(?:\\.\\d+)?\\s*,\\s*)+-?\\d+(?:\\.\\d+)?)",
+        folded, re.I)
+    if _mean_list:
+        try:
+            _mean_result = solve_statistics("mean of " + _mean_list.group(1))
+        except Exception:
+            _mean_result = None
+        if isinstance(_mean_result, dict) and _mean_result.get("op") == "mean":
+            if was_translated:
+                _mean_result["interpreted_as"] = translated
+            return _mean_result
+
     # Explicit cuboid lateral-surface asks must reach the geometry
     # solver before broad surface-area word-problem routing. The
     # latter can silently reinterpret LSA as total surface area.
