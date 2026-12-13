@@ -639,6 +639,10 @@ def test_wave122_jsdom_conditions(client, tmp_path):
          str(tmp_path / "page.html"),
          str(tmp_path / "payloads.json")],
         capture_output=True, text=True, env=env, timeout=120)
+    assert p.returncode == 0, (
+        f"jsdom process exited {p.returncode}; "
+        f"stdout={p.stdout!r}; stderr={p.stderr!r}")
+    assert p.stdout.strip(), f"jsdom produced no output: {p.stderr!r}"
     out = json.loads(p.stdout.strip().splitlines()[-1])
     if out.get("skipped"):
         pytest.skip("jsdom unavailable")
