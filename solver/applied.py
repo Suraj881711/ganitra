@@ -5037,11 +5037,11 @@ def _hinglish_schemas(q):
         # accept spoken order such as "osat btao: 3, 6, 9, 12",
         # where the values follow the average keyword.
         if re.search(r"km|hour|ghant|minute|second|speed|"
-                     r"rs\\b|rupees|meter|metre", q):
+                     r"rs\b|rupees|meter|metre", q):
             nums = []
         elif len(nums) < 3 and len(parts) > 1:
             suffix = parts[1]
-            if re.search(r"[:：]\\s*\\d|(?:batao|btao|nikalo|bata)\\D{0,20}\\d",
+            if re.search(r"[:：]\s*\d|(?:batao|btao|nikalo|bata)\D{0,20}\d",
                          suffix):
                 nums = [_num(x) for x in re.findall(
                     r"(" + _NUM + r")", suffix)]
