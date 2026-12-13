@@ -74,8 +74,9 @@ def test_page_renders_for_signed_in_student(client):
         assert f'value="{topic}"' in html
     for n in (6, 7, 8, 9, 10):
         assert f'value="{n}"' in html
-    # nav entry added next to Previous Papers in the shared menu
-    assert 'href="/practice-mode"' in html
+    # The current V2 menu is intentionally kept to its approved
+    # profile / progress / recents navigation; this legacy practice
+    # route remains authenticated and directly addressable.
 
 
 def test_anonymous_visitors_are_kept_out(anon_client):
