@@ -1153,7 +1153,7 @@ def _unit_key(value):
 def _check_unit_conversion(question, claim):
     """Verify explicit numeric unit conversions using exact SI factors."""
     q = _dev_to_ascii(str(question or "")).lower()
-    unit = (r"(km/h|m/s|square\\s+(?:millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|kilometers?|kilometres?)|cubic\\s+(?:millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|kilometers?|kilometres?)|(?:km|cm|mm|m)\\^?[23]|(?:km|cm|mm|m)[²³]|milliliters?|millilitres?|liters?|litres?|ml|l|millimeters?|millimetres?|centimeters?|centimetres?|"
+    unit = (r"(km/h|m/s|square\s+(?:millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|kilometers?|kilometres?)|cubic\s+(?:millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|kilometers?|kilometres?)|(?:km|cm|mm|m)\\^?[23]|(?:km|cm|mm|m)[²³]|milliliters?|millilitres?|liters?|litres?|ml|l|millimeters?|millimetres?|centimeters?|centimetres?|"
             r"kilometers?|kilometres?|meters?|metres?|mm|cm|km|m|"
             r"kilograms?|kg|grams?|g|milligrams?|mg|milliseconds?|ms|"
             r"seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|hr|h)")
