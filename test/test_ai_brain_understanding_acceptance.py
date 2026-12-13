@@ -91,3 +91,21 @@ def test_confident_language_detection_handles_mixed_hinglish_variants():
     assert detect_language_confident("mujhhe ye smjhaoo") == ("hi", True)
     assert detect_language_confident("please solve this equation") == ("en", True)
     assert detect_language_confident("x^2 - 5x + 6 = 0") == ("en", False)
+
+
+def test_doubt_followups_accept_common_hinglish_spelling_variants():
+    from doubt import parse_followup
+
+    for message in (
+        "samajh nahi aaya",
+        "samajh nhi aaya",
+        "samjh nhi aaya",
+        "mujhhe ye smjh nahi aa raha",
+    ):
+        assert parse_followup(message) is not None, message
+
+
+def test_doubt_followup_normalization_does_not_change_math_payload():
+    from doubt import parse_followup
+
+    assert parse_followup("samajh nhi aaya, step 2 samjhao")["index"] == 1
