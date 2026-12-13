@@ -149,6 +149,56 @@ def test_verified_ai_chain_passes_brain_context_to_provider_without_changing_ver
     assert "Roman Hindi/Hinglish" in captured["brain_instruction"]
 
 
+def test_verified_learning_profile_personalises_ai_context_without_becoming_chat_history():
+    from brain.orchestrator import build_ai_context_instruction, prepare_turn
+
+    history = [{
+        "_ganitra_learning_profile": {
+            "assessed": 6,
+            "weak_topics": [
+                {"topic": "algebra", "attempts": 4, "accuracy": 0.5},
+                {"topic": "geometry", "attempts": 2, "accuracy": 0.0},
+            ],
+        }
+    }, {
+        "question": "What is 2 + 2?",
+        "answer": "4",
+    }]
+    turn = prepare_turn("Solve 2x + 3 = 9", history=history)
+    assert turn["learning_profile"]["assessed"] == 6
+    assert [x["topic"] for x in turn["learning_profile"]["weak_topics"]] == [
+        "algebra", "geometry"
+    ]
+    assert turn["recent_context"] == [
+        {"question": "What is 2 + 2?", "answer": "4"}
+    ]
+
+    prompt = build_ai_context_instruction(
+        "Solve 2x + 3 = 9", language="hinglish", history=history)
+    assert "algebra (50% observed accuracy)" in prompt
+    assert "geometry (0% observed accuracy)" in prompt
+    assert "smaller steps" in prompt
+    assert "Do not assume the student is wrong" in prompt
+
+
+def test_learning_profile_context_rejects_unverified_or_malformed_signals():
+    from brain.orchestrator import prepare_turn
+
+    turn = prepare_turn("Explain fractions", history=[{
+        "_ganitra_learning_profile": {
+            "assessed": 10,
+            "weak_topics": [
+                {"topic": "algebra", "attempts": 1, "accuracy": 0.0},
+                {"topic": "unknown_topic", "attempts": 5, "accuracy": 0.2},
+                {"topic": "geometry", "attempts": 5, "accuracy": 1.4},
+            ],
+        }
+    }])
+    assert turn["learning_profile"] == {
+        "assessed": 10, "weak_topics": []
+    }
+
+
 def test_contextual_followup_is_not_misclassified_as_a_new_concept():
     turn = prepare_turn(
         "iska next step samjhao", language="hinglish",
