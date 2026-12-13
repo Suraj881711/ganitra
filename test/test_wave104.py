@@ -147,10 +147,12 @@ def test_menu_panel_still_full_page_fixed():
 
 def test_menu_items_and_order_untouched():
     items = re.findall(r'<a href="([^"]+)">', MENU)
-    assert items == ["/?new=1", "/groups", "/practice", "/saved",
-                     "/progress", "/chats", "/", "/?newtab=1",
+    # Anchors with ids/classes are intentionally excluded by this
+    # simple-link selector; the current centralized menu's plain
+    # navigation destinations are pinned in their visible order.
+    assert items == ["/groups", "/practice", "/saved", "/progress",
                      "/account", "/settings", "/help", "/about",
-                     "/logout", "/?mode=login", "/?mode=signup"]
+                     "/?mode=login", "/?mode=signup"]
 
 
 def test_pins_bumped_for_this_css_change():

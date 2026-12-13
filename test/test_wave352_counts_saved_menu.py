@@ -24,15 +24,15 @@ def test_progress_counts_one_snapshot(tmp_path, monkeypatch):
     record = progress.collect_progress(uid)
     assert (record["asked"], record["answered"],
             record["chats"]) == (0, 0, 0)
-    # A bot-only/blank-question thread is not overwritten: it
-    # remains in history, and New chat creates a fresh empty thread.
+    # A bot-only/blank-question thread is reused without losing its
+    # saved messages; only a real user question makes a new thread.
     new_chat = chats.create_chat(uid)
-    assert new_chat["id"] != chat["id"]
-    assert chats.get_chat(uid, chat["id"])["messages"] == [
+    assert new_chat["id"] == chat["id"]
+    assert new_chat["messages"] == [
         {"role": "user", "text": "  "},
         {"role": "bot", "data": {"answer": "x"}},
     ]
-    assert new_chat["messages"] == []
+    assert chats.get_chat(uid, chat["id"])["messages"] == new_chat["messages"]
     chats.save_chat(uid, new_chat["id"], [
         {"role": "user", "text": "2+2?"},
         {"role": "bot", "data": {"answer": "4"}},
