@@ -153,7 +153,7 @@ def _classify_intent(message: str) -> str:
     # not as a generic information question.
     if re.search(
         r"\b(i don't understand|i dont understand|don't get it|dont get it|"
-        r"not clear|confused|stuck|have a doubt|my doubt|doubt in|"
+        r"not clear|confused|stuck|have a doubt|my doubt|doubt in|doubt\\s+(?:hai|h|he)|(?:me|mein)\\s+doubt\\b|"
         r"samajh nahi|samajh nhi|samajh nahi aa|clear nahi|"
         r"dikkat ho rahi|problem aa rahi)\b", text
     ):
@@ -227,7 +227,8 @@ def prepare_turn(message: Any, *, language: str | None = None,
     needs_context = reference_only or bool(context and short_followup)
     # Elliptical follow-ups have no standalone referent. Resolve them only
     # from this chat; without history, ask instead of inventing context.
-    if needs_context or short_followup:
+    if intent not in ("redo", "explain") and (
+            needs_context or short_followup):
         intent = "understand" if context else "clarify"
     plans = {
         "solve": ["understand", "extract_given_data", "choose_math_method",
