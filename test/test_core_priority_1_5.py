@@ -478,3 +478,46 @@ def test_expert_reasoning_leaves_symbolic_trig_ratio_to_topic_solver():
     assert aiverify.deterministic_check(
         "If sin A = 3/5, find cos A",
         {"answer": "4/5"}) == ("none", None)
+
+
+@pytest.mark.parametrize(
+    "question,required_phrase,forbidden_phrase",
+    [
+        (
+            "Solve x^2 - 5x + 6 = 0 by completing the square",
+            "complete the square",
+            "quadratic formula",
+        ),
+        (
+            "Solve x^2 - 5x + 6 = 0 by factorisation",
+            "factorise the left side",
+            "quadratic formula",
+        ),
+        (
+            "Solve x^2 - 5x + 6 = 0 using the quadratic formula",
+            "quadratic formula",
+            "factorise the left side",
+        ),
+    ],
+)
+def test_quadratic_solver_honours_the_explicitly_requested_method(
+    question, required_phrase, forbidden_phrase
+):
+    from solver.router import solve_question
+
+    result = solve_question(question)
+    joined = " ".join(result.get("steps") or []).lower()
+    assert required_phrase in joined
+    assert forbidden_phrase not in joined
+    assert set(result.get("solutions") or []) == {"2", "3"}
+
+
+def test_factorisation_request_falls_back_honestly_when_rational_factors_do_not_exist():
+    from solver.router import solve_question
+
+    result = solve_question(
+        "Solve x^2 + 1 = 0 by factorisation"
+    )
+    joined = " ".join(result.get("steps") or []).lower()
+    assert "does not split into rational linear factors" in joined
+    assert "quadratic formula" in joined
