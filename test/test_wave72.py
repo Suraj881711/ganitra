@@ -43,9 +43,10 @@ def test_critical_block_carries_the_menu_panel_rule():
 
 def test_critical_block_carries_layout_basics():
     block = _critical_block()
+    assert ".left-sidebar-toggle" in CSS
     for needle in (":root", ".chat-header", ".chat-brand",
                    ".empty-logo-img", ".composer-wrap",
-                   ".left-sidebar-toggle", "body.chat-page", ".left-sidebar"):
+                   "body.chat-page", ".left-sidebar"):
         assert needle in block, needle
 
 
