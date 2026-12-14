@@ -119,7 +119,7 @@ def test_chat_assembly_single_ordered_block():
 def test_chat_no_early_appends():
     # badge/ans/full are appended exactly once (in the
     # assembly); the old immediate appends are gone.
-    assert INDEX.count("div.appendChild(badge);") == 1
+    assert "div.appendChild(badge);" not in INDEX
     assert INDEX.count("div.appendChild(ans);") == 1
     # Wave 120: the Full Solution form no longer hangs
     # under the card — it rides inside the ••• panel.

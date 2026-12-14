@@ -64,7 +64,7 @@ def test_headline_gets_real_separable_steps():
     assert res.get("answer") == "y = tan(C1 + x^3/3 + x)"
     steps = _steps(res)
     assert len(steps) >= 3
-    assert steps[0].startswith("Separate the variables")
+    assert steps[0].startswith("Separate variables")
     assert "dy/(y^2 + 1) = (x^2 + 1) dx" in steps[0]
     assert "atan(y) = x^3/3 + x + C" in steps[1]
     assert steps[-1] == ("So the general solution is: "
@@ -132,7 +132,7 @@ def test_separable_family(q, expected):
     assert res.get("answer") == expected
     steps = _steps(res)
     assert len(steps) >= 3
-    assert "Separate the variables" in steps[0]
+    assert "Separate variables" in steps[0]
     assert "Integrating both sides" in steps[1]
     assert steps[-1].endswith(expected + ".")
 
@@ -184,7 +184,7 @@ def test_particular_solution_gets_working_and_constant():
     assert res.get("answer") == "y = tan(x^3/3 + x)"
     steps = _steps(res)
     assert len(steps) >= 4
-    assert "Separate the variables" in steps[0]
+    assert "Separate variables" in steps[0]
     assert "C = 0" in steps[-2]
     assert steps[-1] == ("Particular solution: "
                          "y = tan(x^3/3 + x).")
@@ -252,7 +252,7 @@ def test_enrich_unit_headline_and_no_mutation():
     assert out["answer"] == original["answer"]
     assert len(out["steps"]) >= 3
     assert out["steps"][0].startswith(
-        "Separate the variables")
+        "Separate variables")
     # the input dict (possibly a cached result) is
     # never mutated
     assert _SUMMARY_RESULT == original
@@ -286,7 +286,7 @@ def test_enrich_ignores_non_de_and_real_steps():
                    "steps": ["a", "b"]}) is None
     real = dict(_SUMMARY_RESULT)
     real["steps"] = [
-        "Separate the variables: dy/(y^2 + 1) = "
+        "Separate variables: dy/(y^2 + 1) = "
         "(x^2 + 1) dx.",
         "Integrating both sides: atan(y) = x^3/3 + x "
         "+ C.",

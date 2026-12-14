@@ -117,7 +117,7 @@ def test_settle_window_watches_growth_and_yields_to_student():
 
 
 def test_aligner_waits_for_typeset_but_never_hangs():
-    assert "w118Typeset = window.MathJax.typesetPromise([div])" in INDEX
+    assert "w118Typeset = typesetInsertedMath(div)" in INDEX
     assert "if (w118Live) alignLiveAnswer(wrap, w118Typeset);" in INDEX
     # the 600ms cap: a stuck typeset can never hold the landing
     assert "window.setTimeout(start, 600);" in ALIGNER
