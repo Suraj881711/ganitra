@@ -109,3 +109,20 @@ def test_chat_threads_cannot_be_read_or_mutated_by_another_student(
     # The owner's content is unchanged after every rejected operation.
     assert chats.get_chat(owner_id, owned["id"])["messages"][0]["text"] == (
         "This is private homework.")
+
+
+def test_auth_ip_failures_are_shared_between_workers(
+        isolated_db, monkeypatch):
+    import security
+
+    monkeypatch.setattr(security, "_AUTH_IP_LIMIT", 2)
+    first_worker = create_app()
+    second_worker = create_app()
+    with first_worker.test_request_context(
+            "/", environ_base={"REMOTE_ADDR": "198.51.100.24"}):
+        assert security.auth_ip_throttled() is False
+        security.record_auth_ip_failure()
+        security.record_auth_ip_failure()
+    with second_worker.test_request_context(
+            "/", environ_base={"REMOTE_ADDR": "198.51.100.24"}):
+        assert security.auth_ip_throttled() is True
