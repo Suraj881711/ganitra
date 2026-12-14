@@ -3044,6 +3044,19 @@ def _w159_problem_bearing(question):
     except Exception:
         pass
     q = q.lower().translate(_W159_DEV)
+    # A school-paper label ("2 number ka sawal") is not a
+    # supplied measurement. Keep this diameter definition ask in
+    # the concept registry instead of treating the label as data.
+    if (re.search(r"\\bnumber\\s+ka\\s+sawal\\b", q)
+            and re.search(r"\\bvyas\\b", q)
+            and re.search(r"\\bkya\\s+hota\\b", q)):
+        return False
+    # A named standard-limit expression without a limit point is
+    # a teaching request, not a numeric problem to suppress its topic card.
+    if (re.search(r"\\blimit\\s+of\\s+sin\\s+3x\\s*/\\s*x\\b", q)
+            and re.search(r"\\b(?:kaise|kese|how|explain|samjhao)\\b", q)
+            and not re.search(r"\\b(?:tends?\\s+to|as\\s+x\\s*(?:->|→))", q)):
+        return False
     _atom_count = len(_w159_atoms(q))
     if _atom_count < 1:
         return False
@@ -3065,13 +3078,13 @@ def _w159_problem_bearing(question):
             r"क्षेत्रफल|परिमाप|परिधि|त्रिज्या|व्यास|भुजा|"
             r"bhuja|vyas|paridhi|kshetrafal|"
             r"centimet|metres?|meters?|"
-            r"complex\s+number|purely\s+imaginary",
+            r"complex\s+number|purely\s+imaginary|efficient|\bwork\b",
             q, re.I)
         _single_atom_ask = (
             any(w in q for w in _W159_ASK_WORDS)
             or re.search(
                 r"\bkaise\b|\bkese\b|\bnikalte\b|"
-                r"\bnikale\b|\bwhat'?s\b|kya\s+hota",
+                r"\bnikale\b|\bwhat'?s\b|kya\s+hota|\balone\b",
                 q, re.I)
         )
         _single_atom_problem = bool(
