@@ -1627,6 +1627,15 @@ _PROGRESS_COPY = {
 "te": {"progress_assessment_revision":"మీ మూల్యాంకనాల ఆధారంగా పునశ్చరణ అంశాలు","progress_next_practice":"తదుపరి సాధన సూచనలు","progress_practise_topic":"ఈ అంశాన్ని సాధన చేయండి","progress_start_practice":"సాధన ప్రారంభించండి","progress_accuracy":"ఖచ్చితత్వం","progress_incorrect_out_of":"తప్పు, మొత్తం","progress_questions_suggested":"ప్రశ్నలు సూచించబడ్డాయి","progress_recent_results":"ఇటీవలి మూల్యాంకన ఫలితాలు","progress_reason_needs_revision":"మీ మూల్యాంకన ఖచ్చితత్వం ఆధారంగా పునశ్చరణ అవసరం:","progress_reason_keep_active":"ఈ అంశాన్ని విరామాలతో సాధన చేస్తూ ఉండండి.","progress_reason_no_assessed_topic":"ఇంకా మూల్యాంకన అంశం లేదు; చిన్న diagnostic సాధనతో ప్రారంభించండి."}
 }
 
+_ASSESSMENT_SOURCE_COPY = {
+"en": {"progress_source_practice_quiz":"My Practice quiz","progress_source_chapter_test":"Chapter Test","progress_source_board_test":"Board Test","progress_source_full_paper":"Full Paper (auto-checked marks)"},
+"hi": {"progress_source_practice_quiz":"मेरा अभ्यास क्विज़","progress_source_chapter_test":"अध्याय परीक्षा","progress_source_board_test":"बोर्ड परीक्षा","progress_source_full_paper":"पूर्ण प्रश्नपत्र (स्वचालित जाँच वाले अंक)"},
+"bn": {"progress_source_practice_quiz":"আমার অনুশীলন কুইজ","progress_source_chapter_test":"অধ্যায় পরীক্ষা","progress_source_board_test":"বোর্ড পরীক্ষা","progress_source_full_paper":"সম্পূর্ণ প্রশ্নপত্র (স্বয়ংক্রিয়ভাবে যাচাই করা নম্বর)"},
+"mr": {"progress_source_practice_quiz":"माझी सराव प्रश्नमंजुषा","progress_source_chapter_test":"प्रकरण चाचणी","progress_source_board_test":"बोर्ड परीक्षा","progress_source_full_paper":"पूर्ण प्रश्नपत्रिका (स्वयंचलित तपासलेले गुण)"},
+"ta": {"progress_source_practice_quiz":"எனது பயிற்சி வினாடி வினா","progress_source_chapter_test":"அத்தியாயத் தேர்வு","progress_source_board_test":"வாரியத் தேர்வு","progress_source_full_paper":"முழு வினாத்தாள் (தானாகச் சரிபார்த்த மதிப்பெண்கள்)"},
+"te": {"progress_source_practice_quiz":"నా సాధన క్విజ్","progress_source_chapter_test":"అధ్యాయ పరీక్ష","progress_source_board_test":"బోర్డు పరీక్ష","progress_source_full_paper":"పూర్తి ప్రశ్నాపత్రం (ఆటోగా తనిఖీ చేసిన మార్కులు)"}
+}
+
 def get_strings(lang):
     """UI strings for `lang`, merged over English (fallback)."""
     merged = dict(STRINGS["en"])
@@ -1635,6 +1644,7 @@ def get_strings(lang):
     # Additional student-facing Phase 5 pages have dedicated translations.
     merged.update(_PAGE_COPY.get(lang, {}))
     merged.update(_PROGRESS_COPY.get(lang, {}))
+    merged.update(_ASSESSMENT_SOURCE_COPY.get(lang, {}))
     # Wave 139: system messages are pinned to English/Hinglish
     # for every language (see SYSTEM_MESSAGE_KEYS above).
     for key in SYSTEM_MESSAGE_KEYS:
