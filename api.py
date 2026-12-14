@@ -678,7 +678,10 @@ def _ctx_record(chat_key, question, result):
                     student_intelligence.record_assessment(
                         user_id, question, is_correct=verdict["correct"],
                         student_class=session.get("saathi_class"),
-                        chat_id=chat_key)
+                        chat_id=chat_key,
+                        mistake_type=verdict.get("mistake_type", ""),
+                        mistake_evidence=verdict.get("student_step", ""),
+                        corrected_step=verdict.get("corrected_step", ""))
                 except Exception:
                     current_app.logger.exception("Step-check assessment persistence failed")
         return
