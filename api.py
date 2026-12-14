@@ -2490,18 +2490,20 @@ def api_solve_method():
         return jsonify({"ok": False, "error": "bad-request"}), 400
     question = question.strip()
     method_id = method_id.strip()
-    lang = normalise_lang(session.get("lang", "en"))
+    lang = normalise_lang(session.get("preferred_lang") or session.get("lang", "en"))
     if not question or not method_id \
             or len(question) > _QUESTION_HARD_LIMIT:
-        return jsonify({"ok": False, "error": "method-unavailable"})
-    primary = _solve_friendly(question)
-    if solve_failed(question, primary):
         return jsonify({"ok": False, "error": "method-unavailable"})
     # Wave 130: the question may itself carry an explicit
     # language request ("... answer Hindi me chahiye") — the
     # re-served method's steps follow it, like /api/solve's.
     req = detect_language_request(question)
     req_target = req[0] if req else None
+    response_lang = response_language(question, lang, req_target)
+    primary = _solve_friendly(question, lang=lang,
+                              lang_request=req_target)
+    if solve_failed(question, primary):
+        return jsonify({"ok": False, "error": "method-unavailable"})
     for method in alternate_methods(question, primary):
         if method.get("id") == method_id:
             if req_target in ("hi", "hinglish"):
