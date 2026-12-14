@@ -415,8 +415,12 @@ def build_teacher_instruction(*, language: str | None = None,
                 + "; variables=" + repr(question_analysis.get("variables", []))
                 + "; operators=" + repr(question_analysis.get("operators", []))
                 + "; conditions=" + repr(question_analysis.get("conditions", []))
-                + ". Preserve every item exactly; never silently normalise "
-                "a changed sign, value, unit, or condition."
+                + "; labelled subquestions="
+                + repr(question_analysis.get("subquestions", []))
+                + ". If labelled subquestions exist, answer each one "
+                "separately and in the original order. Do not omit or merge "
+                "parts. Preserve every item exactly; never silently "
+                "normalise a changed sign, value, unit, or condition."
             )
     return " ".join(part for part in (
         "Act as Ganitra, a patient maths tutor and reasoning assistant.",
