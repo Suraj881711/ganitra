@@ -70,8 +70,8 @@ def _split_subquestions(source: str) -> list[str]:
     The original source_text remains untouched for downstream solvers.
     """
     marker = re.compile(
-        r"(?im)^\\s*(?:(?:question|ques|q)\\s*)?(?:"
-        r"\\(?[a-h]\\)|[1-9][0-9]*[.)])\\s+"
+        r"(?im)^\s*(?:(?:question|ques|q)\s*)?(?:"
+        r"\(?[a-h]\)|[1-9][0-9]*[.)])\s+"
     )
     matches = list(marker.finditer(source))
     if len(matches) < 2:
