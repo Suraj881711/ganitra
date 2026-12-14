@@ -139,8 +139,9 @@ _INDEXES = (
 
 
 def _connect():
-    conn = sqlite3.connect(db_path())
+    conn = sqlite3.connect(db_path(), timeout=5.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout=5000")
     # Wave 14: WAL mode — readers (menu stats, chat lists) no
     # longer block behind a writer (a chat save), and vice versa.
     # Harmless on :memory:/fresh files; re-asserting is a no-op

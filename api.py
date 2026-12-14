@@ -22,6 +22,7 @@ from solver.answer_cache import get_negative, put_negative
 from solver.methods import alternate_methods
 from solver.router import solve_question
 from speedups import methods_nonblocking
+from rate_limit import allow_request
 
 api_bp = Blueprint("api", __name__)
 
@@ -53,25 +54,22 @@ _SOLVE_RATE_WINDOW = 60.0
 
 
 def _solve_rate_limited():
-    """True when this client has spent its per-minute solve
-    budget.  Fail-open on any bookkeeping error: a limiter
-    bug must never block a student's question."""
+    """Shared rolling-window budget per signed-in student or client IP.
+
+    SQLite makes the budget consistent across application workers and
+    processes. If storage is temporarily unavailable, fail open: the
+    request still reaches the solver and the DB error handler can report
+    storage failures separately when a route actually needs the database.
+    """
     if _SOLVE_RATE_PER_MINUTE <= 0:
         return False
+    key = session.get("user_id")
+    identity = ("student:" + str(key) if key else
+                "ip:" + str(request.remote_addr or "anonymous"))
     try:
-        store = current_app.extensions.setdefault(
-            "ganitra_solve_rate", {})
-        key = session.get("user_id") or \
-            request.remote_addr or "anonymous"
-        now = time.monotonic()
-        hits = [t for t in store.get(key, [])
-                if now - t < _SOLVE_RATE_WINDOW]
-        if len(hits) >= _SOLVE_RATE_PER_MINUTE:
-            store[key] = hits
-            return True
-        hits.append(now)
-        store[key] = hits
-        return False
+        return not allow_request(
+            "solve", identity, _SOLVE_RATE_PER_MINUTE,
+            _SOLVE_RATE_WINDOW)
     except Exception:
         return False
 

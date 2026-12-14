@@ -70,8 +70,9 @@ _INDEXES = (
 
 
 def _connect():
-    conn = sqlite3.connect(accounts.db_path())
+    conn = sqlite3.connect(accounts.db_path(), timeout=5.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout=5000")
     # Wave 14: WAL, same reasoning as accounts._connect.
     try:
         conn.execute("PRAGMA journal_mode=WAL")
