@@ -1407,7 +1407,12 @@ def parse_formula_request(text):
     if not has_formula and (
             _has_word(t, ("theorem",))
             or "प्रमेय" in t or re.search(r"\bpramey\b", t)):
-        return None
+        # "Pythagoras theorem kya hai?" / "explain the theorem"
+        # asks for the concept; "Pythagoras theorem batao" is
+        # a named-formula ask and should still receive the card.
+        if re.search(r"\b(what is|kya hai|explain|samjhao|samjhaao)\b",
+                     t) or "क्या है" in t or "समझाओ" in t:
+            return None
     if "=" in t and any(ch.isdigit() for ch in t):
         return None
     if _has_word(t, ("solve", "hal karo", "solve karo",
