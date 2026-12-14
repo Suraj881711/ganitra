@@ -905,8 +905,10 @@ def post_message(group_id, author_id, text, reply_to=None):
         target = None
         if reply_to:
             target = conn.execute(
-                "SELECT * FROM group_posts WHERE id = ? AND "
-                "group_id = ?", (reply_to, group_id)).fetchone()
+                "SELECT p.*, u.name AS author_name FROM group_posts p "
+                "LEFT JOIN users u ON u.id = p.author_id "
+                "WHERE p.id = ? AND p.group_id = ?",
+                (reply_to, group_id)).fetchone()
             if target is not None:
                 target = dict(target)
         # A reply to a question is normally a peer answer, but an explicit
