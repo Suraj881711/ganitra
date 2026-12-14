@@ -5740,6 +5740,14 @@ def _with_fallback_chain(question, result, lang=None,
     # general guide. Exact-only, so it can never shadow the
     # solver for a non-identical question; on a miss the layers
     # below run exactly as before.
+    banked = _bank_answer(question)
+    if banked is not None:
+        return banked
+
+    # Exact topic starters are a last-resort curated recovery, not a
+    # replacement for the verified exact bank. Preserve the bank's
+    # established precedence; stale legacy concept cache entries are
+    # revalidated separately by the Live Bank/API guards.
     # Exact, independently verified topic starters outrank legacy bank
     # snapshots. The lookup is exact after the same spelling/punctuation
     # normalization used by the concept registry; arbitrary numeric
@@ -5752,9 +5760,6 @@ def _with_fallback_chain(question, result, lang=None,
     if _topic_starter is not None:
         return _topic_starter
 
-    banked = _bank_answer(question)
-    if banked is not None:
-        return banked
 
     # Wave 117: the Live Bank (livebank.py) — questions
     # students actually asked, answered before by a
