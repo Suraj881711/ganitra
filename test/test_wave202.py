@@ -291,7 +291,7 @@ def test_ai_backstop_three_leg_consensus_is_explicitly_unverified(monkeypatch):
                         lambda *a, **k: groq)
     monkeypatch.setattr(fallback, "_openrouter_answer",
                         lambda *a, **k: openrouter)
-    out = fallback_answer(_UNSET)
+    out = fallback_answer(_UNSETTLED)
     assert str(out.get("answer")) == "9"
     assert out.get("ai_verification") == "unverified_consensus"
     assert out.get("ai_verified") is False
