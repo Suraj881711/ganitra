@@ -1396,6 +1396,42 @@ def step_check(result):
         return False, "step_check_error"
 
 
+def semantic_step_check(question, result):
+    """Check the meaning of each supported algebra/arithmetic step.
+
+    The inexpensive equality checker above only proves that numeric
+    equalities balance; it cannot prove that one algebraic line follows
+    from the previous line. Reuse the student's established step checker
+    as an independent semantic validator for the question families it
+    explicitly supports. Unsupported/incomplete families remain
+    not_applicable and still need the deterministic final-answer or
+    cross-provider gate below. A checker exception fails closed.
+    """
+    steps = (result or {}).get("steps") or []
+    if not steps:
+        return "fail", "steps_missing"
+    try:
+        from stepcheck import step_check_result
+        submitted = (
+            str(question or "").strip()
+            + "\\nmy solution:\\n"
+            + "\\n".join(str(item) for item in steps)
+        )
+        checked = step_check_result(submitted)
+        if not isinstance(checked, dict):
+            return "not_applicable", "semantic_steps_out_of_scope"
+        assessment = checked.get("_learning_assessment")
+        if not isinstance(assessment, dict):
+            return "not_applicable", "semantic_steps_incomplete"
+        if assessment.get("correct") is True:
+            return "pass", "semantic_steps"
+        if assessment.get("correct") is False:
+            return "fail", "semantic_step_invalid"
+        return "not_applicable", "semantic_steps_unjudged"
+    except Exception:
+        return "fail", "semantic_step_check_error"
+
+
 # ---------------------------------------------------------------------------
 # The rejection log — the Wave 90 pattern, for verification failures
 # ---------------------------------------------------------------------------
@@ -1634,6 +1670,13 @@ def _verify_chain(question, legs, on_rejected, holder):
             rejected.append({"leg": name, "result": result,
                              "claim": result.get("answer"),
                              "check": step_name})
+            continue
+        semantic_verdict, semantic_name = semantic_step_check(
+            question, result)
+        if semantic_verdict == "fail":
+            rejected.append({"leg": name, "result": result,
+                             "claim": result.get("answer"),
+                             "check": semantic_name})
             continue
         unit_verdict, unit_name = unit_dimension_check(question, result)
         if unit_verdict == "fail":
