@@ -1003,7 +1003,7 @@ def _function_composition(q: str):
     # g(f(x)). This is common in Class 12 textbook questions
     # and in the topic-bank starter examples.
     short = re.search(
-        r"find\\s+([a-z])\\s*o\\s*([a-z])\\s*\\(\\s*x\\s*\\)",
+        r"find\s+([a-z])\s*o\s*([a-z])\s*\(\s*x\s*\)",
         q, re.I)
     if short:
         o_name, i_name = short.group(1).lower(), short.group(2).lower()
