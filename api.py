@@ -656,6 +656,42 @@ def _ctx_turns(chat_key):
     return []
 
 
+def _brain_history(chat_key):
+    """Build this chat's bounded context plus account-level assessed signals.
+
+    Conversation turns remain chat-scoped. The compact learning profile is
+    account-scoped, derived only from graded student attempts, and is kept
+    as metadata so it can never be mistaken for a student-authored turn.
+    """
+    history = list(reversed(_ctx_turns(chat_key)))
+    user_id = session.get("user_id")
+    if user_id:
+        try:
+            import student_intelligence
+            profile = student_intelligence.learning_profile(user_id)
+            weak_topics = []
+            for row in profile.get("weak_topics") or []:
+                if not isinstance(row, dict):
+                    continue
+                weak_topics.append({
+                    "topic": row.get("topic"),
+                    "attempts": row.get("attempts", 0),
+                    "accuracy": row.get("accuracy", 1.0),
+                })
+            history.insert(0, {
+                "_ganitra_learning_profile": {
+                    "assessed": profile.get("assessed", 0),
+                    "weak_topics": weak_topics[:3],
+                }
+            })
+        except Exception:
+            # Learning memory is optional context; a storage issue must not
+            # block an otherwise valid solve or leak another student's data.
+            current_app.logger.exception(
+                "Could not load assessed learning profile for AI context")
+    return history
+
+
 def _ctx_record(chat_key, question, result):
     """Append a fresh solve to the chat's turn log. Only real
     answers are recorded — plain one-liners (not-found, maths-
@@ -1778,7 +1814,7 @@ def api_solve():
 
     # Snapshot this chat's context before invoking the AI. The browser
     # session history is shared across chats and must not enter the AI memory.
-    brain_history = list(reversed(_ctx_turns(chat_key)))
+    brain_history = _brain_history(chat_key)
     result = _solve_friendly(
         solve_text, lang=lang,
         student_class=session.get("saathi_class"),
@@ -2359,7 +2395,7 @@ def api_solve_stream():
     student_class = session.get("saathi_class")
     # Capture per-chat memory before the streaming response starts; the
     # generator must not depend on mutable session state after headers go out.
-    brain_history = list(reversed(_ctx_turns(_w216_key)))
+    brain_history = _brain_history(_w216_key)
     result = _solve_friendly(
         solve_text, lang=lang, student_class=student_class,
         lang_request=lang_request, defer_ai=True,
