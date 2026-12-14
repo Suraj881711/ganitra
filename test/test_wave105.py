@@ -177,9 +177,9 @@ def test_chat_page_serves_with_the_new_sheet(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     client = app.test_client()
     client.post("/signup", data={
-        "name": "W105 Tester", "class": "8", "board": "CBSE",
+        "name": "W105 Tester", "username": "w105.tester", "email": "w105.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w105-test-pass"})
+        "password": "w105-test-pass", "confirm": "w105-test-pass"})
     page = client.get("/").get_data(as_text=True)
     assert "style.css?v=75" in page
     assert 'id="q"' in page
