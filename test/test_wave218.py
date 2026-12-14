@@ -34,9 +34,9 @@ def app(tmp_path, monkeypatch):
 def _signup(app, name):
     client = app.test_client()
     r = client.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
+        "name": name, "username": name.lower().replace(" ", "."), "email": name.lower().replace(" ", ".") + "@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "test-pass-218"})
+        "password": "test-pass-218", "confirm": "test-pass-218"})
     assert r.status_code == 302, (name, r.status_code)
     return client
 
