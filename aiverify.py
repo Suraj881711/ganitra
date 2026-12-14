@@ -1415,7 +1415,7 @@ def semantic_step_check(question, result):
         submitted = (
             str(question or "").strip()
             + "\nmy solution:\n"
-            + "\\n".join(str(item) for item in steps)
+            + "\n".join(str(item) for item in steps)
         )
         checked = step_check_result(submitted)
         if not isinstance(checked, dict):
