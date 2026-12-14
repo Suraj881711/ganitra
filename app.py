@@ -2380,7 +2380,10 @@ def create_app():
             return jsonify({
                 "ok": False, "code": "not_maths",
                 "message": nonmaths_line_for(
-                    outcome.get("read") or "")})
+                    outcome.get("read") or "",
+                    lang=response_language(
+                        outcome.get("read") or "",
+                        session.get("preferred_lang") or session.get("lang", "en")))})
         text = outcome["text"]
         if outcome["outcome"] != "text" or not text:
             return jsonify({"ok": False, "code": "no_question"})
