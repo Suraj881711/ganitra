@@ -117,3 +117,17 @@ def test_chat_step_check_keeps_roman_hindi_when_selected():
     feedback = " ".join(str(x) for x in result.get("steps", []))
     assert "Maine tumhara solution" in feedback
     assert not any(0x0900 <= ord(ch) <= 0x097F for ch in feedback)
+
+
+def test_fallback_greetings_nonmaths_and_science_follow_selected_locale():
+    from fallback import with_fallback
+    cases = [("hello", "greeting"),
+             ("What is the capital of India?", "nonmaths"),
+             ("What is speed of light?", "science")]
+    for lang, low, high in (("bn", 0x0980, 0x09FF), ("mr", 0x0900, 0x097F),
+                            ("ta", 0x0B80, 0x0BFF), ("te", 0x0C00, 0x0C7F)):
+        for question, kind in cases:
+            result = with_fallback(question, {"op": "error"}, lang=lang)
+            assert result.get("fallback_kind") == kind, (lang, question, result)
+            text = str(result.get("answer", "")) + " " + " ".join(map(str, result.get("steps", [])))
+            assert any(low <= ord(ch) <= high for ch in text), (lang, kind, text)
