@@ -91,7 +91,7 @@ Core production settings:
 
 Other optional integrations/features read environment settings including
 `GANITRA_SMS_API_KEY`, `GANITRA_SMTP_USER`, `GANITRA_SMTP_PASS`,
-`GANITRA_TESSERACT_CMD`, `GANITRA_AUTH_IP_LIMIT`,
+`GANITRA_TESSERACT_CMD`, `GANITRA_AUTH_IP_LIMIT`, `GANITRA_AUTH_IP_WINDOW`,
 `GANITRA_SOLVE_RATE_LIMIT`, `GANITRA_NFLOG`, `GANITRA_LIVEBANK`,
 `GANITRA_AIVERIFY`, `GANITRA_DEEP_SOLVE`, and
 `GANITRA_DEEP_SOLVE_LOG`. Do not enable optional integrations without
