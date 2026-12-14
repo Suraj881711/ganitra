@@ -95,6 +95,7 @@ Rules:
 - Copy words, digits, units and symbols exactly as printed or handwritten, preserving English, Devanagari Hindi, or Roman Hinglish.
 - do NOT solve the question, calculate an answer, infer missing values, or add explanations.
 - Read EVERY complete visible maths question, up to 20, and keep each as a separate item in original top-to-bottom / left-to-right order. Never silently drop later questions.
+- If more than 20 questions are visible, transcribe the first 20 and add a final line: MORE: YES.
 - Format each item as: QUESTION 1: <exact question>; QUESTION 2: <exact question>; and so on. Put a blank line between items. Do not combine two questions into one.
 - Render fractions unambiguously as (numerator)/(denominator), powers as x^2, roots as √(…), and retain minus/plus signs, decimal points, inequality signs, π, degree marks, units and brackets exactly. Never replace a minus with a dash or omit a faint sign.
 - If ANY value, digit, operator, fraction bar, exponent, root, unit, or question text is not clearly readable, do NOT guess it. Put [[UNCLEAR]] at the exact unreadable position and add a final line: UNSURE: followed by the affected span(s), separated by commas. A plausible guess is not acceptable.
