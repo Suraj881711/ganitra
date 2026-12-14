@@ -296,7 +296,9 @@ def test_chain_forwards_detail_and_keeps_old_call_shape(
                         strict_gemini)
     res = fallback.with_fallback(AGES_Q, dict(failed),
                                  lang="en")
-    assert res["fallback_kind"] == "gemini"
+    # The legacy call signature is preserved, but a lone provider
+    # still cannot be promoted past the verification gate.
+    assert res["fallback_kind"] == "unverified"
 
 
 def test_solve_friendly_keeps_old_with_fallback_shape(
