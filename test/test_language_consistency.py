@@ -176,3 +176,21 @@ def test_common_algebra_step_templates_translate_without_changing_expressions():
             for token in ("x", "5", "2", "3", "24", "7"):
                 if token in source:
                     assert token in translated, (lang, source, translated, token)
+
+
+def test_ai_instruction_distinguishes_hindi_devanagari_from_hinglish():
+    from brain.orchestrator import build_teacher_instruction
+    assert "Devanagari" in build_teacher_instruction(language="hi")
+    assert "Roman Hindi/Hinglish" in build_teacher_instruction(language="hinglish")
+    assert "Marathi" in build_teacher_instruction(language="mr")
+    assert "Bengali" in build_teacher_instruction(language="bn")
+    assert "Tamil" in build_teacher_instruction(language="ta")
+    assert "Telugu" in build_teacher_instruction(language="te")
+
+def test_clarification_prompts_follow_hindi_script_preference():
+    from question_understanding import clarification_question
+    analysis = {"missing_information": ["rectangle_dimensions"]}
+    assert any(ch in clarification_question(analysis, language="hi")
+               for ch in "आयताची") is False
+    assert "आयत" in clarification_question(analysis, language="hi")
+    assert "Rectangle" in clarification_question(analysis, language="hinglish")
