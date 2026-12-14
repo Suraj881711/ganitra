@@ -38,8 +38,12 @@ from app import create_app  # noqa: E402
 
 ORIGIN = {"Origin": "http://localhost"}
 SIGNUP = {
-    "class": "10", "board": "CBSE", "goal": "Doctor",
-    "hobby": "Cricket", "favourite": "Pizza",
+    "name": "Security Test Kid",
+    "username": "security.test.kid",
+    "email": "security.test.kid@example.test",
+    "password": "topsecret1",
+    "confirm": "topsecret1",
+    "class": "10", "board": "CBSE",
 }
 
 
@@ -338,15 +342,18 @@ def test_name_lockout_behaviour_is_unchanged():
 
 def test_signup_rejects_five_chars_and_accepts_six():
     _app, client = _client()
-    resp = client.post("/signup", data=dict(
-        SIGNUP, name="Short Pass Kid", password="abc45"))
+    short_signup = dict(
+        SIGNUP, name="Short Pass Kid", username="short.pass.kid",
+        email="short.pass.kid@example.test",
+        password="abc45", confirm="abc45")
+    resp = client.post("/signup", data=short_signup)
     assert resp.status_code == 200
     assert "at least 6" in resp.get_data(as_text=True)
-    assert accounts.get_user("Short Pass Kid") is None
-    resp = client.post("/signup", data=dict(
-        SIGNUP, name="Short Pass Kid", password="abc456"))
+    assert accounts.get_user("short.pass.kid") is None
+    short_signup.update(password="abc456", confirm="abc456")
+    resp = client.post("/signup", data=short_signup)
     assert resp.status_code == 302
-    assert accounts.get_user("Short Pass Kid") is not None
+    assert accounts.get_user("short.pass.kid") is not None
 
 
 def test_signup_form_states_the_password_rule():
@@ -355,25 +362,26 @@ def test_signup_form_states_the_password_rule():
     assert "At least 6 characters" in body
 
 
-def test_favourite_reset_rejects_a_short_new_password():
+def test_removed_favourite_reset_redirects_to_email_otp_flow():
     _app, client = _client()
     _signup(client, "Reset Kid")
     client.get("/logout")
     resp = client.post("/login-favourite", data={
         "name": "Reset Kid", "favourite": "Pizza",
         "new_password": "abc45"})
-    assert resp.status_code == 200
-    assert "at least 6" in resp.get_data(as_text=True)
-    # The frozen flow itself is untouched: any one favourite +
-    # a proper new password still signs in and resets.
-    resp = client.post("/login-favourite", data={
-        "name": "Reset Kid", "favourite": "Pizza",
-        "new_password": "brandnew6"})
+    assert resp.status_code == 302
+    assert resp.headers["Location"].endswith("/forgot")
+    # The removed favourite-based flow cannot change a password,
+    # regardless of the supplied answer or proposed new password.
+    resp = client.post("/login", data={
+        "name": "Reset Kid", "password": "topsecret1",
+        "confirm": "topsecret1"})
     assert resp.status_code == 302
     client.get("/logout")
     resp = client.post("/login", data={
-        "name": "Reset Kid", "password": "brandnew6", "confirm": "brandnew6"})
-    assert resp.status_code == 302
+        "name": "Reset Kid", "password": "brandnew6",
+        "confirm": "brandnew6"})
+    assert resp.status_code == 200
 
 
 def test_account_password_change_rejects_short():
