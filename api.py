@@ -1622,6 +1622,24 @@ def api_solve():
         student_class=session.get("saathi_class"),
         lang_request=lang_request, detail=detail)
 
+    # Unified AI pass: keep the specialist maths pipeline first. Only when
+    # it returns an explicit non-maths/science/clarification fallback do we
+    # ask the same configured AI providers with their GENERAL prompt and
+    # shared verification gate. The helper vetoes maths-shaped questions,
+    # so an unverified maths result is never silently replaced by general
+    # prose. It sends only this message (not chat history or profile data).
+    try:
+        import general_assistant
+        _general_result = general_assistant.answer_general_question(
+            solve_text, result, lang=lang,
+            lang_request=lang_request,
+            student_class=session.get("saathi_class"))
+        if _general_result is not None:
+            result = _general_result
+    except Exception:
+        # Provider/routing failures preserve the existing honest fallback.
+        pass
+
     # Wave 5 (additive): a chat solve on the homepage counts exactly
     # like a classic /solve — it lands in the session history and
     # becomes the "last solution" for /history, /download and the
