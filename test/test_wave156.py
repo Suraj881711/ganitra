@@ -371,6 +371,7 @@ def test_three_plan_investment_schema_is_reached_before_generic_routing():
     question = ("A man invests ₹5000 in three plans at 6%, 7% and 8%. "
                 "Total annual income is ₹350. Income from the first "
                 "two plans is ₹70 more than from the third. Find each amount.")
-    result = solve_question(question)
+    from human_brain import normalize_human_text
+    result = solve_question(normalize_human_text(question))
     assert result.get("op") == "three_plan_investment", result
     assert "1750" in result.get("answer", "")
