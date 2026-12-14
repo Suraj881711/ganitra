@@ -1,16 +1,11 @@
 {% extends "base.html" %}
 {% block head_extra %}<style>
-.gs-choice{display:block;max-width:520px;margin:14px auto;padding:22px;border-radius:16px;
-background:#fff;border:2px solid #c9a24b;text-decoration:none;color:#2b2110;
-box-shadow:0 4px 14px rgba(0,0,0,.08)}
-.gs-choice b{font-size:1.25em;display:block;margin-bottom:6px}
-.gs-choice span{opacity:.75}
-.gs-wrap{text-align:center;padding:20px}
+.gs-choice{display:block;max-width:520px;margin:14px auto;padding:22px;border-radius:16px;background:#fff;border:2px solid #c9a24b;text-decoration:none;color:#2b2110;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.gs-choice b{font-size:1.25em;display:block;margin-bottom:6px}.gs-choice span{opacity:.75}.gs-wrap{text-align:center;padding:20px}
 </style>{% endblock %}
 {% block content %}
-<div class="gs-wrap">
-  <h2 class="acct-heading">Group Study</h2>
-  <p>Ek hi group — chat bhi, sawal par Ganitra ka jawab bhi.</p>
-  <a class="gs-choice" href="/groups"><b>👥 Group</b><span>Sab member chat karenge, maths sawal puche to Ganitra jawab dega</span></a>
+<div class="gs-wrap"><h2 class="acct-heading">{{ t.group_study_title }}</h2>
+  <p>{{ t.group_study_intro }}</p>
+  <a class="gs-choice" href="/groups"><b>👥 {{ t.group_choice_title }}</b><span>{{ t.group_choice_desc }}</span></a>
 </div>
 {% endblock %}
