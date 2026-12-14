@@ -78,3 +78,18 @@ def test_hinglish_explanation_advice_and_teach_are_roman():
     values = [explanation_for(result, "hinglish"), advice_for(result, "hinglish"), *teach_for(result, "hinglish")]
     assert values and all(values)
     assert not any(0x0900 <= ord(ch) <= 0x097F for value in values for ch in value)
+
+
+def test_phase5_page_copy_is_translated_for_all_six_locales():
+    from i18n import get_strings
+    keys = ("notes_title", "saved_questions_title", "admin_analytics_title",
+            "help_title", "about_title", "notes_load_failed",
+            "saved_questions_empty", "admin_analytics_failed")
+    for lang in ("en", "hi", "bn", "mr", "ta", "te"):
+        strings = get_strings(lang)
+        assert all(strings.get(key) for key in keys), lang
+    for lang, low, high in (("bn", 0x0980, 0x09FF), ("mr", 0x0900, 0x097F),
+                            ("ta", 0x0B80, 0x0BFF), ("te", 0x0C00, 0x0C7F)):
+        strings = get_strings(lang)
+        for key in keys:
+            assert any(low <= ord(ch) <= high for ch in strings[key]), (lang, key)
