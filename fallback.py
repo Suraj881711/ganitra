@@ -3047,15 +3047,15 @@ def _w159_problem_bearing(question):
     # A school-paper label ("2 number ka sawal") is not a
     # supplied measurement. Keep this diameter definition ask in
     # the concept registry instead of treating the label as data.
-    if (re.search(r"\\bnumber\\s+ka\\s+sawal\\b", q)
-            and re.search(r"\\bvyas\\b", q)
-            and re.search(r"\\bkya\\s+hota\\b", q)):
+    if (re.search(r"\bnumber\s+ka\s+sawal\b", q)
+            and re.search(r"\bvyas\b", q)
+            and re.search(r"\bkya\s+hota\b", q)):
         return False
     # A named standard-limit expression without a limit point is
     # a teaching request, not a numeric problem to suppress its topic card.
-    if (re.search(r"\\blimit\\s+of\\s+sin\\s+3x\\s*/\\s*x\\b", q)
-            and re.search(r"\\b(?:kaise|kese|how|explain|samjhao)\\b", q)
-            and not re.search(r"\\b(?:tends?\\s+to|as\\s+x\\s*(?:->|→))", q)):
+    if (re.search(r"\blimit\s+of\s+sin\s+3x\s*/\s*x\b", q)
+            and re.search(r"\b(?:kaise|kese|how|explain|samjhao)\b", q)
+            and not re.search(r"\b(?:tends?\s+to|as\s+x\s*(?:->|→))", q)):
         return False
     _atom_count = len(_w159_atoms(q))
     if _atom_count < 1:
