@@ -186,7 +186,7 @@ _STR = {
 }
 
 
-def _result(ref, steps):
+def _result(ref, steps, is_correct=None):
     """A step-check reply in the normal result shape, so every
     existing renderer (chat card, print, history) works as-is.
     op is deliberately not "error"/"simplify", so the display
@@ -198,6 +198,8 @@ def _result(ref, steps):
         "steps": steps,
         "step_check": True,
         "fallback_kind": "step_check",
+        **({"_learning_assessment": {"correct": bool(is_correct)}}
+           if isinstance(is_correct, bool) else {}),
     }
 
 
@@ -466,14 +468,14 @@ def _mistake(ref, S, lineno, raw_line, suggestion):
         steps.append(S["not_follow"])
     steps.append(S["full"])
     steps.extend(str(s) for s in ref.get("steps") or [])
-    return _result(ref, steps)
+    return _result(ref, steps, is_correct=False)
 
 
 def _all_correct(ref, S, different_method):
     steps = [S["checked"], S["all_ok"]]
     if different_method:
         steps.append(S["diff_method"])
-    return _result(ref, steps)
+    return _result(ref, steps, is_correct=True)
 
 
 def _incomplete(ref, S, root_missing=False, no_final=False):

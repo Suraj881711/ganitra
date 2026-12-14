@@ -1265,6 +1265,18 @@ def create_app():
             return redirect("/?mode=login")
         return render_template("notes.html")
 
+    @app.get("/admin/analytics")
+    def admin_analytics_page():
+        user_id = session.get("user_id")
+        if not user_id:
+            return redirect("/?mode=login")
+        allowed = {item.strip() for item in
+                   os.environ.get("GANITRA_ADMIN_USER_IDS", "").split(",")
+                   if item.strip()}
+        if str(user_id) not in allowed:
+            return "Forbidden", 403
+        return render_template("admin_analytics.html")
+
     @app.get("/account")
     def account_page():
         user = _account_user()
@@ -2612,9 +2624,12 @@ def create_app():
             last_score_text = (f"{last_report.get('score', 0)} / "
                                f"{last_report.get('total', 0)}")
         learning_profile = {}
+        assessment_recommendations = []
         try:
             import student_intelligence
             learning_profile = student_intelligence.learning_profile(uid)
+            assessment_recommendations = student_intelligence.recommend_practice(
+                uid, student_class=(user["class_num"] if user else None), count=5)
         except Exception:
             app.logger.exception("Learning profile aggregation failed")
         attempts = int(learning_profile.get("assessed", 0))
@@ -2623,6 +2638,7 @@ def create_app():
             for item in learning_profile.get("topics", []))
         return {
             "learning_profile": learning_profile,
+            "assessment_recommendations": assessment_recommendations,
             "assessment_runs": (
                 student_intelligence.list_assessment_runs(uid, limit=10)
                 if learning_profile else []),

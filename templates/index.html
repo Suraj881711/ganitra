@@ -2144,6 +2144,31 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
             }
           });
           actions.appendChild(copyBtn);
+          var saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "msg-copy-btn msg-save-btn";
+          saveBtn.textContent = "Save";
+          saveBtn.setAttribute("aria-label", "Save question");
+          saveBtn.title = "Save question";
+          saveBtn.addEventListener("click", async function () {
+            if (saveBtn.disabled) return;
+            saveBtn.disabled = true;
+            try {
+              var response = await fetch("/api/learning/saved-questions", {
+                method: "POST", headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({question: text, answer: ""})
+              });
+              var payload = await response.json();
+              if (!response.ok || !payload.ok) throw new Error(payload.message || "Save failed");
+              saveBtn.textContent = "Saved";
+              saveBtn.title = "Saved to My Questions";
+              saveBtn.setAttribute("aria-label", "Question saved");
+            } catch (error) {
+              saveBtn.disabled = false;
+              saveBtn.title = error && error.message ? error.message : "Could not save question";
+            }
+          });
+          actions.appendChild(saveBtn);
           if (lastEditBtn) {
             lastEditBtn.remove();
             lastEditBtn = null;

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:980px;margin:auto">
+  <h2>Ganitra Admin Analytics</h2>
+  <p class="muted">Platform-level aggregate metrics only. Student identities and individual records are not displayed.</p>
+  <p id="admin-analytics-status" role="status" aria-live="polite">Loading analytics…</p>
+  <div id="admin-analytics-grid" class="parent-grid"></div>
+  <section class="report-card"><h3>Most active assessed topics</h3><ol id="admin-analytics-topics"></ol></section>
+</div>
+<script>
+(async function(){
+ const status=document.getElementById("admin-analytics-status"),grid=document.getElementById("admin-analytics-grid"),topics=document.getElementById("admin-analytics-topics");
+ try{const r=await fetch("/api/admin/analytics",{headers:{"Accept":"application/json"}}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.message||"Analytics unavailable");const a=d.analytics||{};
+ [["Students with learning activity",a.students_with_learning_events],["Learning events",a.learning_events],["Assessed answers",a.assessments],["Correct answers",a.correct_assessments],["Private notes",a.private_notes]].forEach(([label,value])=>{const card=document.createElement("section");card.className="report-card";const h=document.createElement("h3");h.textContent=label;const p=document.createElement("p");p.className="report-number";p.textContent=Number(value||0).toLocaleString();card.append(h,p);grid.append(card);});
+ (a.topics||[]).forEach(t=>{const li=document.createElement("li");li.textContent=(t.topic||"Unknown").replaceAll("_"," ")+" — "+Number(t.attempts||0).toLocaleString()+" attempts";topics.append(li);});
+ if(!topics.children.length){const li=document.createElement("li");li.textContent="No assessed topic data yet.";topics.append(li);}status.textContent="Aggregate analytics loaded.";
+ }catch(e){status.textContent=e.message||"Could not load analytics.";}
+})();
+</script>
+{% endblock %}

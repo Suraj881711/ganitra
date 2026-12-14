@@ -97,6 +97,27 @@
           {% endfor %}
         </ul>
       </section>
+      {% if learning_profile.weak_topics %}
+        <section class="report-card">
+          <h3>Recommended revision from your assessments</h3>
+          <ul class="report-list">
+            {% for topic in learning_profile.weak_topics %}
+              <li><strong>{{ topic.topic|replace("_", " ")|title }}</strong> — {{ (topic.accuracy * 100)|round|int }}% accuracy; {{ topic.incorrect }} incorrect out of {{ topic.attempts }} attempts. <a href="/practice">Practise this topic</a></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+      {% if assessment_recommendations %}
+        <section class="report-card">
+          <h3>Next practice suggestions</h3>
+          <ul class="report-list">
+            {% for item in assessment_recommendations %}
+              <li>{{ item.topic|replace("_", " ")|title }} — {{ item.reason }} ({{ item.question_count }} questions suggested)</li>
+            {% endfor %}
+          </ul>
+          <p><a class="board-opt" href="/practice">Start practice</a></p>
+        </section>
+      {% endif %}
       {% if assessment_runs %}
         <section class="report-card">
           <h3>Recent assessment results</h3>

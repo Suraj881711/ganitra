@@ -662,6 +662,23 @@ def _ctx_record(chat_key, question, result):
         return
     if result.get("op") == "error" or result.get("plain"):
         return
+    # Completed chat step-check verdicts are explicit student assessments.
+    # Incomplete/out-of-scope checks carry no verdict and are not counted.
+    if (result.get("type") == "step_check"
+            and result.get("fallback_kind") == "step_check"):
+        verdict = result.get("_learning_assessment")
+        if isinstance(verdict, dict) and isinstance(verdict.get("correct"), bool):
+            user_id = session.get("user_id")
+            if user_id:
+                try:
+                    import student_intelligence
+                    student_intelligence.record_assessment(
+                        user_id, question, is_correct=verdict["correct"],
+                        student_class=session.get("saathi_class"),
+                        chat_id=chat_key)
+                except Exception:
+                    current_app.logger.exception("Step-check assessment persistence failed")
+        return
     # Verified AI answers are genuine solved turns too. Keep unverified
     # provider candidates out of memory, but do not discard a valid answer
     # merely because it came from an AI fallback provider.
