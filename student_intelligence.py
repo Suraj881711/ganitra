@@ -293,6 +293,10 @@ def learning_insights(user_id: Any, *, limit: int = 200) -> dict:
             "SELECT topic,outcome FROM student_learning_events "
             "WHERE user_id=? AND outcome IN ('correct','incorrect') "
             "ORDER BY created_at DESC,id DESC LIMIT 20", (uid,)).fetchall()
+        mistake_rows = conn.execute(
+            "SELECT topic,COUNT(*) AS n FROM student_learning_events "
+            "WHERE user_id=? AND outcome='incorrect' GROUP BY topic",
+            (uid,)).fetchall()
     finally:
         conn.close()
     outcomes = [dict(row) for row in rows]
@@ -309,10 +313,7 @@ def learning_insights(user_id: Any, *, limit: int = 200) -> dict:
         trend = "declining"
     else:
         trend = "steady"
-    mistakes = {}
-    for row in outcomes:
-        if row["outcome"] == "incorrect":
-            mistakes[row["topic"]] = mistakes.get(row["topic"], 0) + 1
+    mistakes = {row["topic"]: int(row["n"]) for row in mistake_rows}
     mistake_history = [{"topic": topic, "incorrect_attempts": count}
                        for topic, count in sorted(mistakes.items(),
                                                   key=lambda pair: (-pair[1], pair[0]))]
