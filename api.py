@@ -2490,11 +2490,16 @@ def api_learning_recommendations():
         import student_intelligence
         student_class = session.get("saathi_class")
         profile = student_intelligence.learning_profile(user_id)
+        insights = student_intelligence.learning_insights(user_id)
         recommendations = student_intelligence.recommend_practice(
             user_id, student_class=student_class)
+        for recommendation in recommendations:
+            recommendation["difficulty"] = student_intelligence.topic_difficulty(
+                user_id, recommendation["topic"])["difficulty"]
         return jsonify({
             "ok": True,
             "profile": profile,
+            "insights": insights,
             "recommendations": recommendations,
         })
     except Exception:
@@ -2504,6 +2509,28 @@ def api_learning_recommendations():
             "ok": False,
             "message": "Learning insights are temporarily unavailable.",
         }), 503
+
+
+@api_bp.post("/learning/practice")
+def api_learning_practice():
+    """Generate class-aware, verified practice from persistent learning signals."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "message": "Sign in to generate personal practice."}), 401
+    payload = request.get_json(silent=True) or {}
+    student_class = session.get("saathi_class")
+    if payload.get("class_num") is not None:
+        student_class = payload.get("class_num")
+    try:
+        import student_intelligence
+        result = student_intelligence.generate_adaptive_practice(
+            user_id, student_class=student_class,
+            count=payload.get("count", 5))
+        return jsonify({"ok": True, **result})
+    except Exception:
+        current_app.logger.exception("Adaptive practice generation failed")
+        return jsonify({"ok": False,
+                        "message": "Adaptive practice is temporarily unavailable."}), 503
 
 
 @api_bp.route("/learning/notes", methods=["GET", "POST", "PUT"])
