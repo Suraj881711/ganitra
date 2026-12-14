@@ -759,6 +759,11 @@ def api_solve():
                         **_lang_fields(lang, strings,
                                         False)}), 429
 
+    # Chip follow-ups are handled before language auto-detection. Give
+    # their response the saved UI language here; the normal path below
+    # recalculates this after any explicit per-message language request.
+    response_lang = response_language(question, lang)
+
     # Wave 216: per-chat follow-up anchoring. If the session's
     # last_result belongs to a DIFFERENT chat than this request,
     # restore this chat's anchor (silently re-solve its last
