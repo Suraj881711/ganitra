@@ -85,7 +85,7 @@ def test_hcf_lcm_other_number():
                 "other number.")
     from solver.router import solve_question
     result = solve_question(question)
-    assert result.get("op") == "hcf_lcm_other_number", result
+    assert result.get("op") == "hcf_lcm_other", result
     assert result.get("answer") == "48"
     assert _ans(question) == "48"
 
