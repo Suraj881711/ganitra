@@ -165,12 +165,33 @@ def clarification_question(analysis: dict[str, Any], *, language: str = "en") ->
 
 
 def compare_transcriptions(first: str, second: str) -> dict[str, Any]:
-    """Compare independent reads; any high-impact token mismatch blocks auto-solve."""
+    """Compare independent reads; uncertainty always blocks automatic solving.
+
+    Missing inputs and comparison failures are NOT evidence of agreement.
+    The caller must obtain a fresh read or student confirmation instead.
+    """
+    if not isinstance(first, str) or not first.strip():
+        return {
+            "agreement": False,
+            "conflicts": [{"reason": "missing_first_transcription"}],
+            "needs_student_confirmation": True,
+        }
+    if not isinstance(second, str) or not second.strip():
+        return {
+            "agreement": False,
+            "conflicts": [{"reason": "missing_second_transcription"}],
+            "needs_student_confirmation": True,
+        }
     try:
         from question_reading import math_token_conflicts
         conflicts = math_token_conflicts(first, second)
-    except Exception:
-        conflicts = []
+    except Exception as exc:
+        return {
+            "agreement": False,
+            "conflicts": [{"reason": "comparison_failed",
+                           "error_type": type(exc).__name__}],
+            "needs_student_confirmation": True,
+        }
     return {
         "agreement": not bool(conflicts),
         "conflicts": conflicts,
