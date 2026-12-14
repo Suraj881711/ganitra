@@ -5328,7 +5328,7 @@ def _solve_question_uncached(question: str):
 
     # Three-plan investment questions are small exact linear
     # systems, not generic finance or percentage prompts.
-    if "three plans" in working.lower() and "invest" in working.lower():
+    if re.search(r"\b(?:three|3)\s+plans\b", working.lower()) and "invest" in working.lower():
         try:
             _three_plan = solve_applied(working)
         except Exception:
