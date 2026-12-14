@@ -20,11 +20,15 @@ def client(tmp_path, monkeypatch):
     def synthetic_account(user_id):
         if not user_id:
             return None
+        from flask import session
+        class_num = session.get("saathi_class", 8)
+        board = session.get("board", "CBSE")
         return {
             "id": user_id, "name": str(user_id),
-            "display_name": str(user_id), "class_num": 8,
-            "board": "CBSE", "board_text": "CBSE",
-            "class_text": "8", "medium": "English",
+            "display_name": str(user_id), "class_num": class_num,
+            "board": board, "board_text": board,
+            "class_text": str(class_num), "medium": "English",
+            "created_at": 0,
         }
     monkeypatch.setattr(accounts, "get_user_by_id", synthetic_account)
     return application.test_client()
