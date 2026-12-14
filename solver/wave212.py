@@ -1165,8 +1165,13 @@ def _ap_family(q, t):
                     value=float(s))
     if series:
         a, d = series[0], series[1] - series[0]
-        extra = [Fraction(str(n)) for n in nums
-                 if Fraction(str(n)) not in series]
+        # Preserve signs when separating the AP terms from other
+        # numbers. _nums() intentionally normalises magnitudes for
+        # other schemas; here -2 must not become a false term count.
+        signed_nums = [Fraction(value) for value in re.findall(
+            r"(?<![A-Za-z])[+-]?\d+(?:\.\d+)?", t)]
+        extra = [value for value in signed_nums
+                 if value not in series]
         # Inverse nth term: which term equals the target?
         if _has(t, "which term", "kaun sa pad", "कौन सा पद",
                 "कौन सा अंक", "which number") and extra:
