@@ -264,7 +264,7 @@ def solve_number_theory(question: str):
     # numbers as the operands and echoed the givens back
     # ("HCF = 12, LCM = 240"). For two numbers,
     # first × second = HCF × LCM.
-    _mh = re.search(r"(?:hcf|gcd)\s+(?:of\s+(?:the\s+)?(?:two|2)
+    _mh = re.search(r"(?:hcf|gcd)\s+(?:of\s+(?:the\s+)?(?:two|2)"
                     r"\s+numbers\s+)?(?:is|=)\s*(\d+)", q)
     _ml = re.search(r"lcm\s+(?:of\s+(?:the\s+)?(?:two|2)\s+numbers"
                     r"\s+)?(?:is|=)\s*(\d+)", q)
