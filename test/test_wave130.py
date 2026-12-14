@@ -335,3 +335,27 @@ def test_answer_values_identical_with_and_without_request(
     b = _ask(client, requested)["result"]
     assert a.get("answer") == b.get("answer")
     assert a.get("op") == b.get("op")
+
+
+@pytest.mark.parametrize("target,low,high", [
+    ("bn", 0x0980, 0x09FF), ("mr", 0x0900, 0x097F),
+    ("ta", 0x0B80, 0x0BFF), ("te", 0x0C00, 0x0C7F),
+])
+def test_common_solver_step_templates_are_localised_without_changing_math(target, low, high):
+    cases = [
+        ("Solution: x = 2, x = 3", "x = 2, x = 3"),
+        ("Area = pi·r^2 = 154", "pi·r^2 = 154"),
+        ("Divide both sides by 3: x = 5", "3"),
+        ("D > 0, so there are two distinct real roots.", "D > 0"),
+    ]
+    for source, preserved in cases:
+        translated = steplang.translate_step(source, target)
+        assert translated != source, (target, source)
+        assert preserved in translated, (target, source, translated)
+        assert any(low <= ord(ch) <= high for ch in translated)
+
+
+def test_formula_only_steps_remain_unchanged_in_all_supported_languages():
+    for target in ("en", "hi", "hinglish", "bn", "mr", "ta", "te"):
+        for line in ("= 154", "GCD = 6", "x = 2", "108 ÷ 6 = 18"):
+            assert steplang.translate_step(line, target) == line

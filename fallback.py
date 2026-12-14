@@ -6541,7 +6541,7 @@ def with_fallback(question, result, lang=None, student_class=None,
         pass
     _step_target = (lang_request if lang_request in
                     ("hi", "hinglish", "mr", "bn", "ta", "te") else
-                    (lang if lang in ("hi", "hinglish") else None))
+                    (lang if lang in ("hi", "hinglish", "mr", "bn", "ta", "te") else None))
     if _step_target:
         try:
             from steplang import relanguage_result

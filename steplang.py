@@ -39,6 +39,10 @@ __all__ = ["translate_step", "relanguage_steps",
            "analyse_steps", "step_language"]
 
 _DEV = re.compile(r"[ऀ-ॿ]")
+_BN_SCRIPT = re.compile(r"[\u0980-\u09FF]")
+_TA_SCRIPT = re.compile(r"[\u0B80-\u0BFF]")
+_TE_SCRIPT = re.compile(r"[\u0C00-\u0C7F]")
+_MR_HINT = re.compile(r"(?:आहेत|आहे|नाहीये|मिळते|सोडवा|तपासा|दाखवले|करा|घ्या|लावा)")
 # English function/label words that mark a step as carrying
 # English boilerplate (formula lines never contain them).
 _EN_HINT = re.compile(
@@ -67,6 +71,14 @@ def step_language(step):
     boilerplate words, None when the line is language-free
     (a pure formula / value line)."""
     s = str(step or "")
+    if _BN_SCRIPT.search(s):
+        return "bn"
+    if _TA_SCRIPT.search(s):
+        return "ta"
+    if _TE_SCRIPT.search(s):
+        return "te"
+    if _MR_HINT.search(s):
+        return "mr"
     if _DEV.search(s):
         return "hi"
     if _EN_HINT.search(s):
@@ -625,6 +637,82 @@ _RULES = [
                g["s"], _ORDINALS.get(g["q"], g["q"]), g["r"])),
 ]
 
+
+
+# Curated, formula-preserving step renderings for the four additional
+# supported Indian languages. Captured maths spans are emitted unchanged.
+_LOCALIZED_STEP_RULES = [
+    (re.compile(r"^Solution: (?P<value>.+)$"), {
+        "bn": "সমাধান: {value}", "mr": "उकल: {value}",
+        "ta": "தீர்வு: {value}", "te": "పరిష్కారం: {value}"}),
+    (re.compile(r"^Answer: (?P<value>.+)$"), {
+        "bn": "উত্তর: {value}", "mr": "उत्तर: {value}",
+        "ta": "விடை: {value}", "te": "జవాబు: {value}"}),
+    (re.compile(r"^Final answer: (?P<value>.+)$"), {
+        "bn": "চূড়ান্ত উত্তর: {value}", "mr": "अंतिम उत्तर: {value}",
+        "ta": "இறுதி விடை: {value}", "te": "చివరి జవాబు: {value}"}),
+    (re.compile(r"^Area = (?P<value>.+)$"), {
+        "bn": "ক্ষেত্রফল = {value}", "mr": "क्षेत्रफळ = {value}",
+        "ta": "பரப்பளவு = {value}", "te": "వైశాల్యం = {value}"}),
+    (re.compile(r"^Perimeter = (?P<value>.+)$"), {
+        "bn": "পরিসীমা = {value}", "mr": "परिमिती = {value}",
+        "ta": "சுற்றளவு = {value}", "te": "చుట్టుకొలత = {value}"}),
+    (re.compile(r"^Volume = (?P<value>.+)$"), {
+        "bn": "আয়তন = {value}", "mr": "घनफळ = {value}",
+        "ta": "கனஅளவு = {value}", "te": "ఘనపరిమాణం = {value}"}),
+    (re.compile(r"^Probability = (?P<value>.+)$"), {
+        "bn": "সম্ভাবনা = {value}", "mr": "संभाव्यता = {value}",
+        "ta": "நிகழ்தகவு = {value}", "te": "సంభావ్యత = {value}"}),
+    (re.compile(r"^Mean = (?P<value>.+)$"), {
+        "bn": "গড় = {value}", "mr": "सरासरी = {value}",
+        "ta": "சராசரி = {value}", "te": "సగటు = {value}"}),
+    (re.compile(r"^Median = (?P<value>.+)$"), {
+        "bn": "মধ্যক = {value}", "mr": "मध्यक = {value}",
+        "ta": "இடைநிலை = {value}", "te": "మధ్యగతం = {value}"}),
+    (re.compile(r"^Mode = (?P<value>.+)$"), {
+        "bn": "প্রচুরক = {value}", "mr": "बहुलक = {value}",
+        "ta": "முகடு = {value}", "te": "బాహుళకం = {value}"}),
+    (re.compile(r"^Simple Interest = (?P<value>.+)$"), {
+        "bn": "সরল সুদ = {value}", "mr": "सरळ व्याज = {value}",
+        "ta": "தனிவட்டி = {value}", "te": "సాధారణ వడ్డీ = {value}"}),
+    (re.compile(r"^Total amount = (?P<value>.+)$"), {
+        "bn": "মোট পরিমাণ = {value}", "mr": "एकूण रक्कम = {value}",
+        "ta": "மொத்தத் தொகை = {value}", "te": "మొత్తం మొత్తం = {value}"}),
+    (re.compile(r"^Add all values: (?P<value>.+)$"), {
+        "bn": "সব মান যোগ করুন: {value}", "mr": "सर्व मूल्ये जोडा: {value}",
+        "ta": "எல்லா மதிப்புகளையும் கூட்டுங்கள்: {value}", "te": "అన్ని విలువలను కలపండి: {value}"}),
+    (re.compile(r"^Divide by the count(?: \((?P<count>[^)]+)\))?: (?P<value>.+)$"), {
+        "bn": "সংখ্যা {count} দিয়ে ভাগ করুন: {value}", "mr": "संख्या {count} ने भागा: {value}",
+        "ta": "எண்ணிக்கை {count}-ஆல் வகுக்கவும்: {value}", "te": "సంఖ్య {count}తో భాగించండి: {value}"}),
+    (re.compile(r"^Factorise the left side: (?P<value>.+)$"), {
+        "bn": "বামপক্ষকে উৎপাদকে বিশ্লেষণ করুন: {value}", "mr": "डाव्या बाजूचे अवयव पाडा: {value}",
+        "ta": "இடப்பக்கத்தை காரணிகளாகப் பிரிக்கவும்: {value}", "te": "ఎడమ వైపును కారణాంకాలుగా విడగొట్టండి: {value}"}),
+    (re.compile(r"^Write in standard form: (?P<value>.+)$"), {
+        "bn": "প্রমিত আকারে লিখুন: {value}", "mr": "प्रमाणित स्वरूपात लिहा: {value}",
+        "ta": "நிலையான வடிவில் எழுதுங்கள்: {value}", "te": "ప్రామాణిక రూపంలో రాయండి: {value}"}),
+    (re.compile(r"^Divide both sides by (?P<divisor>[^:]+): (?P<value>.+)$"), {
+        "bn": "উভয় পক্ষকে {divisor} দিয়ে ভাগ করুন: {value}", "mr": "दोन्ही बाजूंना {divisor} ने भागा: {value}",
+        "ta": "இரு பக்கங்களையும் {divisor}-ஆல் வகுக்கவும்: {value}", "te": "రెండు వైపులనూ {divisor}తో భాగించండి: {value}"}),
+    (re.compile(r"^Add (?P<term>.+) from both sides: (?P<value>.+)$"), {
+        "bn": "উভয় পাশে {term} যোগ করুন: {value}", "mr": "दोन्ही बाजूंना {term} जोडा: {value}",
+        "ta": "இரு பக்கங்களிலும் {term}-ஐ கூட்டுங்கள்: {value}", "te": "రెండు వైపులా {term} కలపండి: {value}"}),
+    (re.compile(r"^Subtract (?P<term>.+) from both sides: (?P<value>.+)$"), {
+        "bn": "উভয় পাশ থেকে {term} বিয়োগ করুন: {value}", "mr": "दोन्ही बाजूंमधून {term} वजा करा: {value}",
+        "ta": "இரு பக்கங்களிலிருந்தும் {term}-ஐ கழிக்கவும்: {value}", "te": "రెండు వైపుల నుంచి {term} తీసివేయండి: {value}"}),
+    (re.compile(r"^Multiply both sides by (?P<factor>[^:]+): (?P<value>.+)$"), {
+        "bn": "উভয় পক্ষকে {factor} দিয়ে গুণ করুন: {value}", "mr": "दोन्ही बाजूंना {factor} ने गुणा: {value}",
+        "ta": "இரு பக்கங்களையும் {factor}-ஆல் பெருக்கவும்: {value}", "te": "రెండు వైపులనూ {factor}తో గుణించండి: {value}"}),
+    (re.compile(r"^D > 0, so there are two distinct real roots\.$"), {
+        "bn": "D > 0, তাই দুটি পৃথক বাস্তব মূল আছে।", "mr": "D > 0, म्हणून दोन वेगवेगळी वास्तविक मूळे आहेत.",
+        "ta": "D > 0, எனவே இரண்டு வெவ்வேறு மெய் மூலங்கள் உள்ளன.", "te": "D > 0, కాబట్టి రెండు వేర్వేరు వాస్తవ మూలాలు ఉన్నాయి."}),
+    (re.compile(r"^D = 0, so there is one repeated real root\.$"), {
+        "bn": "D = 0, তাই একটি পুনরাবৃত্ত বাস্তব মূল আছে।", "mr": "D = 0, म्हणून एक पुनरावृत्त वास्तविक मूळ आहे.",
+        "ta": "D = 0, எனவே ஒரு இரட்டை மெய் மூலம் உள்ளது.", "te": "D = 0, కాబట్టి ఒక పునరావృత వాస్తవ మూలం ఉంది."}),
+    (re.compile(r"^D < 0, so there are no real roots\.$"), {
+        "bn": "D < 0, তাই কোনো বাস্তব মূল নেই।", "mr": "D < 0, म्हणून वास्तविक मूळे नाहीत.",
+        "ta": "D < 0, எனவே மெய் மூலங்கள் இல்லை.", "te": "D < 0, కాబట్టి వాస్తవ మూలాలు లేవు."}),
+]
+
 _RULES_BY_SRC = {"en": [], "hi": []}
 for _rule in _RULES:
     _RULES_BY_SRC[_rule[0]].append(_rule)
@@ -645,11 +733,19 @@ def translate_step(step, target):
     language, or carrying no boilerplate at all, is returned
     as-is."""
     s = str(step or "")
-    if target not in ("en", "hi", "hinglish"):
+    if target not in ("en", "hi", "hinglish", "bn", "mr", "ta", "te"):
         return s
     src = step_language(s)
     if src is None or src == target:
         return s
+    if target in ("bn", "mr", "ta", "te") and src == "en":
+        for pat, renderings in _LOCALIZED_STEP_RULES:
+            match = pat.match(s)
+            if match:
+                try:
+                    return renderings[target].format(**match.groupdict())
+                except (KeyError, IndexError, ValueError):
+                    return s
     for _src, pat, renderings in _RULES_BY_SRC.get(src, ()):
         m = pat.match(s)
         if m is None:
@@ -674,6 +770,9 @@ def _step_handled(step, target):
 
 
 def _matches(step, src, target):
+    if target in ("bn", "mr", "ta", "te") and src == "en":
+        return any(renderings.get(target) is not None and pat.match(step)
+                   is not None for pat, renderings in _LOCALIZED_STEP_RULES)
     for _src, pat, renderings in _RULES_BY_SRC.get(src, ()):
         if renderings.get(target) is not None \
                 and pat.match(step) is not None:
@@ -794,7 +893,7 @@ def relanguage_methods(methods, target):
     """Alternate-method payloads with steps (and, for a Hindi
     request, labels) rendered in ``target``. Returns the
     original list when nothing changes."""
-    if not methods or target not in ("hi", "hinglish"):
+    if not methods or target not in ("hi", "hinglish", "bn", "mr", "ta", "te"):
         return methods
     out = []
     changed_any = False

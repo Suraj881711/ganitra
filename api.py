@@ -584,7 +584,7 @@ def _methods_localised(question, result, lang_request):
     Guarded like every other hook: any failure leaves the
     methods untouched."""
     methods = methods_nonblocking(question, result)
-    if lang_request in ("hi", "hinglish"):
+    if lang_request in ("hi", "hinglish", "mr", "bn", "ta", "te"):
         try:
             from steplang import relanguage_methods
             methods = relanguage_methods(methods, lang_request)
