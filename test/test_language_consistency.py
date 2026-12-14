@@ -93,3 +93,24 @@ def test_phase5_page_copy_is_translated_for_all_six_locales():
         strings = get_strings(lang)
         for key in keys:
             assert any(low <= ord(ch) <= high for ch in strings[key]), (lang, key)
+
+
+@pytest.mark.parametrize("lang,low,high", [
+    ("bn", 0x0980, 0x09FF), ("mr", 0x0900, 0x097F),
+    ("ta", 0x0B80, 0x0BFF), ("te", 0x0C00, 0x0C7F),
+])
+def test_chat_step_check_feedback_uses_selected_locale(lang, low, high):
+    from stepcheck import step_check_result
+    question = "Solve 2x + 3 = 11\nmy solution:\n2x + 3 = 11\n2x = 8\nx = 4"
+    result = step_check_result(question, lang=lang)
+    assert result and result.get("step_check")
+    feedback = " ".join(str(x) for x in result.get("steps", []))
+    assert any(low <= ord(ch) <= high for ch in feedback), (lang, feedback)
+
+def test_chat_step_check_keeps_roman_hindi_when_selected():
+    from stepcheck import step_check_result
+    question = "Solve 2x + 3 = 11\nmy solution:\n2x + 3 = 11\n2x = 8\nx = 4"
+    result = step_check_result(question, lang="hinglish")
+    feedback = " ".join(str(x) for x in result.get("steps", []))
+    assert "Maine tumhara solution" in feedback
+    assert not any(0x0900 <= ord(ch) <= 0x097F for ch in feedback)
