@@ -4767,8 +4767,7 @@ def teach_for(result, lang):
 # six tables because explanation/advice lookups require the key
 # sets to stay identical across languages (verify_wave5 asserts
 # this for ADVICE; the same discipline is kept for EXPLANATIONS).
-# TEACH grows by update for en + hi only (other languages fall
-# back to English lines — documented TEACH behaviour).
+# TEACH has dedicated localized lines for all six UI languages and Hinglish.
 # ---------------------------------------------------------------------------
 
 _EN_W13 = {

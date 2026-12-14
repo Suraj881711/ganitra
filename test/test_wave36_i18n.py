@@ -15,10 +15,8 @@ EXPLANATIONS, and get_strings() merges STRINGS over English):
   punctuation artifact — 14 sentence-final instances in the
   Wave-13 EXPLANATIONS/ADVICE additions were fixed to "."
   in this wave; the danda stays correct in bn/mr/hi);
-- TEACH is exempt from key parity BY DESIGN: it ships en+hi
-  tables only and teach_for() falls back to English lines
-  for other languages — asserted here so the exemption is
-  a checked behaviour, not an accident.
+- TEACH is checked for all six UI locales plus Hinglish; it must not
+  silently fall back to English for Bengali, Marathi, Tamil or Telugu.
 """
 import re
 
@@ -79,11 +77,9 @@ def test_no_danda_in_tamil_telugu():
                     assert "।" not in v, (tname, lang, key, v)
 
 
-def test_teach_fallback_by_design():
-    # TEACH ships en + hi only; other languages get the English
-    # lines through teach_for() instead of a crash or empties.
-    assert set(i18n.TEACH) == {"en", "hi"}
+def test_teach_has_localized_tables_for_every_supported_language():
+    assert set(i18n.TEACH) == {"en", "hi", "bn", "mr", "ta", "te", "hinglish"}
     result = {"type": "algebra", "op": "equation"}
-    for lang in LANGS:
+    for lang in LANGS + ("hi", "hinglish"):
         lines = i18n.teach_for(result, lang)
         assert lines and all(isinstance(x, str) and x for x in lines), lang
