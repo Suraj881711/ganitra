@@ -341,13 +341,20 @@ def generate_adaptive_practice(user_id: Any, *, student_class: Any = None,
     aliases = {"fractions": "arithmetic", "number_system": "arithmetic",
                "trigonometry": "trig", "statistics": "stats"}
     mistakes = []
+    difficulty_by_topic = {}
+    priority = {"easy": 0, "medium": 1, "hard": 2}
     for row in profile["topics"]:
-        topic = aliases.get(row["topic"], row["topic"])
+        source_topic = row["topic"]
+        topic = aliases.get(source_topic, source_topic)
         mistakes.extend({"topic": topic} for _ in range(row["incorrect"]))
+        level = topic_difficulty(user_id, source_topic)["difficulty"]
+        previous = difficulty_by_topic.get(topic, "hard")
+        difficulty_by_topic[topic] = (
+            level if priority[level] < priority[previous] else previous)
     import weak_practice
-    built = weak_practice.build_weak_set(mistakes, cls, count=count, seed=seed)
-    for item in built.get("items", []):
-        item["difficulty"] = topic_difficulty(user_id, item.get("topic"))["difficulty"]
+    built = weak_practice.build_weak_set(
+        mistakes, cls, count=count, seed=seed,
+        difficulty_by_topic=difficulty_by_topic)
     return {"status": "ok" if built.get("items") else "no_verified_questions",
             "student_class": cls, "items": built.get("items", []),
             "plan": built.get("plan", []), "general": built.get("general", False)}
