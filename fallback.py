@@ -5990,7 +5990,7 @@ def _with_fallback_chain(question, result, lang=None,
     if (not options_bearing and not _w159_pb
             and req_flavour in ("en", "dev", "roman")
             and not (_known_maths_person_ask
-                     or (_knowledge_miss and _who_knowledge_ask)):
+                     or (_knowledge_miss and _who_knowledge_ask))):
         # Wave 159: the concept layers yield to a concrete
         # problem the same way they yield to options-bearing
         # questions (Wave 100) — a problem that carries its
