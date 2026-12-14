@@ -251,9 +251,9 @@ def normalize_human_text(text):
     # In an explicit "solve the equation" context, a quote
     # immediately after a coefficient and before +/- is a
     # variable glyph, not an inch mark or punctuation.
-    if re.search(r"\\bsolve\\b.*\\bequation\\b", out,
+    if re.search(r"\bsolve\b.*\bequation\b", out,
                  flags=re.IGNORECASE):
-        out = re.sub(r"(?<=\\d)\\s*[”″“]\\s*(?=[+\\-])",
+        out = re.sub(r"(?<=\d)\s*[”″“]\s*(?=[+\-])",
                      "x", out)
     out = _words_to_digits(out)
     # Fraction words the solver knows in one spelling only:
