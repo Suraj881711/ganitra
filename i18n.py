@@ -4958,8 +4958,12 @@ def teach_for(result, lang):
         table = TEACH.get(lang) or TEACH["en"]
         fallback = TEACH["en"]
         indic = _TEACH_INDIC_FALLBACK.get(lang, {})
-        lines = (table.get(f"{rtype}:{rop}") or table.get(rtype)
-                 or indic.get(f"{rtype}:{rop}") or indic.get(rtype)
+        # Prefer a complete script-specific teaching entry whenever one
+        # exists.  The generic TEACH table can contain mixed-script
+        # formula notation (for example English sin/cos/tan labels),
+        # which breaks the all-lines-localized contract for Indic UI.
+        lines = (indic.get(f"{rtype}:{rop}") or indic.get(rtype)
+                 or table.get(f"{rtype}:{rop}") or table.get(rtype)
                  or indic.get("generic")
                  or fallback.get(f"{rtype}:{rop}")
                  or fallback.get(rtype) or fallback["generic"])
