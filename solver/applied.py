@@ -6459,13 +6459,13 @@ def _english_commercial(q):
 def _hcf_lcm_other_number(q):
     """Find the missing member of a pair from its HCF, LCM
     and known member. Validate both invariants before serving."""
-    if not re.search(r"\\bhcf\\b", q) or not re.search(r"\\blcm\\b", q):
+    if not re.search(r"\bhcf\b", q) or not re.search(r"\blcm\b", q):
         return None
-    if not re.search(r"\\bother\\s+number\\b|\\bmissing\\s+number\\b", q):
+    if not re.search(r"\bother\s+number\b|\bmissing\s+number\b", q):
         return None
-    mh = re.search(r"\\bhcf\\b[^.]{0,45}?\\b(?:is|=)\\s*(" + _NUM + r")", q)
-    ml = re.search(r"\\blcm\\b[^.]{0,45}?\\b(?:is|=)\\s*(" + _NUM + r")", q)
-    mk = re.search(r"\\bone\\s+(?:of\\s+the\\s+)?(?:two\\s+)?numbers?\\s+(?:is|=)\\s*(" + _NUM + r")", q)
+    mh = re.search(r"\bhcf\b[^.]{0,45}?\b(?:is|=)\s*(" + _NUM + r")", q)
+    ml = re.search(r"\blcm\b[^.]{0,45}?\b(?:is|=)\s*(" + _NUM + r")", q)
+    mk = re.search(r"\bone\s+(?:of\s+the\s+)?(?:two\s+)?numbers?\s+(?:is|=)\s*(" + _NUM + r")", q)
     if not (mh and ml and mk):
         return None
     vals = [_num(m.group(1)) for m in (mh, ml, mk)]
@@ -6475,8 +6475,8 @@ def _hcf_lcm_other_number(q):
     if hcf > known or lcm < known or (hcf * lcm) % known:
         return None
     other = (hcf * lcm) // known
-    if other <= 0 or math.gcd(known, other) != hcf \\
-            or math.lcm(known, other) != lcm:
+    if (other <= 0 or math.gcd(known, other) != hcf
+            or math.lcm(known, other) != lcm):
         return None
     steps = [
         "For two positive integers: first number × second number = HCF × LCM.",
