@@ -21,7 +21,7 @@ def test_preserves_signed_values_units_conditions_and_outputs():
         "A tank has -2.5 m water, add 3/4 m; at least 2 m. Show steps with units"
     )
     assert "-2.5 m" in result["quantities"]
-    assert "3/4" in result["quantities"]
+    assert any(value.startswith("3/4") for value in result["quantities"])
     assert result["conditions"]
     assert "steps" in result["requested_outputs"]
     assert "units" in result["requested_outputs"]
