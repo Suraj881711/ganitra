@@ -350,6 +350,10 @@ def test_orchestrator_all_legs_down_returns_none(monkeypatch):
 def _client(tmp_path, monkeypatch, stream_on):
     monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "users.db"))
     monkeypatch.setenv("MPLCONFIGDIR", "/tmp/mplconfig")
+    # These tests exercise the ordinary HTTP test client, not
+    # production HTTPS/forced-CSRF deployment settings.
+    monkeypatch.delenv("GANITRA_SECURE_COOKIES", raising=False)
+    monkeypatch.delenv("GANITRA_CSRF_PROTECT", raising=False)
     if stream_on:
         monkeypatch.setenv("GANITRA_AI_STREAM", "1")
     else:
@@ -358,10 +362,14 @@ def _client(tmp_path, monkeypatch, stream_on):
     app = create_app()
     app.config["TESTING"] = True
     client = app.test_client()
-    client.post("/signup", data={
-        "name": "W131 Tester", "username": "w131.tester", "email": "w131.tester@example.test", "class": "10", "board": "CBSE",
-        "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w131-test-pass", "confirm": "w131-test-pass"})
+    signup = client.post("/signup", data={
+        "name": "W131 Tester", "username": "w131.tester",
+        "email": "w131.tester@example.test", "class": "10",
+        "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
+        "favourite": "Pizza", "password": "w131-test-pass",
+        "confirm": "w131-test-pass"})
+    assert signup.status_code == 302, signup.get_data(as_text=True)
+    assert client.get_cookie("session") is not None
     return client
 
 
