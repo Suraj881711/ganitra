@@ -131,3 +131,14 @@ def test_fallback_greetings_nonmaths_and_science_follow_selected_locale():
             assert result.get("fallback_kind") == kind, (lang, question, result)
             text = str(result.get("answer", "")) + " " + " ".join(map(str, result.get("steps", [])))
             assert any(low <= ord(ch) <= high for ch in text), (lang, kind, text)
+
+
+def test_saathi_supportive_reply_uses_selected_locale():
+    from saathi import saathi_result
+    question = "I feel stressed and anxious about my maths exam"
+    for lang, low, high in (("bn", 0x0980, 0x09FF), ("mr", 0x0900, 0x097F),
+                            ("ta", 0x0B80, 0x0BFF), ("te", 0x0C00, 0x0C7F)):
+        result = saathi_result(question, False, lang=lang)
+        assert result and result.get("fallback_kind") == "saathi"
+        answer = str(result.get("answer", ""))
+        assert any(low <= ord(ch) <= high for ch in answer), (lang, answer)
