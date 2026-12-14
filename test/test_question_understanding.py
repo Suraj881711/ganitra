@@ -160,3 +160,23 @@ def test_turn_planner_does_not_derive_missing_geometry_from_mcq_distractor():
         "(C) Volume of a cube (D) Speed of a train"
     )
     assert turn["intent"] != "clarify"
+
+
+def test_extracts_labelled_multi_part_questions_and_preserves_original():
+    source = (
+        "Answer both parts:\\n"
+        "(a) Find 2 + 3.\\n"
+        "(b) Explain why 5 is prime."
+    )
+    result = analyze_question(source)
+    assert result["is_multi_part"] is True
+    assert result["subquestions"] == [
+        "Find 2 + 3.", "Explain why 5 is prime."
+    ]
+    assert result["source_text"] == source.replace("\\n", " ")
+
+
+def test_does_not_split_unlabelled_expression_or_inline_values():
+    result = analyze_question("Find x when x = 2 and y = 3")
+    assert result["is_multi_part"] is False
+    assert result["subquestions"] == []
