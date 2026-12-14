@@ -150,3 +150,37 @@ def test_general_prompt_has_personal_safety_and_privacy_rules():
     assert "medical, legal or financial" in prompt
     assert "immediate danger" in prompt
     assert "do not reveal or infer another person's private information" in prompt
+
+
+def test_streaming_chat_also_routes_nonmaths_to_general_ai(app, monkeypatch):
+    client = app.test_client()
+    signup = client.post("/signup", data={
+        "name": "Stream AI Tester", "username": "stream.ai.tester",
+        "email": "stream.ai.tester@example.test",
+        "class": "8", "board": "CBSE",
+        "goal": "Learning", "hobby": "Reading", "favourite": "Science",
+        "password": "test-pass-stream",
+        "confirm": "test-pass-stream"})
+    assert signup.status_code == 302
+
+    import ai_stream
+    monkeypatch.setattr(ai_stream, "stream_enabled", lambda: True)
+    monkeypatch.setattr(api, "_solve_friendly", lambda *a, **k: {
+        "type": "Ganitra", "op": "nonmaths",
+        "answer": "I mainly help with Maths.",
+        "steps": [], "fallback": True,
+        "fallback_kind": "nonmaths", "plain": True})
+    monkeypatch.setattr(
+        general_assistant, "answer_general_question",
+        lambda question, result, **kwargs: {
+            "type": "Ganitra", "op": "general_ai",
+            "answer": "Photosynthesis uses light to make food in plants.",
+            "steps": [], "fallback": True,
+            "fallback_kind": "general_ai", "general_ai": True,
+            "ai_generated": True, "ai_verification": "verified"})
+    response = client.post("/api/solve/stream",
+                           json={"question": "Explain photosynthesis"})
+    assert response.status_code == 200
+    stream = response.get_data(as_text=True)
+    assert "general_ai" in stream
+    assert "Photosynthesis uses light" in stream
