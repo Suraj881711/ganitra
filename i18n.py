@@ -4901,7 +4901,7 @@ _TEACH_INDIC_FALLBACK = {
         ],
         "trigonometry": [
             "ত্রিকোণমিতি ত্রিভুজের কোণ ও বাহুর দৈর্ঘ্যের সম্পর্ক নিয়ে আলোচনা করে।",
-            "sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent।",
+            "এখানে অনুপাতগুলো হলো: sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent।",
             "প্রশ্নে degree না radian আছে তা আগে যাচাই করুন।",
         ],
     },
@@ -4913,7 +4913,7 @@ _TEACH_INDIC_FALLBACK = {
         ],
         "trigonometry": [
             "त्रिकोणमितीमध्ये कोन आणि त्रिकोणाच्या बाजूंचा संबंध अभ्यासला जातो.",
-            "sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.",
+            "येथे गुणोत्तर असे आहेत: sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.",
             "प्रश्नात degree आहे की radian हे आधी तपासा.",
         ],
     },
@@ -4925,7 +4925,7 @@ _TEACH_INDIC_FALLBACK = {
         ],
         "trigonometry": [
             "முக்கோணவியல் கோணங்களுக்கும் முக்கோணத்தின் பக்கங்களுக்கும் உள்ள தொடர்பைப் படிக்கிறது.",
-            "sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.",
+            "இங்கு விகிதங்கள்: sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.",
             "கேள்வியில் degree அல்லது radian எது கொடுக்கப்பட்டுள்ளது என்பதை முதலில் சரிபாருங்கள்.",
         ],
     },
@@ -4937,7 +4937,7 @@ _TEACH_INDIC_FALLBACK = {
         ],
         "trigonometry": [
             "త్రికోణమితి కోణాలు మరియు త్రిభుజ భుజాల మధ్య సంబంధాన్ని వివరిస్తుంది.",
-            "sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.",
+            "ఇక్కడ నిష్పత్తులు: sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.",
             "ప్రశ్నలో degree ఉందా radian ఉందా ముందుగా తనిఖీ చేయండి.",
         ],
     },
