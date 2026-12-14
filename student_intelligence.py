@@ -388,10 +388,11 @@ def _catalog_practice(user_id: Any, cls: int, profile: dict, count: int, seed: i
 
 def generate_adaptive_practice(user_id: Any, *, student_class: Any = None,
                                count: int = 5, seed: int | None = None) -> dict:
-    """Build verified weak-topic practice where the class generator exists.
+    """Build verified, class-matched weak-topic practice for Classes 3–12.
 
-    Current exact-question generation supports Classes 6–10. Other classes
-    return an explicit unsupported status rather than mislabeled questions.
+    Classes 6–10 use exact-question generators. Classes 3–5 and 11–12
+    fall back to pre-verified curriculum starters from the same class;
+    no question is silently relabelled from another grade.
     """
     try:
         cls = int(student_class)
