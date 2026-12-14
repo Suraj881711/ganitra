@@ -353,6 +353,15 @@ _FORMULA_GATE_RE = re.compile(r"formula|सूत्र", re.I)
 def _vetoed(question, mtext):
     raw = str(question or "")
     text = mtext
+    # A request to FIND the angle sum is a concrete calculation,
+    # not a request for the definition of a geometry topic. Keep
+    # the native angle-sum solver (180°) authoritative; otherwise
+    # the broad "what" gate can turn this into a concept card.
+    if ((re.search(r"\\bsum\\b", text) and
+         re.search(r"\\bangle\\b", text) and
+         re.search(r"\\btriangle\\b", text)) or
+        ("योग" in raw and "कोण" in raw and "त्रिभुज" in raw)):
+        return True
     # An equation to solve (papers ask "द्विघात सूत्र का उपयोग
     # कर समीकरण x² + 7x − 60 = 0 का मूल निकालें" — the word
     # सूत्र must not capture it).
@@ -921,7 +930,39 @@ def topic_concept_result(question):
     return _single_result(hit)
 
 
-__all__ = ["topic_concept_result"]
+def topic_starter_result(question):
+    """Return the exact verified topic example for an exact starter match.
+
+    This is a narrow recovery path for starters whose older bank entry
+    predates the current topic answer. It never fuzzy-matches a problem:
+    the normalized student question must equal one stored starter.
+    """
+    if not question:
+        return None
+    try:
+        import topics_data
+        asked = _match_text(question)
+        if not asked:
+            return None
+        for cls, topics in topics_data.TOPICS_BY_CLASS.items():
+            for topic in topics:
+                if _match_text(topic.get("starter", "")) != asked:
+                    continue
+                return {
+                    "type": "Ganitra",
+                    "op": "topic_starter",
+                    "answer": str(topic["answer"]),
+                    "steps": list(topic.get("steps") or []),
+                    "source": "topics",
+                    "topic_slug": topic.get("slug"),
+                    "topic_class": cls,
+                }
+    except Exception:
+        return None
+    return None
+
+
+__all__ = ["topic_concept_result", "topic_starter_result"]
 
 
 # --- Band B topics expansion (Classes 9-10) -------------------------------
