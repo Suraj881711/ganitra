@@ -95,12 +95,13 @@ def test_circle_css_is_the_approved_white_circle():
     assert "rgba(10, 122, 100" in rule  # soft teal ring
     assert "box-shadow:" in rule
     assert "overflow: hidden" in rule
-    # Wave 197 (Suraj, 20 Nov): name/motion removed on his
-    # order — the gentle bob no longer rides the circle;
-    # the circle is completely still.
-    assert "animation: mascot-bob" not in rule
+    # The circle stays fixed; only the wave-pose image gently
+    # bobs (Wave 217), with a reduced-motion override.
     assert "animation" not in rule
-    assert "@keyframes mascot-bob" not in CSS
+    wave = _rule(".mascot-pose-wave")
+    assert "animation: mascot-bob" in wave
+    assert "@keyframes mascot-bob" in CSS
+    assert "@media (prefers-reduced-motion: reduce)" in CSS
 
 
 def test_crossfade_cycle_css():
@@ -137,13 +138,12 @@ def test_pop_overlay_markup_and_js():
     assert ".mascot-pop.show" in CSS
 
 
-def test_welcome_kiss_on_open():
-    # The kiss greets a signed-in student on the home, once,
-    # briefly — and only while the home is still showing.
-    assert 'showMascotPop("kiss", 2200)' in INDEX
+def test_home_does_not_trigger_an_unrequested_welcome_pop():
+    # The overlay remains available for in-chat celebration;
+    # opening the home is deliberately quiet (no surprise kiss).
+    assert 'showMascotPop("kiss", 2200)' not in INDEX
     assert 'document.getElementById("mascot-home")' in INDEX
     assert 'document.getElementById("chat-empty")' in INDEX
-    assert "classList.contains(" in INDEX  # the chat-active guard
 
 
 def test_laugh_on_correct_chat_test_answer():
