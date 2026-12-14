@@ -203,6 +203,14 @@ def clarification_question(analysis: dict[str, Any], *, language: str = "en") ->
         ),
     }
     locale_prompts = {
+        "hi": {
+            "equation_or_expression": "कृपया हल करने के लिए पूरा समीकरण या व्यंजक भेजें।",
+            "equation": "कृपया दोनों पक्षों सहित पूरा समीकरण भेजें।",
+            "rectangle_dimensions": "आयत की लंबाई और चौड़ाई बताइए।",
+            "circle_radius_or_diameter": "वृत्त की त्रिज्या या व्यास बताइए।",
+            "comparison_values": "किन दो मानों या वस्तुओं की तुलना करनी है?",
+            "referenced_context": "आप पिछले किस प्रश्न या चरण की बात कर रहे हैं?",
+        },
         "mr": {
             "equation_or_expression": "कृपया सोडवायचे संपूर्ण समीकरण किंवा व्यंजक पाठवा.",
             "equation": "कृपया दोन्ही बाजूंसह संपूर्ण समीकरण पाठवा.",
