@@ -353,6 +353,15 @@ _FORMULA_GATE_RE = re.compile(r"formula|सूत्र", re.I)
 def _vetoed(question, mtext):
     raw = str(question or "")
     text = mtext
+    # A probability question describing an actual random experiment is
+    # a calculation, not a request for the probability concept card.
+    # Keep coin/die/dice outcome questions on the numeric solver path.
+    if re.search(r"\bprobability\b|\bchance\b|\bprobabilit(?:y|ies)\b", text) and re.search(
+        r"\b(?:coin|coins|toss(?:ed|ing)?|head|heads|tail|tails|die|dice|"
+        r"roll(?:ed|ing)?|throw(?:n|ing)?|pasa|pase|sikka|sikke|uchhal(?:e|a|na)?|"
+        r"fek(?:o|e|a|na)?)\b", text
+    ):
+        return True
     # A request to FIND the angle sum is a concrete calculation,
     # not a request for the definition of a geometry topic. Keep
     # the native angle-sum solver (180°) authoritative; otherwise
