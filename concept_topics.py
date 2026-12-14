@@ -359,6 +359,41 @@ def _vetoed(question, mtext):
     # request to evaluate a bare arithmetic expression.
     if re.search(r"\blimit\s+of\s+sin\s+3x\s*/\s*x\b", raw, re.I):
         return False
+    # Concrete percentage and mensuration calculations must stay on
+    # the solver/deep-solve path even when their wording begins with
+    # "what is" (which otherwise satisfies the concept gate). Recognise
+    # both digit operands and English number words; this is deliberately
+    # limited to an operation + named operands, not bare topic definitions.
+    _number_word = (
+        r"zero|one|two|three|four|five|six|seven|eight|nine|ten|"
+        r"eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|"
+        r"eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|"
+        r"eighty|ninety|hundred|thousand|lakh|crore"
+    )
+    _has_operand = bool(
+        re.search(r"\\d", raw)
+        or re.search(r"\\b(?:" + _number_word + r")\\b", text, re.I)
+    )
+    # "twenty five percent of two hundred forty" is a calculation,
+    # whereas "what is percentage?" remains a concept question.
+    if (re.search(r"\\b(?:percent|percentage)\\b", text, re.I)
+            and re.search(r"\\bof\\b", text, re.I)
+            and _has_operand):
+        return True
+    # Area/volume/circumference questions with an explicit dimension
+    # (radius, side, length, breadth, height or diameter) and a supplied
+    # value are concrete calculations, even if the value is spelled out.
+    _measure_ask = re.search(
+        r"\\b(?:area|volume|circumference|perimeter)\\b", text, re.I)
+    _shape_ask = re.search(
+        r"\\b(?:circle|square|rectangle|triangle|cylinder|cone|sphere)\\b",
+        text, re.I)
+    _dimension_ask = re.search(
+        r"\\b(?:radius|diameter|side|length|breadth|width|height)\\b",
+        text, re.I)
+    if _measure_ask and _shape_ask and _dimension_ask and _has_operand:
+        return True
+
     # A probability question describing an actual random experiment is
     # a calculation, not a request for the probability concept card.
     # Keep coin/die/dice outcome questions on the numeric solver path.
