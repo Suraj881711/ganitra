@@ -24,6 +24,23 @@ _MATHS_SHAPE = re.compile(
     r"(?:\d\s*[+*/=^<>≤≥%−×÷]\s*\d|\b\d+\s*(?:%|平方)|"
     r"[√∛∫∑π]|\\(?:frac|sqrt|int|sum)\b)"
 )
+_GENERAL_INTENT = re.compile(
+    r"\b(?:what|why|how|who|where|when|which|explain|describe|"
+    r"tell|write|draft|create|make|summari[sz]e|translate|"
+    r"help|can|could|would|should|is|are|do|does|did|"
+    r"meaning|define|compare|suggest|recommend|teach|"
+    r"kya|kaise|kyun|batao|samjhao|likho|madad|"
+    r"mujhe|main|mai|mera|meri|mere|hum|ham)\b|[?？]",
+    re.IGNORECASE,
+)
+_PERSONAL_SIGNAL = re.compile(
+    r"\b(?:i feel|i am|i'm|my family|my friend|my parents|"
+    r"my life|my problem|i need|i want|i cannot|i can't|"
+    r"i am worried|i'm worried|i am scared|i'm scared|"
+    r"mujhe|main pareshan|mai pareshan|mere saath|"
+    r"meri problem|mera problem)\b",
+    re.IGNORECASE,
+)
 _NON_GENERAL_KINDS = {
     "greeting", "companion", "saathi", "guidance", "practice",
     "followup", "wrong_question", "answer",
@@ -49,7 +66,12 @@ def should_use_general_ai(question, result):
     # A clarification sentinel for one/two-word noise should not trigger a
     # costly general-model call. Personal statements are intentionally allowed.
     words = re.findall(r"[A-Za-z\u0900-\u097F]{2,}", text)
-    return len(words) >= 3
+    if len(words) < 3:
+        return False
+    # Avoid sending random keyboard noise to a provider while still
+    # allowing a personal statement without a question mark.
+    return bool(_GENERAL_INTENT.search(text)
+                or _PERSONAL_SIGNAL.search(text))
 
 
 def answer_general_question(question, result, lang=None,
