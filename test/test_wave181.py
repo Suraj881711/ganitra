@@ -220,9 +220,9 @@ def test_signed_in_home_renders_mascot(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     client = app.test_client()
     client.post("/signup", data={
-        "name": "W181 Tester", "class": "8", "board": "CBSE",
+        "name": "W181 Tester", "username": "w181.tester", "email": "w181.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w181-test-pass"})
+        "password": "w181-test-pass", "confirm": "w181-test-pass"})
     page = client.get("/").get_data(as_text=True)
     assert 'class="mascot-circle"' in page
     assert "robot-wave.webp" in page
