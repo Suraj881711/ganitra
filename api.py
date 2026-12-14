@@ -935,6 +935,7 @@ def api_solve():
     lang_request = None
     solve_text = question
     req = detect_language_request(question)
+    explicit_language_request = req is not None
     if req is not None:
         lang_request, req_cleaned = req
         if req_cleaned:
@@ -1843,7 +1844,7 @@ def api_solve():
     # repeat, so it is neither counted nor varied.
     if not detail:
         shown = _w178_shown(solve_text, result, chat_key,
-                            lang_request=lang_request,
+                            lang_request=(lang_request if explicit_language_request else None),
                             lang=lang)
         if shown is not None:
             payload["result"] = annotate_result(dict(shown))
@@ -1867,7 +1868,7 @@ def _w178_shown(question, result, chat_key, lang_request=None,
     try:
         from repeat import flavour_for, session_variation
         flavour = flavour_for(question, result,
-                              lang_request=lang_request,
+                              lang_request=(lang_request if explicit_language_request else None),
                               lang=lang)
         return session_variation(session, chat_key, question,
                                  result, flavour)
@@ -2420,7 +2421,7 @@ def api_solve_stream():
         # knowledge / solved-deterministic card.
         shown = _w178_shown(solve_text, result,
                             _chat_key(data),
-                            lang_request=lang_request,
+                            lang_request=(lang_request if explicit_language_request else None),
                             lang=lang)
         if shown is not None:
             payload["result"] = annotate_result(dict(shown))
