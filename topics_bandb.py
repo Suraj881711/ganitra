@@ -1553,7 +1553,7 @@ TOPICS_10 = [
         'two-numbers-sum-and-product', 'Two Numbers from Sum and Product',
         'quadratic-equations',
         'Find two numbers whose sum is 27 and product is 182',
-        '(13, 14), (14, 13)',
+        '13 and 14',
         'The numbers are roots of t^2 - 27t + 182 = 0, which factorises as (t - 13)(t - 14).',
         ['Build the equation: t^2 - 27t + 182 = 0',
          'Factorise: (t - 13)(t - 14) = 0',
