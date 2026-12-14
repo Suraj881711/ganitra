@@ -75,3 +75,37 @@ def test_database_connections_configure_busy_timeout(isolated_db):
         assert conn.execute("PRAGMA busy_timeout").fetchone()[0] == 5000
     finally:
         conn.close()
+
+
+def test_chat_threads_cannot_be_read_or_mutated_by_another_student(
+        isolated_db):
+    import chats
+
+    owner_id, problem = accounts.create_user(
+        "Private Owner", "10", "CBSE", 10, "owner-pass-123",
+        "Doctor", "Cricket", "Pizza")
+    other_id, other_problem = accounts.create_user(
+        "Different Student", "9", "ICSE", 9, "other-pass-123",
+        "Engineer", "Football", "Mango")
+    assert problem is None and owner_id
+    assert other_problem is None and other_id
+
+    owned = chats.create_chat(owner_id)
+    saved = chats.save_chat(owner_id, owned["id"], [
+        {"role": "user", "text": "This is private homework."},
+        {"role": "bot", "data": {"result": {"answer": "private answer"}}},
+    ])
+    assert saved is not None
+    assert chats.get_chat(owner_id, owned["id"])["messages"][0]["text"] == (
+        "This is private homework.")
+
+    # Guessing a valid chat ID never crosses the owner boundary.
+    assert chats.get_chat(other_id, owned["id"]) is None
+    assert chats.save_chat(other_id, owned["id"], [
+        {"role": "user", "text": "attempted overwrite"},
+    ]) is None
+    assert chats.delete_chat(other_id, owned["id"]) is False
+    assert chats.list_chats(other_id) == []
+    # The owner's content is unchanged after every rejected operation.
+    assert chats.get_chat(owner_id, owned["id"])["messages"][0]["text"] == (
+        "This is private homework.")
