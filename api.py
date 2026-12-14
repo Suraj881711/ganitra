@@ -573,6 +573,33 @@ def _ctx_record(chat_key, question, result):
     session["ctx_turns"] = store
 
 
+@api_bp.post("/question-understanding")
+def api_question_understanding():
+    """Wave DQI-1: expose a conservative, auditable reading of a
+    question before it reaches the maths solver. This endpoint does
+    not solve, rewrite or silently repair the student's question."""
+    from question_understanding import (
+        analyze_question, MAX_INPUT_CHARS)
+    data = _json_object()
+    if data is None:
+        return jsonify({"ok": False, "code": "invalid_payload",
+                        "message": "Please send a question."}), 400
+    question = data.get("question")
+    if not isinstance(question, str) or not question.strip():
+        return jsonify({"ok": False, "code": "empty_question",
+                        "message": "Please enter a question."}), 400
+    if len(question) > MAX_INPUT_CHARS:
+        return jsonify({"ok": False, "code": "question_too_long",
+                        "message": "This question is too long to analyse."}), 413
+    source = data.get("source", "text")
+    if source not in ("text", "hinglish", "image", "handwriting", "pdf"):
+        source = "text"
+    confidence = data.get("ocr_confidence")
+    analysis = analyze_question(
+        question, source=source, ocr_confidence=confidence)
+    return jsonify({"ok": True, "analysis": analysis})
+
+
 @api_bp.post("/solve")
 def api_solve():
     data = _json_object()

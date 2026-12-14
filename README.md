@@ -720,3 +720,32 @@ the primary answer:
   its primary answer, a gibberish fuzz check (no fabricated
   answers from the new types), and the i18n completeness of
   the new keys in all 6 languages.
+
+
+## Deep Question Understanding (DQI-1)
+
+DQI-1 adds a conservative, pre-solver question-analysis API at
+`POST /api/question-understanding`. It returns a structured reading:
+surface-normalised text (without changing digits or operators), a
+language hint, detected task intent, strong-boundary subquestion
+splitting, numeric tokens, explicitly stated conditions, and ambiguity
+signals. Callers may identify the source as `text`, `hinglish`,
+`image`, `handwriting`, or `pdf`, and may pass an OCR confidence
+score when the OCR engine actually provides one.
+
+The module never solves the question, invents missing values, or silently
+repairs uncertain mathematics. Unknown intent alone is not treated as
+ambiguity. A low OCR confidence or an incomplete mathematical relation
+is surfaced as a clarification signal for the calling UI.
+
+Example request:
+
+```json
+{"question":"Find x where x > 0","source":"handwriting","ocr_confidence":91}
+```
+
+This is the first foundation layer, not a claim that all handwritten
+maths, diagrams, or arbitrary PDF layouts are already understood. The
+vision/OCR readers and solver remain separate; the next implementation
+stage is to consume this structured result in the chat and attachment
+flows and add diagram-aware question parsing.
