@@ -575,14 +575,15 @@ def create_app():
         # allows and what it does not claim to stop.
         security.apply_csp(resp)
         if request.path.startswith("/static/"):
+            # Static assets are shared and content-addressed or
+            # versioned independently of any student's session.
             resp.headers["Cache-Control"] = "public, max-age=86400"
-        elif (request.path.startswith("/api/")
-              or request.path in (
-                  "/chats", "/history", "/progress", "/saved",
-                  "/mistakes", "/weak-topics")):
-            # Personal chat, learning and note data must never be
-            # stored by shared/proxy caches or stale service-worker
-            # shells. Static immutable assets keep their public cache.
+        else:
+            # Every dynamic response is session-sensitive by default:
+            # even the anonymous home/login page embeds a per-session
+            # CSRF token, and authenticated pages may expose student
+            # data. A route allowlist is easy to forget when new pages
+            # are added, so only static assets may use shared caching.
             resp.headers["Cache-Control"] = "private, no-store, max-age=0"
             resp.headers["Pragma"] = "no-cache"
             resp.headers["Vary"] = "Cookie"

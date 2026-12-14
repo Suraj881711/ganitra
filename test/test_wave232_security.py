@@ -415,3 +415,43 @@ def test_existing_short_password_still_logs_in():
     resp = client.post("/login", data={
         "name": "Old Timer", "password": "abc4"})
     assert resp.status_code == 302  # verify-only path unchanged
+
+
+# ---------------------------------------------------- private caching
+
+def test_dynamic_responses_are_private_no_store_by_default():
+    _app, client = _client()
+
+    # The anonymous home/login page embeds a session-specific CSRF
+    # token too, so this protection must not depend on being signed in.
+    anonymous = client.get("/")
+    assert anonymous.status_code == 200
+    for header, expected in (
+        ("Cache-Control", "private, no-store, max-age=0"),
+        ("Pragma", "no-cache"),
+        ("Vary", "Cookie"),
+    ):
+        assert anonymous.headers.get(header) == expected
+
+    _signup(client, "Private Cache Kid")
+    for response in (
+        client.get("/"),
+        client.get("/account"),
+        client.get("/groups"),
+        client.get("/papers"),
+        client.get("/chats"),
+        client.get("/progress"),
+        client.post("/api/solve", json={"question": "2+2"}),
+    ):
+        assert response.headers.get("Cache-Control") == (
+            "private, no-store, max-age=0")
+        assert response.headers.get("Pragma") == "no-cache"
+        assert response.headers.get("Vary") == "Cookie"
+
+
+def test_static_assets_keep_their_public_cache_policy():
+    _app, client = _client()
+    response = client.get("/static/favicon.png")
+    assert response.status_code == 200
+    assert response.headers.get("Cache-Control") == "public, max-age=86400"
+    assert response.headers.get("Pragma") is None
