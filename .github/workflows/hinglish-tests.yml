@@ -14,11 +14,31 @@ on:
         type: boolean
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Give each push a short freshness check instead of cancelling the
+  # only pending full-suite run during a burst of parallel commits.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    outputs:
+      is_latest: ${{ steps.check.outputs.is_latest }}
+    steps:
+      - name: Check whether this commit is still the branch head
+        id: check
+        run: |
+          latest="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" "refs/heads/${GITHUB_REF_NAME}" | cut -f1)"
+          if [ "$latest" = "$GITHUB_SHA" ]; then
+            echo "is_latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_latest=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping stale commit $GITHUB_SHA; branch head is $latest"
+          fi
+
   hinglish:
+    needs: freshness
+    if: needs.freshness.outputs.is_latest == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
