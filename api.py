@@ -328,18 +328,20 @@ def _solve_friendly(question, lang=None, student_class=None,
         _qu = _brain_turn.get("question_analysis") or {}
         if _qu.get("needs_clarification"):
             _clarification = None
-            try:
-                from incomplete_q import check_incomplete
-                _incomplete = check_incomplete(question)
-                if isinstance(_incomplete, dict):
-                    _clarification = _incomplete.get("ask_line")
-            except Exception:
-                pass
             _clarify_lang = (lang_request or lang or "en").lower()
-            _has_devanagari = bool(re.search(r"[\\u0900-\\u097f]", question))
-            if not _clarification and (
-                    _clarify_lang in ("en", "hi", "hinglish")
-                    or _has_devanagari):
+            # Existing terminal detector has polished English/Roman-Hindi
+            # copy. Other supported Indian languages use this engine's
+            # explicit locale strings rather than receiving Hindi/English.
+            if _clarify_lang in ("en", "hi", "hinglish"):
+                try:
+                    from incomplete_q import check_incomplete
+                    _incomplete = check_incomplete(question)
+                    if isinstance(_incomplete, dict):
+                        _clarification = _incomplete.get("ask_line")
+                except Exception:
+                    pass
+            if not _clarification and _clarify_lang in (
+                    "en", "hi", "hinglish", "mr", "bn", "ta", "te"):
                 try:
                     from question_understanding import clarification_question
                     _clarification = clarification_question(
