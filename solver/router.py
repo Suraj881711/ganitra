@@ -3318,10 +3318,19 @@ def route_intent(question: str) -> str:
             q):
         return "applied"
 
-    # Word problems
+    # Word problems. Include narrative schemas whose operands
+    # are not written as bare operators: sum/difference pairs,
+    # consecutive integers, missing mean values, congruent-triangle
+    # perimeter, equal-price gain/loss, and train crossing time.
     if re.search(
             r"(increase by|decrease by|sum is|product is|"
-            r"simple interest)", q) or re.search(
+            r"simple interest|sum of (?:two )?numbers? is|"
+            r"sum of (?:the )?digits of|"
+            r"product of (?:two )?consecutive integers? is|"
+            r"mean of \d+ numbers? is|"
+            r"two articles at .*? each|"
+            r"sides of (?:one|the first) triangle are|"
+            r"trains? of lengths? .*? run at .*? km/h)", q) or re.search(
                 r"\d\s*(km/h|mph|m/s)\s+for\s+\d", q):
         return "word_problems"
 
