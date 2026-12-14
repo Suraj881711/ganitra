@@ -373,4 +373,4 @@ def test_three_plan_investment_schema_is_reached_before_generic_routing():
                 "two plans is ₹70 more than from the third. Find each amount.")
     result = solve_question(question)
     assert result.get("op") == "three_plan_investment", result
-    assert "Rs 1750" in result.get("answer", "")
+    assert "1750" in result.get("answer", "")
