@@ -2227,7 +2227,7 @@ def _is_nonmaths(question):
             w in q for w in (
                 "dono", "khelte", "khelta", "umar", "yog",
                 "antar", "trijya", "radius", "diameter",
-                "sphere", "gola", "volume", "surface area",
+                "sphere", "gola", "golaakar", "gend", "volume", "aayatan", "surface area",
                 "kshetrafal", "paridhi", "doori", "unchai", "anupat",
                 "anupaat", "sambhavna", "probability",
                 "ausat", "byaj", "speed", "train",
@@ -3065,7 +3065,18 @@ def _w159_problem_bearing(question):
     folded) plus a computation ask or a problem-schema
     keyword. maths_meta.py carries the mirror for its own
     fresh-problem veto."""
-    q = str(question or "").lower().translate(_W159_DEV)
+    raw = str(question or "")
+    # Direct fallback callers (Live Bank, regression verifier,
+    # streaming preflight) may bypass api._solve_friendly's
+    # human-text pass. Normalize number words here too, so a
+    # concrete problem such as "five thousand at six percent
+    # for three years" cannot be hijacked by a concept card.
+    try:
+        from human_brain import normalize_human_text
+        raw = normalize_human_text(raw)
+    except Exception:
+        pass
+    q = raw.lower().translate(_W159_DEV)
     if len(_w159_atoms(q)) < 2:
         return False
     # A why-question ("probability 0 aur 1 ke beech kyun hoti
