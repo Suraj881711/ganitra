@@ -235,7 +235,8 @@ def _verified_gen_item(class_num, topic, rng, numeric_only=False,
     With numeric_only, string-answer kinds are left for pass 2 —
     numeric agreement is the cheapest reliable check."""
     item = practice_gen.generate_question(
-        class_num, topic, seed=rng.randrange(1 << 30))
+        class_num, topic, seed=rng.randrange(1 << 30),
+        difficulty=difficulty)
     if numeric_only and item["answer_value"] is None:
         return None
     text = item["solver_text"] or item["question"]
