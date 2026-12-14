@@ -376,6 +376,27 @@ def test_overlong_question_not_stored(db):
 
 # --- 8. The real routes record too ---------------------------
 
+def test_api_rebuilds_stale_legacy_negative_cache(client):
+    from solver.answer_cache import (
+        clear_cache, clear_negative_cache, put_negative)
+    clear_cache()
+    clear_negative_cache()
+    legacy = {
+        "type": "Concept", "op": "concept",
+        "answer": "Prime number — legacy concept card",
+        "steps": ["Legacy concepts.py payload"],
+        "fallback": True, "fallback_kind": "concept",
+        "source": "concepts",
+    }
+    assert put_negative(PRIME_Q, legacy) is True
+    body = client.post(
+        "/api/solve", json={"question": PRIME_Q}).get_json()
+    assert body["ok"] is True
+    assert body["result"].get("source") == "topics"
+    assert body["result"].get("topic_slug") == \
+        "prime-and-composite-numbers"
+
+
 def test_api_solve_route_records_and_serves(client):
     from solver.answer_cache import clear_cache, clear_negative_cache
     # Deploy-25 merge: Wave 111's battery asks PRIME_Q
