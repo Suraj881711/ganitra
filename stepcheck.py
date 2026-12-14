@@ -1009,9 +1009,15 @@ def step_check_result(question, lang=None, flavour_hint=None):
     scope = _scope_of(ref)
     # Selected response language wins over the language/script of the
     # submitted steps. This keeps a Marathi/Tamil/Telugu preference stable.
-    lang_flavour = {"hi": "dev", "hinglish": "roman"}.get(lang, lang)
-    flavour = (lang_flavour if lang_flavour in _STR else
-               (flavour_hint or _flavour(question)))
+    # A two-turn check-my-work flow must keep the original intent's
+    # script even when the follow-up contains only equations and the
+    # session UI language is different. An explicit hint therefore wins.
+    if flavour_hint in _STR:
+        flavour = flavour_hint
+    else:
+        lang_flavour = {"hi": "dev", "hinglish": "roman"}.get(lang, lang)
+        flavour = (lang_flavour if lang_flavour in _STR
+                   else _flavour(question))
     S = _STR.get(flavour, _STR["en"])
     if scope is None:
         return _out_of_scope(ref, S)
