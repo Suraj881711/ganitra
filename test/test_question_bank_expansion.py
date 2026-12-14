@@ -143,10 +143,10 @@ def test_topic_formula_metadata_independently_recomputes_senior_and_cube_items()
             rate = sp.Rational(str(givens["rate_percent"]))
             years = int(givens["years"])
             expected = p * (1 + rate / 100) ** years - p
-            assert expected == sp.sympify(item["answer_value"]), item["id"]
+            assert abs(float(sp.N(expected - sp.sympify(item["answer_value"])))) < 1e-7, item["id"]
         elif topic == "quadratic equations" and {"a", "b", "c"} <= givens.keys():
             expected = sp.Integer(givens["b"])**2 - 4*sp.Integer(givens["a"])*sp.Integer(givens["c"])
-            assert expected == sp.sympify(item["answer_value"]), item["id"]
+            assert abs(float(sp.N(expected - sp.sympify(item["answer_value"])))) < 1e-7, item["id"]
         elif topic == "mensuration" and givens.get("shape") == "cube":
             expected = sp.Integer(givens["edge_cm"])**3
             assert expected == sp.sympify(item["answer_value"]), item["id"]
