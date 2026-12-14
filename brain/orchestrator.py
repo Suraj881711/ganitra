@@ -122,7 +122,9 @@ def _has_math_payload(text: str) -> bool:
     maths_schema = (
         r"\b(hcf|lcm|gcd|area|perimeter|volume|radius|diameter|"
         r"mean|median|mode|average|probability|ratio|percentage|"
-        r"interest|speed|distance|time|table|pahada)\b|"
+        r"interest|speed|distance|time|table|pahada|square\s+root|"
+        r"square\w*|squared|cube\w*|cubed|factorial|power\s+of|"
+        r"raised\s+to|exponent|root\s+of)\b|"
         r"(भिन्न|क्षेत्रफल|परिमाप|आयतन|त्रिज्या|व्यास|औसत|माध्य|"
         r"मध्यिका|बहुलक|प्रायिकता|अनुपात|प्रतिशत|ब्याज|गति|दूरी|"
         r"समय|जोड़|घटाव|गुणा|भाग|गुणनखंड|महत्तम समापवर्तक|"
