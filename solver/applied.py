@@ -6456,6 +6456,39 @@ def _english_commercial(q):
 
 
 
+def _hcf_lcm_other_number(q):
+    """Find the missing member of a pair from its HCF, LCM
+    and known member. Validate both invariants before serving."""
+    if not re.search(r"\\bhcf\\b", q) or not re.search(r"\\blcm\\b", q):
+        return None
+    if not re.search(r"\\bother\\s+number\\b|\\bmissing\\s+number\\b", q):
+        return None
+    mh = re.search(r"\\bhcf\\b[^.]{0,45}?\\b(?:is|=)\\s*(" + _NUM + r")", q)
+    ml = re.search(r"\\blcm\\b[^.]{0,45}?\\b(?:is|=)\\s*(" + _NUM + r")", q)
+    mk = re.search(r"\\bone\\s+(?:of\\s+the\\s+)?(?:two\\s+)?numbers?\\s+(?:is|=)\\s*(" + _NUM + r")", q)
+    if not (mh and ml and mk):
+        return None
+    vals = [_num(m.group(1)) for m in (mh, ml, mk)]
+    if any(v <= 0 or not float(v).is_integer() for v in vals):
+        return None
+    hcf, lcm, known = (int(v) for v in vals)
+    if hcf > known or lcm < known or (hcf * lcm) % known:
+        return None
+    other = (hcf * lcm) // known
+    if other <= 0 or math.gcd(known, other) != hcf \\
+            or math.lcm(known, other) != lcm:
+        return None
+    steps = [
+        "For two positive integers: first number × second number = HCF × LCM.",
+        f"Other number = (HCF × LCM) / known number = "
+        f"({hcf} × {lcm}) / {known} = {other}.",
+        f"Check: HCF({known}, {other}) = {hcf} and "
+        f"LCM({known}, {other}) = {lcm}.",
+    ]
+    return {"type": "applied", "op": "hcf_lcm_other_number",
+            "answer": str(other), "steps": steps, "value": other}
+
+
 _FAMILIES = (_hindi_word_problems,
              _ratio, _unitary_cost, _simple_interest,
              _simple_interest_hindi, _profit_loss,
@@ -6473,7 +6506,7 @@ _FAMILIES = (_hindi_word_problems,
              _compound_interest_freq, _compound_interest,
              _discount, _percent_score,
              _profit_loss_forms, _ratio_share_ask,
-             _inverse_proportion, _bells_lcm, _train_crossing,
+             _inverse_proportion, _hcf_lcm_other_number, _bells_lcm, _train_crossing,
              _digits,
              _lp_corners, _lp_inequalities, _bayes_bags,
              _bayes_medical,
