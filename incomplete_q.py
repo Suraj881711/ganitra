@@ -37,7 +37,10 @@ _HINGLISH_MARKERS = {
 _CONCEPT_ASK = (
     "kya hai", "kya hota", "kya hote", "kya hoti", "matlab",
     "define", "definition", "formula",
+    "explain", "how to", "how do i", "how does", "how can",
+    "kaise", "kese", "method", "tarika", "tareeka", "samjhao",
     "क्या है", "क्या होता", "क्या होते", "परिभाषा", "सूत्र",
+    "कैसे", "समझाओ", "तरीका",
 )
 
 _LINES = {
