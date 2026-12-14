@@ -444,7 +444,7 @@ def _check_equation(question, claim):
     q = str(question or "")
     try:
         from fallback import _extract_equation
-        eq_text = _extract_equation(q)
+        eq_text = _extract_equation(q) or _extract_function_equation(q)
     except Exception:
         eq_text = None
     if not eq_text or eq_text.count("=") != 1:
@@ -1721,3 +1721,46 @@ __all__ = ["verify_chain", "deterministic_check", "step_check",
            "sanity_check", "extract_claim", "extract_values",
            "claims_agree", "log_rejection", "all_rejections",
            "series_answer_missing_value", "unit_dimension_check"]
+
+# --- Function-equation extraction (used by _check_equation) ---
+_EQ_FUNCS = ("sin", "cos", "tan", "cot", "sec", "csc", "cosec", "exp", "sqrt")
+_EQ_CALL_RE = re.compile(r"\b(?:" + "|".join(_EQ_FUNCS) + r")\s*\(")
+_EQ_SIDE_RE = re.compile(r"^[A-Za-z0-9_+\-*/^().\s]+$")
+_EQ_LEAD_WORDS = {
+    "solve", "find", "calculate", "compute", "evaluate", "please",
+    "the", "equation", "for", "value", "of",
+    "karo", "batao", "nikalo", "hal", "kijiye", "ka", "ki", "ke", "maan",
+}
+
+
+def _extract_function_equation(q):
+    """Extract 'sin(x) = 0'-style equations that fallback drops.
+
+    fallback._extract_equation only keeps tokens that are short or
+    contain a digit, so a digit-free function call such as sin(x)
+    (6 chars) is discarded and the whole equation is lost. This
+    fallback runs only when that extractor returned nothing, and
+    only for a single '=' with a known function call, so equations
+    that already extract keep their exact old path. Calculus asks
+    stay with the checks that own them.
+    """
+    if q.count("=") != 1:
+        return None
+    if re.search(r"dy/dx|d/dx|integrat|differentiat", q, re.I):
+        return None
+    lhs, rhs = (side.strip(" \t?.!,;:") for side in q.split("=", 1))
+    # Drop leading instruction words ("Solve", "Please find", ...).
+    # Only known instruction words are dropped, so a real term such
+    # as "pi x" is never silently clipped.
+    while True:
+        m = re.match(r"([A-Za-z]{2,})\s+(.+)$", lhs, re.S)
+        if not m or m.group(1).lower() not in _EQ_LEAD_WORDS:
+            break
+        lhs = m.group(2).strip()
+    if not lhs or not rhs:
+        return None
+    if not _EQ_CALL_RE.search(lhs + "=" + rhs):
+        return None
+    if not (_EQ_SIDE_RE.match(lhs) and _EQ_SIDE_RE.match(rhs)):
+        return None
+    return f"{lhs} = {rhs}"
