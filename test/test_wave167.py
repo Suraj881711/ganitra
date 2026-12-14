@@ -422,7 +422,8 @@ def test_every_line_names_a_recorded_chapter():
 def _signup(board, class_text):
     return {"name": f"W167 {board} {class_text}",
             "username": f"w167.{board.lower().replace(' ', '.')}.{class_text}",
-            "email": f"w167.{board.lower().replace(' ', '.')}.{class_text}@example.test",{ws}"class": class_text, "board": board,
+            "email": f"w167.{board.lower().replace(' ', '.')}.{class_text}@example.test",
+            "class": class_text, "board": board,
             "goal": "Doctor", "hobby": "Cricket",
             "favourite": "Pizza", "password": "w167-test-pass", "confirm": "w167-test-pass"}
 
