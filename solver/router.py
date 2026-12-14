@@ -3748,6 +3748,33 @@ def solve_question(question: str):
     # earlier solver version must never mask a newly verified
     # checkodesol solution for the same question.
     q_text = str(question or "")
+    # Exact sample-space counts are not probability teaching cards:
+    # when the ask is only "how many outcomes", return the count.
+    if re.search(r"\\bhow\\s+many\\s+outcomes?\\b", q_text, re.I):
+        if (re.search(r"\\b(?:two|2)\\s+coins?\\b", q_text, re.I)
+                and re.search(r"\\b(?:toss|thrown|flipped)\\b", q_text, re.I)):
+            return {"type": "statistics", "op": "sample_space",
+                    "answer": "4",
+                    "steps": ["Two coins have 2 × 2 = 4 equally likely outcomes.",
+                              "The sample space is {HH, HT, TH, TT}."]}
+        if (re.search(r"\\b(?:two|2)\\s+dice\\b", q_text, re.I)
+                and re.search(r"\\b(?:throw|thrown|roll|rolled)\\b", q_text, re.I)):
+            return {"type": "statistics", "op": "sample_space",
+                    "answer": "36",
+                    "steps": ["Two dice have 6 × 6 = 36 equally likely outcomes."]}
+    # A ratio-of-efficiencies story is a strict applied schema.
+    # Try it before a nearby but unrelated "work together" topic card.
+    if (re.search(r"\\befficient\\b", q_text, re.I)
+            and re.search(r"\\btogether\\b", q_text, re.I)
+            and re.search(r"\\balone\\b", q_text, re.I)):
+        try:
+            _efficiency = solve_applied(q_text)
+        except Exception:
+            _efficiency = None
+        if isinstance(_efficiency, dict) and _efficiency.get("op") == "work_efficiency":
+            _efficiency = _zoo_leak_guard(q_text, _efficiency)
+            put_cached(question, _efficiency)
+            return _efficiency
     # Compact Roman-Hinglish arithmetic patterns must be normalized
     # before topic routing. Otherwise "ko ... se multiply karo" and
     # "aur ... kitne hote hain" can fall through as concept prompts.
