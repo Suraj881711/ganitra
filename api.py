@@ -1985,13 +1985,18 @@ def _grounding_for(result):
 
 
 def _solve_response_payload(question, solve_text, result, lang,
-                            strings, fields, lang_request=None):
+                            strings, fields, lang_request=None,
+                            response_lang=None):
     """The JSON payload of a finished chat solve: the Wave-5b
     friendly error card when the solve failed, else the
     success payload. Pure construction — the caller owns the
     session writes (_commit_solve_session) and the wrapping
     (jsonify for /api/solve, a final SSE event for
     /api/solve/stream), so both paths serve the same dict."""
+    # Both classic and streaming callers share this payload builder.
+    # Derive the response script when a caller has not supplied it.
+    response_lang = response_lang or response_language(
+        question, lang, lang_request)
     if solve_failed(solve_text, result):
         # Wave 5b: the friendly error contract for the chat — the
         # client renders the localised error card + Retry in a
