@@ -3,22 +3,22 @@
 Suraj's order (17 Nov 2026): "setting ka icon original lagao" — the
 hand-drawn gear (an SVG circle r=3.2 plus 8 spoke lines, stroke style)
 looked homemade. Wave 110 replaces it, in every template that carries
-its own copy of the menu settings row, with the standard Material
+its shared menu partial, with the standard Material
 "settings" cog: the classic filled gear silhouette, viewBox 0 0 24 24,
 fill="currentColor", no stroke. Nothing else changes — same row, same
 href, same label, same CSS (no ?v pin bump).
 
 These tests pin the template sources:
 - the old spoke-gear signature is gone from ALL templates,
-- the new cog path is present in each of the three row copies,
-- each settings row still links to /account with its label span intact.
+- the new cog path is present in the single shared menu partial,
+- the settings row still links to /account with its label span intact.
 """
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
 
-ROW_TEMPLATES = ("index.html", "chats.html", "account.html")
+ROW_TEMPLATES = ("_menu.html",)
 
 # Signature of the old hand-drawn gear: centre circle + spoke path.
 OLD_CIRCLE = '<circle cx="12" cy="12" r="3.2"/>'
