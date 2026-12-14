@@ -5326,6 +5326,19 @@ def _solve_question_uncached(question: str):
                 _bc80["interpreted_as"] = translated
             return _bc80
 
+    # Three-plan investment questions are small exact linear
+    # systems, not generic finance or percentage prompts.
+    if "three plans" in working.lower() and "invest" in working.lower():
+        try:
+            _three_plan = solve_applied(working)
+        except Exception:
+            _three_plan = None
+        if (_three_plan is not None
+                and _three_plan.get("op") == "three_plan_investment"):
+            if was_translated:
+                _three_plan["interpreted_as"] = translated
+            return _three_plan
+
     # A three-given HCF/LCM problem is not a plain number-theory
     # query: route its missing-member schema before the generic
     # HCF/LCM intent can return only one of the two invariants.
