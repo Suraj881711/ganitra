@@ -100,3 +100,107 @@ def test_nonmember_cannot_read_or_write_private_group(multiplayer):
     assert "Concurrent Maths Room" not in response.get_data(as_text=True)
     assert not any(p["body"] == "outsider-injection"
                    for p in study_groups.list_posts(gid))
+
+
+
+def test_invite_join_and_admin_only_membership_changes(multiplayer):
+    w = multiplayer
+    gid = w["group_id"]
+    code = study_groups.invite_code_for(gid)
+    joined = w["outsider"].get(f"/groups/join/{code}")
+    assert joined.status_code == 302
+    assert study_groups.is_member(gid, w["outsider_id"])
+
+    # A regular member cannot add anyone; only the current admin can.
+    extra_client = w["app"].test_client()
+    username = "new.student"
+    response = extra_client.post("/signup", data={
+        "name": "New Student", "username": username,
+        "email": username + "@example.test", "class": "8",
+        "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
+        "favourite": "Pizza", "password": "test-group-pass",
+        "confirm": "test-group-pass",
+    })
+    assert response.status_code == 302
+    extra_client.post("/groups/phone", data={"phone": "9800000104"})
+    assert w["member"].post(f"/groups/{gid}/add",
+                            data={"phone": "9800000104"}).status_code == 200
+    assert not study_groups.is_member(gid, 4)
+    assert w["admin"].post(f"/groups/{gid}/add",
+                           data={"phone": "9800000104"}).status_code == 200
+    with extra_client.session_transaction() as session:
+        new_id = session["user_id"]
+    assert study_groups.is_member(gid, new_id)
+    assert w["member"].post(f"/groups/{gid}/remove",
+                            data={"user_id": str(new_id)}).status_code == 200
+    assert study_groups.is_member(gid, new_id)
+    assert w["admin"].post(f"/groups/{gid}/remove",
+                           data={"user_id": str(new_id)}).status_code == 200
+    assert not study_groups.is_member(gid, new_id)
+
+
+def test_concurrent_authenticated_posts_are_persisted_in_order(multiplayer):
+    from concurrent.futures import ThreadPoolExecutor
+
+    w = multiplayer
+    gid = w["group_id"]
+    jobs = [
+        (w["member"], "Asha: simultaneous message 👋"),
+        (w["admin"], "Admin: 2 + 2 = 4"),
+    ]
+    def send(job):
+        client, text = job
+        response = client.post(f"/groups/{gid}/post", data={
+            "text": text, "client_message_id": "parallel-" + str(len(text))
+        })
+        return response.status_code
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        statuses = list(pool.map(send, jobs))
+    assert statuses == [200, 200]
+    posts = [p for p in study_groups.list_posts(gid)
+             if p["body"] in {x[1] for x in jobs}]
+    assert len(posts) == 2
+    assert posts[0]["created_at"] <= posts[1]["created_at"]
+
+
+def test_whitespace_length_xss_and_reactions(multiplayer):
+    w = multiplayer
+    gid = w["group_id"]
+    empty = w["member"].post(f"/groups/{gid}/post", data={"text": "   "})
+    assert empty.status_code == 200
+    assert not any(p["body"] == "" for p in study_groups.list_posts(gid))
+
+    hostile = '<script>alert("xss")</script> नमस्ते 🙂'
+    response = w["member"].post(f"/groups/{gid}/post", data={
+        "text": hostile, "client_message_id": "xss-key"
+    })
+    body = response.get_data(as_text=True)
+    assert hostile not in body
+    assert "&lt;script&gt;" in body
+    post = next(p for p in study_groups.list_posts(gid)
+                if p["body"] == hostile)
+    assert study_groups.toggle_reaction(gid, w["member_id"],
+                                        post["id"], "👍") == (True, None)
+    assert study_groups.toggle_reaction(gid, w["member_id"],
+                                        post["id"], "👍") == (True, None)
+    assert not any(r["emoji"] == "👍" for r in
+                   study_groups.list_posts(gid)[-1]["reactions"])
+
+    long_text = "हिंग्लिश-" * 180
+    w["admin"].post(f"/groups/{gid}/post", data={
+        "text": long_text, "client_message_id": "long-key"
+    })
+    saved = next(p for p in study_groups.list_posts(gid)
+                 if p["body"].startswith("हिंग्लिश-"))
+    assert len(saved["body"]) <= study_groups.MAX_POST_CHARS
+
+
+def test_admin_leave_transfers_admin_to_remaining_member(multiplayer):
+    w = multiplayer
+    gid = w["group_id"]
+    response = w["admin"].post(f"/groups/{gid}/leave")
+    assert response.status_code == 302
+    group = study_groups.get_group(gid)
+    assert group["admin_id"] == w["member_id"]
+    assert group["closed_at"] is None
+    assert study_groups.is_member(gid, w["member_id"])
