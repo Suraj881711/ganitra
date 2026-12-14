@@ -5552,13 +5552,14 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
             return pdfjs.getDocument({ data: buf }).promise;
           });
         }).then(function (pdf) {
-          /* Render pages to preserve visual equations, superscripts,
-             geometry diagrams, graphs and tables—not just text layer. */
+          /* Render each page to preserve equations, superscripts,
+             geometry diagrams, graphs and tables—not only text layers. */
           var limit = Math.min(20, pdf.numPages), collected = [];
           function readPage(n) {
             if (n > limit) {
-              fileShowText(collected.map(function (item, i) {
-                return "PDF page " + (i + 1) + ":\n" + item;
+              if (!collected.length) throw new Error("No readable PDF page content");
+              fileShowText(collected.map(function (item) {
+                return "PDF page " + item.page + ":\n" + item.text;
               }).join("\n\n"));
               if (pdf.numPages > limit) {
                 say("First " + limit + " pages were read. Split the remaining pages into another PDF.");
@@ -5566,6 +5567,14 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
               return Promise.resolve();
             }
             return pdf.getPage(n).then(function (page) {
+              function textLayerFallback() {
+                return page.getTextContent().then(function (content) {
+                  var text = (content.items || []).map(function (it) {
+                    return it.str || "";
+                  }).join(" ").trim();
+                  if (text) collected.push({ page: n, text: text });
+                });
+              }
               var viewport = page.getViewport({ scale: 1 });
               var scale = Math.min(2.2, 2200 / Math.max(
                 viewport.width, viewport.height));
@@ -5581,7 +5590,7 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
                 });
               }).then(function (blob) {
                 if (!blob || blob.size > 2 * 1024 * 1024) {
-                  throw new Error("PDF page render too large");
+                  return textLayerFallback();
                 }
                 var fd = new FormData();
                 fd.append("file", blob, "pdf-page-" + n + ".jpg");
@@ -5592,20 +5601,17 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
                     if (d && d.kind === "text") {
                       var qs = d.questions && d.questions.length
                         ? d.questions : [d.text];
-                      collected.push(qs.map(function (q, i) {
-                        return qs.length > 1
-                          ? "Question " + (i + 1) + ":\n" + q : q;
-                      }).join("\n\n"));
+                      collected.push({
+                        page: n,
+                        text: qs.map(function (q, i) {
+                          return qs.length > 1
+                            ? "Question " + (i + 1) + ":\n" + q : q;
+                        }).join("\n\n")
+                      });
                       return;
                     }
-                    return page.getTextContent().then(function (content) {
-                      var text = (content.items || []).map(function (it) {
-                        return it.str || "";
-                      }).join(" ").trim();
-                      if (text) collected.push(text);
-                      else throw new Error("PDF page could not be read");
-                    });
-                  });
+                    return textLayerFallback();
+                  }).catch(textLayerFallback);
               }).finally(function () {
                 canvas.width = 0;
                 canvas.height = 0;

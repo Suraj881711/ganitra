@@ -2368,40 +2368,40 @@ def create_app():
         if fixed is not None and fixed.get("confirm"):
             payload["prefill"] = fixed["question"]
             payload["confirm"] = fixed["confirm"]
-        if payload["confirm"] is None and outcome["unsure"]:
-            # Wave 203 (audit fix 2): the vision model itself
-            # flagged a span it could not read surely — the
-            # photofix-style ONE confirmation line names it.
-            # The read still only prefills the composer; the
-            # flagged guess is never solved unseen.
-            line = photofix.unsure_confirm(text,
-                                           outcome["unsure"])
+        confirmations = []
+        if payload["confirm"]:
+            confirmations.append(payload["confirm"])
+        if outcome["unsure"]:
+            line = photofix.unsure_confirm(text, outcome["unsure"])
             if line:
-                payload["confirm"] = line
+                confirmations.append(line)
+        if "[[UNCLEAR]]" in text:
+            confirmations.append(
+                "Some symbols or words are unreadable. Replace [[UNCLEAR]] "
+                "from the original image before solving.")
         questions = outcome.get("questions") or [text]
         if len(questions) > 1:
             payload["questions"] = questions
             payload["prefill"] = "\n\n".join(
                 "Question %d:\n%s" % (i + 1, q)
                 for i, q in enumerate(questions))
-            payload["confirm"] = (
+            confirmations.append(
                 "Multiple separate questions were detected. "
                 "Choose one question and remove the others before solving.")
-        if payload["confirm"] is None:
-            # Independent OCR corroboration is opportunistic: hosts
-            # without Tesseract remain functional; hosts with it can
-            # flag disagreements in mathematical numbers and symbols.
-            try:
-                if ocr.backend_available():
-                    corroboration = ocr.ocr_image(data)
-                    conflicts = question_reading.math_token_conflicts(
-                        text, normalize_ocr_text(corroboration.text))
-                    if conflicts:
-                        payload["confirm"] = (
-                            "Please verify the mathematical numbers and "
-                            "symbols: independent OCR reads disagree.")
-            except (ocr.OcrUnavailable, ocr.OcrFailed):
-                pass
+        try:
+            if ocr.backend_available():
+                corroboration = ocr.ocr_image(data)
+                conflicts = question_reading.math_token_conflicts(
+                    "\n".join(questions),
+                    normalize_ocr_text(corroboration.text))
+                if conflicts:
+                    confirmations.append(
+                        "Please verify the mathematical numbers and "
+                        "symbols: independent OCR reads disagree.")
+        except (ocr.OcrUnavailable, ocr.OcrFailed):
+            pass
+        if confirmations:
+            payload["confirm"] = " ".join(confirmations)
         if outcome["more"]:
             payload["notice"] = photofix.more_notice(text)
         return jsonify(payload)

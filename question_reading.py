@@ -7,7 +7,7 @@ disagreement so the student can verify the source image.
 import re
 
 _TOKEN = re.compile(
-    r"(?<![A-Za-z])(?:\d+(?:[.,]\d+)?|[+\-−–×*÷/=<>≤≥^√π%])"
+    r"(?<![A-Za-z])(?:<=|>=|\d+(?:\.\d+)?|[+\-−–×*÷/=<>≤≥^√π%¼½¾⅓⅔⅛⅜⅝⅞])"
     r"(?![A-Za-z])"
 )
 _CANON = {

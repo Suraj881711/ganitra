@@ -152,12 +152,6 @@ def _clean_transcription(text):
     return text.strip()
 
 
-_UNSURE_LINE = re.compile(r"^unsure\s*:\s*(.+)$", re.IGNORECASE)
-_MORE_LINE = re.compile(r"^more\s*:\s*(yes|true|1)\b", re.IGNORECASE)
-_NOT_MATHS_LINE = re.compile(r"^NOT_MATHS\b\s*[:\-—]?\s*(.*)$",
-                             re.IGNORECASE)
-
-
 def _outcome(outcome, text=None, read=None, unsure=(), more=False,
              questions=()):
     return {"outcome": outcome, "text": text, "read": read,
