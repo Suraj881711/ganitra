@@ -246,11 +246,15 @@ _STR = {
 }
 
 
-def _result(ref, steps, is_correct=None):
+def _result(ref, steps, is_correct=None, mistake=None):
     """A step-check reply in the normal result shape, so every
     existing renderer (chat card, print, history) works as-is.
-    op is deliberately not "error"/"simplify", so the display
-    layer never treats it as a failure or as gibberish."""
+    Only evidence-backed mistake metadata is attached to an incorrect
+    verdict; uncertain classifications remain explicitly unknown."""
+    assessment = ({"correct": bool(is_correct)}
+                  if isinstance(is_correct, bool) else None)
+    if isinstance(assessment, dict) and isinstance(mistake, dict):
+        assessment.update(mistake)
     return {
         "type": "step_check",
         "op": "check_steps",
@@ -258,8 +262,45 @@ def _result(ref, steps, is_correct=None):
         "steps": steps,
         "step_check": True,
         "fallback_kind": "step_check",
-        **({"_learning_assessment": {"correct": bool(is_correct)}}
-           if isinstance(is_correct, bool) else {}),
+        **({"_learning_assessment": assessment}
+           if assessment is not None else {}),
+    }
+
+
+def _mistake_category(raw_line, suggestion=None):
+    """Conservatively classify the first observed error from its evidence."""
+    raw = _clean_line(raw_line)
+    if raw.count("=") == 1:
+        left, right = raw.split("=", 1)
+        lhs, rhs = _try_parse(left), _try_parse(right)
+        if (lhs is not None and rhs is not None
+                and lhs.is_number and rhs.is_number
+                and sp.simplify(lhs - rhs) != 0):
+            return "calculation_error"
+    if suggestion:
+        # If the correction differs only in + / - operators, the strongest
+        # supported explanation is a sign error, not a generic procedure error.
+        compact = lambda value: re.sub(r"\\s+", "", str(value))
+        student_shape = re.sub(r"[+-]", "#", compact(raw))
+        correct_shape = re.sub(r"[+-]", "#", compact(suggestion))
+        if student_shape == correct_shape and compact(raw) != compact(suggestion):
+            return "sign_error"
+        if re.search(r"\\b(?:formula|area|perimeter|volume|interest)\\b",
+                     raw, re.I):
+            return "formula_error"
+        return "procedural_error"
+    if re.search(r"\\b(?:assumed|confused|thought|means|formula|rule)\\b",
+                 raw, re.I):
+        return "conceptual_error"
+    return "unknown"
+
+
+def _mistake_metadata(raw_line, suggestion=None, lineno=None):
+    return {
+        "mistake_type": _mistake_category(raw_line, suggestion),
+        "first_wrong_step": max(1, int(lineno or 1)),
+        "student_step": str(raw_line or "")[:300],
+        "corrected_step": str(suggestion or "")[:300],
     }
 
 
@@ -528,7 +569,9 @@ def _mistake(ref, S, lineno, raw_line, suggestion):
         steps.append(S["not_follow"])
     steps.append(S["full"])
     steps.extend(str(s) for s in ref.get("steps") or [])
-    return _result(ref, steps, is_correct=False)
+    return _result(
+        ref, steps, is_correct=False,
+        mistake=_mistake_metadata(raw_line, suggestion, lineno))
 
 
 def _all_correct(ref, S, different_method):
