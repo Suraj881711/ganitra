@@ -186,7 +186,7 @@ def test_teacher_instruction_preserves_and_orders_labelled_subquestions():
     from brain.orchestrator import build_teacher_instruction
 
     analysis = analyze_question(
-        "Answer both parts:\\n(a) Find 2 + 3.\\n(b) Explain why 5 is prime."
+        "Answer both parts:\n(a) Find 2 + 3.\n(b) Explain why 5 is prime."
     )
     instruction = build_teacher_instruction(
         language="en", question_analysis=analysis
