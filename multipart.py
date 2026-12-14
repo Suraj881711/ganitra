@@ -783,9 +783,9 @@ def split_general(question):
     # "Find HCF of 2211 and 5025. Find LCM of these numbers"
     # is one linked task, not two independently solvable parts.
     # Splitting it loses the operands from the second clause.
-    if (re.search(r"\\bhcf\\b", low)
-            and re.search(r"\\blcm\\b", low)
-            and re.search(r"\\b(?:these|those|same)\\s+numbers\\b",
+    if (re.search(r"\bhcf\b", low)
+            and re.search(r"\blcm\b", low)
+            and re.search(r"\b(?:these|those|same)\s+numbers\b",
                           low)):
         return None
     if "assertion" in low and "reason" in low:
