@@ -180,3 +180,17 @@ def test_does_not_split_unlabelled_expression_or_inline_values():
     result = analyze_question("Find x when x = 2 and y = 3")
     assert result["is_multi_part"] is False
     assert result["subquestions"] == []
+
+
+def test_teacher_instruction_preserves_and_orders_labelled_subquestions():
+    from brain.orchestrator import build_teacher_instruction
+
+    analysis = analyze_question(
+        "Answer both parts:\\n(a) Find 2 + 3.\\n(b) Explain why 5 is prime."
+    )
+    instruction = build_teacher_instruction(
+        language="en", question_analysis=analysis
+    )
+    assert "answer each one separately and in the original order" in instruction
+    assert "Find 2 + 3." in instruction
+    assert "Explain why 5 is prime." in instruction
