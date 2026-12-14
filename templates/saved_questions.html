@@ -1,36 +1,20 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="card" style="max-width:760px;margin:auto">
-  <h2>Saved Questions</h2>
-  <p class="muted">Apne important maths questions yahan save karo. Ye list sirf tumhare account ko dikhegi.</p>
+  <h2>{{ t.saved_questions_title }}</h2><p class="muted">{{ t.saved_questions_intro }}</p>
   <form id="saved-question-form">
-    <label for="saved-question">Question</label>
-    <textarea id="saved-question" maxlength="2000" required rows="3" style="width:100%;box-sizing:border-box"></textarea>
-    <label for="saved-answer">Answer / notes (optional)</label>
-    <textarea id="saved-answer" maxlength="4000" rows="2" style="width:100%;box-sizing:border-box"></textarea>
-    <button type="submit">Save question</button>
-    <p id="saved-status" role="status" aria-live="polite"></p>
-  </form>
-  <div id="saved-list" aria-live="polite"></div>
+    <label for="saved-question">{{ t.saved_question_label }}</label><textarea id="saved-question" maxlength="2000" required rows="3" style="width:100%;box-sizing:border-box"></textarea>
+    <label for="saved-answer">{{ t.saved_answer_label }}</label><textarea id="saved-answer" maxlength="4000" rows="2" style="width:100%;box-sizing:border-box"></textarea>
+    <button type="submit">{{ t.saved_question_save }}</button><p id="saved-status" role="status" aria-live="polite"></p>
+  </form><div id="saved-list" aria-live="polite"></div>
 </div>
 <script>
 (function(){
-  const form=document.getElementById("saved-question-form"),q=document.getElementById("saved-question"),a=document.getElementById("saved-answer"),list=document.getElementById("saved-list"),status=document.getElementById("saved-status");
-  async function load(){
-    list.replaceChildren();const r=await fetch("/api/learning/saved-questions"),d=await r.json();
-    if(!r.ok||!d.ok){status.textContent=d.message||"Saved questions load nahi ho paye.";return;}
-    if(!d.questions.length){const p=document.createElement("p");p.className="muted";p.textContent="Abhi koi question save nahi hai.";list.append(p);return;}
-    d.questions.forEach(item=>{
-      const card=document.createElement("article");card.className="practice-q";
-      const question=document.createElement("p");question.textContent=item.question;card.append(question);
-      if(item.answer){const answer=document.createElement("p");answer.className="muted";answer.textContent=item.answer;card.append(answer);}
-      const del=document.createElement("button");del.type="button";del.textContent="Delete";
-      del.addEventListener("click",async()=>{del.disabled=true;const response=await fetch("/api/learning/saved-questions/"+item.id,{method:"DELETE"}),result=await response.json();if(result.ok){status.textContent="Question deleted.";load();}else{status.textContent=result.message||"Delete nahi ho paya.";del.disabled=false;}});
-      card.append(del);list.append(card);
-    });
-  }
-  form.addEventListener("submit",async e=>{e.preventDefault();status.textContent="Saving…";const r=await fetch("/api/learning/saved-questions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q.value,answer:a.value})}),d=await r.json();if(!r.ok||!d.ok){status.textContent=d.message||"Question save nahi ho paya.";return;}q.value="";a.value="";status.textContent="Question saved.";load();});
-  load().catch(()=>{status.textContent="Saved questions load nahi ho paye.";});
+ const TXT={del:{{ t.saved_question_delete|tojson }},loadFailed:{{ t.saved_questions_load_failed|tojson }},empty:{{ t.saved_questions_empty|tojson }},deleted:{{ t.saved_question_deleted|tojson }},deleteFailed:{{ t.saved_question_delete_failed|tojson }},saving:{{ t.saved_question_saving|tojson }},saveFailed:{{ t.saved_question_save_failed|tojson }},saved:{{ t.saved_question_saved|tojson }}};
+ const form=document.getElementById("saved-question-form"),q=document.getElementById("saved-question"),a=document.getElementById("saved-answer"),list=document.getElementById("saved-list"),status=document.getElementById("saved-status");
+ async function load(){list.replaceChildren();const r=await fetch("/api/learning/saved-questions"),d=await r.json();if(!r.ok||!d.ok){status.textContent=d.message||TXT.loadFailed;return;}if(!d.questions.length){const p=document.createElement("p");p.className="muted";p.textContent=TXT.empty;list.append(p);return;}d.questions.forEach(item=>{const card=document.createElement("article");card.className="practice-q";const question=document.createElement("p");question.textContent=item.question;card.append(question);if(item.answer){const answer=document.createElement("p");answer.className="muted";answer.textContent=item.answer;card.append(answer);}const del=document.createElement("button");del.type="button";del.textContent=TXT.del;del.addEventListener("click",async()=>{del.disabled=true;const response=await fetch("/api/learning/saved-questions/"+item.id,{method:"DELETE"}),result=await response.json();if(result.ok){status.textContent=TXT.deleted;load();}else{status.textContent=result.message||TXT.deleteFailed;del.disabled=false;}});card.append(del);list.append(card);});}
+ form.addEventListener("submit",async e=>{e.preventDefault();status.textContent=TXT.saving;const r=await fetch("/api/learning/saved-questions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q.value,answer:a.value})}),d=await r.json();if(!r.ok||!d.ok){status.textContent=d.message||TXT.saveFailed;return;}q.value="";a.value="";status.textContent=TXT.saved;load();});
+ load().catch(()=>{status.textContent=TXT.loadFailed;});
 })();
 </script>
 {% endblock %}
