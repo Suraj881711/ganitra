@@ -1,0 +1,38 @@
+name: Group chat multi-user integration
+
+on:
+  push:
+    branches:
+      - feature/ganitra-core-priority-1-5
+    paths:
+      - "groups.py"
+      - "app.py"
+      - "templates/group.html"
+      - "test/test_group_chat_multiplayer_e2e.py"
+      - "test/test_wave225_groups_flow.py"
+      - "test/test_wave228_group_saathi.py"
+      - "test/test_wave540_group_authorization.py"
+      - ".github/workflows/group-chat-e2e.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: group-chat-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  multiplayer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip -r test/requirements.txt
+      - name: Run authenticated group-chat integration regressions
+        run: >-
+          python -m pytest -q
+          test/test_group_chat_multiplayer_e2e.py
+          test/test_wave225_groups_flow.py
+          test/test_wave228_group_saathi.py
+          test/test_wave540_group_authorization.py
