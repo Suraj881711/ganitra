@@ -165,9 +165,11 @@ def test_prompt_detail_variant_keeps_language_line():
 # ---------------------------------------------------------------------------
 
 _GEMINI_DETAIL_TEXT = (
-    "Let the son's age be x years - we take the son's age "
-    "as x\n"
-    "Father's age = 45 - x - the two ages add up to 45\n"
+    "Let the son's present age be x years.\n"
+    "Ten years ago: father's age = 12(x - 10).\n"
+    "Ten years hence: father's age + 10 = 2(x + 10).\n"
+    "Equating gives 12x - 110 = 2x + 10, so x = 12 and "
+    "the father's present age is 34.\n"
     "Answer: Son is 12 years old and father is 34 years old")
 
 

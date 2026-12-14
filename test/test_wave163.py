@@ -465,7 +465,13 @@ def test_plain_question_byte_identical_path(env):
 def test_guided_is_per_chat(env):
     client, db = env
     chat_a = _new_chat(client)
+    # Empty chats are deliberately reused. Persist a user turn
+    # before asking for a second independent chat ID.
+    saved = client.put(f"/api/chats/{chat_a}", json={
+        "messages": [{"role": "user", "text": "existing thread"}]})
+    assert saved.status_code == 200
     chat_b = _new_chat(client)
+    assert chat_a != chat_b
     _start_eq(client, chat_a)
     assert _state(db, chat_a) is not None
     assert _state(db, chat_b) is None
