@@ -5337,7 +5337,7 @@ def _with_fallback_chain(question, result, lang=None,
         re.search(r"\d", str(question or ""))
         or re.search(_number_word, str(question or ""), re.I))
 
-    # Wave 239: resolve a confident, number-free topic concept BEFORE
+    # Wave 239: resolve a confident topic concept BEFORE
     # accepting the generic solver's symbolic fragment as a real answer.
     # Previously this dispatch lived below the _is_real() early return,
     # so SymPy's plausible-looking result could bypass the topics library
@@ -5345,7 +5345,7 @@ def _with_fallback_chain(question, result, lang=None,
     # how-to asks). topic_concept_result has its own intent gate and
     # concrete-problem veto; the numeric/problem path remains untouched.
     _early_topic = None
-    if (not _w159_pb and _no_numeric_payload
+    if (not _w159_pb
             and req_flavour in ("en", "dev", "roman")):
         try:
             from concept_topics import topic_concept_result
