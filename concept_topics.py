@@ -241,7 +241,7 @@ def _match_text(question):
     folded = normalize_spelling(str(question or ""))
     t = _translate(folded)
     t = re.sub(r"[()\[\]]", " ", t)
-    return re.sub(r"\s+", " ", t).strip()
+    return re.sub(r"\s+", " ", t).strip().lower()
 
 
 # ---------------------------------------------------------------------------
@@ -899,6 +899,19 @@ def topic_concept_result(question):
         return None
     if not _has_gate(question, mtext):
         return None
+    # Exact Band-C concept phrases beat broad fallback cards.
+    _priority = (
+        ("cramer", "solving-a-system-by-cramers-rule"),
+        ("mean value theorem", "lagrange-mean-value-theorem"),
+        ("at most one head", "probability-of-at-most-one-head"),
+        ("collinearity of three points", "collinearity-of-three-points"),
+        ("probablity", "classical-probability"),
+    )
+    for _phrase, _slug in _priority:
+        if _phrase in mtext:
+            _hit = _topic(_slug)
+            if _hit is not None:
+                return _single_result(_hit)
     pair = _difference_match(mtext)
     if pair is not None:
         return _difference_result(pair)

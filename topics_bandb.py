@@ -600,7 +600,7 @@ TOPICS_9 += [
     _t(
         'perimeter-of-a-triangle-from-sides', 'Perimeter of a Triangle from its Sides', 'triangles',
         'Find the perimeter of a triangle with sides 7 cm, 8 cm and 9 cm',
-        '24',
+        '24 cm',
         'The perimeter is the total distance around the triangle: simply add the three sides.',
         ['Add the sides: 7 + 8 + 9',
          'The perimeter is 24 cm']),
