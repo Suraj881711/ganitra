@@ -126,6 +126,9 @@ def test_topic_specific_hcf_triangle_and_simultaneous_equation_rules():
                        "linear equations in two variables"):
             first_lhs, first_rhs = item["givens"]["first_equation"].split("=")
             second_lhs, second_rhs = item["givens"]["second_equation"].split("=")
+            # SymPy sympify does not infer implicit multiplication in 2x/3y.
+            first_lhs = re.sub(r"(?<=\\d)(?=[xy])", "*", first_lhs)
+            second_lhs = re.sub(r"(?<=\\d)(?=[xy])", "*", second_lhs)
             solved = sp.solve((sp.Eq(sp.sympify(first_lhs), sp.sympify(first_rhs)),
                                sp.Eq(sp.sympify(second_lhs), sp.sympify(second_rhs))), (x, y))
             assert solved[x] == sp.Integer(item["answer_value"])
