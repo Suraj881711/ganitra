@@ -53,6 +53,19 @@ CREATE TABLE IF NOT EXISTS student_saved_questions (
 );
 CREATE INDEX IF NOT EXISTS idx_saved_questions_user_updated
 ON student_saved_questions(user_id, updated_at DESC);
+CREATE TABLE IF NOT EXISTS student_assessment_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    assessment_id TEXT NOT NULL,
+    source TEXT NOT NULL,
+    score REAL NOT NULL,
+    total REAL NOT NULL,
+    student_class INTEGER,
+    created_at REAL NOT NULL,
+    UNIQUE(user_id, assessment_id)
+);
+CREATE INDEX IF NOT EXISTS idx_assessment_runs_user_time
+ON student_assessment_runs(user_id, created_at DESC, id DESC);
 """
 
 _TOPIC_RULES = (
@@ -282,6 +295,57 @@ def delete_note(user_id: Any, note_id: Any) -> bool:
             (nid, uid))
         conn.commit()
         return cur.rowcount == 1
+    finally:
+        conn.close()
+
+
+def record_assessment_run(user_id: Any, assessment_id: Any,
+                          source: Any, score: Any, total: Any, *,
+                          student_class: Any = None,
+                          now: float | None = None) -> bool:
+    """Persist a server-graded assessment summary once per student/run."""
+    uid = _clean(str(user_id or ""), 128)
+    run_id = _clean(str(assessment_id or ""), 100)
+    label = _clean(str(source or ""), 80)
+    try:
+        earned, possible = float(score), float(total)
+    except (TypeError, ValueError):
+        return False
+    if (not uid or not run_id or not label or possible <= 0
+            or earned < 0 or earned > possible):
+        return False
+    try:
+        cls = int(student_class) if student_class is not None else None
+        if cls is not None and not 1 <= cls <= 12:
+            cls = None
+    except (TypeError, ValueError):
+        cls = None
+    stamp = time.time() if now is None else float(now)
+    conn = _connect()
+    try:
+        cur = conn.execute(
+            "INSERT OR IGNORE INTO student_assessment_runs"
+            "(user_id,assessment_id,source,score,total,student_class,created_at) "
+            "VALUES(?,?,?,?,?,?,?)",
+            (uid, run_id, label, earned, possible, cls, stamp))
+        conn.commit()
+        return cur.rowcount == 1
+    finally:
+        conn.close()
+
+
+def list_assessment_runs(user_id: Any, *, limit: int = 50) -> list[dict]:
+    uid = _clean(str(user_id or ""), 128)
+    if not uid:
+        return []
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT assessment_id,source,score,total,student_class,created_at "
+            "FROM student_assessment_runs WHERE user_id=? "
+            "ORDER BY created_at DESC,id DESC LIMIT ?",
+            (uid, max(1, min(int(limit), 200)))).fetchall()
+        return [dict(row) for row in rows]
     finally:
         conn.close()
 

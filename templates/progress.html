@@ -97,6 +97,16 @@
           {% endfor %}
         </ul>
       </section>
+      {% if assessment_runs %}
+        <section class="report-card">
+          <h3>Recent assessment results</h3>
+          <ul class="report-list">
+            {% for run in assessment_runs %}
+              <li>{{ run.source }} — {{ run.score|int if run.score == run.score|int else run.score }} / {{ run.total|int if run.total == run.total|int else run.total }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
     {% endif %}
     <section class="report-card stars-card">
       <h3>{{ t.progress_weak_heading }}</h3>

@@ -209,6 +209,25 @@ def test_admin_analytics_requires_explicit_allowlist(client, tmp_path, monkeypat
     assert "user_id" not in str(payload["analytics"])
 
 
+def test_assessment_run_history_is_persistent_idempotent_and_private(
+        tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    assert si.record_assessment_run(
+        "student-a", "attempt-1", "Chapter Test", 8, 10,
+        student_class=9, now=10)
+    assert not si.record_assessment_run(
+        "student-a", "attempt-1", "Chapter Test", 9, 10,
+        student_class=9, now=11)
+    rows = si.list_assessment_runs("student-a")
+    assert len(rows) == 1
+    assert rows[0]["score"] == 8
+    assert rows[0]["total"] == 10
+    assert rows[0]["student_class"] == 9
+    assert si.list_assessment_runs("student-b") == []
+    assert not si.record_assessment_run(
+        "student-a", "bad", "Invalid", 11, 10)
+
+
 def test_saved_questions_api_crud_and_account_isolation(client, tmp_path, monkeypatch):
     _db(tmp_path, monkeypatch)
     assert client.get("/api/learning/saved-questions").status_code == 401

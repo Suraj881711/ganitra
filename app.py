@@ -643,6 +643,21 @@ def create_app():
                     app.logger.exception(
                         "Wave 382: mistake DB save failed")
 
+    def _record_assessment_summary(assessment_id, source, score, total,
+                                   student_class=None):
+        """Save a trusted, server-computed score summary for one run."""
+        user_id = session.get("user_id")
+        if not user_id:
+            return False
+        try:
+            import student_intelligence
+            return student_intelligence.record_assessment_run(
+                user_id, assessment_id, source, score, total,
+                student_class=student_class)
+        except Exception:
+            app.logger.exception("Assessment summary recording failed")
+            return False
+
     def _record_assessment_rows(rows, assessment_id, student_class=None):
         """Persist trusted, explicitly graded student attempts.
 
@@ -2608,6 +2623,9 @@ def create_app():
             for item in learning_profile.get("topics", []))
         return {
             "learning_profile": learning_profile,
+            "assessment_runs": (
+                student_intelligence.list_assessment_runs(uid, limit=10)
+                if learning_profile else []),
             "learning_accuracy": (
                 round(100 * correct_attempts / attempts)
                 if attempts else 0),
@@ -2699,8 +2717,12 @@ def create_app():
                 "topic": quiz["topic"],
             })
         _record_mistakes(rows, "quiz")
+        assessment_id = "practice-quiz:" + str(
+            quiz.get("assessment_id") or "")
         _record_assessment_rows(
-            rows, "practice-quiz:" + str(quiz.get("assessment_id") or ""),
+            rows, assessment_id, session.get("saathi_class"))
+        _record_assessment_summary(
+            assessment_id, "My Practice quiz", score, len(rows),
             session.get("saathi_class"))
         session.pop("quiz", None)
         t = _t()
@@ -2851,8 +2873,10 @@ def create_app():
             rows, f"Class {test['class_num']} · "
                   f"{_test_labels().get(test['topic'], test['topic'])}"
                   " test")
-        _record_assessment_rows(
-            rows, "chapter-test:" + str(test_id or "legacy"),
+        assessment_id = "chapter-test:" + str(test_id or "legacy")
+        _record_assessment_rows(rows, assessment_id, test["class_num"])
+        _record_assessment_summary(
+            assessment_id, "Chapter Test", score, len(rows),
             test["class_num"])
         _copycheck(rows, score, len(rows),
                    {test["topic"]: _test_labels().get(
@@ -3003,8 +3027,10 @@ def create_app():
         _record_mistakes(
             rows, f"Class {test['class_num']} · "
                   f"{test['chapter_title']}")
-        _record_assessment_rows(
-            rows, "board-test:" + str(test_id or "legacy"),
+        assessment_id = "board-test:" + str(test_id or "legacy")
+        _record_assessment_rows(rows, assessment_id, test["class_num"])
+        _record_assessment_summary(
+            assessment_id, "Board Test", score, len(rows),
             test["class_num"])
         legacy = session.get("board_test") or {}
         if not test_id or legacy.get("test_id") == test_id:
@@ -3558,11 +3584,18 @@ def create_app():
             f"{paper['year']} full paper")
         # Full-paper questions marked for manual/self-check are NOT
         # assessments. Persist only the machine-settled correct/wrong rows.
+        paper_assessment_id = "full-paper:" + str(paper_id) + ":" + str(
+            attempt.get("started", ""))
         _record_assessment_rows(
             [{"question": r["question"],
               "correct": r["status"] == "correct"}
              for r in rows if r.get("settled")],
-            "full-paper:" + str(paper_id), paper["class_num"])
+            paper_assessment_id, paper["class_num"])
+        if summary.get("checked_marks", 0):
+            _record_assessment_summary(
+                paper_assessment_id, "Full Paper (auto-checked marks)",
+                summary["score_marks"], summary["checked_marks"],
+                paper["class_num"])
         checked = [r for r in rows if r["settled"]]
         copycheck = None
         if checked:
