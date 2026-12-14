@@ -5830,8 +5830,18 @@ def _solve_question_uncached(question: str):
         # hijacked check/angle/bisector asks, whose primary
         # results ARE "real", are repaired by rekha_upgrade
         # in fallback.py instead.)
-        if getattr(_W115_LOCAL, "depth", 0) == 0 and \
-                _w77_needs_core(original, result):
+        # The strict line-geometry schemas must run for any
+        # genuine primary failure, not only for wrapper-shaped
+        # questions handled by Wave 77. The old shared gate
+        # accidentally hid ordinary missing line questions
+        # (including a line through an intersection) from
+        # solve_rekha, so they fell through to not-found.
+        _w115_primary_failed = (
+            not isinstance(result, dict)
+            or result.get("op") in ("error", "unknown", "not_found"))
+        if getattr(_W115_LOCAL, "depth", 0) == 0 and (
+                _w77_needs_core(original, result)
+                or _w115_primary_failed):
             _W115_LOCAL.depth = 1
             try:
                 w115 = solve_rekha(original)

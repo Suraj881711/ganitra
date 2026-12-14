@@ -1404,7 +1404,9 @@ def parse_formula_request(text):
     # asks for the concept, not a formula card. Keep named
     # theorem aliases available when the user explicitly asks
     # for its formula, but don't hijack a plain explanation ask.
-    if not has_formula and _has_word(t, ("theorem", "प्रमेय")):
+    if not has_formula and (
+            _has_word(t, ("theorem",))
+            or "प्रमेय" in t or re.search(r"\bpramey\b", t)):
         return None
     if "=" in t and any(ch.isdigit() for ch in t):
         return None
