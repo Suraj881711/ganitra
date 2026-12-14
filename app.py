@@ -2377,10 +2377,14 @@ def create_app():
             line = photofix.unsure_confirm(text, outcome["unsure"])
             if line:
                 confirmations.append(line)
-        if "[[UNCLEAR]]" in text and not confirmations:
-            confirmations.append(
-                "Some symbols or words are unreadable. Replace [[UNCLEAR]] "
-                "from the original image before solving.")
+        if "[[UNCLEAR]]" in text:
+            marker_notice = (
+                "Replace [[UNCLEAR]] from the original image before solving.")
+            if confirmations:
+                confirmations[0] += " " + marker_notice
+            else:
+                confirmations.append(
+                    "Some symbols or words are unreadable. " + marker_notice)
         questions = outcome.get("questions") or [text]
         if len(questions) > 1:
             payload["questions"] = questions
