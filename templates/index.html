@@ -2147,9 +2147,9 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
           var saveBtn = document.createElement("button");
           saveBtn.type = "button";
           saveBtn.className = "msg-copy-btn msg-save-btn";
-          saveBtn.textContent = "Save";
-          saveBtn.setAttribute("aria-label", "Save question");
-          saveBtn.title = "Save question";
+          saveBtn.textContent = {{ t.saved_question_save|tojson }};
+          saveBtn.setAttribute("aria-label", {{ t.saved_question_save|tojson }});
+          saveBtn.title = {{ t.saved_question_save|tojson }};
           saveBtn.addEventListener("click", async function () {
             if (saveBtn.disabled) return;
             saveBtn.disabled = true;
@@ -2159,13 +2159,13 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
                 body: JSON.stringify({question: text, answer: ""})
               });
               var payload = await response.json();
-              if (!response.ok || !payload.ok) throw new Error(payload.message || "Save failed");
-              saveBtn.textContent = "Saved";
-              saveBtn.title = "Saved to My Questions";
-              saveBtn.setAttribute("aria-label", "Question saved");
+              if (!response.ok || !payload.ok) throw new Error("save-failed");
+              saveBtn.textContent = {{ t.saved_question_saved|tojson }};
+              saveBtn.title = {{ t.saved_question_saved|tojson }};
+              saveBtn.setAttribute("aria-label", {{ t.saved_question_saved|tojson }});
             } catch (error) {
               saveBtn.disabled = false;
-              saveBtn.title = error && error.message ? error.message : "Could not save question";
+              saveBtn.title = {{ t.saved_question_save_failed|tojson }};
             }
           });
           actions.appendChild(saveBtn);
