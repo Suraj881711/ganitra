@@ -221,21 +221,18 @@ def test_groq_used_only_after_gemini_none(both_spies):
     assert order == ["gemini", "groq"]  # Gemini first, Groq second
 
 
-def test_groq_consulted_for_consensus_when_gemini_answers(
+def test_two_matching_provider_answers_still_fail_closed(
         both_spies):
-    # Wave 133 DELIBERATE FLIP of the Wave 41 pin "Groq is
-    # never consulted when Gemini answered": an AI answer
-    # whose final value no deterministic check can judge is
-    # now cross-checked with a second leg before serving
-    # (Suraj's "jawab ki jaanch" order). Here Groq's text
-    # states the SAME final ages as Gemini's, so Gemini's
-    # answer is served — marked consensus-verified — and the
-    # consultation order is exactly one extra call.
+    # Two providers can share the same blind spot. Even matching
+    # final ages from Gemini and Groq must not be served as a
+    # verified answer; all three provider legs are required
+    # before explicitly low-confidence consensus is considered.
     order, state = both_spies
     state["gemini"] = "ok"
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "gemini", result
-    assert result.get("fallback_kind") == "unverified"
+    assert result.get("fallback_kind") == "unverified", result
+    assert result.get("op") == "unverified"
+    assert "Son is 12 years old" not in result.get("answer", "")
     assert order == ["gemini", "groq"]
 
 
