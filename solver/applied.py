@@ -3463,7 +3463,7 @@ def _consecutive_pair_sum(q):
     if not m:
         return None
     kind, total = m.group(1), _num(m.group(2))
-    step = 2 if kind == "even" else 1
+    step = 2  # consecutive even OR odd integers differ by two
     first = (total - step) / 2
     if not float(first).is_integer():
         return None
