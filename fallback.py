@@ -5039,25 +5039,11 @@ def _honest_after_ai_miss(question, result_out, hindi, lang,
         if _inc:
             return _plain_result("wrong_question",
                                  _inc["ask_line"], hindi)
-        # Wave 236 AI-first terminal: one AI-brain attempt
-        # with context before any canned line.
-        try:
-            from ai_brain import brain_answer
-            _brain = brain_answer(
-                question, lang=lang, history=history,
-                student_class=student_class)
-        except Exception:
-            _brain = None
-        if isinstance(_brain, dict) and _brain.get("answer"):
-            try:
-                from self_develop import learn_verified
-                learn_verified(
-                    question, _brain["answer"], "ai_terminal",
-                    verification=_brain.get(
-                        "ai_verification"))
-            except Exception:
-                pass
-            return _brain
+        # The verified provider chain has already run before this
+        # terminal collapse. Do not call ai_brain a second time here:
+        # that duplicated Gemini/Groq/OpenRouter requests after an
+        # all-provider outage. Contextual AI intents (practice, paper
+        # Q-ref and multi-part asks) are handled at the front door.
         # Self-develop: record the failure so Ganitra can
         # analyse it and propose its own fix.
         try:
