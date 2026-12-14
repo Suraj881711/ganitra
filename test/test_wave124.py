@@ -36,9 +36,9 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = (ROOT / "templates" / "index.html").read_text(
     encoding="utf-8")
 
-SIGNUP = {"name": "W124 Tester", "class": "10", "board": "CBSE",
+SIGNUP = {"name": "W124 Tester", "username": "w124.tester", "email": "w124.tester@example.test", "class": "10", "board": "CBSE",
           "goal": "Doctor", "hobby": "Cricket",
-          "favourite": "Pizza", "password": "w124-test-pass"}
+          "favourite": "Pizza", "password": "w124-test-pass", "confirm": "w124-test-pass"}
 
 
 @pytest.fixture()
@@ -51,7 +51,7 @@ def env(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     r = c.post("/signup", data=SIGNUP)
-    assert r.status_code in (200, 302)
+    assert r.status_code == 302
     return c, db
 
 
