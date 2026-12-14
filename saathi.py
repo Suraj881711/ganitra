@@ -313,7 +313,9 @@ _LINES = {
 def _line(kind, question, hindi, lang=None, lang_request=None):
     """Select the supportive reply using the explicit request or UI locale."""
     lines = _LINES[kind]
-    if lang_request in ("en", "hi", "bn", "mr", "ta", "te"):
+    if lang_request == "hi":
+        return lines["dev"]
+    if lang_request in ("en", "bn", "mr", "ta", "te"):
         return lines.get(lang_request, lines["en"])
     if lang_request == "hinglish":
         return lines["roman"]
