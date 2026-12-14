@@ -19,7 +19,7 @@ on:
 
 concurrency:
   group: group-chat-e2e-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   multiplayer:
