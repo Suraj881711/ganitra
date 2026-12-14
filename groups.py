@@ -733,6 +733,40 @@ def _named_answer(text):
     return None
 
 
+_CONTEXTUAL_REPLY_RE = re.compile(
+    r"\\?|\\b(?:why|how|what|which|explain|meaning|means|"
+    r"correct|true|right|wrong|agree|disagree|"
+    r"kyu|kyun|kaise|kya|iska|iski|iske|matlab|"
+    r"samjhao|samjha[o]?|sahi|galat|batao|reason)\\b|"
+    r"क्या|क्यों|कैसे|मतलब|समझाओ|सही|गलत|कारण",
+    re.I)
+
+
+def _contextual_reply_prompt(target, reply_text):
+    """Pair a member's reply with the exact post they replied to.
+    Bound both excerpts so a long group post cannot inflate the prompt."""
+    quoted = _truncate_words(_strip_markup(
+        (target or {}).get("body", "")), 500)
+    author = _truncate_words(_strip_markup(
+        (target or {}).get("author_name", "group member")), 60)
+    reply = _truncate_words(reply_text, 500)
+    return (
+        "You are replying inside a student group conversation. "
+        "Understand the quoted post and the member's reply together. "
+        "Answer the follow-up in context, not as an unrelated new ask. "
+        "If the intended reference is still unclear, ask one short "
+        "clarification. Be kind, concise, and use the member's language.\n\n"
+        f"Message by {author}: {quoted}\n"
+        f"Member's reply: {reply}"
+    )
+
+
+def _contextual_reply_requested(text):
+    """Only explicit question/explanation language triggers a contextual
+    answer; reactions and ordinary member-to-member chat stay silent."""
+    return bool(_CONTEXTUAL_REPLY_RE.search(str(text or "").strip()))
+
+
 def _named_body(result):
     """The named answer's post body: the full steps+answer
     format when the legs gave real working, the bare answer
@@ -897,6 +931,29 @@ def post_message(group_id, author_id, text, reply_to=None):
         if note:
             ganitra_posts.append(note)
         return post, ganitra_posts, None
+
+    # Context-aware prediction: when a member explicitly replies to
+    # another member's ordinary message with a question/explanation ask,
+    # give the AI the exact quoted post plus the reply. No trigger for
+    # ordinary chat, reactions, or replies without a clear question cue.
+    if target is not None and target.get("author_id") is not None \\
+            and target.get("kind") == "chat" \\
+            and _contextual_reply_requested(text):
+        contextual = _named_answer(
+            _contextual_reply_prompt(target, text))
+        if contextual is not None:
+            conn = _connect()
+            try:
+                pid = _insert_post(
+                    conn, group_id, None, "ganitra",
+                    _named_body(contextual), reply_to=post["id"])
+                conn.commit()
+                ganitra_posts.append(dict(conn.execute(
+                    "SELECT * FROM group_posts WHERE id = ?",
+                    (pid,)).fetchone()))
+            finally:
+                conn.close()
+            return post, ganitra_posts, None
 
     # Wave 225 (Suraj's 23 Nov 2026 spec nuance): a follow-up
     # to Ganitra's OWN last answer counts as addressed to
