@@ -956,6 +956,46 @@ def _check_mensuration(question, claim):
                 return Fraction(m.group(1))
         return None
 
+    # Independent solid-formula audit. Only labelled dimensions are
+    # accepted; ambiguous lists are left to the strict geometry solver.
+    def _solid_dim(label):
+        m = re.search(r"\b" + label + r"\s*(?:is|=|of)?\s*(-?\d+(?:\.\d+)?)", t, re.I)
+        return Fraction(m.group(1)) if m else None
+
+    _L, _B, _H = (_solid_dim("length"), _solid_dim("breadth|width"), _solid_dim("height"))
+    _r, _a = _solid_dim("radius"), _solid_dim("side")
+    _slant = _solid_dim("slant\\s+height")
+    _solid = next((name for name in ("hemisphere", "sphere", "cylinder", "cone", "cuboid", "cube")
+                   if re.search(r"\b" + name + r"\b", ql)), None)
+    _vol = bool(re.search(r"\bvolume\b", ql))
+    _csa = bool(re.search(r"\b(?:curved|lateral)\s+surface\s+area\b|\b(?:csa|lsa)\b", ql))
+    _tsa = bool(re.search(r"\b(?:total\s+surface\s+area|tsa)\b", ql))
+    if _solid and (_vol or _csa or _tsa or "surface area" in ql):
+        _expected, _pi_coeff = None, None
+        if _solid == "cuboid" and all(v is not None and v > 0 for v in (_L, _B, _H)):
+            _expected = _L*_B*_H if _vol else (2*(_L*_B+_B*_H+_H*_L) if _tsa else 2*_H*(_L+_B))
+        elif _solid == "cube" and _a is not None and _a > 0:
+            _expected = _a**3 if _vol else (6*_a**2 if _tsa else 4*_a**2)
+        elif _solid == "cylinder" and _r is not None and _H is not None and _r > 0 and _H > 0:
+            _pi_coeff = _r**2*_H if _vol else (2*_r*_H if _csa else 2*_r*(_r+_H))
+        elif _solid == "cone" and _r is not None and _r > 0:
+            if _vol and _H is not None and _H > 0:
+                _pi_coeff = _r**2*_H/3
+            elif not _vol and _slant is not None and _slant > 0:
+                _pi_coeff = _r*_slant if _csa else _r*(_r+_slant)
+        elif _solid in ("sphere", "hemisphere") and _r is not None and _r > 0:
+            _pi_coeff = (Fraction(4,3) if _solid == "sphere" else Fraction(2,3))*_r**3 if _vol else (
+                4*_r**2 if _solid == "sphere" else (2*_r**2 if _csa else 3*_r**2))
+        if _expected is not None or _pi_coeff is not None:
+            if not _claim_or_fail(claim):
+                return "fail", "solid_mensuration"
+            import math
+            _candidates = [float(_expected)] if _expected is not None else [
+                float(_pi_coeff)*math.pi, float(_pi_coeff)*(22/7)]
+            _ok = any(abs(float(v)-c) <= max(0.01, 0.002*max(1.0,abs(c)))
+                      for v in claim["values"] for c in _candidates)
+            return ("pass" if _ok else "fail"), "solid_mensuration"
+
     expected = None
     tol = 0.005  # decimal rounding in a stated answer
     if "rectangle" in ql or "आयत" in ql:
@@ -1257,7 +1297,7 @@ _CHECKS = (_check_hcf_lcm, _check_equation, _check_area_between,
            _check_integral, _check_derivative, _check_probability,
            _check_percent_of, _check_simple_interest,
            _check_two_numbers, _check_train_length,
-           _check_divide_ratio, _check_mensuration,
+           _check_divide_ratio, _check_mensuration, _check_trigonometry,
            _check_fraction_addsub, _check_arithmetic_chain,
            _check_unit_conversion)
 

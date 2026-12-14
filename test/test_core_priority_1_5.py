@@ -435,3 +435,46 @@ def test_definite_integral_is_checked_against_its_bounds():
     assert aiverify.deterministic_check(question, bad) == (
         "fail", "integral"
     )
+
+
+@pytest.mark.parametrize("question,answer,expected", [
+    ("Find volume of cuboid with length 5 cm, breadth 4 cm and height 3 cm", "60 cm^3", "solid_mensuration"),
+    ("Find total surface area of cuboid with length 5 cm, breadth 4 cm and height 3 cm", "94 cm^2", "solid_mensuration"),
+    ("Find lateral surface area of cuboid with length 5 cm, breadth 4 cm and height 3 cm", "54 cm^2", "solid_mensuration"),
+    ("Find volume of cylinder with radius 3 cm and height 5 cm", "141.3717 cm^3", "solid_mensuration"),
+    ("Find curved surface area of cylinder with radius 3 cm and height 5 cm", "94.2478 cm^2", "solid_mensuration"),
+    ("Find volume of cone with radius 3 cm and height 4 cm", "37.6991 cm^3", "solid_mensuration"),
+    ("Find surface area of sphere with radius 3 cm", "113.0973 cm^2", "solid_mensuration"),
+    ("Find volume of hemisphere with radius 3 cm", "56.5487 cm^3", "solid_mensuration"),
+    ("Find sin 30 degrees", "1/2", "trigonometry"),
+    ("Evaluate cos(60°)", "0.5", "trigonometry"),
+    ("Calculate tan 45 degrees", "1", "trigonometry"),
+])
+def test_expert_reasoning_independently_recomputes_formulae(question, answer, expected):
+    assert aiverify.deterministic_check(question, {"answer": answer}) == ("pass", expected)
+
+
+@pytest.mark.parametrize("question,answer,expected", [
+    ("Find volume of cuboid with length 5 cm, breadth 4 cm and height 3 cm", "94 cm^3", "solid_mensuration"),
+    ("Find lateral surface area of cuboid with length 5 cm, breadth 4 cm and height 3 cm", "94 cm^2", "solid_mensuration"),
+    ("Find curved surface area of cylinder with radius 3 cm and height 5 cm", "150.7964 cm^2", "solid_mensuration"),
+    ("Find volume of cone with radius 3 cm and height 4 cm", "113.0973 cm^3", "solid_mensuration"),
+    ("Find surface area of sphere with radius 3 cm", "56.5487 cm^2", "solid_mensuration"),
+    ("Find sin 30 degrees", "0.6", "trigonometry"),
+    ("Evaluate cos(60°)", "1", "trigonometry"),
+    ("Calculate tan 45 degrees", "0", "trigonometry"),
+])
+def test_expert_reasoning_rejects_wrong_formula_or_value(question, answer, expected):
+    assert aiverify.deterministic_check(question, {"answer": answer}) == ("fail", expected)
+
+
+def test_expert_reasoning_does_not_guess_unlabelled_solid_dimensions():
+    assert aiverify.deterministic_check(
+        "Find volume of cylinder with dimensions 3, 4 and 5",
+        {"answer": "141.3717"}) == ("none", None)
+
+
+def test_expert_reasoning_leaves_symbolic_trig_ratio_to_topic_solver():
+    assert aiverify.deterministic_check(
+        "If sin A = 3/5, find cos A",
+        {"answer": "4/5"}) == ("none", None)
