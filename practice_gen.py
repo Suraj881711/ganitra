@@ -1613,22 +1613,34 @@ _POOLS = {
 }
 
 
-def generate_question(class_num, topic, seed=None):
-    """Generate one practice question for a class (6-10) and topic."""
+def generate_question(class_num, topic, seed=None, difficulty="medium"):
+    """Generate a class-aligned question at an easy/medium/hard tier.
+
+    Difficulty shifts the template pool by at most one adjacent class band;
+    the returned class_num remains the student's enrolled class.
+    """
     if class_num not in CLASSES:
         raise ValueError(f"class_num must be one of {CLASSES}")
     if topic not in TOPICS:
         raise ValueError(f"topic must be one of {TOPICS}")
+    if difficulty not in ("easy", "medium", "hard"):
+        raise ValueError("difficulty must be easy, medium, or hard")
+    target_class = class_num + {"easy": -1, "medium": 0, "hard": 1}[difficulty]
+    target_class = min(max(target_class, min(CLASSES)), max(CLASSES))
     rng = random.Random(seed)
     pool = [fn for min_class, fn in _POOLS[topic]
-            if class_num >= min_class]
+            if target_class >= min_class]
     builder = rng.choice(pool)
-    return builder(rng, class_num)
+    item = builder(rng, target_class)
+    item["class_num"] = class_num
+    item["difficulty"] = difficulty
+    return item
 
 
-def generate_set(class_num, topic, count=5, seed=None):
-    """Generate `count` practice questions (deterministic per seed)."""
+def generate_set(class_num, topic, count=5, seed=None, difficulty="medium"):
+    """Generate a deterministic set at the requested adaptive difficulty."""
     rng = random.Random(seed)
     return [generate_question(class_num, topic,
-                               seed=rng.randrange(1 << 30))
+                               seed=rng.randrange(1 << 30),
+                               difficulty=difficulty)
             for _ in range(count)]
