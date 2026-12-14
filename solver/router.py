@@ -4718,7 +4718,13 @@ def _solve_question_uncached(question: str):
             r"|(?:sum|product)\b[^.]{0,25}?\b(?:roots|zeroes|"
             r"zeros)\b"
             r"|\bnature\s+of\s+(?:the\s+)?roots\b"
-            r"|\ba\s*\+\s*b\s*=\s*-?\d", working, re.I):
+            r"|\ba\s*\+\s*b\s*=\s*-?\d"
+            r"|\bsum\s+of\s+(?:the\s+)?(?:two|2)\s+numbers\b.{0,60}\bdifference\b"
+            r"|\bproduct\s+of\s+(?:two|2)\s+consecutive\b"
+            r"|\b(?:two|2)\s+trains?\b"
+            r"|\bsum\s+of\s+the\s+digits\s+of\s+a\s+(?:two|2)-digit\b"
+            r"|\b(?:two|2)\s+consecutive\s+(?:even|odd)\s+(?:numbers|integers)\b"
+            r"|\bcongruent\s+triangles?\b.{0,100}\bperimeter\b", working, re.I):
         try:
             out = solve_applied(working)
         except Exception:

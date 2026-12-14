@@ -905,8 +905,9 @@ def _probability(q: str):
                     _m = re.search(_pat, ql)
                     if _m:
                         _k = _cnt(_m.group(1))
+                        _label = re.sub(r"\b1\b", "one", _m.group(0))
                         _ev = ((lambda fn, k: lambda h: fn(h, k))
-                               (_fn, _k), _m.group(0))
+                               (_fn, _k), _label)
                         break
             if _ev is None:
                 # Wave 146: the odd-one-out game events — "all
@@ -2066,7 +2067,18 @@ def solve_statistics(question: str):
     if _mm:
         _n = int(_mm.group(1))
         _mean_v = float(_mm.group(2))
-        _known = _extract_list(ql[_mm.end():])
+        # The remainder can begin with a count ("4 of the numbers")
+        # before the actual observations. Start after "are" when present,
+        # then stop at the question boundary so a requested ordinal is
+        # never mistaken for another observation.
+        _known_text = ql[_mm.end():]
+        _known_match = re.search(r"\bare\s+(.+)", _known_text)
+        if _known_match:
+            _known_text = _known_match.group(1)
+        _known_text = re.split(
+            r"[.;]|\b(?:find|calculate|determine|what)\b",
+            _known_text, maxsplit=1)[0]
+        _known = _extract_list(_known_text)
         if _n >= 2 and len(_known) == _n - 1:
             _total = _n * _mean_v
             _missing = _total - sum(_known)
