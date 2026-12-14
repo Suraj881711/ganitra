@@ -168,7 +168,7 @@ _GEMINI_DETAIL_TEXT = (
     "Let the son's age be x years - we take the son's age "
     "as x\n"
     "Father's age = 45 - x - the two ages add up to 45\n"
-    "Answer: Son is 9 years old and father is 36 years old")
+    "Answer: Son is 12 years old and father is 34 years old")
 
 
 def _gemini_payload(text):
@@ -263,7 +263,7 @@ def test_chain_forwards_detail_and_keeps_old_call_shape(
         seen.update(question=question, hindi=hindi,
                     lang_request=lang_request, kwargs=kwargs)
         return {"type": "Ganitra", "op": "gemini",
-                "answer": "42", "steps": ["working"],
+                "answer": "The present ages are 34 and 12.", "steps": ["Father = 34", "Son = 12"],
                 "fallback": True, "fallback_kind": "gemini",
                 "ai_generated": True}
 
@@ -281,7 +281,7 @@ def test_chain_forwards_detail_and_keeps_old_call_shape(
         # The pre-Wave-136 double: no detail parameter at
         # all. Any extra argument would raise TypeError.
         return {"type": "Ganitra", "op": "gemini",
-                "answer": "42", "steps": ["working"],
+                "answer": "The present ages are 34 and 12.", "steps": ["Father = 34", "Son = 12"],
                 "fallback": True, "fallback_kind": "gemini",
                 "ai_generated": True}
 
