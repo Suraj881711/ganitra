@@ -5,6 +5,7 @@ on:
     branches:
       - feature/hinglish-first-class-language
       - feature/ganitra-core-priority-1-5
+      - feature/verified-mistake-intelligence-20261215
   workflow_dispatch:
     inputs:
       run_live_benchmark:
