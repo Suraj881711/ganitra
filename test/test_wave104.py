@@ -53,7 +53,7 @@ def _pin_segment(text):
 
 
 def _header_block(text):
-    start = text.index('<header class="chat-header">')
+    start = re.search(r'<header class="chat-header"[^>]*>', text).start()
     end = text.index("</header>", start)
     return text[start:end]
 

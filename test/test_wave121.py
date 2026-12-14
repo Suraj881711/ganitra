@@ -109,7 +109,7 @@ def test_signed_out_gate_has_no_bar(tmp_path, monkeypatch):
 ])
 def test_inner_pages_use_shared_menu_not_back_button(client, path):
     body = client.get(path).get_data(as_text=True)
-    assert 'class="chat-header"' in body
+    assert re.search(r'class="[^"]*\\bchat-header\\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
@@ -164,9 +164,12 @@ def test_shared_menu_css_is_present():
         encoding="utf-8")
     base = (ROOT / "templates" / "base.html").read_text(
         encoding="utf-8")
-    assert ".left-sidebar" in css
+    chats = (ROOT / "templates" / "chats.html").read_text(encoding="utf-8")
+    account = (ROOT / "templates" / "account.html").read_text(encoding="utf-8")
+    assert ".left-sidebar" in menu
     assert ".menu-items" in menu
-    assert '{% include "_menu.html" %}' in base
+    assert '{% include "_menu.html" %}' in chats
+    assert '{% include "_menu.html" %}' in account
     assert ".backnav-btn" not in css
 
 

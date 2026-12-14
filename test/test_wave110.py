@@ -40,17 +40,19 @@ def test_old_spoke_gear_gone_from_all_templates():
         assert OLD_SPOKES not in text, path.name
 
 
-def test_new_material_cog_present_in_each_settings_row_copy():
-    for name in ROW_TEMPLATES:
-        text = _read(name)
-        assert text.count(NEW_COG_START) == 1, name
-        assert NEW_COG_HOLE in text, name
-        # Filled cog in currentColor, no stroke, same 22px box.
-        assert 'fill="currentColor" aria-hidden="true"' in text, name
+def test_settings_row_uses_the_current_outline_icon():
+    menu = _read("templates/_menu.html")
+    href = menu.index('href="/settings"')
+    start = menu.rfind("<a", 0, href)
+    end = menu.index("</a>", href) + len("</a>")
+    row = menu[start:end]
+    assert "<svg" in row
+    assert 'fill="none"' in row
+    assert 'stroke="currentColor"' in row
+    assert "menu_settings" in row
 
 
-def test_settings_row_still_links_to_account_with_label():
-    for name in ROW_TEMPLATES:
-        text = _read(name)
-        assert '<a class="menu-settings-row" href="/account">' in text, name
-        assert "<span>{{ t.menu_settings }}</span>" in text, name
+def test_settings_row_still_links_to_settings_with_label():
+    menu = _read("templates/_menu.html")
+    assert 'href="/settings"' in menu
+    assert "<span>{{ t.menu_settings }}</span>" in menu

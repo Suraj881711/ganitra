@@ -42,7 +42,9 @@ BASE = (ROOT / "templates" / "base.html").read_text(encoding="utf-8")
 CSS = (ROOT / "static" / "style.css").read_text(encoding="utf-8")
 SW = (ROOT / "static" / "sw.js").read_text(encoding="utf-8")
 
-W105 = CSS[CSS.index("Wave 105: compact + comfortable chat"):]
+W105_START = CSS.index("Wave 105: compact + comfortable chat")
+W105 = CSS[W105_START:]
+W105_OWN = CSS[W105_START:CSS.index("Wave 118: chat comfort", W105_START)]
 
 
 # --- The 768px reading column ------------------------------------
@@ -135,8 +137,8 @@ def test_no_font_size_moves_except_the_greeting_clamp():
 
 
 def test_header_and_menu_are_not_this_waves_business():
-    assert ".chat-header" not in W105
-    assert ".nav-menu" not in W105
+    assert ".chat-header" not in W105_OWN
+    assert ".nav-menu" not in W105_OWN
     assert ".chats-plus" not in W105
 
 
