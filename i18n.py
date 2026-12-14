@@ -1675,6 +1675,51 @@ _EXTRA_PAGE_COPY = {
 }
 }
 
+_FALLBACK_COPY = {
+"en": {
+"greeting_default":"Hello! 😊 I'm doing great. Send me a maths question and I'll solve it step by step.","greeting_thanks":"You're welcome! 😊 Send me another maths question any time.","greeting_who":"I'm Ganitra — your maths friend. Type or photograph any maths question and I'll solve it step by step.","greeting_bye":"Bye! 👋 Whenever maths gets stuck, I'm right here.",
+"nonmaths_line":"That's not a maths question — Ganitra only solves Maths.","vague_line":"Of course! 😊 Just send me your full maths question — like 'solve 2x + 3 = 7' — and I'll solve it step by step.",
+"science_light":"This is a Physics (Light / Optics) question — Ganitra only solves Maths, so I won't fake an answer for it. 😊","science_motion":"This is a Physics (Motion / Force) question — Ganitra only solves Maths, so I won't fake an answer for it. 😊","science_electricity":"This is a Physics (Electricity) question — Ganitra only solves Maths, so I won't fake an answer for it. 😊","science_generic":"This is a Science question — Ganitra only solves Maths, so I won't fake an answer for it. 😊",
+"science_light_step1":"Formula (guidance): refractive index of B with respect to A, n = (speed of light in A) ÷ (speed of light in B).","science_light_step2":"So speed in B = (speed in A) ÷ n — put your values into this formula and the Physics answer follows.","science_motion_step1":"Useful formulas (guidance): speed v = distance ÷ time; acceleration a = (v − u) ÷ t; force F = mass × acceleration.","science_electricity_step1":"Useful formula (guidance): Ohm's law — V = I × R (voltage = current × resistance)."
+},
+"hi": {
+"greeting_default":"नमस्ते! 😊 मैं बिल्कुल ठीक हूँ। अपना गणित का सवाल भेजिए — मैं चरण-दर-चरण हल दूँगा।","greeting_thanks":"कोई बात नहीं! 😊 और कोई गणित का सवाल हो तो भेजिए।","greeting_who":"मैं Ganitra हूँ — आपका गणित दोस्त। कोई भी गणित का सवाल लिखिए या फ़ोटो भेजिए, मैं चरण-दर-चरण हल दूँगा।","greeting_bye":"अलविदा! 👋 जब भी गणित में अटकें, मैं यहीं हूँ।",
+"nonmaths_line":"यह गणित का सवाल नहीं है — Ganitra सिर्फ़ गणित के सवाल हल करता है। 😊 कोई गणित का सवाल भेजिए, चरण-दर-चरण हल दूँगा।","vague_line":"बिल्कुल! 😊 अपना गणित का सवाल पूरा लिखकर भेजिए — जैसे '2x + 3 = 7 हल कीजिए' — मैं चरण-दर-चरण हल दूँगा।",
+"science_light":"यह Physics (प्रकाश / Optics) का सवाल है — Ganitra सिर्फ़ Maths के सवाल हल करता है, इसलिए मैं इसका नकली हल नहीं दूँगा। 😊","science_motion":"यह Physics (गति / बल) का सवाल है — Ganitra सिर्फ़ Maths के सवाल हल करता है, इसलिए मैं इसका नकली हल नहीं दूँगा। 😊","science_electricity":"यह Physics (बिजली / Electricity) का सवाल है — Ganitra सिर्फ़ Maths के सवाल हल करता है, इसलिए मैं इसका नकली हल नहीं दूँगा। 😊","science_generic":"यह Science का सवाल है — Ganitra सिर्फ़ Maths के सवाल हल करता है, इसलिए मैं इसका नकली हल नहीं दूँगा। 😊",
+"science_light_step1":"सूत्र (मार्गदर्शन): A के सापेक्ष B का refractive index, n = (A में प्रकाश की गति) ÷ (B में प्रकाश की गति)।","science_light_step2":"इसलिए B में गति = (A में गति) ÷ n — मान इस सूत्र में रखें।","science_motion_step1":"उपयोगी सूत्र: speed v = distance ÷ time; acceleration a = (v − u) ÷ t; force F = mass × acceleration।","science_electricity_step1":"उपयोगी सूत्र: Ohm's law — V = I × R (voltage = current × resistance)।"
+},
+"bn": {
+"greeting_default":"নমস্কার! 😊 আমি ভালো আছি। আপনার গণিতের প্রশ্ন পাঠান — ধাপে ধাপে সমাধান করে দেব।","greeting_thanks":"স্বাগতম! 😊 আরেকটি গণিতের প্রশ্ন যেকোনো সময় পাঠান।","greeting_who":"আমি Ganitra — আপনার গণিতের বন্ধু। প্রশ্ন লিখুন বা ছবি পাঠান, আমি ধাপে ধাপে সমাধান করব।","greeting_bye":"বিদায়! 👋 গণিতে আটকে গেলে আমি এখানেই আছি।",
+"nonmaths_line":"এটি গণিতের প্রশ্ন নয় — Ganitra শুধু গণিতের প্রশ্ন সমাধান করে। 😊 একটি গণিতের প্রশ্ন পাঠান।","vague_line":"অবশ্যই! 😊 আপনার সম্পূর্ণ গণিতের প্রশ্নটি লিখে পাঠান — যেমন '2x + 3 = 7 সমাধান করুন' — আমি ধাপে ধাপে সমাধান করব।",
+"science_light":"এটি Physics (Light / Optics)-এর প্রশ্ন — Ganitra শুধু গণিত সমাধান করে, তাই ভুল উত্তর বানিয়ে দেবে না। 😊","science_motion":"এটি Physics (Motion / Force)-এর প্রশ্ন — Ganitra শুধু গণিত সমাধান করে, তাই ভুল উত্তর বানিয়ে দেবে না। 😊","science_electricity":"এটি Physics (Electricity)-এর প্রশ্ন — Ganitra শুধু গণিত সমাধান করে, তাই ভুল উত্তর বানিয়ে দেবে না। 😊","science_generic":"এটি Science-এর প্রশ্ন — Ganitra শুধু গণিত সমাধান করে, তাই ভুল উত্তর বানিয়ে দেবে না। 😊",
+"science_light_step1":"সূত্র (সহায়তা): A-এর সাপেক্ষে B-এর refractive index, n = (A-তে আলোর গতি) ÷ (B-তে আলোর গতি)।","science_light_step2":"তাই B-তে গতি = (A-তে গতি) ÷ n — এই সূত্রে মান বসান।","science_motion_step1":"উপকারী সূত্র: speed v = distance ÷ time; acceleration a = (v − u) ÷ t; force F = mass × acceleration।","science_electricity_step1":"উপকারী সূত্র: Ohm's law — V = I × R (voltage = current × resistance)।"
+},
+"mr": {
+"greeting_default":"नमस्कार! 😊 मी छान आहे. तुमचा गणिताचा प्रश्न पाठवा — मी टप्प्याटप्प्याने सोडवेन.","greeting_thanks":"काही हरकत नाही! 😊 आणखी गणिताचा प्रश्न कधीही पाठवा.","greeting_who":"मी Ganitra — तुमचा गणिताचा मित्र. प्रश्न लिहा किंवा फोटो पाठवा, मी टप्प्याटप्प्याने सोडवेन.","greeting_bye":"पुन्हा भेटू! 👋 गणितात अडकलात तर मी इथेच आहे.",
+"nonmaths_line":"हा गणिताचा प्रश्न नाही — Ganitra फक्त गणिताचे प्रश्न सोडवतो. 😊 गणिताचा प्रश्न पाठवा.","vague_line":"नक्की! 😊 तुमचा पूर्ण गणिताचा प्रश्न लिहून पाठवा — उदाहरणार्थ '2x + 3 = 7 सोडवा' — मी टप्प्याटप्प्याने सोडवेन.",
+"science_light":"हा Physics (Light / Optics) चा प्रश्न आहे — Ganitra फक्त Maths सोडवतो, त्यामुळे चुकीचे उत्तर बनवणार नाही. 😊","science_motion":"हा Physics (Motion / Force) चा प्रश्न आहे — Ganitra फक्त Maths सोडवतो, त्यामुळे चुकीचे उत्तर बनवणार नाही. 😊","science_electricity":"हा Physics (Electricity) चा प्रश्न आहे — Ganitra फक्त Maths सोडवतो, त्यामुळे चुकीचे उत्तर बनवणार नाही. 😊","science_generic":"हा Science चा प्रश्न आहे — Ganitra फक्त Maths सोडवतो, त्यामुळे चुकीचे उत्तर बनवणार नाही. 😊",
+"science_light_step1":"सूत्र (मार्गदर्शन): A च्या संदर्भात B चा refractive index, n = (A मधील प्रकाशाचा वेग) ÷ (B मधील प्रकाशाचा वेग).","science_light_step2":"म्हणून B मधील वेग = (A मधील वेग) ÷ n — या सूत्रात मूल्ये ठेवा.","science_motion_step1":"उपयुक्त सूत्रे: speed v = distance ÷ time; acceleration a = (v − u) ÷ t; force F = mass × acceleration.","science_electricity_step1":"उपयुक्त सूत्र: Ohm's law — V = I × R (voltage = current × resistance)."
+},
+"ta": {
+"greeting_default":"வணக்கம்! 😊 நான் நன்றாக இருக்கிறேன். உங்கள் கணிதக் கேள்வியை அனுப்புங்கள் — படிப்படியாகத் தீர்க்கிறேன்.","greeting_thanks":"பரவாயில்லை! 😊 இன்னொரு கணிதக் கேள்வியையும் எப்போது வேண்டுமானாலும் அனுப்புங்கள்.","greeting_who":"நான் Ganitra — உங்கள் கணித நண்பன். கேள்வியைத் தட்டச்சு செய்யுங்கள் அல்லது படத்தை அனுப்புங்கள்; படிப்படியாகத் தீர்க்கிறேன்.","greeting_bye":"மீண்டும் சந்திப்போம்! 👋 கணிதத்தில் சிக்கினால் நான் இங்கே இருக்கிறேன்.",
+"nonmaths_line":"இது கணிதக் கேள்வி அல்ல — Ganitra கணிதக் கேள்விகளை மட்டுமே தீர்க்கும். 😊 கணிதக் கேள்வியை அனுப்புங்கள்.","vague_line":"நிச்சயமாக! 😊 உங்கள் முழுக் கணிதக் கேள்வியையும் எழுதுங்கள் — உதாரணமாக '2x + 3 = 7-ஐ தீர்க்கவும்' — படிப்படியாகத் தீர்க்கிறேன்.",
+"science_light":"இது Physics (Light / Optics) கேள்வி — Ganitra கணிதத்தை மட்டுமே தீர்க்கும்; தவறான விடையை உருவாக்காது. 😊","science_motion":"இது Physics (Motion / Force) கேள்வி — Ganitra கணிதத்தை மட்டுமே தீர்க்கும்; தவறான விடையை உருவாக்காது. 😊","science_electricity":"இது Physics (Electricity) கேள்வி — Ganitra கணிதத்தை மட்டுமே தீர்க்கும்; தவறான விடையை உருவாக்காது. 😊","science_generic":"இது Science கேள்வி — Ganitra கணிதத்தை மட்டுமே தீர்க்கும்; தவறான விடையை உருவாக்காது. 😊",
+"science_light_step1":"சூத்திரம் (வழிகாட்டல்): A-ஐ ஒப்பிடும்போது B-ன் refractive index, n = (A-இல் ஒளியின் வேகம்) ÷ (B-இல் ஒளியின் வேகம்).","science_light_step2":"எனவே B-இல் வேகம் = (A-இல் வேகம்) ÷ n — இந்தச் சூத்திரத்தில் மதிப்புகளை இடுங்கள்.","science_motion_step1":"பயனுள்ள சூத்திரங்கள்: speed v = distance ÷ time; acceleration a = (v − u) ÷ t; force F = mass × acceleration.","science_electricity_step1":"பயனுள்ள சூத்திரம்: Ohm's law — V = I × R (voltage = current × resistance)."
+},
+"te": {
+"greeting_default":"నమస్కారం! 😊 నేను బాగున్నాను. మీ గణిత ప్రశ్నను పంపండి — దశలవారీగా పరిష్కరిస్తాను.","greeting_thanks":"పర్లేదు! 😊 మరో గణిత ప్రశ్నను ఎప్పుడైనా పంపండి.","greeting_who":"నేను Ganitra — మీ గణిత స్నేహితుడిని. ప్రశ్న టైప్ చేయండి లేదా ఫోటో పంపండి; దశలవారీగా పరిష్కరిస్తాను.","greeting_bye":"మళ్లీ కలుద్దాం! 👋 గణితంలో ఇరుక్కుంటే నేను ఇక్కడే ఉంటాను.",
+"nonmaths_line":"ఇది గణిత ప్రశ్న కాదు — Ganitra గణిత ప్రశ్నలను మాత్రమే పరిష్కరిస్తుంది. 😊 గణిత ప్రశ్న పంపండి.","vague_line":"తప్పకుండా! 😊 మీ పూర్తి గణిత ప్రశ్నను రాసి పంపండి — ఉదాహరణకు '2x + 3 = 7 పరిష్కరించండి' — దశలవారీగా పరిష్కరిస్తాను.",
+"science_light":"ఇది Physics (Light / Optics) ప్రశ్న — Ganitra గణితాన్ని మాత్రమే పరిష్కరిస్తుంది; తప్పుడు జవాబు కల్పించదు. 😊","science_motion":"ఇది Physics (Motion / Force) ప్రశ్న — Ganitra గణితాన్ని మాత్రమే పరిష్కరిస్తుంది; తప్పుడు జవాబు కల్పించదు. 😊","science_electricity":"ఇది Physics (Electricity) ప్రశ్న — Ganitra గణితాన్ని మాత్రమే పరిష్కరిస్తుంది; తప్పుడు జవాబు కల్పించదు. 😊","science_generic":"ఇది Science ప్రశ్న — Ganitra గణితాన్ని మాత్రమే పరిష్కరిస్తుంది; తప్పుడు జవాబు కల్పించదు. 😊",
+"science_light_step1":"సూత్రం (మార్గదర్శకం): A తో పోలిస్తే B యొక్క refractive index, n = (A లో కాంతి వేగం) ÷ (B లో కాంతి వేగం).","science_light_step2":"కాబట్టి B లో వేగం = (A లో వేగం) ÷ n — ఈ సూత్రంలో విలువలను పెట్టండి.","science_motion_step1":"ఉపయోగకరమైన సూత్రాలు: speed v = distance ÷ time; acceleration a = (v − u) ÷ t; force F = mass × acceleration.","science_electricity_step1":"ఉపయోగకరమైన సూత్రం: Ohm's law — V = I × R (voltage = current × resistance)."
+},
+"hinglish": {
+"greeting_default":"Namaste! 😊 Main bilkul theek hoon. Apna maths ka sawal bhejo — main step-by-step hal dunga.","greeting_thanks":"Koi baat nahi! 😊 Aur koi maths ka sawal ho to bhejo.","greeting_who":"Main Ganitra hoon — tumhara maths dost. Sawal likho ya photo bhejo, main step-by-step hal dunga.","greeting_bye":"Bye! 👋 Jab bhi maths mein atko, main yahin hoon.",
+"nonmaths_line":"Ye maths ka sawal nahi hai — Ganitra sirf Maths ke sawal hal karta hai. 😊 Koi maths ka sawal bhejo.","vague_line":"Bilkul! 😊 Apna maths ka poora sawal likh kar bhejo — jaise '2x + 3 = 7 solve karo' — main step-by-step hal dunga.",
+"science_light":"Ye Physics (Light / Optics) ka sawal hai — Ganitra sirf Maths solve karta hai, isliye main iska fake answer nahi dunga. 😊","science_motion":"Ye Physics (Motion / Force) ka sawal hai — Ganitra sirf Maths solve karta hai, isliye main iska fake answer nahi dunga. 😊","science_electricity":"Ye Physics (Electricity) ka sawal hai — Ganitra sirf Maths solve karta hai, isliye main iska fake answer nahi dunga. 😊","science_generic":"Ye Science ka sawal hai — Ganitra sirf Maths solve karta hai, isliye main iska fake answer nahi dunga. 😊",
+"science_light_step1":"Formula (guidance): A ke respect mein B ka refractive index, n = (A mein speed of light) ÷ (B mein speed of light).","science_light_step2":"Isliye B mein speed = (A mein speed) ÷ n — values is formula mein put karo.","science_motion_step1":"Useful formulas: speed v = distance ÷ time; acceleration a = (v − u) ÷ t; force F = mass × acceleration.","science_electricity_step1":"Useful formula: Ohm's law — V = I × R (voltage = current × resistance)."
+}
+}
+
 def get_strings(lang):
     """UI strings for `lang`, merged over English (fallback)."""
     merged = dict(STRINGS["en"])
@@ -1685,6 +1730,7 @@ def get_strings(lang):
     merged.update(_PROGRESS_COPY.get(lang, {}))
     merged.update(_ASSESSMENT_SOURCE_COPY.get(lang, {}))
     merged.update(_EXTRA_PAGE_COPY.get(lang, {}))
+    merged.update(_FALLBACK_COPY.get(lang, {}))
     # Wave 139: system messages are pinned to English/Hinglish
     # for every language (see SYSTEM_MESSAGE_KEYS above).
     for key in SYSTEM_MESSAGE_KEYS:
