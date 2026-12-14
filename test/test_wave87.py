@@ -20,7 +20,7 @@ import weak_practice as wp
 
 
 def _mistake(topic, source="quiz", n=1):
-    return [{"question": f"q{i}", "expected": "1", "given": "2",
+    return [{"question": f"{topic} q{i}", "expected": "1", "given": "2",
              "topic": topic, "source": source} for i in range(n)]
 
 
@@ -31,7 +31,7 @@ def test_aggregate_ranks_by_count_then_recency():
     # the head of the list, so on a 3-3 tie with algebra the
     # more recent topic (geometry) ranks first.
     mistakes = (_mistake("geometry", n=3) + _mistake("algebra", n=3)
-                + _mistake("arithmetic", n=2))
+                + _mistake("arithmetic", n=1))
     ranked = wp.aggregate_weak_topics(mistakes)
     assert [(r["topic"], r["count"]) for r in ranked] == [
         ("geometry", 3), ("algebra", 3), ("arithmetic", 2)]
