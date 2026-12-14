@@ -155,3 +155,16 @@ def test_unreadable_or_missing_claim_cannot_pass_a_deterministic_check():
     assert aiverify.deterministic_check(
         "What is 7 + 8?", {"answer": "The answer is probably fifteen"}) == (
             "fail", "arithmetic_chain")
+
+def test_hinglish_quantity_words_use_the_same_dimension_guard():
+    cases = [
+        ("Rectangle ka area nikalo", "24 cm", "fail"),
+        ("Rectangle ka area nikalo", "24 cm^2", "pass"),
+        ("Circle ka paridhi nikalo", "44 cm^2", "fail"),
+        ("Speed kitni hai?", "20 kg", "fail"),
+        ("Samay kitna lagega?", "5 metres", "fail"),
+        ("Vajan kitna hai?", "5 seconds", "fail"),
+    ]
+    for question, answer, expected in cases:
+        assert aiverify.unit_dimension_check(
+            question, {"answer": answer})[0] == expected
