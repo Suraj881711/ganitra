@@ -1,0 +1,27 @@
+name: Ganitra full regression suite
+
+on:
+  push:
+    branches:
+      - feature/ganitra-unified-ai-experience-20261215
+  pull_request:
+    branches:
+      - main
+      - feature/deep-question-understanding-20261215
+  workflow_dispatch:
+
+jobs:
+  full-suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Run the complete repository test suite
+        env:
+          MPLCONFIGDIR: /tmp/mplconfig
+        run: python -m pytest -q
