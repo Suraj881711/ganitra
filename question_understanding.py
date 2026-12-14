@@ -78,8 +78,8 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
     for match in _VARIABLE.finditer(source):
         left = source[max(0, match.start() - 2):match.start()]
         right = source[match.end():match.end() + 2]
-        if (re.search(r"[0-9+−\\-×÷*/=<>^√]", left + right)
-                or _matches(r"\\b(?:solve|find|value of|for)\\s*$",
+        if (re.search(r"[0-9+−×÷*/=<>^√-]", left + right)
+                or _matches(r"\b(?:solve|find|value of|for)\s*$",
                             source[max(0, match.start() - 18):match.start()])):
             variable_hits.append(match.group(0).lower())
     variables = _unique(variable_hits)
@@ -95,13 +95,13 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
     # data that the named operation cannot proceed without.
     if _matches(r"\b(?:solve|find the value of|value of)\s+[a-z]\b", lowered) and not operators:
         missing.append("equation_or_expression")
-    if _matches(r"\b(?:solve|find)\s+(?:the\s+)?equation\b", lowered) and not operators:
+    if _matches(r"\b(?:solve|find)\s+(?:the\s+)?equation\b", lowered) and "=" not in source:
         missing.append("equation")
     if _matches(r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?rectangle\b", lowered):
         if len(quantities) < 2:
             missing.append("rectangle_dimensions")
     if _matches(r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?circle\b", lowered):
-        if not _matches(r"\b(?:radius|diameter|trijya|vyas)\b", lowered) and not quantities:
+        if not quantities:
             missing.append("circle_radius_or_diameter")
     if _matches(r"\b(?:which|what)\s+(?:is\s+)?(?:bigger|greater|smaller|larger)\b", lowered):
         if len(quantities) < 2:
@@ -112,9 +112,7 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
             missing.append("referenced_context")
 
     unique_missing = _unique(missing)
-    action = actions[0] if len(actions) == 1 else (
-        "multi_intent" if len(actions) > 1 else "unspecified"
-    )
+    action = actions[0] if actions else "unspecified"
     # "Solve and explain" is a combined teaching request, not ambiguity.
     ambiguous = bool(unique_missing)
     return {
