@@ -82,11 +82,11 @@ def test_headline_gets_real_separable_steps():
 #   -> log((y-1)/y) = x + C -> y = C1/(C1 - e^x)
 
 SEPARABLE = [
-    ("Solve dy/dx = xy", "y = C1·exp(x^2/2)"),
+    ("Solve dy/dx = xy", "y = C1·e^(x^2/2)"),
     ("Find the general solution of dy/dx = (x + 1)/(y + 2)",
      "y = -sqrt(C1 + x^2 + 2·x) - 2"),
     ("dy/dx = y/x", "y = C1·x"),
-    ("Solve dy/dx + y = y^2", "y = C1/(C1 - exp(x))"),
+    ("Solve dy/dx + y = y^2", "y = C1/(C1 - e^x)"),
 ]
 
 # homogeneous: y = vx; (x+y)/x -> v = log x + C
@@ -206,7 +206,7 @@ def test_piecewise_garbage_answer_left_untouched():
                  "dy/dx + y = e^x")
     assert "Piecewise" not in str(res.get("answer"))
     assert res.get("answer") == \
-        "y = C1·exp(-x) + exp(x)/2"
+        "y = C1·e^-x + e^x/2"
     assert any("Integrating factor" in s
                for s in _steps(res))
 
