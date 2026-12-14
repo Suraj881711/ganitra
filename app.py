@@ -643,6 +643,34 @@ def create_app():
                     app.logger.exception(
                         "Wave 382: mistake DB save failed")
 
+    def _record_assessment_rows(rows, assessment_id, student_class=None):
+        """Persist trusted, explicitly graded student attempts.
+
+        Only rows whose checker supplied a boolean correctness verdict
+        are recorded. Explanations, ungraded full-paper questions and
+        ordinary AI answers never become student scores.
+        """
+        user_id = session.get("user_id")
+        if not user_id:
+            return 0
+        try:
+            import student_intelligence
+            saved = 0
+            for row in rows or []:
+                if not isinstance(row, dict) or not isinstance(
+                        row.get("correct"), bool):
+                    continue
+                if student_intelligence.record_assessment(
+                        user_id, row.get("question", ""),
+                        is_correct=row["correct"],
+                        student_class=student_class,
+                        chat_id=assessment_id):
+                    saved += 1
+            return saved
+        except Exception:
+            app.logger.exception("Assessment history recording failed")
+            return 0
+
     def _copycheck(rows, score, total, topic_labels, chapter=None):
         """Wave 5e: build the board-style copy-check card data and
         persist the last test report in the session, so the result
@@ -2623,6 +2651,7 @@ def create_app():
             difficulty = "easy"
         items = generate_quiz(topic, difficulty)
         quiz = {"topic": topic, "difficulty": difficulty,
+                "assessment_id": secrets.token_hex(8),
                 "questions": items}
         session["quiz"] = quiz
         return render_template(
@@ -2653,6 +2682,9 @@ def create_app():
                 "topic": quiz["topic"],
             })
         _record_mistakes(rows, "quiz")
+        _record_assessment_rows(
+            rows, "practice-quiz:" + str(quiz.get("assessment_id") or ""),
+            session.get("saathi_class"))
         session.pop("quiz", None)
         t = _t()
         copycheck = _copycheck(
@@ -2802,6 +2834,9 @@ def create_app():
             rows, f"Class {test['class_num']} · "
                   f"{_test_labels().get(test['topic'], test['topic'])}"
                   " test")
+        _record_assessment_rows(
+            rows, "chapter-test:" + str(test_id or "legacy"),
+            test["class_num"])
         _copycheck(rows, score, len(rows),
                    {test["topic"]: _test_labels().get(
                        test["topic"], test["topic"])})
@@ -2951,6 +2986,9 @@ def create_app():
         _record_mistakes(
             rows, f"Class {test['class_num']} · "
                   f"{test['chapter_title']}")
+        _record_assessment_rows(
+            rows, "board-test:" + str(test_id or "legacy"),
+            test["class_num"])
         legacy = session.get("board_test") or {}
         if not test_id or legacy.get("test_id") == test_id:
             session.pop("board_test", None)
@@ -3501,6 +3539,13 @@ def create_app():
              for r in rows if r["status"] == "wrong"],
             f"Class {paper['class_num']} · {paper['board']} "
             f"{paper['year']} full paper")
+        # Full-paper questions marked for manual/self-check are NOT
+        # assessments. Persist only the machine-settled correct/wrong rows.
+        _record_assessment_rows(
+            [{"question": r["question"],
+              "correct": r["status"] == "correct"}
+             for r in rows if r.get("settled")],
+            "full-paper:" + str(paper_id), paper["class_num"])
         checked = [r for r in rows if r["settled"]]
         copycheck = None
         if checked:
