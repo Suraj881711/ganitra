@@ -1385,7 +1385,7 @@ def deterministic_check(question, result):
     if (len(set(fn.lower() for fn in symbolic_trig)) >= 2
             and re.search(r"\bfind\b", checked_question, re.I)):
         return "none", None
-    claim = extract_claim((result or {}).get("answer),
+    claim = extract_claim((result or {}).get("answer"),
                           checked_question)
     for check in _CHECKS:
         try:
