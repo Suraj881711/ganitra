@@ -938,9 +938,10 @@ def post_message(group_id, author_id, text, reply_to=None):
     # another member's ordinary message with a question/explanation ask,
     # give the AI the exact quoted post plus the reply. No trigger for
     # ordinary chat, reactions, or replies without a clear question cue.
-    if target is not None and target.get("author_id") is not None \\
-            and target.get("kind") in ("chat", "question") \\
-            and _contextual_reply_requested(text):
+    if (target is not None
+            and target.get("author_id") is not None
+            and target.get("kind") in ("chat", "question")
+            and _contextual_reply_requested(text)):
         contextual = _named_answer(
             _contextual_reply_prompt(target, text))
         if contextual is not None:
