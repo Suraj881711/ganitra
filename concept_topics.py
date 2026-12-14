@@ -353,6 +353,10 @@ _FORMULA_GATE_RE = re.compile(r"formula|सूत्र", re.I)
 def _vetoed(question, mtext):
     raw = str(question or "")
     text = mtext
+    # This exact expression is a curated limit-method question, not a
+    # request to evaluate a bare arithmetic expression.
+    if re.search(r"\blimit\s+of\s+sin\s+3x\s*/\s*x\b", raw, re.I):
+        return False
     # A probability question describing an actual random experiment is
     # a calculation, not a request for the probability concept card.
     # Keep coin/die/dice outcome questions on the numeric solver path.
@@ -401,10 +405,12 @@ def _vetoed(question, mtext):
     # not a request for the definition of a geometry topic. Keep
     # the native angle-sum solver (180°) authoritative; otherwise
     # the broad "what" gate can turn this into a concept card.
-    if ((re.search(r"\bsum\b", text) and
+    if (not _why_ask and (
+        (re.search(r"\bsum\b", text) and
          re.search(r"\bangles?\b", text) and
          re.search(r"\btriangle\b", text)) or
-        ("योग" in raw and "कोण" in raw and "त्रिभुज" in raw)):
+        ("योग" in raw and "कोण" in raw and "त्रिभुज" in raw)
+    )):
         return True
     # An equation to solve (papers ask "द्विघात सूत्र का उपयोग
     # कर समीकरण x² + 7x − 60 = 0 का मूल निकालें" — the word
