@@ -499,3 +499,13 @@ def test_unsolvable_mcq_still_never_guessed():
         "of order 7 with entries from a poem is: (A) 3 "
         "(B) 6 (C) 9 (D) 36")
     assert out is None
+
+
+def test_reg5_common_factor_part_is_solved_by_the_claim_schema():
+    parts = split_mega_bundle(REG5)
+    assert parts is not None
+    part_vii = dict(parts)["vii"]
+    result = mcq_result(part_vii)
+    assert result is not None
+    assert result["answer"] == "(c) (x − 2)"
+    assert result.get("op") == "common_factor"
