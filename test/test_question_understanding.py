@@ -1,0 +1,54 @@
+import pytest
+
+from question_understanding import (
+    analyze_question, clarification_question, compare_transcriptions,
+)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Find 25% of 240", "solve"),
+    ("x^2 - 5x + 6 = 0 solve step by step", "solve"),
+    ("Explain fractions in Hinglish", "explain"),
+    ("Prove that 2 is the only even prime", "prove_or_check"),
+    ("Draw graph of y = 2x + 1", "visualise"),
+])
+def test_action_detection(text, expected):
+    assert analyze_question(text)["action"] == expected
+
+
+def test_preserves_signed_values_units_conditions_and_outputs():
+    result = analyze_question(
+        "A tank has -2.5 m water, add 3/4 m; at least 2 m. Show steps with units"
+    )
+    assert "-2.5 m" in result["quantities"]
+    assert "3/4" in result["quantities"]
+    assert result["conditions"]
+    assert "steps" in result["requested_outputs"]
+    assert "units" in result["requested_outputs"]
+
+
+def test_rectangle_missing_dimensions_requests_clarification():
+    result = analyze_question("Find area of a rectangle")
+    assert result["needs_clarification"] is True
+    assert clarification_question(result) == "Please provide the rectangle's length and breadth."
+
+
+def test_complete_rectangle_is_not_marked_ambiguous():
+    result = analyze_question("Find area of rectangle with length 8 cm and breadth 5 cm")
+    assert result["needs_clarification"] is False
+
+
+def test_ambiguous_short_followup_without_history():
+    result = analyze_question("Explain this")
+    assert result["missing_information"] == ["referenced_context"]
+
+
+def test_contextual_followup_does_not_ask_when_history_exists():
+    result = analyze_question("Explain this", history_available=True)
+    assert result["needs_clarification"] is False
+
+
+def test_transcription_disagreement_blocks_automatic_solve():
+    result = compare_transcriptions("3 - 2 = 1", "3 + 2 = 5")
+    assert result["agreement"] is False
+    assert result["needs_student_confirmation"] is True
