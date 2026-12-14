@@ -55,7 +55,7 @@ _TRANSFORMS = standard_transformations + (
 def _parse_answer_expr(text):
     t = str(text).replace("·", "*")
     return parse_expr(t, transformations=_TRANSFORMS,
-                      local_dict={"x": _X, "y": _Y,
+                      local_dict={"x": _X, "y": _Y, "e": sp.E,
                                   "C1": _C1, "C": _C1})
 
 
@@ -107,7 +107,7 @@ def test_probe15_verify_wrong_serve_fixed():
     r = solve_question(PROBE15)
     dt = time.monotonic() - t0
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
     # the nonsense class is gone: no solving for a letter
     assert "(y - 1)^(1/x)" not in r["answer"]
     assert not r["answer"].startswith("e =")
@@ -206,9 +206,10 @@ def test_verify_false_computed_verdict():
         "Verify that y = e^x + 1 is a solution of the "
         "differential equation y'' + y' = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("No"), r["answer"]
+    assert "not a solution" in r["answer"], r["answer"]
     # both sides shown: the computed difference is 2 e^x
-    assert "2·exp(x)" in r["answer"], r["answer"]
+    assert ("2·exp(x)" in r["answer"]
+            or "2·e^x" in r["answer"]), r["answer"]
 
 
 def test_verify_without_differential_equation_phrase():
