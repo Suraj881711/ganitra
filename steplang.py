@@ -765,6 +765,18 @@ def translate_step(step, target):
     s = str(step or "")
     if target not in ("en", "hi", "hinglish", "bn", "mr", "ta", "te"):
         return s
+    # Some short transition lines ("Therefore", "Hence", "So") carry
+    # useful language boilerplate but are too short for step_language()
+    # to classify. Apply the explicit, formula-preserving locale rules
+    # before the generic language-free fast path.
+    if target in ("bn", "mr", "ta", "te"):
+        for pat, renderings in _LOCALIZED_STEP_RULES:
+            match = pat.match(s)
+            if match:
+                try:
+                    return renderings[target].format(**match.groupdict())
+                except (KeyError, IndexError, ValueError):
+                    return s
     src = step_language(s)
     if src is None or src == target:
         return s
