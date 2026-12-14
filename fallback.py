@@ -3054,22 +3054,22 @@ def _w159_problem_bearing(question):
     # these exact asks because "what/how" also opens the concept gate.
     if _atom_count < 2:
         _single_atom_schema = re.search(
-            r"factorial|square\\s+root|cube\\s+root|\\bsqrt\\b|"
-            r"\\b(?:sin|cos|tan)\\b|degrees?|radians?|"
-            r"outcomes?|परिणाम|coin|toss|\\bcard\\b|\\bdeck\\b|"
+            r"factorial|square\s+root|cube\s+root|\bsqrt\b|"
+            r"\b(?:sin|cos|tan)\b|degrees?|radians?|"
+            r"outcomes?|परिणाम|coin|toss|\bcard\b|\bdeck\b|"
             r"पत्ता|पत्तों|ताश|गड्डी|"
-            r"\\b(?:area|perimeter|circumference|volume|radius|"
-            r"diameter|side|length|breadth|height|cube|square)\\b|"
+            r"\b(?:area|perimeter|circumference|volume|radius|"
+            r"diameter|side|length|breadth|height|cube|square)\b|"
             r"क्षेत्रफल|परिमाप|परिधि|त्रिज्या|व्यास|भुजा|"
             r"bhuja|vyas|paridhi|kshetrafal|"
             r"centimet|metres?|meters?|"
-            r"complex\\s+number|purely\\s+imaginary",
+            r"complex\s+number|purely\s+imaginary",
             q, re.I)
         _single_atom_ask = (
             any(w in q for w in _W159_ASK_WORDS)
             or re.search(
-                r"\\bkaise\\b|\\bkese\\b|\\bnikalte\\b|"
-                r"\\bnikale\\b|\\bwhat'?s\\b|kya\\s+hota",
+                r"\bkaise\b|\bkese\b|\bnikalte\b|"
+                r"\bnikale\b|\bwhat'?s\b|kya\s+hota",
                 q, re.I)
         )
         if not (_single_atom_schema and _single_atom_ask):
