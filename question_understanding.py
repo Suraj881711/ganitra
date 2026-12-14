@@ -71,8 +71,18 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
 
     actions = [name for pattern, name in _ACTIONS if _matches(pattern, source)]
     quantities = [m.group(0).strip() for m in _NUMBER.finditer(source)]
-    variables = _unique([m.group(0).lower() for m in _VARIABLE.finditer(source)])
     operators = _unique(_OPERATORS.findall(source))
+    # A lone letter is a variable only in a mathematical neighbourhood,
+    # not an article/pronoun/unit embedded in ordinary Hinglish prose.
+    variable_hits = []
+    for match in _VARIABLE.finditer(source):
+        left = source[max(0, match.start() - 2):match.start()]
+        right = source[match.end():match.end() + 2]
+        if (re.search(r"[0-9+−\\-×÷*/=<>^√]", left + right)
+                or _matches(r"\\b(?:solve|find|value of|for)\\s*$",
+                            source[max(0, match.start() - 18):match.start()])):
+            variable_hits.append(match.group(0).lower())
+    variables = _unique(variable_hits)
     conditions = _unique([
         m.group(0) for pattern in _CONDITION_PATTERNS
         for m in re.finditer(pattern, source, re.IGNORECASE)
@@ -105,7 +115,8 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
     action = actions[0] if len(actions) == 1 else (
         "multi_intent" if len(actions) > 1 else "unspecified"
     )
-    ambiguous = bool(unique_missing) or len(actions) > 1
+    # "Solve and explain" is a combined teaching request, not ambiguity.
+    ambiguous = bool(unique_missing)
     return {
         "schema_version": 1,
         "source_text": source,
