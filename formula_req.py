@@ -1398,7 +1398,7 @@ def parse_formula_request(text):
     # used for?" ask is not a formula-list/named-formula request.
     # The latter must continue to the general concept/knowledge
     # layers instead of returning only the formula expression.
-    if re.search(r"\\b(used for|use of|purpose of)\\b", t):
+    if re.search(r"\b(used for|use of|purpose of)\b", t):
         return None
     if "=" in t and any(ch.isdigit() for ch in t):
         return None
