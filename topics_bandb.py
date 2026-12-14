@@ -769,7 +769,7 @@ TOPICS_9 += [
     _t(
         'radius-from-diameter', 'Radius from Diameter', 'circles',
         'Find the radius of a circle with diameter 28 cm',
-        '14',
+        '14 cm',
         'The diameter is the longest chord of a circle and equals twice the radius (d = 2r), so the radius is half the diameter.',
         ['Halve the diameter: 28/2',
          'The radius is 14 cm']),

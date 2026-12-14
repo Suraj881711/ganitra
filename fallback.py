@@ -6501,6 +6501,15 @@ def with_fallback(question, result, lang=None, student_class=None,
                 _de_steps[1] = re.sub(
                     r"^Integrating both sides:",
                     "Integrate:", str(_de_steps[1]))
+            # Keep the final general/particular solution explicit
+            # even when an upstream producer's last step is only a
+            # verification check. The answer itself remains unchanged.
+            if _de_steps and out.get("answer"):
+                _answer_text = str(out["answer"]).strip()
+                if not str(_de_steps[-1]).strip().endswith(
+                        _answer_text + "."):
+                    _de_steps.append(
+                        f"Therefore, the solution is: {_answer_text}.")
     if lang_request in ("hi", "en", "hinglish"):
         try:
             from steplang import relanguage_result
