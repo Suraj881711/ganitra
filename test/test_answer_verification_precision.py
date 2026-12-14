@@ -191,21 +191,33 @@ def test_nested_and_function_to_function_equations_fail_closed_as_incomplete():
     from fallback import _extract_equation
 
     cases = [
-        ("Solve sin(cos(x)) = 0", Fraction(0)),
-        ("Solve sin(x) = cos(x)", Fraction(0)),
+        ("Solve sin(cos(x)) = 0", Fraction(157079632679, 100000000000)),
+        ("Solve sin(x) = cos(x)", Fraction(785398163397, 1000000000000)),
     ]
     for question, root in cases:
         assert _extract_equation(question) is not None
         assert aiverify._check_equation(
-            question, {"values": [root], "expr": None, "raw": "x = 0"}) == (
+            question, {"values": [root], "expr": None, "raw": f"x = {root}"}) == (
                 "none", "equation_roots_incomplete")
 
 
-def test_cosine_and_tangent_single_root_claims_are_incomplete():
-    for question in ("Solve cos(x) = 0", "Solve tan(x) = 0"):
-        assert aiverify._check_equation(
-            question, {"values": [Fraction(0)], "expr": None, "raw": "x = 0"}) == (
-                "none", "equation_roots_incomplete")
+def test_wrong_claimed_roots_fail_before_periodic_completeness_check():
+    wrong = {"values": [Fraction(0)], "expr": None, "raw": "x = 0"}
+    assert aiverify._check_equation("Solve cos(x) = 0", wrong) == (
+        "fail", "equation")
+    assert aiverify._check_equation("Solve sin(x) = 0", {
+        "values": [Fraction(1)], "expr": None, "raw": "x = 1"}) == (
+            "fail", "equation")
+
+
+def test_correct_but_incomplete_periodic_roots_remain_unverified():
+    cosine_root = Fraction(157079632679, 100000000000)
+    assert aiverify._check_equation("Solve cos(x) = 0", {
+        "values": [cosine_root], "expr": None, "raw": f"x = {cosine_root}"}) == (
+            "none", "equation_roots_incomplete")
+    assert aiverify._check_equation("Solve tan(x) = 0", {
+        "values": [Fraction(0)], "expr": None, "raw": "x = 0"}) == (
+            "none", "equation_roots_incomplete")
 
 
 def test_existing_trig_equation_extraction_shapes_remain_supported():

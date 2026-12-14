@@ -37,10 +37,10 @@ def class_instruction(student_class):
         )
     else:
         level = (
-            "Use mathematically precise, age-appropriate senior-secondary "
-            "reasoning. State assumptions and conditions, justify each "
-            "transformation, and include domain restrictions or proof "
-            "details where they matter. Do not oversimplify."
+            f"Class {grade}: apply rigorous, mathematically precise "
+            "senior-secondary reasoning. State assumptions and conditions, "
+            "justify each transformation, and include domain restrictions "
+            "or proof details where they matter. Do not oversimplify."
         )
     return f"Student level: Class {grade}. {level}"
 

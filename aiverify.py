@@ -485,13 +485,16 @@ def _check_equation(question, claim):
             return False
         return abs(val) < 1e-6
 
-    # Completeness is mandatory: substitution proves only that
-    # each claimed value is a root, not that the list contains ALL
-    # roots. Establish that the solver can enumerate the complete
-    # solution set BEFORE judging a candidate. For periodic,
-    # nested or otherwise unresolved function equations, a single
-    # claimed value must not be labelled a simple wrong root when
-    # the verifier cannot establish the full set.
+    # First validate every claimed value against the original equation.
+    # A value that is not a root is definitively wrong even when the
+    # complete solution set is periodic or cannot be enumerated.
+    if not all(_satisfies(v) for v in roots_claimed):
+        return "fail", "equation"
+
+    # Only after every claimed value is proven to be a root do we
+    # establish whether the claim lists the complete solution set.
+    # Correct-but-incomplete periodic/function roots fail closed as
+    # unverified rather than being marked verified.
     try:
         # SymPy cannot invert Abs over the complex domain in general.
         # When the complete equation is exactly |f(x)| = 0, however,
@@ -509,8 +512,6 @@ def _check_equation(question, claim):
         return "none", "equation_roots_incomplete"
     if not isinstance(solution_set, sp.FiniteSet):
         return "none", "equation_roots_incomplete"
-    if not all(_satisfies(v) for v in roots_claimed):
-        return "fail", "equation"
     true_roots = list(solution_set)
     true_vals = []
     for root in true_roots:
