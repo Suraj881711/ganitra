@@ -852,8 +852,8 @@ def api_solve():
                 "explanation": explanation_for(result, response_lang),
                 "advice": (fu_advice if fu_advice is not None
                            else advice_for(result, response_lang)),
-                "methods": (methods_nonblocking(fu_new_question,
-                                                result)
+                "methods": (_methods_localised(fu_new_question, result,
+                                               response_lang)
                             if fu_new_question else []),
                 "teach": teach_for(result, response_lang),
                 # Wave 123: a chip-thread answer keeps its
@@ -2510,11 +2510,11 @@ def api_solve_method():
         return jsonify({"ok": False, "error": "method-unavailable"})
     for method in alternate_methods(question, primary):
         if method.get("id") == method_id:
-            if req_target in ("hi", "hinglish"):
+            if response_lang in ("hi", "hinglish", "mr", "bn", "ta", "te"):
                 try:
                     from steplang import relanguage_methods
                     method = relanguage_methods(
-                        [method], req_target)[0]
+                        [method], response_lang)[0]
                 except Exception:
                     pass
             return jsonify({"ok": True,
