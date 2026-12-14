@@ -24,6 +24,9 @@ CREATE TABLE IF NOT EXISTS student_learning_events (
     answer TEXT NOT NULL DEFAULT '',
     student_class INTEGER,
     outcome TEXT NOT NULL DEFAULT 'answered',
+    mistake_type TEXT NOT NULL DEFAULT '',
+    mistake_evidence TEXT NOT NULL DEFAULT '',
+    corrected_step TEXT NOT NULL DEFAULT '',
     created_at REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_student_learning_user_time
@@ -84,6 +87,19 @@ def _connect():
     conn = sqlite3.connect(accounts.db_path(), timeout=10)
     conn.row_factory = sqlite3.Row
     conn.executescript(_SCHEMA)
+    # Additive, idempotent migration for databases created before mistake
+    # intelligence existed. Never drop or rewrite existing student records.
+    columns = {row["name"] for row in conn.execute(
+        "PRAGMA table_info(student_learning_events)").fetchall()}
+    for name, declaration in (
+        ("mistake_type", "TEXT NOT NULL DEFAULT ''"),
+        ("mistake_evidence", "TEXT NOT NULL DEFAULT ''"),
+        ("corrected_step", "TEXT NOT NULL DEFAULT ''"),
+    ):
+        if name not in columns:
+            conn.execute(
+                "ALTER TABLE student_learning_events ADD COLUMN "
+                + name + " " + declaration)
     return conn
 
 
@@ -103,7 +119,9 @@ def _clean(value: Any, limit: int = 800) -> str:
 
 def record_turn(user_id: Any, question: Any, result: Any, *,
                 chat_id: Any = "", student_class: Any = None,
-                outcome: str = "answered", now: float | None = None) -> bool:
+                outcome: str = "answered", mistake_type: str = "",
+                mistake_evidence: str = "", corrected_step: str = "",
+                now: float | None = None) -> bool:
     """Persist one student's completed learning turn. Anonymous turns are ignored."""
     uid = _clean(str(user_id or ""), 128)
     # Preserve the student's original bounded question text (including
@@ -126,12 +144,20 @@ def record_turn(user_id: Any, question: Any, result: Any, *,
     status = outcome if outcome in allowed else "answered"
     conn = _connect()
     try:
+        allowed_mistakes = {
+            "calculation_error", "sign_error", "formula_error",
+            "conceptual_error", "procedural_error", "unknown",
+        }
+        category = (mistake_type if mistake_type in allowed_mistakes else "")
         conn.execute(
             "INSERT INTO student_learning_events"
-            "(user_id,chat_id,topic,question,answer,student_class,outcome,created_at) "
-            "VALUES(?,?,?,?,?,?,?,?)",
+            "(user_id,chat_id,topic,question,answer,student_class,outcome,"
+            "mistake_type,mistake_evidence,corrected_step,created_at) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (uid, _clean(str(chat_id or ""), 80), infer_topic(q), q,
-             answer, cls, status, time.time() if now is None else float(now)))
+             answer, cls, status, category, _clean(mistake_evidence, 300),
+             _clean(corrected_step, 300),
+             time.time() if now is None else float(now)))
         conn.commit()
         return True
     finally:
@@ -140,13 +166,17 @@ def record_turn(user_id: Any, question: Any, result: Any, *,
 
 def record_assessment(user_id: Any, question: Any, *, is_correct: bool,
                       student_class: Any = None, chat_id: Any = "",
+                      mistake_type: str = "", mistake_evidence: str = "",
+                      corrected_step: str = "",
                       now: float | None = None) -> bool:
     """Record an explicit student attempt result; do not infer correctness from a bot reply."""
     status = "correct" if is_correct else "incorrect"
     return record_turn(
         user_id, question, {"answer": "Student attempt recorded"},
         chat_id=chat_id, student_class=student_class,
-        outcome=status, now=now)
+        outcome=status, mistake_type=mistake_type,
+        mistake_evidence=mistake_evidence,
+        corrected_step=corrected_step, now=now)
 
 
 def get_context(user_id: Any, *, chat_id: Any = "", limit: int = 5) -> list[dict]:
@@ -297,6 +327,12 @@ def learning_insights(user_id: Any, *, limit: int = 200) -> dict:
             "SELECT topic,COUNT(*) AS n FROM student_learning_events "
             "WHERE user_id=? AND outcome='incorrect' GROUP BY topic",
             (uid,)).fetchall()
+        mistake_type_rows = conn.execute(
+            "SELECT mistake_type,COUNT(*) AS n "
+            "FROM student_learning_events WHERE user_id=? "
+            "AND outcome='incorrect' AND mistake_type<>'' "
+            "GROUP BY mistake_type ORDER BY n DESC,mistake_type",
+            (uid,)).fetchall()
     finally:
         conn.close()
     outcomes = [dict(row) for row in rows]
@@ -317,7 +353,12 @@ def learning_insights(user_id: Any, *, limit: int = 200) -> dict:
     mistake_history = [{"topic": topic, "incorrect_attempts": count}
                        for topic, count in sorted(mistakes.items(),
                                                   key=lambda pair: (-pair[1], pair[0]))]
-    return {**profile, "mistake_history": mistake_history, "progress": {
+    mistake_types = [
+        {"type": row["mistake_type"], "count": int(row["n"])}
+        for row in mistake_type_rows
+    ]
+    return {**profile, "mistake_history": mistake_history,
+            "mistake_types": mistake_types, "progress": {
         "graded_attempts": len(outcomes), "recent_accuracy": recent_accuracy,
         "previous_accuracy": previous_accuracy, "trend": trend}}
 
