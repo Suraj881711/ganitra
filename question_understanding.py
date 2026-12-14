@@ -63,6 +63,28 @@ def _unique(items: list[str]) -> list[str]:
     return list(dict.fromkeys(items))
 
 
+def _split_subquestions(source: str) -> list[str]:
+    """Split only clearly labelled, line-separated sub-questions.
+
+    Avoid splitting ordinary numbered values or comma-separated equations.
+    The original source_text remains untouched for downstream solvers.
+    """
+    marker = re.compile(
+        r"(?im)^\\s*(?:(?:question|ques|q)\\s*)?(?:"
+        r"\\(?[a-h]\\)|[1-9][0-9]*[.)])\\s+"
+    )
+    matches = list(marker.finditer(source))
+    if len(matches) < 2:
+        return []
+    parts = []
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(source)
+        part = source[match.end():end].strip()
+        if part:
+            parts.append(part)
+    return parts if len(parts) >= 2 else []
+
+
 def analyze_question(text: Any, *, history_available: bool = False) -> dict[str, Any]:
     """Return a deterministic evidence map and conservative clarification flags."""
     original = text if isinstance(text, str) else ""
@@ -89,6 +111,7 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
     ])
     requested_outputs = [name for pattern, name in _OUTPUT_PATTERNS
                          if _matches(pattern, source)]
+    subquestions = _split_subquestions(source)
 
     missing: list[str] = []
     # MCQ options may mention a shape or operation in a distractor; those
@@ -132,6 +155,8 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
         "operators": operators,
         "conditions": conditions,
         "requested_outputs": requested_outputs,
+        "subquestions": subquestions,
+        "is_multi_part": len(subquestions) > 1,
         "missing_information": unique_missing,
         "needs_clarification": ambiguous,
         "confidence": "low" if ambiguous else ("medium" if source else "none"),
