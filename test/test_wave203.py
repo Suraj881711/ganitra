@@ -422,7 +422,7 @@ def test_chat_page_wires_not_maths_and_notice():
 def test_photo_vision_separates_multiple_questions(client, vision_http):
     _set_reply(
         vision_http,
-        "QUESTION 1: Find 3/4 + 1/2.\\n\\n"
+        "QUESTION 1: Find 3/4 + 1/2.\n\n"
         "QUESTION 2: Solve x^2 - 9 = 0.")
     _signup(client)
     d = _post_vision(client).get_json()
@@ -440,7 +440,7 @@ def test_photo_vision_never_silently_solves_unclear_symbols(client,
                                                             vision_http):
     _set_reply(
         vision_http,
-        "QUESTION 1: Solve x + [[UNCLEAR]] = 7.\\n"
+        "QUESTION 1: Solve x + [[UNCLEAR]] = 7.\n"
         "UNSURE: coefficient")
     _signup(client)
     d = _post_vision(client).get_json()
