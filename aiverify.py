@@ -582,6 +582,37 @@ def _extract_calculus_target(q, patterns):
     return None
 
 
+def _claim_matches_scalar(claim, expected, tolerance=1e-4):
+    """Check a scalar result without accepting one correct number
+    hidden among contradictory values in the same answer."""
+    if claim is None:
+        return False
+    expr = claim.get("expr")
+    if expr is not None and not expr.free_symbols:
+        try:
+            if sp.simplify(expr - expected) == 0:
+                return True
+            # A parsed scalar expression is the answer claim; a
+            # contradictory expression must not be rescued by a
+            # coincidental number elsewhere in the text.
+            return False
+        except Exception:
+            pass
+    values = claim.get("values") or []
+    if not values:
+        return False
+    try:
+        target = float(expected.evalf() if hasattr(expected, "evalf")
+                       else expected)
+        return all(
+            abs(float(value) - target)
+            <= tolerance * max(1.0, abs(target))
+            for value in values
+        )
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
 def _check_integral(question, claim):
     q = str(question or "")
     if not re.search(r"integrat|integral|∫|समाकलन", q, re.I):
@@ -622,12 +653,9 @@ def _check_integral(question, claim):
             expected = sp.integrate(integrand, (var, lo, hi))
             if expected.is_real is False:
                 return "none", "integral"
-            expected_value = float(expected.evalf())
         except Exception:
             return "none", "integral"
-        ok = any(abs(float(v) - expected_value) <=
-                 1e-4 * max(1.0, abs(expected_value))
-                 for v in claim["values"])
+        ok = _claim_matches_scalar(claim, expected)
         return ("pass" if ok else "fail"), "integral"
     if claim is None or claim["expr"] is None:
         return "fail", "integral"
@@ -685,12 +713,10 @@ def _check_derivative(question, claim):
     if at and claim["values"]:
         point = Fraction(at.group(1))
         try:
-            expected = float(true_deriv.subs(var, point))
+            expected = true_deriv.subs(var, point)
         except Exception:
             return "none", "derivative"
-        ok = any(abs(float(v) - expected) <=
-                 1e-4 * max(1.0, abs(expected))
-                 for v in claim["values"])
+        ok = _claim_matches_scalar(claim, expected)
         return ("pass" if ok else "fail"), "derivative"
     if claim["expr"] is None:
         return "fail", "derivative"
