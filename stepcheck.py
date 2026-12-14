@@ -295,9 +295,63 @@ def _mistake_category(raw_line, suggestion=None):
     return "unknown"
 
 
-def _mistake_metadata(raw_line, suggestion=None, lineno=None):
+_CAUSE_EXPLANATIONS = {
+    "en": {
+        "calculation_error": "The arithmetic on this line does not balance.",
+        "sign_error": "A term's sign changed incorrectly while moving across the equals sign.",
+        "formula_error": "The formula used does not match the quantity asked for.",
+        "conceptual_error": "The meaning of the rule needs another look.",
+        "procedural_error": "This transformation does not follow from the previous line.",
+    },
+    "roman": {
+        "calculation_error": "Is line ka hisaab match nahi ho raha.",
+        "sign_error": "Equals ke doosri taraf le jaate waqt term ka sign galat badla hai.",
+        "formula_error": "Lagaya gaya formula question mein poochhi gayi quantity ke liye sahi nahi hai.",
+        "conceptual_error": "Is rule ka concept ek baar phir samajhne ki zaroorat hai.",
+        "procedural_error": "Ye badlav pichhli line se mathematically follow nahi hota.",
+    },
+    "dev": {
+        "calculation_error": "इस पंक्ति की गणना सही नहीं है।",
+        "sign_error": "बराबर के दूसरी ओर पद ले जाते समय उसका चिह्न गलत बदला है।",
+        "formula_error": "लगाया गया सूत्र प्रश्न में पूछी गई राशि के लिए सही नहीं है।",
+        "conceptual_error": "इस नियम की अवधारणा को एक बार फिर समझने की ज़रूरत है।",
+        "procedural_error": "यह बदलाव पिछली पंक्ति से गणितीय रूप से नहीं निकलता।",
+    },
+    "bn": {
+        "calculation_error": "এই লাইনের হিসাব মিলছে না।",
+        "sign_error": "সমীকরণের অন্য পাশে নেওয়ার সময় চিহ্নটি ভুল বদলেছে।",
+        "formula_error": "ব্যবহৃত সূত্রটি প্রশ্নে চাওয়া রাশির জন্য সঠিক নয়।",
+        "conceptual_error": "নিয়মটির ধারণাটি আরেকবার বোঝা দরকার।",
+        "procedural_error": "এই ধাপটি আগের লাইন থেকে গাণিতিকভাবে আসে না।",
+    },
+    "mr": {
+        "calculation_error": "या ओळीतील गणना जुळत नाही.",
+        "sign_error": "पद दुसऱ्या बाजूला नेताना त्याचे चिन्ह चुकीचे बदलले आहे.",
+        "formula_error": "वापरलेले सूत्र विचारलेल्या राशीसाठी योग्य नाही.",
+        "conceptual_error": "या नियमाची संकल्पना पुन्हा समजून घेण्याची गरज आहे.",
+        "procedural_error": "ही कृती मागील ओळीतून गणिती दृष्ट्या सिद्ध होत नाही.",
+    },
+    "ta": {
+        "calculation_error": "இந்த வரியின் கணக்கு பொருந்தவில்லை.",
+        "sign_error": "சமன்பாட்டின் மறுபக்கத்திற்கு மாற்றும்போது குறி தவறாக மாறியுள்ளது.",
+        "formula_error": "பயன்படுத்திய சூத்திரம் கேட்கப்பட்ட அளவுக்குப் பொருந்தவில்லை.",
+        "conceptual_error": "இந்த விதியின் கருத்தை மீண்டும் புரிந்துகொள்ள வேண்டும்.",
+        "procedural_error": "இந்த மாற்றம் முந்தைய வரியிலிருந்து கணிதரீதியாக வரவில்லை.",
+    },
+    "te": {
+        "calculation_error": "ఈ వరుసలోని లెక్క సరిపోలడం లేదు.",
+        "sign_error": "సమీకరణం అవతలి వైపుకు మార్చేటప్పుడు గుర్తు తప్పుగా మారింది.",
+        "formula_error": "ఉపయోగించిన సూత్రం అడిగిన పరిమాణానికి సరిపోలడం లేదు.",
+        "conceptual_error": "ఈ నియమంలోని భావనను మరోసారి అర్థం చేసుకోవాలి.",
+        "procedural_error": "ఈ మార్పు ముందు వరుస నుంచి గణితపరంగా రావడం లేదు.",
+    },
+}
+
+
+def _mistake_metadata(raw_line, suggestion=None, lineno=None,
+                      category=None):
     return {
-        "mistake_type": _mistake_category(raw_line, suggestion),
+        "mistake_type": category or _mistake_category(raw_line, suggestion),
         "first_wrong_step": max(1, int(lineno or 1)),
         "student_step": str(raw_line or "")[:300],
         "corrected_step": str(suggestion or "")[:300],
@@ -563,6 +617,11 @@ def _mistake(ref, S, lineno, raw_line, suggestion):
     else:
         steps.append(S["upto"].format(k=lineno - 1))
         steps.append(S["wrong"].format(k=lineno, line=raw_line))
+    category = _mistake_category(raw_line, suggestion)
+    flavour = next((key for key, value in _STR.items() if value is S), "en")
+    explanation = _CAUSE_EXPLANATIONS.get(flavour, {}).get(category)
+    if explanation:
+        steps.append(explanation)
     if suggestion:
         steps.append(S["should"].format(s=suggestion))
     else:
@@ -571,7 +630,7 @@ def _mistake(ref, S, lineno, raw_line, suggestion):
     steps.extend(str(s) for s in ref.get("steps") or [])
     return _result(
         ref, steps, is_correct=False,
-        mistake=_mistake_metadata(raw_line, suggestion, lineno))
+        mistake=_mistake_metadata(raw_line, suggestion, lineno, category))
 
 
 def _all_correct(ref, S, different_method):
