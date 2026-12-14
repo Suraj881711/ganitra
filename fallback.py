@@ -3850,6 +3850,14 @@ def _strip_filler(question):
 
 
 _MATHY_TOKEN = re.compile(r"^[0-9a-zA-Z\.\+\-\*/\^\(\)%]+$")
+# Keep a function-call token attached to the equation while extracting
+# from natural-language prompts. "sin(x)" has no digit and is longer
+# than a variable token, but it is still a valid mathematical atom.
+_EQUATION_FUNCTION_TOKEN = re.compile(
+    r"^(?:sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|log|ln|sqrt|exp)"
+    r"\([^()\s]+\)(?:\^\d+)?$",
+    re.I,
+)
 
 
 def _mathy(token):
@@ -3861,6 +3869,8 @@ def _mathy(token):
     t = token.strip(".,?!;:\"'")
     if not t or not _MATHY_TOKEN.match(t):
         return False
+    if _EQUATION_FUNCTION_TOKEN.fullmatch(t):
+        return True
     if any(ch.isdigit() for ch in t):
         return True
     if t in ("+", "-", "*", "/", "=", "^", "(", ")", "x", "×"):
