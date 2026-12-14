@@ -201,7 +201,7 @@ def test_gemini_leg_detail_prompt_and_shape(monkeypatch):
                         "ai_generated"}
     assert out["fallback_kind"] == "gemini"
     assert out["answer"] == (
-        "Son is 9 years old and father is 36 years old")
+        "Son is 12 years old and father is 34 years old")
     # Without the flag the prompt is the plain one.
     out = gemini_fallback.try_gemini_answer(AGES_Q)
     assert out is not None

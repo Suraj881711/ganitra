@@ -1400,6 +1400,12 @@ def parse_formula_request(text):
     # layers instead of returning only the formula expression.
     if re.search(r"\b(used for|use of|purpose of)\b", t):
         return None
+    # A theorem-name question ("Pythagoras theorem kya hai?")
+    # asks for the concept, not a formula card. Keep named
+    # theorem aliases available when the user explicitly asks
+    # for its formula, but don't hijack a plain explanation ask.
+    if not has_formula and _has_word(t, ("theorem", "प्रमेय")):
+        return None
     if "=" in t and any(ch.isdigit() for ch in t):
         return None
     if _has_word(t, ("solve", "hal karo", "solve karo",

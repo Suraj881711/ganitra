@@ -1729,6 +1729,7 @@ _BN_W5 = {
     "quiz_topic_calculus": "ক্যালকুলাস",
     "quiz_topic_linear_algebra": "রৈখিক বীজগণিত",
     "quiz_topic_geometry": "জ্যামিতি",
+    "quiz_topic_circles": "বৃত্ত",
     "mistakes_heading": "ভুলের খাতা 📒",
     "mistakes_intro": "কুইজ ও অধ্যায় পরীক্ষায় ভুল করা প্রশ্নগুলি, "
                       "সবচেয়ে নতুন আগে। এই খাতাটি শুধু আপনার "
@@ -3137,6 +3138,8 @@ _BN_W6 = {
     "parent_intro": "আপনার সন্তানের Ganitra-তে শেখার শান্ত সারাংশ।",
     "parent_student_label": "শিক্ষার্থী",
     "parent_solved_label": "এই সেশনের ইতিহাসে প্রশ্ন",
+    "parent_account_note": "মনে রাখবেন: এই গণনাগুলি শিক্ষার্থীর Ganitra অ্যাকাউন্ট থেকে নেওয়া — My Progress-এ দেখানো প্রশ্ন করা ও উত্তর দেওয়া প্রশ্নের একই সংখ্যা।",
+    "parent_account_stars_rule": "তারকা গণনা: প্রতি 5টি উত্তর দেওয়া প্রশ্নের জন্য 1টি তারকা, এবং 80% বা তার বেশি নম্বর পাওয়া প্রতিটি পরীক্ষার জন্য 1টি তারকা।",
     "parent_today_heading": "আজ এই ডিভাইসে",
     "parent_minutes_label": "আজ পড়াশোনার মিনিট",
     "parent_today_questions_label": "আজ সমাধান করা প্রশ্ন",
