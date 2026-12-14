@@ -371,25 +371,25 @@ def _vetoed(question, mtext):
         r"eighty|ninety|hundred|thousand|lakh|crore"
     )
     _has_operand = bool(
-        re.search(r"\\d", raw)
-        or re.search(r"\\b(?:" + _number_word + r")\\b", text, re.I)
+        re.search(r"\d", raw)
+        or re.search(r"\b(?:" + _number_word + r")\b", text, re.I)
     )
     # "twenty five percent of two hundred forty" is a calculation,
     # whereas "what is percentage?" remains a concept question.
-    if (re.search(r"\\b(?:percent|percentage)\\b", text, re.I)
-            and re.search(r"\\bof\\b", text, re.I)
+    if (re.search(r"\b(?:percent|percentage)\b", text, re.I)
+            and re.search(r"\bof\b", text, re.I)
             and _has_operand):
         return True
     # Area/volume/circumference questions with an explicit dimension
     # (radius, side, length, breadth, height or diameter) and a supplied
     # value are concrete calculations, even if the value is spelled out.
     _measure_ask = re.search(
-        r"\\b(?:area|volume|circumference|perimeter)\\b", text, re.I)
+        r"\b(?:area|volume|circumference|perimeter)\b", text, re.I)
     _shape_ask = re.search(
-        r"\\b(?:circle|square|rectangle|triangle|cylinder|cone|sphere)\\b",
+        r"\b(?:circle|square|rectangle|triangle|cylinder|cone|sphere)\b",
         text, re.I)
     _dimension_ask = re.search(
-        r"\\b(?:radius|diameter|side|length|breadth|width|height)\\b",
+        r"\b(?:radius|diameter|side|length|breadth|width|height)\b",
         text, re.I)
     if _measure_ask and _shape_ask and _dimension_ask and _has_operand:
         return True
