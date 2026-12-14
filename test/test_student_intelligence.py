@@ -505,11 +505,43 @@ def test_learning_insights_separate_mistakes_from_improvement(tmp_path, monkeypa
     ]
 
 
-def test_adaptive_practice_refuses_unverified_class_coverage(tmp_path, monkeypatch):
+@pytest.mark.parametrize("class_num", [3, 4, 5, 11, 12])
+def test_adaptive_practice_uses_verified_curriculum_for_all_school_bands(
+        tmp_path, monkeypatch, class_num):
     _db(tmp_path, monkeypatch)
-    result = si.generate_adaptive_practice("student", student_class=5)
+    result = si.generate_adaptive_practice(
+        "student", student_class=class_num, count=3, seed=21)
+    assert result["status"] == "ok"
+    assert result["student_class"] == class_num
+    assert result["items"]
+    assert len(result["items"]) <= 3
+    for item in result["items"]:
+        assert item["class_num"] == class_num
+        assert item["question"]
+        assert item["answer"]
+        assert item["source"] == "verified_curriculum_starter"
+        assert item["verified"] is True
+
+
+def test_adaptive_practice_rejects_invalid_class(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    result = si.generate_adaptive_practice("student", student_class=13)
     assert result["status"] == "unsupported_class"
     assert result["items"] == []
+
+
+def test_unknown_weak_topic_uses_same_class_curriculum_not_generic_mix(
+        tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    for i in range(3):
+        si.record_assessment("student", "Find derivative of x squared",
+                             is_correct=False, now=i + 1)
+    result = si.generate_adaptive_practice(
+        "student", student_class=12, count=2, seed=4)
+    assert result["status"] == "ok"
+    assert all(item["class_num"] == 12 for item in result["items"])
+    assert all(item["source"] == "verified_curriculum_starter"
+               for item in result["items"])
 
 
 def test_adaptive_practice_uses_verified_weak_topic_builder(
