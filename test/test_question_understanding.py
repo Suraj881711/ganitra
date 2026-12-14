@@ -130,3 +130,33 @@ def test_mcq_distractor_does_not_trigger_circle_measurement_clarification():
 def test_solve_equation_without_any_equation_still_requests_clarification():
     result = analyze_question("Solve the equation")
     assert result["missing_information"] == ["equation"]
+
+
+def test_turn_planner_keeps_line_equation_construction_on_solver_path():
+    from brain.orchestrator import prepare_turn
+
+    turn = prepare_turn(
+        "Find the equation of a line with slope -2 and y-intercept 5"
+    )
+    assert turn["intent"] == "solve"
+    assert turn["question_analysis"]["needs_clarification"] is False
+
+
+def test_turn_planner_keeps_given_parameter_problem_on_solver_path():
+    from brain.orchestrator import prepare_turn
+
+    turn = prepare_turn(
+        "Find the value of k for which points (1, 2), (3, 4) and (5, k) are collinear"
+    )
+    assert turn["intent"] == "solve"
+
+
+def test_turn_planner_does_not_derive_missing_geometry_from_mcq_distractor():
+    from brain.orchestrator import prepare_turn
+
+    turn = prepare_turn(
+        "Which of the following is the quadratic formula used for? "
+        "(A) Area of a circle (B) Roots of a quadratic equation "
+        "(C) Volume of a cube (D) Speed of a train"
+    )
+    assert turn["intent"] != "clarify"
