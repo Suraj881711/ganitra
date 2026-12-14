@@ -367,6 +367,36 @@ def _vetoed(question, mtext):
         )
     ):
         return True
+    # Explicit proof requests are not topic-definition requests. Leave
+    # them to the normal proof/solver path (which may honestly clarify).
+    if re.search(r"\b(?:prove|proof|show\s+that|demonstrate)\b|सिद्ध\s+कीजिए", text):
+        return True
+    # Direct angle-sum facts are served by the native geometry solver.
+    # Keep explanatory WHY questions on the curated concept path.
+    _why_ask = re.search(r"\bwhy\b|\bkyun\b|\bkyu\b|क्यों", raw, re.I)
+    _sum_ask = re.search(r"\b(?:sum|total)\b|योग|yog", text, re.I)
+    _angle_ask = re.search(r"\bangles?\b|कोण|kono|konon", text, re.I)
+    _shape_ask = re.search(
+        r"\b(?:triangle|quadrilateral|polygon|pentagon|hexagon)\b|"
+        r"त्रिभुज|चतुर्भुज|बहुभुज|tribhuj|chaturbhuj", text, re.I)
+    if _sum_ask and _angle_ask and _shape_ask and not _why_ask:
+        return True
+    # A request to list the actual sample-space outcomes is a concrete
+    # answer request, not a request to explain the sample-space concept.
+    if re.search(r"\bsample\s+space\b", text, re.I) and re.search(
+        r"\bwhat\s+is\b|\blist\b|\bwrite\b|\bgive\b", text, re.I
+    ) and re.search(
+        r"\b(?:coin|toss|die|dice|thrown|throw)\b", text, re.I
+    ):
+        return True
+    # ODE-order questions have a deterministic native answer even though
+    # they contain "what is"; don't collapse them to a broad differential
+    # equations topic card.
+    if re.search(r"\border\b", text, re.I) and re.search(
+        r"\bdifferential\s+equation\b", text, re.I
+    ) and re.search(r"\bd[xy]/d[xy]\b|dy/dx|dx/dy", raw, re.I):
+        return True
+
     # A request to FIND the angle sum is a concrete calculation,
     # not a request for the definition of a geometry topic. Keep
     # the native angle-sum solver (180°) authoritative; otherwise
@@ -435,6 +465,10 @@ _ALIASES = [
     # hota hai" matched no alias and reached only the AI
     # legs, although the library owns the topic.
     ("vyas", "radius-and-diameter"),
+    ("matrix ka ulta", "inverse-of-a-3-by-3-matrix"),
+    ("ulta matrix", "inverse-of-a-3-by-3-matrix"),
+    ("matrix inverse", "inverse-of-a-3-by-3-matrix"),
+    ("inverse matrix", "inverse-of-a-3-by-3-matrix"),
     ("pythagoras theorem", "pythagoras-theorem"),
     ("pythagoras", "pythagoras-theorem"),
     ("right angled triangle", "pythagoras-property"),
