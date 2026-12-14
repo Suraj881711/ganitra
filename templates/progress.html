@@ -78,6 +78,26 @@
       </section>
     {% endif %}
 
+    {% if learning_profile and learning_profile.assessed %}
+      <section class="parent-grid">
+        <div class="report-card">
+          <h3>Assessed attempts</h3>
+          <p class="report-number">{{ learning_profile.assessed }}</p>
+        </div>
+        <div class="report-card">
+          <h3>Assessment accuracy</h3>
+          <p class="report-number">{{ learning_accuracy }}%</p>
+        </div>
+      </section>
+      <section class="report-card">
+        <h3>Topic-wise learning accuracy</h3>
+        <ul class="report-list">
+          {% for topic in learning_profile.topics %}
+            <li>{{ topic.topic|replace("_", " ")|title }} — {{ (topic.accuracy * 100)|round|int }}% ({{ topic.correct }} correct / {{ topic.incorrect }} incorrect)</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
     <section class="report-card stars-card">
       <h3>{{ t.progress_weak_heading }}</h3>
       {% if weak_topics %}

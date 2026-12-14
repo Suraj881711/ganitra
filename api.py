@@ -2557,6 +2557,48 @@ def api_delete_learning_note(note_id):
         return jsonify({"ok": False, "message": "Notes are temporarily unavailable."}), 503
 
 
+@api_bp.route("/learning/saved-questions", methods=["GET", "POST"])
+def api_learning_saved_questions():
+    """List/save only the authenticated student's own saved questions."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "message": "Sign in to access saved questions."}), 401
+    try:
+        import student_intelligence
+        if request.method == "GET":
+            return jsonify({"ok": True,
+                            "questions": student_intelligence.list_saved_questions(user_id)})
+        data = _json_object()
+        if data is None:
+            return jsonify({"ok": False, "error": "invalid-json"}), 400
+        question, answer = data.get("question", ""), data.get("answer", "")
+        if not isinstance(question, str) or not isinstance(answer, str):
+            return jsonify({"ok": False, "error": "invalid-question"}), 400
+        if len(question) > 2000 or len(answer) > 4000:
+            return jsonify({"ok": False, "error": "question-too-large"}), 413
+        question_id = student_intelligence.save_question(
+            user_id, question, answer)
+        if question_id is None:
+            return jsonify({"ok": False, "error": "question-required"}), 400
+        return jsonify({"ok": True, "question_id": question_id}), 201
+    except Exception:
+        return jsonify({"ok": False, "message": "Saved questions are temporarily unavailable."}), 503
+
+
+@api_bp.delete("/learning/saved-questions/<int:question_id>")
+def api_delete_learning_saved_question(question_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "message": "Sign in to access saved questions."}), 401
+    try:
+        import student_intelligence
+        if not student_intelligence.delete_saved_question(user_id, question_id):
+            return jsonify({"ok": False, "error": "question-not-found"}), 404
+        return jsonify({"ok": True})
+    except Exception:
+        return jsonify({"ok": False, "message": "Saved questions are temporarily unavailable."}), 503
+
+
 @api_bp.get("/admin/analytics")
 def api_admin_learning_analytics():
     """Aggregate-only analytics, restricted to explicitly allowlisted admin IDs."""

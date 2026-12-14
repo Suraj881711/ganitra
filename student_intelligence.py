@@ -42,6 +42,17 @@ CREATE TABLE IF NOT EXISTS student_notes (
 );
 CREATE INDEX IF NOT EXISTS idx_student_notes_user_updated
 ON student_notes(user_id, updated_at DESC);
+CREATE TABLE IF NOT EXISTS student_saved_questions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL DEFAULT '',
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL,
+    UNIQUE(user_id, question)
+);
+CREATE INDEX IF NOT EXISTS idx_saved_questions_user_updated
+ON student_saved_questions(user_id, updated_at DESC);
 """
 
 _TOPIC_RULES = (
@@ -269,6 +280,67 @@ def delete_note(user_id: Any, note_id: Any) -> bool:
         cur = conn.execute(
             "DELETE FROM student_notes WHERE id=? AND user_id=?",
             (nid, uid))
+        conn.commit()
+        return cur.rowcount == 1
+    finally:
+        conn.close()
+
+
+def save_question(user_id: Any, question: Any, answer: Any = "",
+                 *, now: float | None = None) -> int | None:
+    """Save a question privately; repeated saves update its answer."""
+    uid = _clean(str(user_id or ""), 128)
+    q = _clean(question, 2000)
+    a = _clean(answer, 4000)
+    if not uid or not q:
+        return None
+    stamp = time.time() if now is None else float(now)
+    conn = _connect()
+    try:
+        conn.execute(
+            "INSERT INTO student_saved_questions"
+            "(user_id,question,answer,created_at,updated_at) "
+            "VALUES(?,?,?,?,?) ON CONFLICT(user_id,question) DO UPDATE SET "
+            "answer=excluded.answer,updated_at=excluded.updated_at",
+            (uid, q, a, stamp, stamp))
+        row = conn.execute(
+            "SELECT id FROM student_saved_questions "
+            "WHERE user_id=? AND question=?", (uid, q)).fetchone()
+        conn.commit()
+        return int(row["id"]) if row else None
+    finally:
+        conn.close()
+
+
+def list_saved_questions(user_id: Any, *, limit: int = 200) -> list[dict]:
+    uid = _clean(str(user_id or ""), 128)
+    if not uid:
+        return []
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT id,question,answer,created_at,updated_at "
+            "FROM student_saved_questions WHERE user_id=? "
+            "ORDER BY updated_at DESC,id DESC LIMIT ?",
+            (uid, max(1, min(int(limit), 500)))).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+def delete_saved_question(user_id: Any, question_id: Any) -> bool:
+    uid = _clean(str(user_id or ""), 128)
+    try:
+        qid = int(question_id)
+    except (TypeError, ValueError):
+        return False
+    if not uid or qid <= 0:
+        return False
+    conn = _connect()
+    try:
+        cur = conn.execute(
+            "DELETE FROM student_saved_questions WHERE id=? AND user_id=?",
+            (qid, uid))
         conn.commit()
         return cur.rowcount == 1
     finally:

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:760px;margin:auto">
+  <h2>My Notes</h2>
+  <p class="muted">Personal formulas, chapter summaries aur revision notes. Notes private hain aur account ke saath save rahenge.</p>
+  <form id="note-form">
+    <label for="note-title">Title</label><input id="note-title" maxlength="120" required style="width:100%;box-sizing:border-box">
+    <label for="note-body">Your notes</label><textarea id="note-body" maxlength="12000" rows="7" required style="width:100%;box-sizing:border-box"></textarea>
+    <button type="submit">Save note</button><button type="button" id="note-cancel" hidden>Cancel edit</button>
+    <p id="note-status" role="status" aria-live="polite"></p>
+  </form><div id="notes-list" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+ const form=document.getElementById("note-form"),title=document.getElementById("note-title"),body=document.getElementById("note-body"),list=document.getElementById("notes-list"),status=document.getElementById("note-status"),cancel=document.getElementById("note-cancel");let editing=null;
+ function reset(){editing=null;form.reset();cancel.hidden=true;form.querySelector('button[type="submit"]').textContent="Save note";}
+ async function load(){list.replaceChildren();const r=await fetch("/api/learning/notes"),d=await r.json();if(!r.ok||!d.ok){status.textContent=d.message||"Notes load nahi ho paye.";return;}if(!d.notes.length){const p=document.createElement("p");p.className="muted";p.textContent="Abhi koi note nahi hai.";list.append(p);return;}d.notes.forEach(n=>{const card=document.createElement("article");card.className="practice-q";const h=document.createElement("h3");h.textContent=n.title;card.append(h);const p=document.createElement("p");p.textContent=n.body;card.append(p);const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.onclick=()=>{editing=n.id;title.value=n.title;body.value=n.body;cancel.hidden=false;form.querySelector('button[type="submit"]').textContent="Update note";title.focus();};const del=document.createElement("button");del.type="button";del.textContent="Delete";del.onclick=async()=>{const x=await fetch("/api/learning/notes/"+n.id,{method:"DELETE"}),z=await x.json();status.textContent=z.ok?"Note deleted.":(z.message||"Delete nahi ho paya.");if(z.ok)load();};card.append(edit,del);list.append(card);});}
+ form.addEventListener("submit",async e=>{e.preventDefault();const payload={title:title.value,body:body.value};if(editing)payload.note_id=editing;const r=await fetch("/api/learning/notes",{method:editing?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok||!d.ok){status.textContent=d.message||"Note save nahi ho paya.";return;}status.textContent=editing?"Note updated.":"Note saved.";reset();load();});
+ cancel.addEventListener("click",reset);load().catch(()=>{status.textContent="Notes load nahi ho paye.";});
+})();
+</script>
+{% endblock %}

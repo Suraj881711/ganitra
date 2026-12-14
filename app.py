@@ -1240,12 +1240,15 @@ def create_app():
 
     @app.get("/saved")
     def saved_page():
-        # Saved Questions: practice ke liye save hue sawal
-        # (Mistake Notebook wale hi entries, lekin page apna —
-        # heading/intro/empty/clear sab Saved ke hisaab se).
-        return render_template("mistakes.html",
-                               entries=_notebook_entries(),
-                               saved_view=True)
+        if not session.get("user_id"):
+            return redirect("/?mode=login")
+        return render_template("saved_questions.html")
+
+    @app.get("/notes")
+    def notes_page():
+        if not session.get("user_id"):
+            return redirect("/?mode=login")
+        return render_template("notes.html")
 
     @app.get("/account")
     def account_page():
@@ -2593,7 +2596,21 @@ def create_app():
         if last_report:
             last_score_text = (f"{last_report.get('score', 0)} / "
                                f"{last_report.get('total', 0)}")
+        learning_profile = {}
+        try:
+            import student_intelligence
+            learning_profile = student_intelligence.learning_profile(uid)
+        except Exception:
+            app.logger.exception("Learning profile aggregation failed")
+        attempts = int(learning_profile.get("assessed", 0))
+        correct_attempts = sum(
+            int(item.get("correct", 0))
+            for item in learning_profile.get("topics", []))
         return {
+            "learning_profile": learning_profile,
+            "learning_accuracy": (
+                round(100 * correct_attempts / attempts)
+                if attempts else 0),
             "progress": progress_mod.collect_progress(uid),
             "account_name": (
                 (user["display_name"] if "display_name" in user.keys()
