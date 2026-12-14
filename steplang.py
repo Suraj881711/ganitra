@@ -702,6 +702,36 @@ _LOCALIZED_STEP_RULES = [
     (re.compile(r"^Multiply both sides by (?P<factor>[^:]+): (?P<value>.+)$"), {
         "bn": "উভয় পক্ষকে {factor} দিয়ে গুণ করুন: {value}", "mr": "दोन्ही बाजूंना {factor} ने गुणा: {value}",
         "ta": "இரு பக்கங்களையும் {factor}-ஆல் பெருக்கவும்: {value}", "te": "రెండు వైపులనూ {factor}తో గుణించండి: {value}"}),
+    (re.compile(r"^Simplify: (?P<value>.+)$"), {
+        "bn": "সরল করুন: {value}", "mr": "सोपे करा: {value}", "ta": "எளிமைப்படுத்துங்கள்: {value}", "te": "సరళీకరించండి: {value}"}),
+    (re.compile(r"^Combine like terms: (?P<value>.+)$"), {
+        "bn": "সমজাতীয় পদগুলি একত্র করুন: {value}", "mr": "समान पदे एकत्र करा: {value}", "ta": "ஒத்த உறுப்புகளைச் சேர்க்கவும்: {value}", "te": "సమాన పదాలను కలపండి: {value}"}),
+    (re.compile(r"^Expand: (?P<value>.+)$"), {
+        "bn": "প্রসারিত করুন: {value}", "mr": "विस्तार करा: {value}", "ta": "விரிவாக்குங்கள்: {value}", "te": "విస్తరించండి: {value}"}),
+    (re.compile(r"^Factorise: (?P<value>.+)$"), {
+        "bn": "উৎপাদকে বিশ্লেষণ করুন: {value}", "mr": "अवयव पाडा: {value}", "ta": "காரணிகளாகப் பிரிக்கவும்: {value}", "te": "కారణాంకాలుగా విడగొట్టండి: {value}"}),
+    (re.compile(r"^Using the formula: (?P<value>.+)$"), {
+        "bn": "সূত্রটি ব্যবহার করে: {value}", "mr": "सूत्र वापरून: {value}", "ta": "சூத்திரத்தைப் பயன்படுத்தி: {value}", "te": "సూత్రాన్ని ఉపయోగించి: {value}"}),
+    (re.compile(r"^Apply the formula: (?P<value>.+)$"), {
+        "bn": "সূত্র প্রয়োগ করুন: {value}", "mr": "सूत्र लागू करा: {value}", "ta": "சூத்திரத்தைப் பயன்படுத்துங்கள்: {value}", "te": "సూత్రాన్ని వర్తింపజేయండి: {value}"}),
+    (re.compile(r"^Take square root on both sides: (?P<value>.+)$"), {
+        "bn": "উভয় পাশে বর্গমূল নিন: {value}", "mr": "दोन्ही बाजूंचे वर्गमूळ घ्या: {value}", "ta": "இரு பக்கங்களிலும் வர்க்கமூலம் எடுக்கவும்: {value}", "te": "రెండు వైపులా వర్గమూలం తీసుకోండి: {value}"}),
+    (re.compile(r"^Square both sides: (?P<value>.+)$"), {
+        "bn": "উভয় পাশের বর্গ করুন: {value}", "mr": "दोन्ही बाजूंचा वर्ग करा: {value}", "ta": "இரு பக்கங்களையும் வர்க்கப்படுத்துங்கள்: {value}", "te": "రెండు వైపులా వర్గం చేయండి: {value}"}),
+    (re.compile(r"^Find the LCM: (?P<value>.+)$"), {
+        "bn": "ল.সা.গু. নির্ণয় করুন: {value}", "mr": "ल.सा.वि. काढा: {value}", "ta": "மீ.சி.ம. காண்க: {value}", "te": "క.సా.గు. కనుగొనండి: {value}"}),
+    (re.compile(r"^Convert to decimal: (?P<value>.+)$"), {
+        "bn": "দশমিকে রূপান্তর করুন: {value}", "mr": "दशांशात रूपांतर करा: {value}", "ta": "தசமமாக மாற்றுங்கள்: {value}", "te": "దశాంశ రూపంలోకి మార్చండి: {value}"}),
+    (re.compile(r"^The roots are: (?P<value>.+)$"), {
+        "bn": "মূলগুলি হলো: {value}", "mr": "मुळे अशी आहेत: {value}", "ta": "மூலங்கள்: {value}", "te": "మూలాలు: {value}"}),
+    (re.compile(r"^Check: (?P<value>.+)$"), {
+        "bn": "যাচাই করুন: {value}", "mr": "तपासा: {value}", "ta": "சரிபார்க்கவும்: {value}", "te": "తనిఖీ చేయండి: {value}"}),
+    (re.compile(r"^Therefore,? (?P<value>.+)$"), {
+        "bn": "অতএব, {value}", "mr": "म्हणून, {value}", "ta": "எனவே, {value}", "te": "కాబట్టి, {value}"}),
+    (re.compile(r"^Hence,? (?P<value>.+)$"), {
+        "bn": "সুতরাং, {value}", "mr": "त्यामुळे, {value}", "ta": "ஆகவே, {value}", "te": "అందువల్ల, {value}"}),
+    (re.compile(r"^So, (?P<value>.+)$"), {
+        "bn": "তাই, {value}", "mr": "म्हणून, {value}", "ta": "எனவே, {value}", "te": "కాబట్టి, {value}"}),
     (re.compile(r"^D > 0, so there are two distinct real roots\.$"), {
         "bn": "D > 0, তাই দুটি পৃথক বাস্তব মূল আছে।", "mr": "D > 0, म्हणून दोन वेगवेगळी वास्तविक मूळे आहेत.",
         "ta": "D > 0, எனவே இரண்டு வெவ்வேறு மெய் மூலங்கள் உள்ளன.", "te": "D > 0, కాబట్టి రెండు వేర్వేరు వాస్తవ మూలాలు ఉన్నాయి."}),
