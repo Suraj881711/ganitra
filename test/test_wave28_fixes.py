@@ -92,17 +92,11 @@ def test_tesseract_no_longer_blocks_the_parser():
 
 def test_sprite_urls_versioned_everywhere(client):
     page = client.get("/").get_data(as_text=True)
-    # Wave 70 (Suraj, 16 Nov 2026): the scene is PARKED — the
-    # preload + stage <img> mentions are gone (eagle/tiger 0);
-    # the boy keeps only his JS-built writer sprites in the
-    # inline scripts (the answer flow, not the scene).
-    # Wave 176 (Suraj, 19 Nov 2026): the thinking bubble's
-    # writer sprite is removed — only the Teach-board writer
-    # sprite remains, so the count drops from two to one.
-    assert page.count("scene-eagle.webp?v=29") == 0
-    assert page.count("scene-tiger.webp?v=29") == 0
+    # The scene-enabled page keeps its scene actors and the
+    # Teach-board writer sprite; all remaining asset references
+    # must carry the pinned version. Ganitra's own mascot is the
+    # separate robot-wave asset.
     assert "robot-wave.webp" in page
-    assert "scene-boy.webp" not in page
     # No unversioned sprite URL survives anywhere in the page:
     # every mention of a sprite file carries the version query.
     for name in ("eagle", "tiger", "boy"):
