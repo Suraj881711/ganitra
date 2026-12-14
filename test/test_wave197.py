@@ -62,14 +62,16 @@ def test_circle_holds_only_the_wave_pose():
 
 # --- (c) The circle is completely still ------------------------------
 
-def test_circle_css_has_no_bob_and_no_cycle():
-    assert "mascot-bob" not in CSS
+def test_circle_stays_fixed_while_wave_pose_has_reduced_motion_bob():
+    assert "mascot-bob" in CSS
     assert "mascot-cycle" not in CSS
     assert "animation" not in _rule(".mascot-circle")
     pose = _rule(".mascot-pose")
     assert "animation" not in pose
     assert "opacity: 1" in pose
-    # Reduced motion no longer needs to hide the poses.
+    wave = _rule(".mascot-pose-wave")
+    assert "animation: mascot-bob" in wave
+    assert "@media (prefers-reduced-motion: reduce)" in CSS
     assert ".mascot-pose { opacity: 0; }" not in CSS
     assert ".mascot-pop img { transition: none; transform: none; }" \
         in CSS
@@ -82,7 +84,7 @@ def test_pop_overlay_still_present():
     assert 'id="mascot-pop-img"' in INDEX
     assert "function showMascotPop(kind, ms)" in INDEX
     assert "function hideMascotPop()" in INDEX
-    assert 'showMascotPop("kiss", 2200)' in INDEX
+    assert 'showMascotPop("kiss", 2200)' not in INDEX
     assert 'showMascotPop("laugh", 1900)' in INDEX
     assert ".mascot-pop.show" in CSS
 
