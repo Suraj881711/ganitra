@@ -2595,7 +2595,7 @@ def _w207_wrong_question_result(question, hindi, lang=None,
     return _plain_result(
         "wrong_question",
         _w207_wrong_question_line(question, hindi, lang=lang,
-                                  lang_request=lang_request),
+                                  lang_request=ai_lang_request or lang_request),
         hindi)
 
 
@@ -4705,9 +4705,9 @@ def _verified_ai_answer(question, hindi, lang_request,
     # Route the shared AI Brain contract and bounded conversation context
     # to every maths provider. Verification still receives the untouched
     # current question, never the prompt/context wrapper.
-    if not general and (history or detail or lang_request
+    if not general and (history or detail or lang_request or ai_lang_request
                        or student_class is not None):
-        brain_language = lang_request or {
+        brain_language = ai_lang_request or lang_request or {
             "dev": "hi", "roman": "hinglish", "en": "en"
         }.get(_flavour(question), "en")
         try:
