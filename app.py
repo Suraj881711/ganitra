@@ -3,6 +3,7 @@ import io
 import math
 import os
 import re
+import sqlite3
 import secrets
 import shutil
 import subprocess
@@ -450,6 +451,22 @@ def create_app():
     @app.before_request
     def _wave232_csrf_check():
         return security.check_csrf()
+
+    @app.before_request
+    def _wave400_validate_account_session():
+        """Revalidate signed-in identities against the account store.
+
+        A cryptographically valid but deleted/stale account cookie must not
+        continue to read chats or call private APIs. A temporary DB outage is
+        handled as 503 below and does NOT silently log the student out.
+        """
+        user_id = session.get("user_id")
+        if not user_id:
+            return None
+        user = accounts.get_user_by_id(user_id)
+        if user is None:
+            session.clear()
+        return None
 
     @app.before_request
     def _wave182_expand_paper_last_result():
@@ -1456,6 +1473,24 @@ def create_app():
     @app.errorhandler(404)
     def _wave233_not_found(_err):
         return _error_page("error_page_not_found", 404)
+
+    @app.errorhandler(sqlite3.Error)
+    def _wave400_database_unavailable(err):
+        """Do not leak SQL/path details; tell API clients to retry safely."""
+        app.logger.error(
+            "Database operation unavailable (%s)", type(err).__name__)
+        if request.path.startswith("/api/"):
+            response = jsonify({
+                "ok": False,
+                "error": "service_unavailable",
+                "message": "Ganitra is temporarily unable to save or load data. Please retry shortly.",
+            })
+            response.status_code = 503
+            response.headers["Retry-After"] = "2"
+            return response
+        response = _error_page("error_page_server", 503)
+        response.headers["Retry-After"] = "2"
+        return response
 
     @app.errorhandler(500)
     def _wave233_server_error(_err):
