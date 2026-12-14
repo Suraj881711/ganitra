@@ -169,7 +169,7 @@ def clarification_question(analysis: dict[str, Any], *, language: str = "en") ->
     key = missing[0] if missing else None
     if not key:
         return None
-    roman = language.lower() in {"hi", "hinglish"}
+    roman = language.lower() in {"hinglish", "roman"}
     prompts = {
         "equation_or_expression": (
             "Please share the complete equation or expression you want me to solve."
