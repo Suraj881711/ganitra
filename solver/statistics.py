@@ -352,9 +352,9 @@ def _probability_hindi(q, ql):
                                 steps)
         return None
     # --- cards ---
-    if re.search(r"पत्त|ताश|taash", qn) and \
+    if re.search(r"पत्त|ताश|taash|\\bpatta\\b|\\bpatto\\b|\\bgaddi\\b", qn) and \
             ("52" in qn or "गड्डी" in qn or "pack" in qn
-             or "deck" in qn):
+             or "deck" in qn or "gaddi" in qn):
         # Wave 156 (Wave 153 audit bank-120): a SPECIFIC card
         # — a rank named together with a suit ('पान का राजा',
         # King of Hearts) — is exactly ONE card in the pack.
@@ -375,6 +375,17 @@ def _probability_hindi(q, ql):
                 "specific card in the pack.",
             ]
             return _prob_answer(Fraction(1, 52), steps)
+        # Hinglish / Hindi union: kings and queens are disjoint
+        # ranks, with four cards of each in a standard pack.
+        _king = re.search(r"राजा|बादशाह|\\bking\\b|\\bbadshah\\b", qn)
+        _queen = re.search(r"रानी|बेगम|\\bqueen\\b|\\bbegum\\b", qn)
+        _union = re.search(r"\\bor\\b|\\bya\\b|या", qn)
+        if _king and _queen and _union:
+            return _prob_answer(Fraction(8, 52), [
+                "A standard pack has 52 cards.",
+                "There are 4 kings and 4 queens; these ranks "
+                "do not overlap, so favourable cards = 4 + 4 = 8.",
+            ])
         table = [
             (_DNB + r"इक्का|\bikka\b", 4, "aces"),
             (_DNB + r"बादशाह|badshah", 4, "kings"),
