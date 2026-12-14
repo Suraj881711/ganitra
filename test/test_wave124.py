@@ -268,7 +268,7 @@ def test_resume_after_reload(env):
     app2 = create_app()
     app2.config["TESTING"] = True
     c2 = app2.test_client()
-    r = c2.post("/login", data={"name": SIGNUP["name"],
+    r = c2.post("/login", data={"name": SIGNUP["username"],
                                 "password": SIGNUP["password"]})
     assert r.status_code in (200, 302)
     state = _state(db, chat_id)
@@ -359,6 +359,8 @@ def test_every_served_question_is_checkable():
 
 def test_client_sends_chat_id_and_renders_w124_next():
     assert "chat_id: chatId" in INDEX
-    assert INDEX.count("chat_id: chatId") == 2
+    # Two chat IDs on classic/follow-up requests plus the
+    # streaming solve and its session-commit request (Wave 219).
+    assert INDEX.count("chat_id: chatId") == 4
     assert "w124AppendNext" in INDEX
     assert 'result.op !== "chat_test_solve"' in INDEX
