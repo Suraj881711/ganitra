@@ -2187,6 +2187,11 @@ def _is_nonmaths(question):
             "play both" in q or "play neither" in q
             or "power set" in q):
         return False
+    if any(ch.isdigit() for ch in q) and re.search(
+            r"\d+\s+(?:both|dono)\b", q) and re.search(
+            r"\b(?:cricket|football|hockey)\b", q) and re.search(
+            r"\b(?:how many|kitne|kitna|kitni)\b", q):
+        return False
     # Wave 212: two maths shapes in scene dress slipped
     # past every exemption above and were refused as
     # non-maths (test-loop rows 117/121).  (a) Clock-time

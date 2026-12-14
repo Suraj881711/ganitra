@@ -64,13 +64,19 @@ def _cardinality56(q: str):
     mp = [(n, w) for n, w in re.findall(
         r"(\d+)\s+(?:play|plays|like|likes|prefer|prefers|"
         r"watch|read|speak)\s+([a-z]+)", q) if w != "both"]
-    mb = re.search(r"(\d+)\s+(?:play\s+|like\s+|likes\s+)?both",
-                   q)
+    # Roman-Hindi form: "30 ladke cricket khelte hain".
+    mp.extend((n, w) for n, w in re.findall(
+        r"(\d+)\s+(?:ladke|ladkiyan|students|log)\s+"
+        r"([a-z]+)\s+khelte(?:\s+hain)?", q))
+    mb = re.search(
+        r"(\d+)\s+(?:(?:play|like|likes)\s+)?(?:both|dono)\b",
+        q)
     # Wave 65: the union ask needs no total ("30 play
     # cricket, 25 play football and 12 play both — how many
     # play at least one game?"); only "neither" does.
-    if m is None and len(mp) >= 2 and mb \
-            and "at least one" in q:
+    if m is None and len(mp) >= 2 and mb and (
+            "at least one" in q or re.search(
+                r"\b(?:how many|kitne|kitna|kitni)\b", q)):
         both = int(mb.group(1))
         a, b = int(mp[0][0]), int(mp[1][0])
         union = a + b - both
@@ -101,7 +107,9 @@ def _cardinality56(q: str):
             return {"type": "sets", "op": "play_union",
                     "answer": str(union), "value": union,
                     "steps": steps}
-        if re.search(r"how\s+many[^.]*\bboth\b", q):
+        _ask_tail = re.split(
+            r"\b(?:how many|kitne|kitna|kitni)\b", q, maxsplit=1)[-1]
+        if re.search(r"\b(?:both|dono)\b", _ask_tail):
             return {"type": "sets", "op": "play_both",
                     "answer": str(both), "value": both,
                     "steps": steps}

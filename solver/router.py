@@ -3111,6 +3111,12 @@ def route_intent(question: str) -> str:
             q):
         return "linear_algebra"
 
+    # Two-activity set-counting stories, including Hinglish.
+    if re.search(r"\b(?:cricket|football|hockey|tea|coffee)\b", q) and \
+            re.search(r"\b(?:both|dono)\b", q) and \
+            re.search(r"\b(?:how many|kitne|kitna|kitni)\b", q):
+        return "sets"
+
     # Sets
     if "{" in q and re.search(r"\b(union|intersection|difference|"
                               r"subset)\b|only\s+in", q):
@@ -3328,8 +3334,10 @@ def route_intent(question: str) -> str:
             r"sum of (?:the )?digits of|"
             r"product of (?:two )?consecutive integers? is|"
             r"mean of \d+ numbers? is|"
+            r"(?:cramer'?s?\s+rule|(?:three|3)\s+plans?).*?(?:invest|annual income)|"
+            r"(?:one|1)\s+plate\s+of\s+.*?\s+costs?|"
             r"two articles at .*? each|"
-            r"sides of (?:one|the first) triangle are|"
+            r"sides of (?:one|1|the first) triangle are|"
             r"trains? of lengths? .*? run at .*? km/h)", q) or re.search(
                 r"\d\s*(km/h|mph|m/s)\s+for\s+\d", q):
         return "word_problems"

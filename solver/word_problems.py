@@ -4,13 +4,75 @@ import re
 from fractions import Fraction
 from math import isqrt
 
-from sympy import Eq, solve, symbols
+from sympy import Eq, Matrix, Rational, solve, symbols
 
 from .expression_parser import fmt_num
 
 
 def solve_word_problem(question: str):
     q = question.lower()
+
+    # Three-plan investment: exact Cramer's Rule system.
+    if ("cramer" in q or re.search(r"\b(?:three|3) plans?\b", q)) and \
+            "annual income" in q:
+        m_total = re.search(r"invests?\s+(?:rs\.?\s*)?([\d,]+)", q)
+        m_income = re.search(
+            r"total annual income.*?(?:rs\.?\s*)?([\d,]+)", q)
+        m_diff = re.search(
+            r"first (?:two|2) investments?.*?"
+            r"(?:rs\.?\s*)?([\d,]+)\s+more than", q)
+        rates = re.findall(r"(\d+(?:\.\d+)?)\s*%", q)
+        if m_total and m_income and m_diff and len(rates) >= 3:
+            total = int(m_total.group(1).replace(",", ""))
+            income = int(m_income.group(1).replace(",", ""))
+            difference = int(m_diff.group(1).replace(",", ""))
+            r1, r2, r3 = [Rational(v) for v in rates[:3]]
+            A = Matrix([[1, 1, 1], [r1, r2, r3],
+                        [r1, r2, -r3]])
+            b = Matrix([total, income * 100, difference * 100])
+            D = A.det()
+            if D != 0:
+                determinants = []
+                for col in range(3):
+                    M = A.copy()
+                    M[:, col] = b
+                    determinants.append(M.det())
+                values = [v / D for v in determinants]
+                if all(v.is_integer is True and v >= 0 for v in values):
+                    amounts = [int(v) for v in values]
+                    answer = ", ".join(fmt_num(v) for v in amounts[:2])
+                    answer += " and " + fmt_num(amounts[2])
+                    steps = [
+                        f"x + y + z = {total}",
+                        f"{fmt_num(r1)}x + {fmt_num(r2)}y + "
+                        f"{fmt_num(r3)}z = {income * 100}",
+                        f"{fmt_num(r1)}x + {fmt_num(r2)}y - "
+                        f"{fmt_num(r3)}z = {difference * 100}",
+                        f"Determinant D = {D}; D₁ = {determinants[0]}, "
+                        f"D₂ = {determinants[1]}, D₃ = {determinants[2]}.",
+                        "By Cramer's Rule: x = D₁/D, y = D₂/D, z = D₃/D.",
+                        f"Amounts invested = {answer}.",
+                    ]
+                    return {"type": "word_problem", "op": "three_plan_cramer",
+                            "answer": answer, "value": amounts,
+                            "steps": steps}
+
+    # Symbolic total-cost expression from two unit prices.
+    m_cost = re.search(
+        r"(?:one|1)\s+plate\s+of\s+.+?\s+costs?\s*"
+        r"(?:₹|rs\.?\s*)?(\d+(?:\.\d+)?)\s+and\s+"
+        r"(?:one|1)\s+plate\s+of\s+.+?\s+costs?\s*"
+        r"(?:₹|rs\.?\s*)?(\d+(?:\.\d+)?)", q)
+    if m_cost and re.search(r"\bx\s+plates?\b", q) and \
+            re.search(r"\by\s+plates?\b", q) and "total amount" in q:
+        c1, c2 = map(fmt_num, m_cost.groups())
+        return {"type": "word_problem", "op": "cost_expression",
+                "answer": f"{c1}x + {c2}y",
+                "steps": [
+                    f"Cost of x plates = {c1}x.",
+                    f"Cost of y plates = {c2}y.",
+                    f"Total amount = {c1}x + {c2}y.",
+                ]}
 
     # Two unknowns from their sum and positive difference.
     m = re.search(
