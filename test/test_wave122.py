@@ -557,7 +557,10 @@ async function main() {
   await sleep(1200);
   const userBubbles = [...document.querySelectorAll(
     ".bubble.user")].map(function (u) {
-      return u.textContent.trim();
+      /* The bubble also owns Copy/Save/Edit controls. Assert
+         the student's message, not the action-label text. */
+      var message = u.querySelector("p");
+      return (message ? message.textContent : u.textContent).trim();
     });
   out.fuUserBubble = userBubbles[userBubbles.length - 1];
   out.fuChipRows = document.querySelectorAll(
