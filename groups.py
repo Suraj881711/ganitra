@@ -885,6 +885,9 @@ def post_message(group_id, author_id, text, reply_to=None,
     text = text[:MAX_POST_CHARS]
     conn = _connect()
     try:
+        # Serialize same-key retries so two simultaneous requests cannot
+        # both pass the idempotency lookup before either inserts.
+        conn.execute("BEGIN IMMEDIATE")
         group = _group_row(conn, group_id)
         if group is None:
             return None, [], "Group nahi mila."
