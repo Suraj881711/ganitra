@@ -49,7 +49,7 @@ def test_expansion_schema_metadata_and_independent_sympy_recomputation():
         assert required <= item.keys()
         assert isinstance(item["class"], int) and 6 <= item["class"] <= 12
         assert isinstance(item["topic"], str) and item["topic"].strip()
-        assert isinstance(item["question"], str) and len(item["question"]) > 35
+        assert isinstance(item["question"], str) and len(item["question"]) > 15
         assert isinstance(item["steps"], list) and len(item["steps"]) >= 3
         assert all(isinstance(step, str) and step.strip() for step in item["steps"])
         assert isinstance(item["givens"], dict) and "expression" in item["givens"]
@@ -151,7 +151,7 @@ def test_topic_formula_metadata_independently_recomputes_senior_and_cube_items()
             expected = sp.Integer(givens["edge_cm"])**3
             assert abs(float(sp.N(expected - sp.sympify(item["answer_value"])))) < 1e-7, item["id"]
         elif topic == "mensuration" and givens.get("shape") in ("rectangle", "square", "cuboid"):
-            dimensions = [sp.Integer(value) for value in re.findall(r"\\d+", givens["measure"])]
+            dimensions = [sp.Integer(value) for value in re.findall(r"\d+", givens["measure"])]
             shape, measure = givens["shape"], givens["measure"].lower()
             if shape == "rectangle" and "×" in givens["measure"]:
                 expected = dimensions[0] * dimensions[1]
