@@ -2474,8 +2474,11 @@ _NONMATHS_LINES = {
 def _nonmaths_result(question, hindi, flavour=None):
     if flavour is None:
         flavour = _flavour(question)
-    locale = {"dev": "hi", "roman": "hinglish"}.get(flavour, flavour)
-    line = get_strings(locale).get("nonmaths_line", _NONMATHS_LINES.get(flavour, _NONMATHS_LINES["en"]))
+    if flavour in _NONMATHS_LINES:
+        line = _NONMATHS_LINES[flavour]
+    else:
+        line = get_strings(flavour).get(
+            "nonmaths_line", _NONMATHS_LINES["en"])
     return _plain_result("nonmaths", line, hindi)
 
 
@@ -2486,8 +2489,12 @@ def nonmaths_line_for(text, lang=None):
     is readable but not maths earns this one-liner (in the
     read question's own flavour), never the photo not-found
     line. Empty text falls back to the English line."""
-    locale = lang or {"dev": "hi", "roman": "hinglish"}.get(_flavour(text), _flavour(text))
-    return get_strings(locale).get("nonmaths_line", _NONMATHS_LINES["en"])
+    flavour = _flavour(text)
+    if lang is None and flavour in _NONMATHS_LINES:
+        return _NONMATHS_LINES[flavour]
+    locale = lang or {"dev": "hi", "roman": "hinglish"}.get(flavour, flavour)
+    return get_strings(locale).get(
+        "nonmaths_line", _NONMATHS_LINES["en"])
 
 
 # ---------------------------------------------------------------------------
@@ -5109,6 +5116,10 @@ def _with_fallback_chain(question, result, lang=None,
         selected_language = "hinglish"
     req_flavour = {"en": "en", "hi": "dev", "hinglish": "roman",
                    "bn": "bn", "mr": "mr", "ta": "ta", "te": "te"}.get(selected_language)
+    # Auto-detected Hindi UI state must not turn Roman-Hindi input into
+    # Devanagari (or vice versa). Explicit language requests still win.
+    if lang_request is None and _flavour(question) in ("dev", "roman"):
+        req_flavour = _flavour(question)
     if req_flavour is None:
         req_flavour = _flavour(question)
     ai_lang_request = (lang_request if lang_request is not None else
@@ -5327,6 +5338,18 @@ def _with_fallback_chain(question, result, lang=None,
                 and result.get("op") in (
                     "formula_req", "concept_formula")))):
         result = None
+    # A measurement-free how-to concept may be conservatively
+    # clarified by the solver before the curated topic layer sees it.
+    # Only promote it when the topic registry itself confirms a match.
+    if (_knowledge_miss and isinstance(result, dict)
+            and result.get("op") == "clarify"):
+        try:
+            from concept_topics import topic_concept_result
+            _topic_clarification = topic_concept_result(question)
+        except Exception:
+            _topic_clarification = None
+        if _topic_clarification is not None:
+            return _topic_clarification
 
     # Wave 154: the normal-baat + maths GUIDANCE layer
     # (guidance.py) — small talk beyond the greeting
@@ -6507,7 +6530,7 @@ def with_fallback(question, result, lang=None, student_class=None,
     except Exception:
         pass
     _step_target = (lang_request if lang_request in
-                    ("hi", "hinglish", "mr", "bn", "ta", "te") else
+                    ("en", "hi", "hinglish", "mr", "bn", "ta", "te") else
                     (lang if lang in ("hi", "hinglish", "mr", "bn", "ta", "te") else None))
     if _step_target:
         try:
