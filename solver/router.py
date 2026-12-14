@@ -4659,6 +4659,22 @@ def _solve_question_uncached(question: str):
     was_translated = translated.strip().lower() != question.strip().lower()
     working = translated if was_translated else question
 
+    # A 52-card probability experiment has a strict native statistics
+    # schema. Resolve it before broad Hindi-applied / generic routes can
+    # consume its wording and force the exact question into the fallback
+    # bank. solve_statistics declines unsupported card shapes unchanged.
+    if (re.search(r"probabilit|प्रायिकता", working, re.I)
+            and re.search(r"\\b52\\b|गड्डी|pack|deck", working, re.I)
+            and re.search(r"card|पत्त|ताश|patta|patto|taash", working, re.I)):
+        try:
+            _card_probability = solve_statistics(original)
+        except Exception:
+            _card_probability = None
+        if (isinstance(_card_probability, dict)
+                and _card_probability.get("op") == "probability"
+                and _card_probability.get("answer")):
+            return _card_probability
+
     # A comma-delimited list introduced by "ausat" is descriptive
     # statistics, not an arithmetic progression asking for its next term.
     # Claim this explicit mean schema before the generic sequence detector.
