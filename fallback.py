@@ -5341,6 +5341,7 @@ def _with_fallback_chain(question, result, lang=None,
     # entirely (prime-number definitions, AP/GP comparisons and calculus
     # how-to asks). topic_concept_result has its own intent gate and
     # concrete-problem veto; the numeric/problem path remains untouched.
+    _early_topic = None
     if (not _w159_pb and _no_numeric_payload
             and req_flavour in ("en", "dev", "roman")):
         try:
@@ -5348,8 +5349,6 @@ def _with_fallback_chain(question, result, lang=None,
             _early_topic = topic_concept_result(question)
         except Exception:
             _early_topic = None
-        if _early_topic is not None:
-            return _early_topic
     if (not _w159_pb and _no_numeric_payload and (
             _meta_miss
             or (_knowledge_miss and isinstance(result, dict)
@@ -5393,7 +5392,7 @@ def _with_fallback_chain(question, result, lang=None,
     if w154 is not None:
         return w154
 
-    if _is_real(question, result):
+    if _early_topic is None and _is_real(question, result):
         # Wave 100: a multi-part bundle (mega-MCQ set, case
         # study) is not one question — a whole-text "solve" of
         # it is a fragment carved out of one part (the Wave 93
@@ -5758,6 +5757,13 @@ def _with_fallback_chain(question, result, lang=None,
     live = _livebank_answer(question, lang, lang_request)
     if live is not None:
         return live
+
+    # The current topics registry is authoritative for number-free
+    # concept asks. This point deliberately follows Live Bank lookup:
+    # fresh/stale cache hits retain their established semantics, while
+    # an uncached legacy solver fragment cannot short-circuit the topic.
+    if _early_topic is not None:
+        return _early_topic
 
     # Wave 76: the MCQ layer (mcq.py). A question that arrives
     # WITH its options ("(a) 12 (b) 18 (c) 24 (d) 36") usually
