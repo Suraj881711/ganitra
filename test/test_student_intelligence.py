@@ -598,8 +598,14 @@ def test_personalized_practice_api_is_authenticated_and_class_aware(
     assert response.status_code == 200
     payload = response.get_json()
     assert payload["ok"] is True
-    assert payload["status"] == "unsupported_class"
-    assert payload["items"] == []
+    # Classes 3–5 use verified, class-matched curriculum starters
+    # until the exact-question generator covers those grades.
+    assert payload["status"] == "ok"
+    assert len(payload["items"]) == 3
+    assert all(item["class_num"] == 5
+               and item["source"] == "verified_curriculum_starter"
+               and item["verified"] is True
+               for item in payload["items"])
 
 
 
