@@ -178,7 +178,7 @@ def _solve_friendly(question, lang=None, student_class=None,
     # working — and stepcheck returns None for everything
     # else, so the normal flow below is untouched.
     from stepcheck import step_check_result
-    checked = step_check_result(question, lang=lang)
+    checked = step_check_result(question, lang=lang_request or lang)
     if checked is not None:
         return checked
     # Wave 129: the same checker, reached the natural way —
