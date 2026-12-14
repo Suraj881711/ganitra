@@ -17,6 +17,16 @@ def test_general_router_accepts_personal_and_nonmaths_questions():
         "Explain photosynthesis in simple words", base)
     assert general_assistant.should_use_general_ai(
         "How do I write a Python function?", base)
+    # Two-word educational prompts are still complete requests.
+    assert general_assistant.should_use_general_ai(
+        "Explain photosynthesis", base)
+    assert general_assistant.should_use_general_ai(
+        "Define inertia", base)
+    # General-life problem solving must not be mistaken for algebra.
+    assert general_assistant.should_use_general_ai(
+        "How do I solve my friendship problem?", base)
+    assert general_assistant.should_use_general_ai(
+        "Calculate my monthly budget", base)
 
 
 @pytest.mark.parametrize("question", [
