@@ -70,3 +70,22 @@ def test_transcription_failure_is_fail_closed():
     result = compare_transcriptions("", "3 + 2 = 5")
     assert result["agreement"] is False
     assert result["needs_student_confirmation"] is True
+
+
+def test_turn_planner_routes_missing_geometry_data_to_clarification():
+    from brain.orchestrator import prepare_turn
+    turn = prepare_turn("Find area of a rectangle", language="en")
+    assert turn["intent"] == "clarify"
+    assert turn["question_analysis"]["missing_information"] == [
+        "rectangle_dimensions"
+    ]
+
+
+def test_turn_planner_keeps_complete_geometry_question_solvable():
+    from brain.orchestrator import prepare_turn
+    turn = prepare_turn(
+        "Find area of rectangle with length 8 cm and breadth 5 cm",
+        language="en",
+    )
+    assert turn["intent"] == "solve"
+    assert turn["question_analysis"]["needs_clarification"] is False
