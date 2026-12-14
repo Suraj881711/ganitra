@@ -61,7 +61,14 @@ def _token(client, path="/"):
 
 
 def _signup(client, name, password="topsecret1"):
-    data = dict(SIGNUP, name=name, username=name.lower().replace(" ", "."),\n                 email=name.lower().replace(" ", ".") + "@example.test",\n                 password=password, confirm=password)
+    data = dict(
+        SIGNUP,
+        name=name,
+        username=name.lower().replace(" ", "."),
+        email=name.lower().replace(" ", ".") + "@example.test",
+        password=password,
+        confirm=password,
+    )
     resp = client.post("/signup", data=data)
     assert resp.status_code == 302, resp.status_code
     return resp
