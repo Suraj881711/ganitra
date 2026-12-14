@@ -48,6 +48,7 @@ import groups as study_groups
 import ocr
 import photofix
 import gemini_vision
+import question_reading
 import weak_practice
 import full_paper
 import progress as progress_mod
@@ -2377,10 +2378,31 @@ def create_app():
                                            outcome["unsure"])
             if line:
                 payload["confirm"] = line
+        questions = outcome.get("questions") or [text]
+        if len(questions) > 1:
+            payload["questions"] = questions
+            payload["prefill"] = "\n\n".join(
+                "Question %d:\n%s" % (i + 1, q)
+                for i, q in enumerate(questions))
+            payload["confirm"] = (
+                "Multiple separate questions were detected. "
+                "Choose one question and remove the others before solving.")
+        if payload["confirm"] is None:
+            # Independent OCR corroboration is opportunistic: hosts
+            # without Tesseract remain functional; hosts with it can
+            # flag disagreements in mathematical numbers and symbols.
+            try:
+                if ocr.backend_available():
+                    corroboration = ocr.ocr_image(data)
+                    conflicts = question_reading.math_token_conflicts(
+                        text, normalize_ocr_text(corroboration.text))
+                    if conflicts:
+                        payload["confirm"] = (
+                            "Please verify the mathematical numbers and "
+                            "symbols: independent OCR reads disagree.")
+            except (ocr.OcrUnavailable, ocr.OcrFailed):
+                pass
         if outcome["more"]:
-            # Wave 203 (audit fix 4): the photo held further
-            # questions; only the first was taken and the
-            # student is TOLD so (one line, system text).
             payload["notice"] = photofix.more_notice(text)
         return jsonify(payload)
 

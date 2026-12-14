@@ -5407,11 +5407,12 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
         var text = (d && (d.prefill || d.text) || "").trim();
         if (!text) return false;
         if (!ocrFillComposer(text)) return false;
-        /* Wave 203: the server's one-line notice (the photo
-           held more questions than the first) rides after the
-           check line and any confirmation line. */
         var msg = L.js_photo_check;
         if (d.confirm) msg += " " + d.confirm;
+        if (d.questions && d.questions.length > 1) {
+          msg += " " + d.questions.length +
+            " separate questions detected. Choose one and remove the others before solving.";
+        }
         if (d.notice) msg += " " + d.notice;
         say(msg);
         return true;
@@ -5430,7 +5431,7 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
           function paint(src, sw, sh) {
             try {
               var longEdge = Math.max(sw, sh), scale = 1;
-              if (longEdge > 1600) scale = 1600 / longEdge;
+              if (longEdge > 2200) scale = 2200 / longEdge;
               var w = Math.max(1, Math.round(sw * scale));
               var h = Math.max(1, Math.round(sh * scale));
               var canvas = document.createElement("canvas");
@@ -5442,7 +5443,7 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
               ctx.drawImage(src, 0, 0, w, h);
               if (canvas.toBlob) {
                 canvas.toBlob(function (b) { done(b); },
-                              "image/jpeg", 0.85);
+                              "image/jpeg", 0.92);
               } else { done(blob); }
             } catch (e) { done(blob); }
           }
@@ -5546,51 +5547,73 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
       function extractPdfClient(file) {
         say(L.js_pdf_reading);
         import(PDFJS_URL).then(function (pdfjs) {
-          pdfjs.GlobalWorkerOptions.workerSrc =
-            PDFJS_WORKER_URL;
-          file.arrayBuffer()
-            .then(function (buf) {
-              return pdfjs.getDocument({ data: buf }).promise;
-            })
-            .then(function (pdf) {
-              var pages = Math.min(5, pdf.numPages), jobs = [];
-              for (var i = 1; i <= pages; i++) {
-                jobs.push(pdf.getPage(i));
+          pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+          return file.arrayBuffer().then(function (buf) {
+            return pdfjs.getDocument({ data: buf }).promise;
+          });
+        }).then(function (pdf) {
+          /* Render pages to preserve visual equations, superscripts,
+             geometry diagrams, graphs and tables—not just text layer. */
+          var limit = Math.min(20, pdf.numPages), collected = [];
+          function readPage(n) {
+            if (n > limit) {
+              fileShowText(collected.map(function (item, i) {
+                return "PDF page " + (i + 1) + ":\n" + item;
+              }).join("\n\n"));
+              if (pdf.numPages > limit) {
+                say("First " + limit + " pages were read. Split the remaining pages into another PDF.");
               }
-              return Promise.all(jobs);
-            })
-            .then(function (pageObjs) {
-              return Promise.all(pageObjs.map(function (p) {
-                return p.getTextContent();
-              }));
-            })
-            .then(function (contents) {
-              var parts = [];
-              contents.forEach(function (c) {
-                var line = (c.items || []).map(function (it) {
-                  return it.str || "";
-                }).join(" ");
-                if (line.trim()) parts.push(line);
+              return Promise.resolve();
+            }
+            return pdf.getPage(n).then(function (page) {
+              var viewport = page.getViewport({ scale: 1 });
+              var scale = Math.min(2.2, 2200 / Math.max(
+                viewport.width, viewport.height));
+              var view = page.getViewport({ scale: scale });
+              var canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, Math.ceil(view.width));
+              canvas.height = Math.max(1, Math.ceil(view.height));
+              var ctx = canvas.getContext("2d");
+              return page.render({ canvasContext: ctx,
+                                   viewport: view }).promise.then(function () {
+                return new Promise(function (resolve) {
+                  canvas.toBlob(resolve, "image/jpeg", 0.92);
+                });
+              }).then(function (blob) {
+                if (!blob || blob.size > 2 * 1024 * 1024) {
+                  throw new Error("PDF page render too large");
+                }
+                var fd = new FormData();
+                fd.append("file", blob, "pdf-page-" + n + ".jpg");
+                return window.fetch("/photo-vision", {
+                  method: "POST", body: fd
+                }).then(function (response) { return response.json(); })
+                  .then(function (d) {
+                    if (d && d.kind === "text") {
+                      var qs = d.questions && d.questions.length
+                        ? d.questions : [d.text];
+                      collected.push(qs.map(function (q, i) {
+                        return qs.length > 1
+                          ? "Question " + (i + 1) + ":\n" + q : q;
+                      }).join("\n\n"));
+                      return;
+                    }
+                    return page.getTextContent().then(function (content) {
+                      var text = (content.items || []).map(function (it) {
+                        return it.str || "";
+                      }).join(" ").trim();
+                      if (text) collected.push(text);
+                      else throw new Error("PDF page could not be read");
+                    });
+                  });
+              }).finally(function () {
+                canvas.width = 0;
+                canvas.height = 0;
               });
-              return parts.join("\n");
-            })
-            .then(function (text) {
-              if (text && text.trim()) {
-                fileShowText(text);
-              } else {
-                /* No text layer — a scanned PDF: the server
-                   renders page 1 and it is OCR'd like a photo,
-                   exactly as before this wave. */
-                extractFileOnServer(file);
-              }
-            })
-            .catch(function () {
-              extractFileOnServer(file, { pdfLine: true });
-            });
-        }, function () {
-          /* pdf.js itself could not load (CDN blocked): the
-             server path is the last resort, with the one
-             honest PDF line if it also cannot read the file. */
+            }).then(function () { return readPage(n + 1); });
+          }
+          return readPage(1);
+        }).catch(function () {
           extractFileOnServer(file, { pdfLine: true });
         });
       }

@@ -92,13 +92,15 @@ NOT_MATHS = "NOT_MATHS"
 _PROMPT = """You are the photo reader for Ganitra, a maths tutor for Indian school students. A student has photographed a maths question. Transcribe the question EXACTLY as written — do NOT solve it.
 
 Rules:
-- Copy the words and numbers exactly as they appear, in the same language and script as the photo (English, Hindi in Devanagari, or Hinglish in Roman letters).
-- Write typeset maths in plain text: a fraction as (a)/(b), a square root as √(…), a power as x^2, pi as π.
-- Do NOT solve the question, do NOT show any working, do NOT add any explanation or extra words.
-- If the photo shows more than one question, transcribe only the FIRST complete question, and then add one last line: MORE: YES
-- If any digit, number or character is blurry or unclear, still write your best reading of it in the transcription, and then add one last line: UNSURE: followed by each unsure number or word exactly as you wrote it, separated by commas. Add this line only when you are genuinely unsure about something.
-- If the photo clearly shows a readable question but it is NOT a maths question (for example a history, science or language question), reply with NOT_MATHS on the first line, then copy that question exactly on the next line.
-- If there is no maths question in the photo and no readable question either, or the photo is too blurry to read, reply with exactly this one word: NO_QUESTION"""
+- Copy words, digits, units and symbols exactly as printed or handwritten, preserving English, Devanagari Hindi, or Roman Hinglish.
+- do NOT solve the question, calculate an answer, infer missing values, or add explanations.
+- Read EVERY complete visible maths question, up to 20, and keep each as a separate item in original top-to-bottom / left-to-right order. Never silently drop later questions.
+- Format each item as: QUESTION 1: <exact question>; QUESTION 2: <exact question>; and so on. Put a blank line between items. Do not combine two questions into one.
+- Render fractions unambiguously as (numerator)/(denominator), powers as x^2, roots as √(…), and retain minus/plus signs, decimal points, inequality signs, π, degree marks, units and brackets exactly. Never replace a minus with a dash or omit a faint sign.
+- If ANY value, digit, operator, fraction bar, exponent, root, unit, or question text is not clearly readable, do NOT guess it. Put [[UNCLEAR]] at the exact unreadable position and add a final line: UNSURE: followed by the affected span(s), separated by commas. A plausible guess is not acceptable.
+- For diagrams, graphs, geometry figures, tables, and number lines, include a concise [Diagram: ...] description with only visible labels, dimensions, point names, axes, relationships and markings. Do not infer hidden measurements or relationships.
+- If the page is readable but contains no maths question, reply with NOT_MATHS on the first line, then copy the readable question.
+- If no question is readable at all, reply with exactly NO_QUESTION."""
 
 
 class VisionUnavailable(Exception):
@@ -156,22 +158,25 @@ _NOT_MATHS_LINE = re.compile(r"^NOT_MATHS\b\s*[:\-—]?\s*(.*)$",
                              re.IGNORECASE)
 
 
-def _outcome(outcome, text=None, read=None, unsure=(), more=False):
+def _outcome(outcome, text=None, read=None, unsure=(), more=False,
+             questions=()):
     return {"outcome": outcome, "text": text, "read": read,
-            "unsure": list(unsure), "more": bool(more)}
+            "unsure": list(unsure), "more": bool(more),
+            "questions": list(questions)}
+
+
+_UNSURE_LINE = re.compile(r"^unsure\s*:\s*(.+)$", re.IGNORECASE)
+_MORE_LINE = re.compile(r"^more\s*:\s*(yes|true|1)\b", re.IGNORECASE)
+_NOT_MATHS_LINE = re.compile(r"^NOT_MATHS\b\s*[:\-—]?\s*(.*)$",
+                             re.IGNORECASE)
+_QUESTION_LINE = re.compile(r"^(?:QUESTION|Q)\s*\d+\s*[:.)\-]\s*(.*)$",
+                            re.IGNORECASE)
 
 
 def _parse_reply(text):
-    """Split a cleaned model reply into the outcome dict.
-
-    Sentinels (Wave 203): NO_QUESTION (nothing readable),
-    NOT_MATHS as the first line (a readable non-maths
-    question — its verbatim copy follows and rides along as
-    `read`, for flavour detection only; it is never solved
-    or prefilled). Trailer lines UNSURE: / MORE: are
-    stripped from the transcription and reported on the
-    side; with no trailers the outcome is exactly the
-    pre-Wave-203 behaviour."""
+    """Parse separate-question transcription and keep older plain-text
+    model replies compatible. Unclear spans are preserved as [[UNCLEAR]]
+    and surfaced for student confirmation; they are never guessed."""
     if not text or text.upper().startswith(NO_QUESTION):
         return _outcome("no_question")
     lines = text.split("\n")
@@ -185,8 +190,8 @@ def _parse_reply(text):
         last = lines[-1].strip()
         um = _UNSURE_LINE.match(last)
         if um:
-            unsure = [s.strip() for s in
-                      re.split(r"[,|]", um.group(1)) if s.strip()]
+            unsure = [s.strip() for s in re.split(r"[,|]", um.group(1))
+                      if s.strip()]
             lines.pop()
             continue
         if _MORE_LINE.match(last):
@@ -194,10 +199,27 @@ def _parse_reply(text):
             lines.pop()
             continue
         break
-    clean = "\n".join(lines).strip()
-    if not clean:
-        return _outcome("no_question")
-    return _outcome("text", text=clean, unsure=unsure, more=more)
+    questions, current = [], None
+    for line in lines:
+        match = _QUESTION_LINE.match(line.strip())
+        if match:
+            if current is not None and "\n".join(current).strip():
+                questions.append("\n".join(current).strip())
+            current = [match.group(1).strip()] if match.group(1).strip() else []
+        elif current is not None:
+            current.append(line.rstrip())
+    if current is not None and "\n".join(current).strip():
+        questions.append("\n".join(current).strip())
+    if not questions:
+        clean = "\n".join(lines).strip()
+        if not clean:
+            return _outcome("no_question")
+        questions = [clean]
+    if len(questions) > 20:
+        questions = questions[:20]
+        more = True
+    return _outcome("text", text=questions[0], unsure=unsure,
+                    more=more, questions=questions)
 
 
 def _attempt(data, mime_type, api_key):
