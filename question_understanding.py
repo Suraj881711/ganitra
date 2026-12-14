@@ -126,7 +126,9 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
                 r"\b(?:solve|find the value of|value of|nikalo|nikaalo|"
                 r"gyat karo)\s+[a-z]\b|"
                 r"\b[a-z]\s+(?:ki|ka)\s+(?:value|maan)\s+"
-                r"(?:nikalo|nikaalo|batao|gyat karo)\b", lowered)
+                r"(?:nikalo|nikaalo|batao|gyat karo)\b|"
+                r"\b[a-z]\s+(?:का|की)\s+(?:मान|value)\s+"
+                r"(?:निकालो|बताओ|ज्ञात करो)", lowered)
                 and not operators and not quantities):
             missing.append("equation_or_expression")
         if (_matches(r"\bsolve\s+(?:the\s+)?equation\b", lowered)
@@ -136,13 +138,15 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
         rectangle_request = _matches(
             r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?rectangle\b|"
             r"\brectangle\s+(?:ka|ki)\s+(?:area|kshetrafal)\b|"
-            r"\baayat\s+ka\s+(?:area|kshetrafal)\b", lowered)
+            r"\baayat\s+ka\s+(?:area|kshetrafal)\b|"
+            r"आयत\s+का\s+(?:क्षेत्रफल|एरिया)", lowered)
         if rectangle_request and len(quantities) < 2:
             missing.append("rectangle_dimensions")
         circle_request = _matches(
             r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?circle\b|"
             r"\bcircle\s+(?:ka|ki)\s+(?:area|kshetrafal)\b|"
-            r"\b(?:circle|vritt)\s+ka\s+(?:area|kshetrafal)\b", lowered)
+            r"\b(?:circle|vritt)\s+ka\s+(?:area|kshetrafal)\b|"
+            r"वृत्त\s+का\s+(?:क्षेत्रफल|एरिया)", lowered)
         if circle_request and not quantities:
             missing.append("circle_radius_or_diameter")
     if _matches(
