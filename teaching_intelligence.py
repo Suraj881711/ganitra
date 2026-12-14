@@ -20,8 +20,8 @@ def class_instruction(student_class):
         level = (
             "Use concrete familiar objects (toffees, pencils, fingers, "
             "shapes), very short sentences and one tiny step at a time. "
-            "Show what the operation means before using symbols. Use no "
-            "algebra unless the student already used it."
+            "Show what the operation means before using symbols. "
+            "No algebra unless the student already used it."
         )
     elif grade <= 8:
         level = (
