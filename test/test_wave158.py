@@ -140,35 +140,35 @@ def test_verification_fail_ai_answer_served_last_resort(
     assert "pakka-verified" in res["answer"]
 
 
-def test_majority_beats_first_leg(db, no_salvage,
-                                  monkeypatch):
-    # All three values fail the deterministic check, but
-    # Groq + OpenRouter agree on 1/3 while Gemini (the
-    # first leg) says 1/4. The majority value wins and its
-    # earliest carrier — Groq, not Gemini — is served.
+def test_deterministic_failure_blocks_wrong_majority(
+        db, no_salvage, monkeypatch):
+    # All candidates fail the deterministic area check:
+    # the true area is 1/6, so agreement on 1/3 cannot
+    # outvote independent mathematical verification.
     _stub_legs(monkeypatch,
                gemini=_ai("gemini", "1/4 square units"),
                groq=_ai("groq", "1/3 square units"),
                openrouter=_ai("openrouter",
                               "1/3 square units"))
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "groq"
-    assert res["answer"] == "1/3 square units"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "majority"
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_verification" not in res
+    assert "ai_last_resort" not in res
 
 
-def test_majority_without_first_leg(db, no_salvage,
-                                    monkeypatch):
-    # Gemini silent; the two answering legs agree — their
-    # shared value is the majority serve.
+def test_wrong_majority_without_first_leg_stays_unverified(
+        db, no_salvage, monkeypatch):
+    # Even when Gemini is silent, the Groq/OpenRouter pair's
+    # shared 1/3 is deterministically wrong and must be rejected.
     _stub_legs(monkeypatch, gemini=None,
                groq=_ai("groq", "1/3 square units"),
                openrouter=_ai("openrouter",
                               "1/3 square units"))
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "groq"
-    assert res["ai_last_resort"] == "majority"
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_last_resort" not in res
 
 
 def test_no_majority_returns_unverified(db, no_salvage,
