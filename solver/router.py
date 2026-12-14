@@ -5329,9 +5329,9 @@ def _solve_question_uncached(question: str):
     # A three-given HCF/LCM problem is not a plain number-theory
     # query: route its missing-member schema before the generic
     # HCF/LCM intent can return only one of the two invariants.
-    if re.search(r"\\bhcf\\b", working, re.I) and \\
-            re.search(r"\\blcm\\b", working, re.I) and \\
-            re.search(r"\\bother\\s+number\\b|\\bmissing\\s+number\\b",
+    if re.search(r"\bhcf\\b", working, re.I) and \\
+            re.search(r"\blcm\\b", working, re.I) and \\
+            re.search(r"\bother\\s+number\\b|\\bmissing\\s+number\\b",
                       working, re.I):
         try:
             _hcf_lcm_other = solve_applied(working)
