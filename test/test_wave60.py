@@ -1,3 +1,4 @@
+import re
 """Wave 60: the ONE back system (Suraj: "Ganitra ke andar
 back system nahi hai").
 
@@ -78,7 +79,7 @@ def test_backnav_map(path, want):
 ])
 def test_inner_pages_use_shared_menu_not_back_bar(client, path):
     body = client.get(path).get_data(as_text=True)
-    assert 'class="chat-header"' in body
+    assert re.search(r'class="[^"]*\\bchat-header\\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
@@ -154,5 +155,6 @@ def test_delivery_pins_bumped_for_new_css():
     css = (ROOT / "static" / "style.css").read_text(encoding="utf-8")
     assert "v='75'" in base
     assert 'GANITRA_CACHE = "ganitra-static-v49"' in sw
-    assert ".left-sidebar" in css
+    menu = (ROOT / "templates" / "_menu.html").read_text(encoding="utf-8")
+    assert ".left-sidebar" in menu
     assert "min-height: 44px" in css

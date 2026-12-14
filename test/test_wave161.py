@@ -42,7 +42,7 @@ def test_buddy_markup_is_the_wave_portrait_circle():
         in INDEX[buddy:buddy + 400]
     # The buddy lives in the chat header (its Wave 161 seat)
     # and comes before the scrolling thread.
-    assert INDEX.index('<header class="chat-header">') < buddy
+    assert INDEX.index('<header class="chat-header"') < buddy
     assert buddy < INDEX.index('<div class="chat-scroll"')
 
 

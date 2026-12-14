@@ -142,8 +142,8 @@ def test_home_does_not_trigger_an_unrequested_welcome_pop():
     # The overlay remains available for in-chat celebration;
     # opening the home is deliberately quiet (no surprise kiss).
     assert 'showMascotPop("kiss", 2200)' not in INDEX
-    assert 'document.getElementById("mascot-home")' in INDEX
-    assert 'document.getElementById("chat-empty")' in INDEX
+    assert 'id="mascot-home"' in INDEX
+    assert 'id="chat-empty"' in INDEX
 
 
 def test_laugh_on_correct_chat_test_answer():
