@@ -444,7 +444,8 @@ def build_ai_context_instruction(message: Any, *, language: str | None = None,
     instruction = build_teacher_instruction(
         language=language or turn["language"],
         student_class=turn["student_class"],
-        intent=turn["intent"], plan=turn["plan"])
+        intent=turn["intent"], plan=turn["plan"],
+        question_analysis=turn.get("question_analysis"))
     parts = ["Ganitra reasoning contract: " + instruction]
     profile = turn.get("learning_profile") or {}
     weak_topics = profile.get("weak_topics") or []
