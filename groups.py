@@ -108,7 +108,8 @@ CREATE TABLE IF NOT EXISTS group_posts (
     kind       TEXT NOT NULL,
     body       TEXT NOT NULL,
     reply_to   INTEGER,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    client_message_id TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_group_posts_group
     ON group_posts (group_id, id);
@@ -139,6 +140,15 @@ def _connect():
     conn = sqlite3.connect(accounts.db_path())
     conn.row_factory = sqlite3.Row
     conn.executescript(_SCHEMA)
+    # Idempotency migration: older databases gain a nullable client key.
+    try:
+        conn.execute("ALTER TABLE group_posts ADD COLUMN client_message_id TEXT")
+    except sqlite3.OperationalError:
+        pass
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_group_posts_client_message "
+        "ON group_posts (group_id, author_id, client_message_id) "
+        "WHERE client_message_id IS NOT NULL AND author_id IS NOT NULL")
     # Merge migration: purane Personal/Ganitra dono type ke
     # group ab ek hi type ke hai — jo bhi purana type pada ho,
     # use ek canonical type me badal do.
@@ -567,14 +577,17 @@ def list_posts(group_id, limit=MAX_POSTS_KEPT):
         conn.close()
 
 
-def _insert_post(conn, group_id, author_id, kind, body, reply_to=None):
+def _insert_post(conn, group_id, author_id, kind, body, reply_to=None,
+                 client_message_id=None):
     # Wave 233: the storage cap cuts on a word boundary (see
     # _truncate_words) — the old hard slice cut words in half.
     body = _truncate_words(body or "", MAX_ANSWER_CHARS)
     cur = conn.execute(
         "INSERT INTO group_posts (group_id, author_id, kind, "
-        "body, reply_to, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-        (group_id, author_id, kind, body, reply_to, int(time.time())))
+        "body, reply_to, created_at, client_message_id) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (group_id, author_id, kind, body, reply_to, int(time.time()),
+         client_message_id))
     # Lean storage: keep only the latest MAX_POSTS_KEPT posts.
     conn.execute(
         "DELETE FROM group_posts WHERE group_id = ? AND id NOT IN "
@@ -858,7 +871,8 @@ def _looks_maths(text):
     return bool(_MATHS_HINT_RE.search(text or ""))
 
 
-def post_message(group_id, author_id, text, reply_to=None):
+def post_message(group_id, author_id, text, reply_to=None,
+                 client_message_id=None):
     """Post one member message and let Ganitra react.
 
     Returns (post, ganitra_posts, error): the member's stored
@@ -880,6 +894,18 @@ def post_message(group_id, author_id, text, reply_to=None):
                 "SELECT 1 FROM group_members WHERE group_id = ? "
                 "AND user_id = ?", (group_id, author_id)).fetchone():
             return None, [], "Tum is group ke member nahi ho."
+        # A browser retry (double click, slow response, or refresh) with
+        # the same form key must not create another post or re-run Ganitra.
+        client_message_id = str(client_message_id or "").strip()
+        if len(client_message_id) > 80:
+            client_message_id = ""
+        if client_message_id:
+            existing = conn.execute(
+                "SELECT * FROM group_posts WHERE group_id = ? "
+                "AND author_id = ? AND client_message_id = ?",
+                (group_id, author_id, client_message_id)).fetchone()
+            if existing is not None:
+                return dict(existing), [], None
         target = None
         if reply_to:
             target = conn.execute(
@@ -889,8 +915,10 @@ def post_message(group_id, author_id, text, reply_to=None):
                 target = dict(target)
         kind = "peer_answer" if (target and target["kind"]
                                  == "question") else "chat"
-        post_id = _insert_post(conn, group_id, author_id, kind,
-                               text, reply_to if target else None)
+        post_id = _insert_post(
+            conn, group_id, author_id, kind, text,
+            reply_to if target else None,
+            client_message_id=client_message_id or None)
         conn.commit()
         post = dict(conn.execute(
             "SELECT * FROM group_posts WHERE id = ?",
