@@ -154,3 +154,25 @@ def test_triangle_inequality_guard_uses_selected_locale():
         answer = str(result.get("answer", ""))
         assert all(token in answer for token in ("2", "3", "5", "8")), answer
         assert any(low <= ord(ch) <= high for ch in answer), (lang, answer)
+
+
+def test_common_algebra_step_templates_translate_without_changing_expressions():
+    from steplang import translate_step
+    samples = [
+        "Simplify: 3x + 2x = 5x", "Combine like terms: 3x + 2x = 5x",
+        "Expand: (x + 2)(x + 3)", "Factorise: x^2 + 5x + 6",
+        "Using the formula: A = l * b", "Apply the formula: A = pi * r^2",
+        "Take square root on both sides: x^2 = 25",
+        "Square both sides: x = 5", "Find the LCM: 1/4 + 1/6",
+        "Convert to decimal: 3/8", "The roots are: x = 2, x = 3",
+        "Check: 2 * 3 = 6", "Therefore, x = 4",
+        "Hence, area = 24", "So, y = 7",
+    ]
+    for lang, low, high in (("bn", 0x0980, 0x09FF), ("mr", 0x0900, 0x097F),
+                            ("ta", 0x0B80, 0x0BFF), ("te", 0x0C00, 0x0C7F)):
+        for source in samples:
+            translated = translate_step(source, lang)
+            assert any(low <= ord(ch) <= high for ch in translated), (lang, source, translated)
+            for token in ("x", "5", "2", "3", "24", "7"):
+                if token in source:
+                    assert token in translated, (lang, source, translated, token)
