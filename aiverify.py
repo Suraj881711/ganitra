@@ -442,9 +442,6 @@ def _check_hcf_lcm(question, claim):
 
 def _check_equation(question, claim):
     q = str(question or "")
-    # Trigonometric equations belong to the trig solver, not algebra roots.
-    if re.search(r"\b(?:sin|cos|tan|cot|sec|csc|cosec|sine|cosine|tangent)\b", q, re.I):
-        return "none", "equation"
     try:
         from fallback import _extract_equation
         eq_text = _extract_equation(q) or _extract_function_equation(q)
@@ -1379,7 +1376,16 @@ def deterministic_check(question, result):
         checked_question = digitise(checked_question)
     except Exception:
         pass
-    claim = extract_claim((result or {}).get("answer"),
+    # A symbolic ratio such as "sin A = 3/5, find cos A" is neither
+    # an algebra equation nor a numeric arithmetic chain. Leave it to
+    # the dedicated trig solver (which owns quadrant/angle assumptions).
+    symbolic_trig = re.findall(
+        r"\b(sin|cos|tan|cot|sec|csc|cosec)\s*(?:\(\s*[a-z]\s*\)|\s+[a-z]\b)",
+        checked_question, re.I)
+    if (len(set(fn.lower() for fn in symbolic_trig)) >= 2
+            and re.search(r"\bfind\b", checked_question, re.I)):
+        return "none", None
+    claim = extract_claim((result or {}).get("answer),
                           checked_question)
     for check in _CHECKS:
         try:
