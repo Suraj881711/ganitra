@@ -45,7 +45,7 @@ def test_critical_block_carries_layout_basics():
     block = _critical_block()
     for needle in (":root", ".chat-header", ".chat-brand",
                    ".empty-logo-img", ".composer-wrap",
-                   ".backnav-btn", "body.chat-page", ".left-sidebar"):
+                   ".left-sidebar-toggle", "body.chat-page", ".left-sidebar"):
         assert needle in block, needle
 
 
