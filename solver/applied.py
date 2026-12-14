@@ -5312,7 +5312,7 @@ def _three_plan_investment(qt):
     linear system: x+y+z = T; r1x + r2y + r3z = 100*I;
     r1x + r2y - r3z = 100*D. Narrow gates: "three plans",
     three rates, the two income facts."""
-    if "three plans" not in qt or "invest" not in qt:
+    if not re.search(r"\b(?:three|3)\s+plans\b", qt) or "invest" not in qt:
         return None
     _rates = re.findall(r"(\d+(?:\.\d+)?)\s*%", qt)
     if len(_rates) < 3:
@@ -5326,7 +5326,7 @@ def _three_plan_investment(qt):
         r"total (?:annual )?income\b[^.]{0,40}?is\s*"
         r"(?:rs\.?|₹)?\s*(\d+(?:\.\d+)?)", qt)
     _more = re.search(
-        r"first two (?:plans|investments) is\s*"
+        r"first (?:two|2) (?:plans|investments) is\s*"
         r"(?:rs\.?|₹)?\s*(\d+(?:\.\d+)?)\s*more than", qt)
     if not (_t and _inc and _more):
         return None
@@ -6465,7 +6465,7 @@ def _hcf_lcm_other_number(q):
         return None
     mh = re.search(r"\bhcf\b[^.]{0,45}?\b(?:is|=)\s*(" + _NUM + r")", q)
     ml = re.search(r"\blcm\b[^.]{0,45}?\b(?:is|=)\s*(" + _NUM + r")", q)
-    mk = re.search(r"\bone\s+(?:of\s+the\s+)?(?:two\s+)?numbers?\s+(?:is|=)\s*(" + _NUM + r")", q)
+    mk = re.search(r"\b(?:one|1)\s+(?:of\s+the\s+)?(?:two|2)?\s* numbers?\s+(?:is|=)\s*(" + _NUM + r")", q)
     if not (mh and ml and mk):
         return None
     vals = [_num(m.group(1)) for m in (mh, ml, mk)]
