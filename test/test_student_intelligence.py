@@ -209,6 +209,140 @@ def test_admin_analytics_requires_explicit_allowlist(client, tmp_path, monkeypat
     assert "user_id" not in str(payload["analytics"])
 
 
+def test_saved_questions_api_crud_and_account_isolation(client, tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    assert client.get("/api/learning/saved-questions").status_code == 401
+    with client.session_transaction() as sess:
+        sess["user_id"] = "saved-owner"
+    created = client.post("/api/learning/saved-questions", json={
+        "question": "Solve 2x + 3 = 9", "answer": "x = 3"})
+    assert created.status_code == 201
+    question_id = created.get_json()["question_id"]
+    assert client.get("/api/learning/saved-questions").get_json()["questions"][0]["question"] == "Solve 2x + 3 = 9"
+    with client.session_transaction() as sess:
+        sess["user_id"] = "saved-other"
+    assert client.get("/api/learning/saved-questions").get_json()["questions"] == []
+    assert client.delete(
+        f"/api/learning/saved-questions/{question_id}").status_code == 404
+    with client.session_transaction() as sess:
+        sess["user_id"] = "saved-owner"
+    assert client.delete(
+        f"/api/learning/saved-questions/{question_id}").status_code == 200
+    assert client.get("/api/learning/saved-questions").get_json()["questions"] == []
+
+
+def test_notes_and_saved_questions_frontend_routes_are_account_gated(client):
+    assert client.get("/notes").status_code == 302
+    assert client.get("/saved").status_code == 302
+    with client.session_transaction() as sess:
+        sess["user_id"] = "workspace-student"
+    assert client.get("/notes").status_code == 200
+    assert client.get("/saved").status_code == 200
+
+
+def test_progress_page_includes_persistent_assessment_accuracy(
+        client, tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    with client.session_transaction() as sess:
+        sess["user_id"] = "progress-student"
+    si.record_assessment("progress-student", "Solve linear equation",
+                         is_correct=True)
+    si.record_assessment("progress-student", "Solve polynomial equation",
+                         is_correct=False)
+    response = client.get("/progress")
+    assert response.status_code == 200
+    page = response.get_data(as_text=True)
+    assert "Assessed attempts" in page
+    assert "2" in page
+    assert "Assessment accuracy" in page
+    assert "50%" in page
+
+
+def test_main_practice_quiz_records_each_authenticated_grade(
+        client, tmp_path, monkeypatch):
+    import app as app_module
+    _db(tmp_path, monkeypatch)
+    monkeypatch.setattr(app_module, "generate_quiz", lambda topic, difficulty: [
+        {"question": "Solve 2x + 3 = 9", "answer": "3"},
+        {"question": "Solve x + 4 = 7", "answer": "3"},
+    ])
+    monkeypatch.setattr(
+        app_module, "check_quiz_answer",
+        lambda expected, given: str(expected) == str(given).strip())
+    with client.session_transaction() as sess:
+        sess["user_id"] = "quiz-student"
+        sess["saathi_class"] = 8
+    assert client.post("/practice/start", data={
+        "topic": "arithmetic", "difficulty": "easy"}).status_code == 200
+    response = client.post("/practice/submit", data={
+        "answer_0": "3", "answer_1": "wrong", "time_taken": "12"})
+    assert response.status_code == 200
+    profile = si.learning_profile("quiz-student")
+    assert profile["assessed"] == 2
+    assert sum(row["correct"] for row in profile["topics"]) == 1
+    assert sum(row["incorrect"] for row in profile["topics"]) == 1
+
+
+def test_chapter_test_records_authenticated_grade_outcomes(
+        client, tmp_path, monkeypatch):
+    import app as app_module
+    _db(tmp_path, monkeypatch)
+    monkeypatch.setattr(app_module, "generate_test", lambda cls, topic, seed=None: [
+        {"question": "Find area of a triangle", "answer": "12"},
+        {"question": "Find area of a rectangle", "answer": "20"},
+    ])
+    monkeypatch.setattr(
+        app_module, "check_test_answer",
+        lambda item, given: str(given).strip() == str(item["answer"]))
+    with client.session_transaction() as sess:
+        sess["user_id"] = "chapter-test-student"
+    started = client.post("/test/start", json={
+        "class_num": 8, "topic": "arithmetic"})
+    assert started.status_code == 200
+    test_id = started.get_json()["test_id"]
+    submitted = client.post("/test/submit", json={
+        "test_id": test_id, "answers": ["12", "wrong"], "time_taken": 20})
+    assert submitted.status_code == 200
+    profile = si.learning_profile("chapter-test-student")
+    assert profile["assessed"] == 2
+    assert sum(row["correct"] for row in profile["topics"]) == 1
+    assert sum(row["incorrect"] for row in profile["topics"]) == 1
+
+
+def test_board_test_records_authenticated_grade_outcomes(
+        client, tmp_path, monkeypatch):
+    import app as app_module
+    _db(tmp_path, monkeypatch)
+    chapter = {"slug": "area", "title": "Area", "topic": "geometry"}
+    monkeypatch.setattr(app_module, "get_chapter",
+                        lambda cls, slug: chapter if cls == 8 else None)
+    monkeypatch.setattr(app_module, "generate_chapter_questions",
+                        lambda topic, seed=None: [
+                            {"question": "Area of triangle", "answer": 12},
+                            {"question": "Area of rectangle", "answer": 20},
+                        ])
+    monkeypatch.setattr(
+        app_module, "check_quiz_answer",
+        lambda expected, given: str(expected) == str(given).strip())
+    with client.session_transaction() as sess:
+        sess["user_id"] = "board-test-student"
+    started = client.post("/board/test/start", data={
+        "class_num": "8", "slug": "area"})
+    assert started.status_code == 200
+    test_id = started.get_data(as_text=True)
+    # The hidden test id is rendered into the form; use the route's session
+    # value as a browser would submit it.
+    with client.session_transaction() as sess:
+        actual_id = sess["board_test"]["test_id"]
+    submitted = client.post("/board/test/submit", data={
+        "test_id": actual_id, "answer_0": "12", "answer_1": "wrong"})
+    assert submitted.status_code == 200
+    profile = si.learning_profile("board-test-student")
+    assert profile["assessed"] == 2
+    assert sum(row["correct"] for row in profile["topics"]) == 1
+    assert sum(row["incorrect"] for row in profile["topics"]) == 1
+
+
 def test_personal_api_responses_are_not_cacheable(client):
     response = client.get("/api/learning/recommendations")
     assert response.headers["Cache-Control"] == "private, no-store, max-age=0"
