@@ -123,7 +123,7 @@
           <h3>{{ t.progress_recent_results }}</h3>
           <ul class="report-list">
             {% for run in assessment_runs %}
-              <li>{{ run.source }} — {{ run.score|int if run.score == run.score|int else run.score }} / {{ run.total|int if run.total == run.total|int else run.total }}</li>
+              <li>{% if run.source == "My Practice quiz" %}{{ t.progress_source_practice_quiz }}{% elif run.source == "Chapter Test" %}{{ t.progress_source_chapter_test }}{% elif run.source == "Board Test" %}{{ t.progress_source_board_test }}{% else %}{{ t.progress_source_full_paper }}{% endif %} — {{ run.score|int if run.score == run.score|int else run.score }} / {{ run.total|int if run.total == run.total|int else run.total }}</li>
             {% endfor %}
           </ul>
         </section>
