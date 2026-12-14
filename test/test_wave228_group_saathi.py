@@ -197,6 +197,46 @@ def test_name_called_capital_english_answered_via_legs(
     assert ganitra[0]["body"].count("New Delhi") == 1
 
 
+def test_reply_to_member_message_gets_contextual_ai_answer(
+        app, group_ab, monkeypatch):
+    gid, _owner, a_id, b_id = group_ab
+    seen = {}
+
+    def contextual(prompt):
+        seen["prompt"] = prompt
+        return {"answer": "Us message ke context mein syllabus poochha gaya hai.",
+                "steps": []}
+
+    monkeypatch.setattr(study_groups, "_named_answer", contextual)
+    source, replies, err = study_groups.post_message(
+        gid, a_id, "Kal exam hai, syllabus ka revision karna hai.")
+    assert err is None and replies == []
+
+    _reply, ganitra, err = study_groups.post_message(
+        gid, b_id, "Iska syllabus kya hai?",
+        reply_to=source["id"])
+    assert err is None
+    assert len(ganitra) == 1
+    assert "Kal exam hai" in seen["prompt"]
+    assert "Iska syllabus kya hai?" in seen["prompt"]
+    assert ganitra[0]["reply_to"] is not None
+
+
+def test_reply_to_member_message_without_question_stays_silent(
+        app, group_ab, monkeypatch):
+    gid, _owner, a_id, b_id = group_ab
+    monkeypatch.setattr(
+        study_groups, "_named_answer",
+        lambda prompt: (_ for _ in ()).throw(
+            AssertionError("ordinary chat must not invoke AI")))
+    source, _notes, err = study_groups.post_message(
+        gid, a_id, "Kal cricket khelenge.")
+    assert err is None
+    _reply, ganitra, err = study_groups.post_message(
+        gid, b_id, "Haan bilkul!", reply_to=source["id"])
+    assert err is None and ganitra == []
+
+
 def test_name_called_rajdhani_answered(app, group_ab, capital_leg):
     gid, _owner, a_id, _b = group_ab
     _post, ganitra, err = study_groups.post_message(
