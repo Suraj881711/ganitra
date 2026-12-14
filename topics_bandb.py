@@ -615,7 +615,7 @@ TOPICS_9 += [
     _t(
         'sss-congruence-criterion', 'SSS Congruence Criterion', 'triangles',
         'Two triangles are congruent. The sides of one triangle are 3 cm, 4 cm and 5 cm. Find the perimeter of the other triangle',
-        '12',
+        '12 cm',
         'SSS: if all three sides of one triangle equal the three sides of another, the triangles are congruent. Perimeter is then shared too.',
         ['By SSS the triangles match side for side',
          'Add: 3 + 4 + 5 = 12',
@@ -623,7 +623,7 @@ TOPICS_9 += [
     _t(
         'sas-congruence-criterion', 'SAS Congruence Criterion', 'triangles',
         'Two triangles are congruent. The sides of one triangle are 6 cm, 8 cm and 10 cm. Find the perimeter of the other triangle',
-        '24',
+        '24 cm',
         'SAS: two sides and the INCLUDED angle of one triangle equal to those of another makes them congruent — the third side is then forced to match as well.',
         ['Congruence makes every corresponding part equal',
          'Add the sides: 6 + 8 + 10 = 24',
@@ -639,7 +639,7 @@ TOPICS_9 += [
     _t(
         'rhs-congruence-criterion', 'RHS Congruence Criterion', 'triangles',
         'A right triangle has legs 6 cm and 8 cm. Find the hypotenuse',
-        '10',
+        '10 cm',
         'RHS: two right-angled triangles are congruent when the hypotenuse and one side match. The hypotenuse itself comes from Pythagoras: sqrt(6^2 + 8^2) = 10.',
         ['Square the legs: 36 and 64',
          'Add: 100, and take the square root',
