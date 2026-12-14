@@ -1868,7 +1868,7 @@ def _w178_shown(question, result, chat_key, lang_request=None,
     try:
         from repeat import flavour_for, session_variation
         flavour = flavour_for(question, result,
-                              lang_request=(lang_request if explicit_language_request else None),
+                              lang_request=lang_request,
                               lang=lang)
         return session_variation(session, chat_key, question,
                                  result, flavour)
@@ -2215,6 +2215,7 @@ def api_solve_stream():
     lang_request = None
     solve_text = question
     req = detect_language_request(question)
+    explicit_language_request = req is not None
     if req is not None:
         lang_request, req_cleaned = req
         if req_cleaned:
