@@ -170,6 +170,42 @@ def clarification_question(analysis: dict[str, Any], *, language: str = "en") ->
             "Aap kis pichhle question ya step ki baat kar rahe ho?"
         ),
     }
+    locale_prompts = {
+        "mr": {
+            "equation_or_expression": "Kripaya solve karaychi purna equation kiwa expression pathva.",
+            "equation": "Kripaya donhi बाजूंसह purna equation pathva.",
+            "rectangle_dimensions": "Aayatachi lambai ani rundi kiti aahe?",
+            "circle_radius_or_diameter": "Vartulachi trijya kiwa vyas kiti aahe?",
+            "comparison_values": "Kontya don values kiwa goshtinchi tulana karaychi aahe?",
+            "referenced_context": "Tumhi magil kontya prashna kiwa step baddal bolat aahat?",
+        },
+        "bn": {
+            "equation_or_expression": "যে চলকের মান বের করতে হবে, তার সম্পূর্ণ সমীকরণ বা রাশি দিন।",
+            "equation": "দুই পাশসহ সম্পূর্ণ সমীকরণটি দিন।",
+            "rectangle_dimensions": "আয়তক্ষেত্রটির দৈর্ঘ্য ও প্রস্থ কত?",
+            "circle_radius_or_diameter": "বৃত্তটির ব্যাসার্ধ বা ব্যাস কত?",
+            "comparison_values": "কোন দুটি মান বা বস্তুর তুলনা করতে হবে?",
+            "referenced_context": "আপনি আগের কোন প্রশ্ন বা ধাপটির কথা বলছেন?",
+        },
+        "ta": {
+            "equation_or_expression": "தீர்க்க வேண்டிய முழு சமன்பாடு அல்லது கோவையைப் பகிரவும்.",
+            "equation": "இரு பக்கங்களும் உள்ள முழு சமன்பாட்டைப் பகிரவும்.",
+            "rectangle_dimensions": "செவ்வகத்தின் நீளம் மற்றும் அகலம் என்ன?",
+            "circle_radius_or_diameter": "வட்டத்தின் ஆரம் அல்லது விட்டம் என்ன?",
+            "comparison_values": "எந்த இரண்டு மதிப்புகள் அல்லது பொருட்களை ஒப்பிட வேண்டும்?",
+            "referenced_context": "முந்தைய எந்தக் கேள்வி அல்லது படியைக் குறிப்பிடுகிறீர்கள்?",
+        },
+        "te": {
+            "equation_or_expression": "పరిష్కరించాల్సిన పూర్తి సమీకరణం లేదా వ్యక్తీకరణను పంపండి.",
+            "equation": "రెండు వైపులతో కూడిన పూర్తి సమీకరణాన్ని పంపండి.",
+            "rectangle_dimensions": "దీర్ఘచతురస్రం పొడవు, వెడల్పు ఎంత?",
+            "circle_radius_or_diameter": "వృత్తం వ్యాసార్థం లేదా వ్యాసం ఎంత?",
+            "comparison_values": "ఏ రెండు విలువలు లేదా వస్తువులను పోల్చాలి?",
+            "referenced_context": "మీరు మునుపటి ఏ ప్రశ్న లేదా దశను సూచిస్తున్నారు?",
+        },
+    }
+    if language.lower() in locale_prompts:
+        return locale_prompts[language.lower()].get(key)
     return prompts.get(key)
 
 
