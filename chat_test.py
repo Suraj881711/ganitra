@@ -1118,8 +1118,10 @@ def _solve_payload(session, state, solve_fn, lang,
             solved = solve_fn(item["question"])
         except Exception:
             solved = None
-        if isinstance(solved, dict) and solved.get("answer") \
-                and not solve_failed(item["question"], solved):
+        if (isinstance(solved, dict) and solved.get("answer")
+                and solved.get("fallback_kind") not in (
+                    "not_found", "nonmaths", "greeting", "vague")
+                and not solve_failed(item["question"], solved)):
             card = solved
     if card is None:
         steps = item.get("work_steps")
