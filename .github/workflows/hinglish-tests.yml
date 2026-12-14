@@ -5,6 +5,7 @@ on:
     branches:
       - feature/hinglish-first-class-language
       - feature/ganitra-core-priority-1-5
+      - ci/security-speed-stability-verify-20261214
   workflow_dispatch:
     inputs:
       run_live_benchmark:
@@ -16,7 +17,7 @@ on:
 concurrency:
   # Give each push a short freshness check instead of cancelling the
   # only pending full-suite run during a burst of parallel commits.
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
