@@ -2538,8 +2538,8 @@ def w212_upgrade(question, result):
     if mine is None:
         return None
     if mine.get("op") in ("cuboid tsa", "cuboid lsa",
-                          "cylinder tsa",
-                          "cylinder csa"):
+                          "cylinder tsa", "cylinder csa",
+                          "ap_sum"):
         mv = mine.get("value")
         if mv is None:
             return None
