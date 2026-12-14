@@ -239,7 +239,7 @@ def test_learning_profile_context_rejects_unverified_or_malformed_signals():
         }
     }])
     assert turn["learning_profile"] == {
-        "assessed": 10, "weak_topics": []
+        "assessed": 10, "weak_topics": [], "mistake_types": []
     }
 
 
