@@ -197,19 +197,60 @@
   if (!bar) return;
   var toggle = document.querySelector(".left-sidebar-toggle");
   var backdrop = document.querySelector(".left-sidebar-backdrop");
+  var closeBtn = bar.querySelector(".left-sidebar-close");
+  function isMobileDrawer() {
+    return !!(window.matchMedia
+      && window.matchMedia("(max-width: 900px)").matches);
+  }
   function setOpen(open) {
+    var mobile = isMobileDrawer();
     bar.classList.toggle("open", open);
     if (backdrop) backdrop.classList.toggle("open", open);
     if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    /* Off-canvas links must not remain keyboard-focusable while closed.
+       Desktop keeps its permanently visible sidebar available. */
+    if (mobile) {
+      if (open) {
+        bar.removeAttribute("inert");
+        bar.setAttribute("aria-hidden", "false");
+        if (closeBtn) closeBtn.focus();
+      } else {
+        bar.setAttribute("inert", "");
+        bar.setAttribute("aria-hidden", "true");
+        if (toggle) toggle.focus();
+      }
+    } else {
+      bar.removeAttribute("inert");
+      bar.setAttribute("aria-hidden", "false");
+    }
+  }
+  if (isMobileDrawer()) {
+    bar.setAttribute("inert", "");
+    bar.setAttribute("aria-hidden", "true");
+  } else {
+    bar.setAttribute("aria-hidden", "false");
   }
   if (toggle) toggle.addEventListener("click", function () {
     setOpen(!bar.classList.contains("open"));
   });
   if (backdrop) backdrop.addEventListener("click", function () { setOpen(false); });
-  var closeBtn = bar.querySelector(".left-sidebar-close");
   if (closeBtn) closeBtn.addEventListener("click", function () { setOpen(false); });
   document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape") setOpen(false);
+    if (ev.key === "Escape" && bar.classList.contains("open")) {
+      setOpen(false);
+      return;
+    }
+    if (ev.key !== "Tab" || !isMobileDrawer()
+        || !bar.classList.contains("open")) return;
+    var items = bar.querySelectorAll(
+      'a[href]:not([hidden]), button:not([disabled]):not([hidden]), input:not([disabled]):not([hidden])');
+    if (!items.length) return;
+    var first = items[0], last = items[items.length - 1];
+    if (ev.shiftKey && document.activeElement === first) {
+      ev.preventDefault(); last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last) {
+      ev.preventDefault(); first.focus();
+    }
   });
   /* Swipe left = drawer band (mobile). */
   var touchX = null;
