@@ -1407,6 +1407,12 @@ def parse_formula_request(text):
                      "हल करो")) and \
             any(ch.isdigit() for ch in t):
         return None
+    numeric_values = re.findall(r"\d+(?:\.\d+)?", t)
+    if (len(numeric_values) >= 2
+            and _has_word(t, ("find", "calculate", "evaluate",
+                              "area", "volume", "perimeter",
+                              "निकालो", "ज्ञात करो"))):
+        return None
     if any(ch.isdigit() for ch in raw) and any(
             ch in t for ch in "+-*/^") and not has_formula:
         return None
