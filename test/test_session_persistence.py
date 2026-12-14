@@ -70,21 +70,22 @@ def test_signup_cookie_is_persistent(client):
 def test_login_cookie_is_persistent(client):
     client.post("/signup", data=SIGNUP)
     client.get("/logout")
-    r = client.post("/login", data={"name": SIGNUP["name"],
+    r = client.post("/login", data={"name": SIGNUP["username"],
                                     "password": SIGNUP["password"]})
     assert r.status_code == 302
     _assert_persistent(_session_cookie(r))
 
 
-def test_favourite_login_cookie_is_persistent(client):
+def test_retired_favourite_login_redirects_without_authenticating(client):
     client.post("/signup", data=SIGNUP)
     client.get("/logout")
     r = client.post("/login-favourite",
-                    data={"name": SIGNUP["name"],
+                    data={"name": SIGNUP["username"],
                           "favourite": SIGNUP["favourite"],
                           "new_password": "w20-new-pass"})
     assert r.status_code == 302
-    _assert_persistent(_session_cookie(r))
+    assert r.headers["Location"].endswith("/forgot")
+    assert not _session_cookie(r)
 
 
 def test_persistent_session_still_logs_in(client):
