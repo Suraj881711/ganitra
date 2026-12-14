@@ -3586,7 +3586,7 @@ def create_app():
         # Full-paper questions marked for manual/self-check are NOT
         # assessments. Persist only the machine-settled correct/wrong rows.
         paper_assessment_id = "full-paper:" + str(paper_id) + ":" + str(
-            attempt.get("started", ""))
+            attempt.get("assessment_id") or attempt.get("started", ""))
         _record_assessment_rows(
             [{"question": r["question"],
               "correct": r["status"] == "correct"}
