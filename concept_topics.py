@@ -357,9 +357,9 @@ def _vetoed(question, mtext):
     # not a request for the definition of a geometry topic. Keep
     # the native angle-sum solver (180°) authoritative; otherwise
     # the broad "what" gate can turn this into a concept card.
-    if ((re.search(r"\\bsum\\b", text) and
-         re.search(r"\\bangle\\b", text) and
-         re.search(r"\\btriangle\\b", text)) or
+    if ((re.search(r"\bsum\b", text) and
+         re.search(r"\bangle\b", text) and
+         re.search(r"\btriangle\b", text)) or
         ("योग" in raw and "कोण" in raw and "त्रिभुज" in raw)):
         return True
     # An equation to solve (papers ask "द्विघात सूत्र का उपयोग
