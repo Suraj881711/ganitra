@@ -374,11 +374,17 @@ def build_teacher_instruction(*, language: str | None = None,
                               question_analysis: dict[str, Any] | None = None) -> str:
     """Shared teaching contract for all AI legs."""
     lang = (language or "en").lower()
-    language_rule = (
-        "Reply in natural Roman Hindi/Hinglish; do not switch to Devanagari."
-        if lang in ("hi", "hinglish") else
-        "Reply in the student's requested language and script."
-    )
+    language_rule = {
+        "en": "Reply in clear, natural English.",
+        "hi": "Reply in natural Hindi using Devanagari script.",
+        "hinglish": "Reply in natural Roman Hindi/Hinglish; do not switch to Devanagari.",
+        "bn": "Reply in natural Bengali using Bengali script.",
+        "mr": "Reply in natural Marathi using Devanagari script; do not switch to Hindi.",
+        "ta": "Reply in natural Tamil using Tamil script.",
+        "te": "Reply in natural Telugu using Telugu script.",
+        "dev": "Reply in natural Hindi using Devanagari script.",
+        "roman": "Reply in natural Roman Hindi/Hinglish; do not switch to Devanagari.",
+    }.get(lang, "Reply in the student's requested language and script.")
     try:
         cls = int(str(student_class).strip())
         class_rule = f"Teach at Indian school Class {cls} level."
