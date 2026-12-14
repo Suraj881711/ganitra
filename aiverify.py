@@ -461,7 +461,7 @@ def _check_equation(question, claim):
     var = next(iter(symbols))
     # Calculus asks wear equations too ("dy/dx = ..."); the
     # calculus checks own those.
-    if re.search(r"dy/dx|d/dx|integrat|differentiat", q, re.I):
+    if re.search(r"dy/dx|d/dx|integrat|differentiat|derivative", q, re.I):
         return "none", "equation"
     if claim is None:
         return "fail", "equation"
