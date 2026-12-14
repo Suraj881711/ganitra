@@ -5333,6 +5333,23 @@ def _with_fallback_chain(question, result, lang=None,
     _no_numeric_payload = not (
         re.search(r"\d", str(question or ""))
         or re.search(_number_word, str(question or ""), re.I))
+
+    # Wave 239: resolve a confident, number-free topic concept BEFORE
+    # accepting the generic solver's symbolic fragment as a real answer.
+    # Previously this dispatch lived below the _is_real() early return,
+    # so SymPy's plausible-looking result could bypass the topics library
+    # entirely (prime-number definitions, AP/GP comparisons and calculus
+    # how-to asks). topic_concept_result has its own intent gate and
+    # concrete-problem veto; the numeric/problem path remains untouched.
+    if (not _w159_pb and _no_numeric_payload
+            and req_flavour in ("en", "dev", "roman")):
+        try:
+            from concept_topics import topic_concept_result
+            _early_topic = topic_concept_result(question)
+        except Exception:
+            _early_topic = None
+        if _early_topic is not None:
+            return _early_topic
     if (not _w159_pb and _no_numeric_payload and (
             _meta_miss
             or (_knowledge_miss and isinstance(result, dict)
@@ -6380,9 +6397,24 @@ def _livebank_answer(question, lang, lang_request):
     any failure must leave the chain exactly as it was."""
     try:
         from livebank import lookup_live_result
-        return lookup_live_result(
+        live = lookup_live_result(
             question,
             _livebank_lang_key(question, lang, lang_request))
+        # Old deployments may already contain a VERIFIED legacy
+        # concepts.py card for a question now owned by concept_topics.
+        # Do not keep serving that stale payload forever: let the
+        # current deterministic topic resolver rebuild it; the normal
+        # record hook then upgrades the same Live Bank row in place.
+        if (isinstance(live, dict)
+                and live.get("fallback_kind") == "concept"
+                and live.get("source") != "topics"):
+            try:
+                from concept_topics import topic_concept_result
+                if topic_concept_result(question) is not None:
+                    return None
+            except Exception:
+                pass
+        return live
     except Exception:
         return None
 
