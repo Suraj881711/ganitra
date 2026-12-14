@@ -1004,7 +1004,7 @@ def _line_origin_value(stem):
 # the option that DIVIDES both polynomials.)
 
 def _common_factor_claim(stem, options):
-    m = re.search(r"factor\s+common\s+to\s+the\s+two\s+"
+    m = re.search(r"factor\s+common\s+to\s+the\s+(?:two|2)\s+"
                   r"polynomials\s+(.+?)\s+and\s+(.+?)\s+is"
                   r"\s*:?\s*$", stem, re.I)
     if not m:
