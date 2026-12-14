@@ -502,6 +502,9 @@ def test_assessment_backed_weak_topics_reach_adaptive_teacher_context():
             "weak_topics": [
                 {"topic": "fractions", "attempts": 5, "accuracy": 0.4},
             ],
+            "mistake_types": [
+                {"type": "sign_error", "count": 3},
+            ],
         }
     }]
     from brain.orchestrator import build_ai_context_instruction, prepare_turn
@@ -518,3 +521,5 @@ def test_assessment_backed_weak_topics_reach_adaptive_teacher_context():
         student_class=6, history=history)
     assert "fractions (40% observed accuracy)" in prompt
     assert "one extra check for understanding" in prompt
+    assert "sign_error (3 assessed occurrences)" in prompt
+    assert "historical signals" in prompt
