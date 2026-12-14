@@ -219,7 +219,8 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
         </div>
         {% endif %}
         {% if p.kind == 'question' and not group.closed_at %}
-          <form method="post" action="/groups/{{ group.id }}/post">\n            <input type="hidden" name="client_message_id" value="{{ message_key }}">
+          <form method="post" action="/groups/{{ group.id }}/post">
+            <input type="hidden" name="client_message_id" value="{{ message_key }}-{{ p.id }}">
             <input type="hidden" name="reply_to" value="{{ p.id }}">
             <input type="text" name="text" placeholder="Is sawal ka jawab likho">
             <button type="submit" class="gs-mini">Jawab bhejo</button>
@@ -229,7 +230,8 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
           {# Wave 225: Ganitra ke apne jawab par follow-up —
              "samjhao", "phir se karo" — usi ko addressed
              mana jata hai (23 Nov spec nuance). #}
-          <form method="post" action="/groups/{{ group.id }}/post">\n            <input type="hidden" name="client_message_id" value="{{ message_key }}">
+          <form method="post" action="/groups/{{ group.id }}/post">
+            <input type="hidden" name="client_message_id" value="{{ message_key }}-{{ p.id }}">
             <input type="hidden" name="reply_to" value="{{ p.id }}">
             <input type="text" name="text" placeholder="Ganitra se pucho — samjhao, phir se karo…">
             <button type="submit" class="gs-mini">Pucho</button>
@@ -253,6 +255,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 
   {% if not group.closed_at %}
     <form method="post" action="/groups/{{ group.id }}/post" class="acct-list gs-composer">
+      <input type="hidden" name="client_message_id" value="{{ message_key }}-composer">
       <label>Message likho
         <input type="text" name="text" id="gs-msg" maxlength="1000" required>
       </label>
