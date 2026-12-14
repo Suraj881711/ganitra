@@ -471,6 +471,15 @@ _ALIASES = [
     # hota hai" matched no alias and reached only the AI
     # legs, although the library owns the topic.
     ("vyas", "radius-and-diameter"),
+    ("dot product of two vectors", "dot-product-of-two-vectors"),
+    ("angle between two vectors", "angle-between-two-vectors"),
+    ("collinearity of three points", "collinearity-of-three-points"),
+    ("leap year probability", "leap-year-probability"),
+    ("at most one head", "probability-of-at-most-one-head"),
+    ("how to find the lcm of two numbers", "lcm-of-numbers"),
+    ("lcm", "lcm-of-numbers"),
+    ("explain how to calculate the area of a circle", "circumference-and-area-of-a-circle"),
+    ("limit of sin 3x / x", "limit-of-sin-3x-over-x"),
     ("matrix ka ulta", "inverse-of-a-3-by-3-matrix"),
     ("ulta matrix", "inverse-of-a-3-by-3-matrix"),
     ("matrix inverse", "inverse-of-a-3-by-3-matrix"),
