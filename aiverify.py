@@ -1422,7 +1422,7 @@ def semantic_step_check(question, result):
     # expression questions; other families retain deterministic answer,
     # numeric-balance, units and provider-consensus checks.
     algebraic = bool(
-        re.search(r"\\b(?:solve|simplify|factori[sz]e|expand|equation)\\b", q, re.I)
+        re.search(r"\b(?:solve|simplify|factori[sz]e|expand|equation)\b", q, re.I)
         and re.search(r"[A-Za-z]", q)
         and re.search(r"[=+*/^()-]", q)
     )
