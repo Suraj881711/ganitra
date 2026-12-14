@@ -1,0 +1,77 @@
+"""Wave 400: session revocation, shared request budgets and DB recovery."""
+import sqlite3
+
+import pytest
+
+import accounts
+from app import create_app
+from rate_limit import allow_request
+
+
+@pytest.fixture()
+def isolated_db(tmp_path, monkeypatch):
+    path = str(tmp_path / "ganitra-security.sqlite3")
+    monkeypatch.setenv("GANITRA_DB_PATH", path)
+    monkeypatch.setenv("MPLCONFIGDIR", "/tmp/mplconfig")
+    return path
+
+
+def test_rate_limit_is_shared_between_independent_app_workers(isolated_db):
+    # Two independent calls/connections see the same persisted rolling budget.
+    assert allow_request("solve-test", "student:42", 2, 60) is True
+    assert allow_request("solve-test", "student:42", 2, 60) is True
+    assert allow_request("solve-test", "student:42", 2, 60) is False
+    # A different student has an independent budget.
+    assert allow_request("solve-test", "student:43", 2, 60) is True
+
+
+def test_rate_limit_stores_no_raw_identity(isolated_db):
+    allow_request("solve-test", "ip:192.0.2.99", 3, 60)
+    conn = sqlite3.connect(isolated_db)
+    try:
+        row = conn.execute(
+            "SELECT client_hash FROM request_rate_limits").fetchone()
+    finally:
+        conn.close()
+    assert row and "192.0.2.99" not in row[0]
+    assert len(row[0]) == 64
+
+
+def test_deleted_account_session_is_revoked(isolated_db, monkeypatch):
+    app = create_app()
+    app.config.update(TESTING=True)
+    client = app.test_client()
+    with client.session_transaction() as sess:
+        sess["user_id"] = 987654321
+        sess["user_name"] = "stale"
+    monkeypatch.setattr(accounts, "get_user_by_id", lambda _uid: None)
+    response = client.get("/api/chats")
+    assert response.status_code == 401
+    with client.session_transaction() as sess:
+        assert "user_id" not in sess
+
+
+def test_database_outage_returns_retryable_json_not_html(
+        isolated_db, monkeypatch):
+    app = create_app()
+    app.config.update(TESTING=True)
+    client = app.test_client()
+    with client.session_transaction() as sess:
+        sess["user_id"] = 17
+    def unavailable(_uid):
+        raise sqlite3.OperationalError("database is locked")
+    monkeypatch.setattr(accounts, "get_user_by_id", unavailable)
+    response = client.get("/api/chats")
+    assert response.status_code == 503
+    assert response.is_json
+    assert response.get_json()["error"] == "service_unavailable"
+    assert response.headers["Retry-After"] == "2"
+
+
+def test_database_connections_configure_busy_timeout(isolated_db):
+    accounts.init_db()
+    conn = accounts._connect()
+    try:
+        assert conn.execute("PRAGMA busy_timeout").fetchone()[0] == 5000
+    finally:
+        conn.close()
