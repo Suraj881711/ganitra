@@ -762,10 +762,7 @@ def api_solve():
     response_lang = response_language(
         question, lang,
         early_language_request[0] if early_language_request else None)
-    if early_language_request:
-        lang = ("hi" if early_language_request[0] == "hinglish"
-                else early_language_request[0])
-        strings = get_strings(lang)
+    # The normal solve path below owns session mutation and switch flags.
 
     # Wave 216: per-chat follow-up anchoring. If the session's
     # last_result belongs to a DIFFERENT chat than this request,
@@ -830,6 +827,11 @@ def api_solve():
             lang=lang,
             student_class=session.get("saathi_class"))
         if built is not None:
+            if early_language_request:
+                lang = ("hi" if early_language_request[0] == "hinglish"
+                        else early_language_request[0])
+                strings = get_strings(lang)
+                response_lang = early_language_request[0]
             result, fu_note, fu_advice, fu_new_question = built
             if fu_new_question:
                 # The example IS a fresh solve of a new
