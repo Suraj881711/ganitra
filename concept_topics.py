@@ -358,7 +358,7 @@ def _vetoed(question, mtext):
     # the native angle-sum solver (180°) authoritative; otherwise
     # the broad "what" gate can turn this into a concept card.
     if ((re.search(r"\bsum\b", text) and
-         re.search(r"\bangle\b", text) and
+         re.search(r"\bangles?\b", text) and
          re.search(r"\btriangle\b", text)) or
         ("योग" in raw and "कोण" in raw and "त्रिभुज" in raw)):
         return True
