@@ -5351,7 +5351,7 @@ def _solve_question_uncached(question: str):
         except Exception:
             _hcf_lcm_other = None
         if (_hcf_lcm_other is not None
-                and _hcf_lcm_other.get("op") == "hcf_lcm_other_number"):
+                and _hcf_lcm_other.get("op") == "hcf_lcm_other"):
             if was_translated:
                 _hcf_lcm_other["interpreted_as"] = translated
             return _hcf_lcm_other
