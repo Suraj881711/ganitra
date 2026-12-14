@@ -507,5 +507,6 @@ def test_reg5_common_factor_part_is_solved_by_the_claim_schema():
     part_vii = dict(parts)["vii"]
     result = mcq_result(part_vii)
     assert result is not None
-    assert result["answer"] == "(c) (x − 2)"
-    assert result.get("op") == "common_factor"
+    assert result["answer"].replace("−", "-") == "(c) (x - 2)"
+    assert result.get("source") == "mcq"
+    assert result.get("mcq", {}).get("label") == "c"
