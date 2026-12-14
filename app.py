@@ -3553,6 +3553,7 @@ def create_app():
         session["full_paper_attempt"] = {
             "paper_id": paper_id,
             "started": int(time.time()),
+            "assessment_id": secrets.token_hex(8),
             "duration": duration,
         }
         return render_template(
