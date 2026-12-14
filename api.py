@@ -332,7 +332,21 @@ def _solve_friendly(question, lang=None, student_class=None,
     # precise fallback for missing context/equations not covered there.
     if isinstance(_brain_turn, dict):
         _qu = _brain_turn.get("question_analysis") or {}
+        # A clarification from the question-understanding layer must not
+        # pre-empt a confident, measurement-free teaching request. The
+        # curated topic resolver has its own concrete-problem veto; when
+        # it recognizes a lesson, let the normal solver/fallback chain
+        # deliver that grounded lesson instead of asking for missing
+        # dimensions (for example, radius for "explain how to calculate
+        # the area of a circle").
+        _topic_can_teach = None
         if _qu.get("needs_clarification"):
+            try:
+                from concept_topics import topic_concept_result
+                _topic_can_teach = topic_concept_result(question)
+            except Exception:
+                _topic_can_teach = None
+        if _qu.get("needs_clarification") and _topic_can_teach is None:
             _clarification = None
             _clarify_lang = (lang_request or lang or "en").lower()
             # Existing terminal detector has polished English/Roman-Hindi
