@@ -152,7 +152,8 @@ def test_triangle_inequality_guard_uses_selected_locale():
         result = with_fallback(question, {"op": "error"}, lang=lang)
         assert result.get("fallback_kind") == "wrong_question", (lang, result)
         answer = str(result.get("answer", ""))
-        assert all(token in answer for token in ("2", "3", "5", "8")), answer
+        assert all(token in answer for token in ("2", "3", "5")), answer
+        assert "2 + 3 = 5" in answer
         assert any(low <= ord(ch) <= high for ch in answer), (lang, answer)
 
 
