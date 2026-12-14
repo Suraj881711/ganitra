@@ -168,3 +168,54 @@ def test_hinglish_quantity_words_use_the_same_dimension_guard():
     for question, answer, expected in cases:
         assert aiverify.unit_dimension_check(
             question, {"answer": answer})[0] == expected
+
+
+
+def test_equation_function_atoms_extract_and_verify_complete_roots():
+    from fallback import _extract_equation
+
+    finite_cases = [
+        ("Solve asin(x) = 0", Fraction(0)),
+        ("Solve abs(x) = 0", Fraction(0)),
+        ("Solve ln(x) = 0", Fraction(1)),
+    ]
+    for question, root in finite_cases:
+        assert _extract_equation(question) is not None
+        verdict, check = aiverify._check_equation(
+            question, {"values": [root], "expr": None, "raw": f"x = {root}"})
+        assert (verdict, check) == ("pass", "equation")
+
+
+def test_nested_and_function_to_function_equations_fail_closed_as_incomplete():
+    from fallback import _extract_equation
+
+    cases = [
+        ("Solve sin(cos(x)) = 0", Fraction(0)),
+        ("Solve sin(x) = cos(x)", Fraction(0)),
+    ]
+    for question, root in cases:
+        assert _extract_equation(question) is not None
+        assert aiverify._check_equation(
+            question, {"values": [root], "expr": None, "raw": "x = 0"}) == (
+                "none", "equation_roots_incomplete")
+
+
+def test_cosine_and_tangent_single_root_claims_are_incomplete():
+    for question in ("Solve cos(x) = 0", "Solve tan(x) = 0"):
+        assert aiverify._check_equation(
+            question, {"values": [Fraction(0)], "expr": None, "raw": "x = 0"}) == (
+                "none", "equation_roots_incomplete")
+
+
+def test_existing_trig_equation_extraction_shapes_remain_supported():
+    from fallback import _extract_equation
+
+    for question in (
+        "sin(x) = 0 solve karo",
+        "sin(x) = 0 hal karo",
+        "2sin(x) = 1",
+        "sin^2(x) = 1",
+        "cos(x) = 0",
+        "tan(x) = 0",
+    ):
+        assert _extract_equation(question) is not None

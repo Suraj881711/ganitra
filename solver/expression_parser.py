@@ -47,6 +47,8 @@ def wants_circumference(text) -> bool:
 def clean_text(text: str) -> str:
     """Normalise unicode operators and strip filler wording."""
     t = str(text).strip()
+    # Treat ln as the standard natural-log alias accepted by SymPy.
+    t = re.sub(r"\bln\s*(?=\()", "log", t, flags=re.I)
     # Wave 74: a fraction literal used as the DIVISOR must
     # stay grouped. "1/7 ÷ 2/7" used to flatten (÷ -> /) into
     # 1/7/2/7, which evaluates left-to-right as ((1/7)/2)/7 =

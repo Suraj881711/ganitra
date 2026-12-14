@@ -3854,8 +3854,9 @@ _MATHY_TOKEN = re.compile(r"^[0-9a-zA-Z\.\+\-\*/\^\(\)%]+$")
 # from natural-language prompts. "sin(x)" has no digit and is longer
 # than a variable token, but it is still a valid mathematical atom.
 _EQUATION_FUNCTION_TOKEN = re.compile(
-    r"^(?:sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|log|ln|sqrt|exp)"
-    r"\([^()\s]+\)(?:\^\d+)?$",
+    r"^(?:sin|cos|tan|cot|sec|csc|asin|acos|atan|sinh|cosh|tanh|"
+    r"log|ln|sqrt|exp|abs)"
+    r"\((?:[^()\s]|\([^()\s]*\))*\)(?:\^\d+)?$",
     re.I,
 )
 
@@ -3894,8 +3895,12 @@ def _extract_equation(question):
         while hi < len(tokens) - 1 and _mathy(tokens[hi + 1]):
             hi += 1
         cand = " ".join(tokens[lo:hi + 1]).strip(" .,?!;:")
-        if any(ch.isdigit() for ch in cand) and \
-                any(ch.isalpha() for ch in cand.split("=")[0]):
+        if cand.count("=") != 1:
+            continue
+        lhs, rhs = (part.strip() for part in cand.split("=", 1))
+        # Function-only equations (sin(x)=cos(x)) are valid maths
+        # even when neither side contains a digit.
+        if _mathy(lhs) and _mathy(rhs) and any(ch.isalpha() for ch in lhs):
             return cand
     return None
 

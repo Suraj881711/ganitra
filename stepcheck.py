@@ -215,7 +215,7 @@ def _clean_line(line):
 
 
 _FUNC_NAMES = ("sin", "cos", "tan", "cot", "sec", "csc", "sqrt",
-               "log", "exp", "pi", "asin", "acos", "atan", "sinh",
+               "log", "ln", "exp", "pi", "asin", "acos", "atan", "sinh",
                "cosh", "tanh", "abs")
 
 
