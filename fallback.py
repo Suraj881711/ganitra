@@ -4714,18 +4714,17 @@ def _verified_ai_answer(question, hindi, lang_request,
 
     try:
         from aiverify import verify_chain
-        # The provider should see the student's original wording,
-    # but the independent verifier must see the same normalized
-    # numeric payload as the deterministic solver. Number words
-    # ("five thousand", "six percent", "three years") otherwise
-    # leave the verifier blind to a perfectly checkable answer.
-    try:
-        from human_brain import normalize_human_text
-        verification_question = normalize_human_text(question)
-    except Exception:
-        verification_question = question
-    return verify_chain(verification_question, legs,
-                        on_rejected=_seam)
+        # The provider sees the student's original wording, while
+        # the independent verifier receives the same normalized
+        # numeric payload as the deterministic solver. Number words
+        # otherwise leave verification blind to checkable answers.
+        try:
+            from human_brain import normalize_human_text
+            verification_question = normalize_human_text(question)
+        except Exception:
+            verification_question = question
+        return verify_chain(verification_question, legs,
+                            on_rejected=_seam)
     except Exception:
         # Wave 226 (BUG-003): fail-closed. An unverifiable
         # answer is not served; the chain continues to its
