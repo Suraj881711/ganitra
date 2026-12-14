@@ -5341,8 +5341,7 @@ def _with_fallback_chain(question, result, lang=None,
     # A measurement-free how-to concept may be conservatively
     # clarified by the solver before the curated topic layer sees it.
     # Only promote it when the topic registry itself confirms a match.
-    if (_knowledge_miss and isinstance(result, dict)
-            and result.get("op") == "clarify"):
+    if isinstance(result, dict) and result.get("op") == "clarify":
         try:
             from concept_topics import topic_concept_result
             _topic_clarification = topic_concept_result(question)
