@@ -41,7 +41,7 @@ def test_old_spoke_gear_gone_from_all_templates():
 
 
 def test_settings_row_uses_the_current_outline_icon():
-    menu = _read("templates/_menu.html")
+    menu = _read("_menu.html")
     href = menu.index('href="/settings"')
     start = menu.rfind("<a", 0, href)
     end = menu.index("</a>", href) + len("</a>")
@@ -53,6 +53,6 @@ def test_settings_row_uses_the_current_outline_icon():
 
 
 def test_settings_row_still_links_to_settings_with_label():
-    menu = _read("templates/_menu.html")
+    menu = _read("_menu.html")
     assert 'href="/settings"' in menu
     assert "<span>{{ t.menu_settings }}</span>" in menu
