@@ -10,6 +10,10 @@ on:
       - feature/deep-question-understanding-20261215
   workflow_dispatch:
 
+concurrency:
+  group: ganitra-full-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   full-suite:
     runs-on: ubuntu-latest
