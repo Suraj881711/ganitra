@@ -668,3 +668,30 @@ def test_admin_analytics_requires_allowlisted_account(client, monkeypatch):
         sess["user_id"] = "admin-1"
     assert client.get("/api/admin/analytics").status_code == 200
     assert client.get("/admin/analytics").status_code == 200
+
+
+def test_api_brain_history_injects_account_profile_without_cross_chat_turns(
+        client, monkeypatch):
+    import api
+    from flask import session
+
+    monkeypatch.setattr(api, "_ctx_turns", lambda chat_key: [
+        {"q": "This chat question", "a": "This chat answer"},
+    ])
+    monkeypatch.setattr(si, "learning_profile", lambda user_id: {
+        "assessed": 4,
+        "weak_topics": [{
+            "topic": "fractions", "attempts": 4, "accuracy": 0.25,
+        }],
+    })
+    with client.application.test_request_context("/"):
+        session["user_id"] = "student-a"
+        history = api._brain_history("chat-7")
+
+    assert history[0]["_ganitra_learning_profile"]["weak_topics"] == [{
+        "topic": "fractions", "attempts": 4, "accuracy": 0.25,
+    }]
+    assert history[1] == {
+        "q": "This chat question", "a": "This chat answer",
+        "t": "", "op": "", "topic": "general_maths",
+    }
