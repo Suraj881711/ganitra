@@ -692,8 +692,16 @@ def create_app():
         # the moment an account session exists.
         security.rotate_csrf_token()
         session["user_id"] = user["id"]
-        session["user_name"] = user["name"]
-        session["saathi_name"] = user["name"]
+        # The login key is not necessarily the student's chosen
+        # display name. Keep the friendly identity in all UI-facing
+        # session fields while account lookup remains keyed by ID.
+        display_name = (
+            user["display_name"]
+            if "display_name" in user.keys() and user["display_name"]
+            else user["name"]
+        )
+        session["user_name"] = display_name
+        session["saathi_name"] = display_name
         session["saathi_class"] = user["class_num"]
         session["saathi_skipped"] = False
         session["board"] = user["board"]
