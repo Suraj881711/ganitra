@@ -238,6 +238,9 @@ def test_reply_to_member_message_without_question_stays_silent(
     _reply, ganitra, err = study_groups.post_message(
         gid, b_id, "Haan bilkul!", reply_to=source["id"])
     assert err is None and ganitra == []
+    _reply, ganitra, err = study_groups.post_message(
+        gid, b_id, "Nice?", reply_to=source["id"])
+    assert err is None and ganitra == []
 
 
 def test_name_called_rajdhani_answered(app, group_ab, capital_leg):
