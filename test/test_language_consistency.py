@@ -84,7 +84,9 @@ def test_phase5_page_copy_is_translated_for_all_six_locales():
     from i18n import get_strings
     keys = ("notes_title", "saved_questions_title", "admin_analytics_title",
             "help_title", "about_title", "notes_load_failed",
-            "saved_questions_empty", "admin_analytics_failed")
+            "saved_questions_empty", "admin_analytics_failed",
+            "progress_assessment_revision", "progress_next_practice",
+            "progress_source_practice_quiz")
     for lang in ("en", "hi", "bn", "mr", "ta", "te"):
         strings = get_strings(lang)
         assert all(strings.get(key) for key in keys), lang
