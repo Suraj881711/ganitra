@@ -66,3 +66,27 @@ def test_verify_chain_rejects_invalid_steps_even_if_final_answer_is_right(monkey
         })],
     )
     assert result is None
+
+
+def test_semantic_checker_does_not_apply_algebra_parser_to_word_problems():
+    verdict, reason = aiverify.semantic_step_check(
+        "What is the simple interest on Rs 5000 at 6% per annum for 3 years?",
+        {
+            "steps": [
+                "SI = (P × R × T) / 100",
+                "SI = (5000 × 6 × 3) / 100 = 900",
+            ],
+            "answer": "900",
+        },
+    )
+    assert verdict == "not_applicable"
+    assert reason == "semantic_steps_out_of_scope"
+
+
+def test_semantic_checker_does_not_reject_prose_answers_without_steps():
+    verdict, reason = aiverify.semantic_step_check(
+        "Riemann kaun the?",
+        {"steps": [], "answer": "Bernhard Riemann was a mathematician."},
+    )
+    assert verdict == "not_applicable"
+    assert reason == "semantic_steps_out_of_scope"
