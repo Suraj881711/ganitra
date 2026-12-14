@@ -225,6 +225,22 @@ def test_reply_to_member_message_gets_contextual_ai_answer(
     assert ganitra[0]["reply_to"] is not None
 
 
+def test_group_feed_includes_the_exact_replied_to_message(
+        app, group_ab):
+    gid, _owner, a_id, b_id = group_ab
+    source, _notes, err = study_groups.post_message(
+        gid, a_id, "Kal cricket khelenge.")
+    assert err is None
+    reply, _notes, err = study_groups.post_message(
+        gid, b_id, "Haan, main aaunga.", reply_to=source["id"])
+    assert err is None
+    latest = study_groups.list_posts(gid)[-1]
+    assert latest["id"] == reply["id"]
+    assert latest["reply_to"] == source["id"]
+    assert latest["reply_preview_body"] == "Kal cricket khelenge."
+    assert latest["reply_preview_author"]
+
+
 def test_reply_to_member_message_without_question_stays_silent(
         app, group_ab, monkeypatch):
     gid, _owner, a_id, b_id = group_ab
