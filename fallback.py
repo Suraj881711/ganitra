@@ -3004,7 +3004,7 @@ _W159_ASK_WORDS = (
     "क्या है", "क्या हैं", "कितना", "कितने", "कितनी",
     "का मान", "मान ज्ञात",
     "find", "calculate", "compute", "evaluate", "determine",
-    "how many", "how much", "what is", "value of",
+    "how many", "how much", "what is", "what's", "value of",
     "batao", "nikalo", "kitna", "kitne", "kitni", "gyat",
 )
 
