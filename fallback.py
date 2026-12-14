@@ -4691,7 +4691,7 @@ def _w212_wrong_question_result(question, hindi, lang=None,
 def _verified_ai_answer(question, hindi, lang_request,
                         rejected_sink=None, detail=False,
                         general=False, student_class=None,
-                        history=None):
+                        history=None, ai_lang_request=None):
     """Wave 133: the AI chain behind aiverify's verification
     gate ("jawab ki jaanch"). The three legs keep their
     Wave 37/41/108 order and contracts; what changed is that
@@ -4731,6 +4731,11 @@ def _verified_ai_answer(question, hindi, lang_request,
     # calls are byte-for-byte the pre-Wave-136 ones (older test
     # doubles for these seams take no detail argument). Wave
     # 228 (Deploy-71 fix): `general` rides the same way.
+    # The effective response language is derived by the outer fallback
+    # chain from an explicit request or the student's saved UI preference.
+    # Keep the optional argument for direct callers (e.g. group name-calls).
+    if ai_lang_request is None:
+        ai_lang_request = lang_request
     extra = {"detail": True} if detail else {}
     if general:
         extra["general"] = True
@@ -6225,7 +6230,7 @@ def _with_fallback_chain(question, result, lang=None,
             res = _verified_ai_answer(
                 question, hindi, lang_request, sink,
                 detail=detail, student_class=student_class,
-                history=history)
+                history=history, ai_lang_request=ai_lang_request)
             return res, sink
         _w212_ok, _w212_pair = _w212_run_bounded(
             _w212_ai_call, _w212_stage_budget(20.0))
