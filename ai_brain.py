@@ -186,11 +186,15 @@ def brain_answer(
                     mod = __import__(module_name,
                                      fromlist=[func_name])
                     kw = {}
+                    # Keep the established maths prompt byte-for-byte for
+                    # the default solve/practice modes. Only an explicit
+                    # general-mode request may switch provider prompting.
+                    if mode == "general":
+                        kw["general"] = True
                     if student_class is not None:
                         kw["student_class"] = student_class
                     result = getattr(mod, func_name)(
-                        prompt, lang=lang, detail=False,
-                        general=True, **kw)
+                        prompt, lang=lang, detail=False, **kw)
                 except Exception:
                     return None
                 if not isinstance(result, dict) \
