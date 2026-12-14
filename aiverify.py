@@ -962,7 +962,7 @@ def _check_mensuration(question, claim):
         m = re.search(r"\b(?:" + label + r")\s*(?:is|=|of)?\s*(-?\d+(?:\.\d+)?)", t, re.I)
         return Fraction(m.group(1)) if m else None
 
-    _L, _B, _H = (_solid_dim("length"), _solid_dim("breadth|width"), _solid_dim("height"))
+    _L, _B, _H = (_solid_dim("length"), _solid_dim("breadth|width"), _solid_dim("(?<!slant )height"))
     _r, _a = _solid_dim("radius"), _solid_dim("side")
     _slant = _solid_dim("slant\\s+height")
     _solid = next((name for name in ("hemisphere", "sphere", "cylinder", "cone", "cuboid", "cube")
@@ -973,19 +973,21 @@ def _check_mensuration(question, claim):
     _tsa = bool(re.search(r"\b(?:total\s+surface\s+area|tsa)\b", ql))
     if "surface area" in ql and not (_csa or _lsa):
         _tsa = True
-    if _solid and (_vol or _csa or _tsa or "surface area" in ql):
+    if _vol and ("surface area" in ql or _csa or _lsa or _tsa):
+        return "none", "solid_mensuration"
+    if _solid and (_vol or _csa or _lsa or _tsa or "surface area" in ql):
         _expected, _pi_coeff = None, None
         if _solid == "cuboid" and all(v is not None and v > 0 for v in (_L, _B, _H)):
             _expected = _L*_B*_H if _vol else (2*(_L*_B+_B*_H+_H*_L) if _tsa else 2*_H*(_L+_B))
         elif _solid == "cube" and _a is not None and _a > 0:
             _expected = _a**3 if _vol else (6*_a**2 if _tsa else 4*_a**2)
         elif _solid == "cylinder" and _r is not None and _H is not None and _r > 0 and _H > 0:
-            _pi_coeff = _r**2*_H if _vol else (2*_r*_H if _csa else 2*_r*(_r+_H))
+            _pi_coeff = _r**2*_H if _vol else (2*_r*_H if (_csa or _lsa) else 2*_r*(_r+_H))
         elif _solid == "cone" and _r is not None and _r > 0:
             if _vol and _H is not None and _H > 0:
                 _pi_coeff = _r**2*_H/3
             elif not _vol and _slant is not None and _slant > 0:
-                _pi_coeff = _r*_slant if _csa else _r*(_r+_slant)
+                _pi_coeff = _r*_slant if (_csa or _lsa) else _r*(_r+_slant)
         elif _solid in ("sphere", "hemisphere") and _r is not None and _r > 0:
             _pi_coeff = (Fraction(4,3) if _solid == "sphere" else Fraction(2,3))*_r**3 if _vol else (
                 4*_r**2 if _solid == "sphere" else (2*_r**2 if _csa else 3*_r**2))
@@ -1294,6 +1296,51 @@ def _check_arithmetic_chain(question, claim):
         return "fail", "arithmetic_chain"
     return ("pass" if _values_match_single(claim, expected)
             else "fail"), "arithmetic_chain"
+
+
+
+
+def _check_trigonometry(question, claim):
+    """Recompute one explicit numeric trig value; bare angles are degrees.
+
+    Symbolic angles, identities and multi-function expressions are left to
+    the dedicated trigonometry solver instead of being guessed here.
+    """
+    q = _dev_to_ascii(str(question or "")).lower()
+    if re.search(r"\b(?:prove|verify|identity|show\s+that)\b", q):
+        return "none", "trigonometry"
+    for word, short in (("sine", "sin"), ("cosine", "cos"),
+                        ("tangent", "tan"), ("cotangent", "cot"),
+                        ("secant", "sec"), ("cosecant", "csc"),
+                        ("cosec", "csc")):
+        q = re.sub(r"\b" + word + r"\b", short, q)
+    matches = list(re.finditer(
+        r"\b(sin|cos|tan|cot|sec|csc)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*(?:°|degrees?)?\s*\)?",
+        q, re.I))
+    if len(matches) != 1:
+        return "none", "trigonometry"
+    match = matches[0]
+    angle = sp.Rational(match.group(2))
+    function = {
+        "sin": sp.sin, "cos": sp.cos, "tan": sp.tan,
+        "cot": sp.cot, "sec": sp.sec, "csc": sp.csc,
+    }[match.group(1).lower()]
+    argument = angle if re.search(r"\bradians?\b", q) else angle * sp.pi / 180
+    try:
+        expected = sp.simplify(function(argument))
+        if expected in (sp.zoo, sp.nan, sp.oo, -sp.oo) or expected.is_finite is False:
+            return "none", "trigonometry"
+        expected = float(expected.evalf(30))
+    except Exception:
+        return "none", "trigonometry"
+    if not _claim_or_fail(claim):
+        return "fail", "trigonometry"
+    ok = any(
+        abs(float(value) - expected)
+        <= max(1e-6, 2e-4 * max(1.0, abs(expected)))
+        for value in claim["values"]
+    )
+    return ("pass" if ok else "fail"), "trigonometry"
 
 
 _CHECKS = (_check_hcf_lcm, _check_equation, _check_area_between,
