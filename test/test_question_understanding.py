@@ -227,3 +227,15 @@ def test_arithmetic_expression_without_variable_remains_solvable():
 def test_devanagari_question_patterns_request_missing_information(text, missing):
     result = analyze_question(text)
     assert missing in result["missing_information"]
+
+
+def test_complete_linear_inequality_does_not_request_missing_equation():
+    result = analyze_question("Solve 4x + 3 < 6x + 7")
+    assert result["needs_clarification"] is False
+    assert "equation" not in result["missing_information"]
+
+
+def test_complete_greater_equal_inequality_does_not_request_missing_equation():
+    result = analyze_question("Solve 2x - 5 >= 9")
+    assert result["needs_clarification"] is False
+    assert "equation" not in result["missing_information"]
