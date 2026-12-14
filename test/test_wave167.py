@@ -421,9 +421,10 @@ def test_every_line_names_a_recorded_chapter():
 
 def _signup(board, class_text):
     return {"name": f"W167 {board} {class_text}",
-            "class": class_text, "board": board,
+            "username": f"w167.{board.lower().replace(' ', '.')}.{class_text}",
+            "email": f"w167.{board.lower().replace(' ', '.')}.{class_text}@example.test",{ws}"class": class_text, "board": board,
             "goal": "Doctor", "hobby": "Cricket",
-            "favourite": "Pizza", "password": "w167-test-pass"}
+            "favourite": "Pizza", "password": "w167-test-pass", "confirm": "w167-test-pass"}
 
 
 @pytest.fixture()
@@ -438,7 +439,7 @@ def make_client(tmp_path, monkeypatch):
     def _make(board, class_text):
         c = app.test_client()
         r = c.post("/signup", data=_signup(board, class_text))
-        assert r.status_code in (200, 302)
+        assert r.status_code == 302
         return c
     return _make
 
