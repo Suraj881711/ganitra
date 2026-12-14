@@ -535,8 +535,14 @@ def list_posts(group_id, limit=MAX_POSTS_KEPT):
     conn = _connect()
     try:
         rows = conn.execute(
-            "SELECT p.*, u.name AS author_name FROM group_posts p "
+            "SELECT p.*, u.name AS author_name, "
+            "rp.body AS reply_preview_body, "
+            "COALESCE(ru.name, 'Ganitra') AS reply_preview_author "
+            "FROM group_posts p "
             "LEFT JOIN users u ON u.id = p.author_id "
+            "LEFT JOIN group_posts rp ON rp.id = p.reply_to "
+            "AND rp.group_id = p.group_id "
+            "LEFT JOIN users ru ON ru.id = rp.author_id "
             "WHERE p.group_id = ? ORDER BY p.id DESC LIMIT ?",
             (group_id, limit)).fetchall()
         posts = [dict(r) for r in reversed(rows)]
