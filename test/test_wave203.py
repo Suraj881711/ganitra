@@ -418,3 +418,32 @@ def test_chat_page_wires_not_maths_and_notice():
     assert "d.notice" in INDEX
     # The not-found line still serves the no_question code.
     assert 'd.code === "no_question"' in INDEX
+
+def test_photo_vision_separates_multiple_questions(client, vision_http):
+    _set_reply(
+        vision_http,
+        "QUESTION 1: Find 3/4 + 1/2.\\n\\n"
+        "QUESTION 2: Solve x^2 - 9 = 0.")
+    _signup(client)
+    d = _post_vision(client).get_json()
+    assert d["kind"] == "text"
+    assert d["questions"] == [
+        "Find 3/4 + 1/2.",
+        "Solve x^2 - 9 = 0.",
+    ]
+    assert "Question 1:" in d["prefill"]
+    assert "Question 2:" in d["prefill"]
+    assert "Choose one question" in d["confirm"]
+
+
+def test_photo_vision_never_silently_solves_unclear_symbols(client,
+                                                            vision_http):
+    _set_reply(
+        vision_http,
+        "QUESTION 1: Solve x + [[UNCLEAR]] = 7.\\n"
+        "UNSURE: coefficient")
+    _signup(client)
+    d = _post_vision(client).get_json()
+    assert d["kind"] == "text"
+    assert "[[UNCLEAR]]" in d["text"]
+    assert "[[UNCLEAR]]" in d["confirm"]

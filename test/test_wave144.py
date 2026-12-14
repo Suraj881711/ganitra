@@ -335,3 +335,10 @@ def test_new_system_strings_are_english_or_hinglish(key):
     # obey the rule too.
     for lang in ("bn", "mr", "ta", "te"):
         assert i18n.get_strings(lang)[key] == en
+
+def test_pdf_reader_renders_visual_pages_and_has_explicit_page_limit():
+    assert "page.render({ canvasContext: ctx" in INDEX
+    assert 'window.fetch("/photo-vision"' in INDEX
+    assert "Math.min(20, pdf.numPages)" in INDEX
+    assert "unreadablePages" in INDEX
+    assert "They were not guessed" in INDEX

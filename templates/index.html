@@ -5555,12 +5555,22 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
           /* Render each page to preserve equations, superscripts,
              geometry diagrams, graphs and tables—not only text layers. */
           var limit = Math.min(20, pdf.numPages), collected = [];
+          var unreadablePages = [];
           function readPage(n) {
             if (n > limit) {
-              if (!collected.length) throw new Error("No readable PDF page content");
-              fileShowText(collected.map(function (item) {
-                return "PDF page " + item.page + ":\n" + item.text;
-              }).join("\n\n"));
+              if (collected.length) {
+                fileShowText(collected.map(function (item) {
+                  return "PDF page " + item.page + ":\n" + item.text;
+                }).join("\n\n"));
+              }
+              if (unreadablePages.length) {
+                say("Could not read PDF page(s) " +
+                  unreadablePages.join(", ") +
+                  ". They were not guessed; upload those pages as clear images.");
+              }
+              if (!collected.length && !unreadablePages.length) {
+                throw new Error("No readable PDF page content");
+              }
               if (pdf.numPages > limit) {
                 say("First " + limit + " pages were read. Split the remaining pages into another PDF.");
               }
@@ -5573,6 +5583,7 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
                     return it.str || "";
                   }).join(" ").trim();
                   if (text) collected.push({ page: n, text: text });
+                  else unreadablePages.push(n);
                 });
               }
               var viewport = page.getViewport({ scale: 1 });

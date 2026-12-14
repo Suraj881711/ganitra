@@ -69,7 +69,7 @@ gaps on this path; this module now closes its share:
   a vision misread is never silently solved on a guess.
   A trailing "MORE: YES" line likewise reports that the
   photo held further questions beyond the first (the route
-  adds the one-line notice; first-question-only stands).
+  adds the one-line notice; all visible questions are kept separate (up to 20)).
 * One retry: a VisionFailed (transport / timeout / API
   error / truncation) is retried ONCE against the same
   model before the route degrades to the OCR chain — the
