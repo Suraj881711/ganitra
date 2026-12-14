@@ -111,7 +111,7 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
     ])
     requested_outputs = [name for pattern, name in _OUTPUT_PATTERNS
                          if _matches(pattern, source)]
-    subquestions = _split_subquestions(source)
+    subquestions = _split_subquestions(original[:_MAX_TEXT])
 
     missing: list[str] = []
     # MCQ options may mention a shape or operation in a distractor; those
