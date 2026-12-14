@@ -2371,11 +2371,13 @@ def create_app():
         confirmations = []
         if payload["confirm"]:
             confirmations.append(payload["confirm"])
-        if outcome["unsure"]:
+        elif outcome["unsure"]:
+            # Preserve Wave 203's one-line rule: photofix's specific
+            # ambiguity confirmation takes priority over model spans.
             line = photofix.unsure_confirm(text, outcome["unsure"])
             if line:
                 confirmations.append(line)
-        if "[[UNCLEAR]]" in text:
+        if "[[UNCLEAR]]" in text and not confirmations:
             confirmations.append(
                 "Some symbols or words are unreadable. Replace [[UNCLEAR]] "
                 "from the original image before solving.")
