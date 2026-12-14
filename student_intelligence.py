@@ -322,6 +322,70 @@ def learning_insights(user_id: Any, *, limit: int = 200) -> dict:
         "previous_accuracy": previous_accuracy, "trend": trend}}
 
 
+def _catalog_practice(user_id: Any, cls: int, profile: dict, count: int, seed: int | None) -> dict:
+    """Serve class-matched, pre-verified topic starters when no fresh template exists.
+
+    These are existing curriculum examples whose answer is stored with the
+    topic card; this fallback never fabricates a new question or answer.
+    """
+    import random
+    import re
+    from topics_data import TOPICS_BY_CLASS
+    catalog = list(TOPICS_BY_CLASS.get(cls, []))
+    if cls <= 5:
+        from topics_banda import TOPICS_BANDA
+        catalog = list(TOPICS_BANDA.get(cls, []))
+    elif cls in (9, 10):
+        from topics_bandb import TOPICS_BY_CLASS_BANDB
+        catalog = list(TOPICS_BY_CLASS_BANDB.get(cls, []))
+    elif cls in (11, 12):
+        from topics_bandc import TOPICS_BANDC
+        catalog = list(TOPICS_BANDC.get(cls, []))
+    if not catalog:
+        return {"status": "no_verified_questions", "student_class": cls,
+                "items": [], "plan": [], "general": False}
+    targets = profile.get("weak_topics") or profile.get("topics", [])
+    target_names = [str(x.get("topic", "")).lower() for x in targets]
+    def tokens(value):
+        return set(re.findall(r"[a-z0-9]+", str(value or "").lower()))
+    selected = []
+    for target in target_names:
+        wanted = tokens(target)
+        ranked = []
+        for item in catalog:
+            haystack = tokens(item.get("slug", "") + " " + item.get("name", ""))
+            overlap = len(wanted & haystack) / max(1, len(wanted))
+            if overlap >= 0.5:
+                ranked.append((overlap, item))
+        for _score, item in sorted(ranked, key=lambda x: (-x[0], x[1].get("slug", ""))):
+            if item not in selected:
+                selected.append(item)
+    # If the student's topic label is not represented in the curriculum
+    # catalog, offer a diagnostic from the same class rather than another
+    # class's question or a falsely labelled topic.
+    if not selected:
+        selected = list(catalog)
+    rng = random.Random(seed)
+    rng.shuffle(selected)
+    items = []
+    for topic in selected[:count]:
+        if not isinstance(topic.get("starter"), str) or not topic["starter"].strip():
+            continue
+        if not isinstance(topic.get("answer"), str) or not topic["answer"].strip():
+            continue
+        items.append({
+            "topic": topic.get("name", topic.get("slug", "mathematics")),
+            "question": topic["starter"], "answer": topic["answer"],
+            "steps": list(topic.get("steps") or []),
+            "difficulty": "easy", "class_num": cls,
+            "source": "verified_curriculum_starter", "verified": True,
+            "topic_slug": topic.get("slug"),
+        })
+    return {"status": "ok" if items else "no_verified_questions",
+            "student_class": cls, "items": items,
+            "plan": [{"topic": x["topic"], "allocated": 1, "served": 1}
+                      for x in items], "general": not bool(target_names)}
+
 def generate_adaptive_practice(user_id: Any, *, student_class: Any = None,
                                count: int = 5, seed: int | None = None) -> dict:
     """Build verified weak-topic practice where the class generator exists.
@@ -334,11 +398,13 @@ def generate_adaptive_practice(user_id: Any, *, student_class: Any = None,
     except (TypeError, ValueError):
         cls = None
     count = max(1, min(int(count), 10))
-    if cls not in (6, 7, 8, 9, 10):
+    if cls not in range(3, 13):
         return {"status": "unsupported_class", "student_class": cls,
                 "items": [], "plan": [],
-                "message": "Verified adaptive generator currently supports Classes 6–10 only."}
+                "message": "Select a valid class from 3 to 12."}
     profile = learning_profile(user_id)
+    if cls not in (6, 7, 8, 9, 10):
+        return _catalog_practice(user_id, cls, profile, count, seed)
     aliases = {"fractions": "arithmetic", "number_system": "arithmetic",
                "trigonometry": "trig", "statistics": "stats"}
     mistakes = []
