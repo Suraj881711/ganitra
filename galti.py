@@ -278,12 +278,12 @@ def natural_check_result(text, lang=None):
 def flavour_of(text):
     """Preserve explicit script evidence in mixed-language check requests."""
     raw = str(text or "")
-    if re.search(r"[\\u0900-\\u097f]", raw):
+    if re.search(r"[\u0900-\u097f]", raw):
         return "dev"
     lower = normalize_hinglish_text(raw).lower()
     if re.search(
-            r"\\b(?:meri|mera|maine|mene|galti|sahi|samjhao|"
-            r"batao|nikalo|karo|kaise|kyun|kyu)\\b", lower):
+            r"\b(?:meri|mera|maine|mene|galti|sahi|samjhao|"
+            r"batao|nikalo|karo|kaise|kyun|kyu)\b", lower):
         return "roman"
     return _flavour(raw)
 
