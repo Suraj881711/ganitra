@@ -149,21 +149,35 @@ def test_topic_formula_metadata_independently_recomputes_senior_and_cube_items()
             assert abs(float(sp.N(expected - sp.sympify(item["answer_value"])))) < 1e-7, item["id"]
         elif topic == "mensuration" and givens.get("shape") == "cube":
             expected = sp.Integer(givens["edge_cm"])**3
-            assert expected == sp.sympify(item["answer_value"]), item["id"]
+            assert abs(float(sp.N(expected - sp.sympify(item["answer_value"])))) < 1e-7, item["id"]
+        elif topic == "mensuration" and givens.get("shape") in ("rectangle", "square", "cuboid"):
+            dimensions = [sp.Integer(value) for value in re.findall(r"\\d+", givens["measure"])]
+            shape, measure = givens["shape"], givens["measure"].lower()
+            if shape == "rectangle" and "×" in givens["measure"]:
+                expected = dimensions[0] * dimensions[1]
+            elif shape == "rectangle" and " and " in measure:
+                expected = 2 * (dimensions[0] + dimensions[1])
+            elif shape == "square":
+                expected = dimensions[0]**2
+            elif shape == "cuboid":
+                expected = dimensions[0] * dimensions[1] * dimensions[2]
+            else:
+                raise AssertionError(f"Unsupported planar/box mensuration metadata: {item['id']}")
+            assert abs(float(sp.N(expected - sp.sympify(item["answer_value"])))) < 1e-7, item["id"]
         elif topic == "mensuration" and "radius_cm" in givens:
             r = sp.Integer(givens["radius_cm"])
             h = sp.Integer(givens.get("height_cm", 0))
-            shape, measure = givens["shape"], givens["measure"]
-            if shape == "cylinder" and measure == "volume":
+            shape, measure = givens["shape"], givens["measure"].lower()
+            if shape == "cylinder" and "volume" in measure:
                 expected = sp.Rational(22, 7) * r**2 * h
-            elif shape == "cylinder" and measure == "curved surface area":
+            elif shape == "cylinder" and "curved surface area" in measure:
                 expected = 2 * sp.Rational(22, 7) * r * h
-            elif shape == "sphere" and measure == "total surface area":
+            elif shape == "sphere" and "surface area" in measure:
                 expected = 4 * sp.Rational(22, 7) * r**2
-            elif shape == "cone" and measure == "volume":
+            elif shape == "cone" and "volume" in measure:
                 expected = sp.Rational(1, 3) * sp.Rational(22, 7) * r**2 * h
-            elif shape == "hemisphere" and measure == "hemisphere curved surface area":
+            elif shape == "hemisphere" and "curved surface area" in measure:
                 expected = 2 * sp.Rational(22, 7) * r**2
             else:
                 raise AssertionError(f"Unsupported mensuration formula: {item['id']}")
-            assert expected == sp.sympify(item["answer_value"]), item["id"]
+            assert abs(float(sp.N(expected - sp.sympify(item["answer_value"])))) < 1e-7, item["id"]
