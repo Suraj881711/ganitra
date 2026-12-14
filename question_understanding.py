@@ -13,7 +13,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Optional
 
 MAX_INPUT_CHARS = 8000
-_NUMBER = re.compile(r"(?<![A-Za-z])(?:\d+(?:\.\d+)?|\d+\s*/\s*\d+)(?![A-Za-z])")
+_NUMBER = re.compile(r"(?<![A-Za-z])(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?)(?![A-Za-z])")
 _QUESTION_SPLIT = re.compile(r"(?:\n+|(?<=[?])\s+|(?<=\d[.)])\s+(?=(?:Q(?:uestion)?\s*)?\d+[.)]))", re.I)
 _INTENT_PATTERNS = (
     ("prove", r"\b(prove|show that| सिद्ध|सिद्ध करो)\b"),
@@ -34,7 +34,7 @@ _CONDITION_MARKERS = (
     "जहाँ", "यदि", "कम से कम", "अधिकतम",
 )
 _AMBIGUOUS_MARKERS = (
-    (re.compile(r"(?<!\w)[+-](?!\w)"), "operator_without_operand",
+    (re.compile(r"(?:^|[=(,])\s*[+-]\s*(?:$|[=,)])"), "operator_without_operand",
      "An operator appears without a clearly attached operand."),
     (re.compile(r"\b(?:between|from)\s*$", re.I), "unfinished_range",
      "A range is introduced but its endpoint is missing."),
@@ -50,6 +50,8 @@ class QuestionAnalysis:
     original_text: str
     normalized_text: str
     language_hint: str
+    source: str
+    ocr_confidence: Optional[float]
     intent: str
     intent_confidence: float
     question_count: int
@@ -133,6 +135,8 @@ def analyze_question(text, *, source="text", ocr_confidence=None) -> dict:
         original_text=raw,
         normalized_text=clean,
         language_hint=_language_hint(clean),
+        source=str(source or "text"),
+        ocr_confidence=confidence,
         intent=intent,
         intent_confidence=score,
         question_count=max(1, len(pieces)) if clean else 0,
