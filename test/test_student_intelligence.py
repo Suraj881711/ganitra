@@ -291,6 +291,8 @@ def test_chapter_test_records_authenticated_grade_outcomes(
         {"question": "Find area of a triangle", "answer": "12"},
         {"question": "Find area of a rectangle", "answer": "20"},
     ])
+    monkeypatch.setattr(app_module, "worked_steps",
+                        lambda item: ["Verified generated working"])
     monkeypatch.setattr(
         app_module, "check_test_answer",
         lambda item, given: str(given).strip() == str(item["answer"]))
