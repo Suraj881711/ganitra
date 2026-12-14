@@ -460,7 +460,15 @@ def test_standalone_new_topic_does_not_inherit_old_chat_context():
         history=history)
     assert turn["intent"] == "solve"
     assert turn["needs_context"] is False
-    assert turn["recent_context"] == []
+    # Metadata remains available for history/UI compatibility, but the
+    # resolver and model instruction must not inherit this unrelated turn.
+    assert turn["recent_context"] == history
+    assert turn["context_for_resolution"] == []
+    from brain.orchestrator import build_ai_context_instruction
+    prompt = build_ai_context_instruction(
+        "Find the area of a rectangle with length 5 cm and width 3 cm",
+        history=history)
+    assert "Find HCF of 12 and 18" not in prompt
 
 
 def test_explicit_followup_keeps_context_when_new_numbers_are_supplied():
