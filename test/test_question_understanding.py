@@ -217,3 +217,13 @@ def test_hinglish_rectangle_with_dimensions_is_not_blocked():
 def test_arithmetic_expression_without_variable_remains_solvable():
     result = analyze_question("Solve 2 + 3")
     assert result["needs_clarification"] is False
+
+
+@pytest.mark.parametrize("text,missing", [
+    ("आयत का क्षेत्रफल निकालो", "rectangle_dimensions"),
+    ("वृत्त का क्षेत्रफल बताओ", "circle_radius_or_diameter"),
+    ("x का मान निकालो", "equation_or_expression"),
+])
+def test_devanagari_question_patterns_request_missing_information(text, missing):
+    result = analyze_question(text)
+    assert missing in result["missing_information"]
