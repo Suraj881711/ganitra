@@ -142,3 +142,15 @@ def test_saathi_supportive_reply_uses_selected_locale():
         assert result and result.get("fallback_kind") == "saathi"
         answer = str(result.get("answer", ""))
         assert any(low <= ord(ch) <= high for ch in answer), (lang, answer)
+
+
+def test_triangle_inequality_guard_uses_selected_locale():
+    from fallback import with_fallback
+    question = "A triangle has sides 2, 3 and 5"
+    for lang, low, high in (("bn", 0x0980, 0x09FF), ("mr", 0x0900, 0x097F),
+                            ("ta", 0x0B80, 0x0BFF), ("te", 0x0C00, 0x0C7F)):
+        result = with_fallback(question, {"op": "error"}, lang=lang)
+        assert result.get("fallback_kind") == "wrong_question", (lang, result)
+        answer = str(result.get("answer", ""))
+        assert all(token in answer for token in ("2", "3", "5", "8")), answer
+        assert any(low <= ord(ch) <= high for ch in answer), (lang, answer)
