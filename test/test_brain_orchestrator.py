@@ -462,7 +462,9 @@ def test_standalone_new_topic_does_not_inherit_old_chat_context():
     assert turn["needs_context"] is False
     # Metadata remains available for history/UI compatibility, but the
     # resolver and model instruction must not inherit this unrelated turn.
-    assert turn["recent_context"] == history
+    assert turn["recent_context"] == [
+        {"question": "Find HCF of 12 and 18", "answer": "6"}
+    ]
     assert turn["context_for_resolution"] == []
     from brain.orchestrator import build_ai_context_instruction
     prompt = build_ai_context_instruction(
