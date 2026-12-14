@@ -1,20 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="card" style="max-width:980px;margin:auto">
-  <h2>Ganitra Admin Analytics</h2>
-  <p class="muted">Platform-level aggregate metrics only. Student identities and individual records are not displayed.</p>
-  <p id="admin-analytics-status" role="status" aria-live="polite">Loading analytics…</p>
+  <h2>{{ t.admin_analytics_title }}</h2><p class="muted">{{ t.admin_analytics_intro }}</p>
+  <p id="admin-analytics-status" role="status" aria-live="polite">{{ t.admin_analytics_loading }}</p>
   <div id="admin-analytics-grid" class="parent-grid"></div>
-  <section class="report-card"><h3>Most active assessed topics</h3><ol id="admin-analytics-topics"></ol></section>
+  <section class="report-card"><h3>{{ t.admin_analytics_topics }}</h3><ol id="admin-analytics-topics"></ol></section>
 </div>
 <script>
 (async function(){
+ const TXT={failed:{{ t.admin_analytics_failed|tojson }},loaded:{{ t.admin_analytics_loaded|tojson }},noTopics:{{ t.admin_analytics_no_topics|tojson }},attempts:{{ t.admin_analytics_attempts|tojson }}};
+ const labels=[{{ t.admin_analytics_students|tojson }},{{ t.admin_analytics_events|tojson }},{{ t.admin_analytics_assessments|tojson }},{{ t.admin_analytics_correct|tojson }},{{ t.admin_analytics_notes|tojson }}];
  const status=document.getElementById("admin-analytics-status"),grid=document.getElementById("admin-analytics-grid"),topics=document.getElementById("admin-analytics-topics");
- try{const r=await fetch("/api/admin/analytics",{headers:{"Accept":"application/json"}}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.message||"Analytics unavailable");const a=d.analytics||{};
- [["Students with learning activity",a.students_with_learning_events],["Learning events",a.learning_events],["Assessed answers",a.assessments],["Correct answers",a.correct_assessments],["Private notes",a.private_notes]].forEach(([label,value])=>{const card=document.createElement("section");card.className="report-card";const h=document.createElement("h3");h.textContent=label;const p=document.createElement("p");p.className="report-number";p.textContent=Number(value||0).toLocaleString();card.append(h,p);grid.append(card);});
- (a.topics||[]).forEach(t=>{const li=document.createElement("li");li.textContent=(t.topic||"Unknown").replaceAll("_"," ")+" — "+Number(t.attempts||0).toLocaleString()+" attempts";topics.append(li);});
- if(!topics.children.length){const li=document.createElement("li");li.textContent="No assessed topic data yet.";topics.append(li);}status.textContent="Aggregate analytics loaded.";
- }catch(e){status.textContent=e.message||"Could not load analytics.";}
+ try{const r=await fetch("/api/admin/analytics",{headers:{"Accept":"application/json"}}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.message||TXT.failed);const a=d.analytics||{};
+ [[labels[0],a.students_with_learning_events],[labels[1],a.learning_events],[labels[2],a.assessments],[labels[3],a.correct_assessments],[labels[4],a.private_notes]].forEach(([label,value])=>{const card=document.createElement("section");card.className="report-card";const h=document.createElement("h3");h.textContent=label;const p=document.createElement("p");p.className="report-number";p.textContent=Number(value||0).toLocaleString();card.append(h,p);grid.append(card);});
+ (a.topics||[]).forEach(t=>{const li=document.createElement("li");li.textContent=(t.topic||"Unknown").replaceAll("_"," ")+" — "+Number(t.attempts||0).toLocaleString()+" "+TXT.attempts;topics.append(li);});
+ if(!topics.children.length){const li=document.createElement("li");li.textContent=TXT.noTopics;topics.append(li);}status.textContent=TXT.loaded;
+ }catch(e){status.textContent=e.message||TXT.failed;}
 })();
 </script>
 {% endblock %}
