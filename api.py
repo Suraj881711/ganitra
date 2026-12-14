@@ -574,11 +574,10 @@ def _json_str(data, field):
 
 
 def _methods_localised(question, result, lang_request):
-    """Wave 130: the alternate-method payload with its steps
-    rendered in an explicitly requested language. Methods are
-    generated in English (solver/methods.py); a Hindi or
-    Hinglish request relanguages their boilerplate lines (and,
-    for Hindi, the method labels) through steplang — the same
+    """Return alternate-method steps in the student's response language.
+    Methods are generated in English (solver/methods.py); Hindi, Hinglish,
+    Bengali, Marathi, Tamil and Telugu use the same formula-preserving
+    template layer. Hindi also has translated method labels. The
     template layer that fixes the main steps. No request (or
     an English one) returns the payload exactly as computed.
     Guarded like every other hook: any failure leaves the
@@ -1043,7 +1042,7 @@ def api_solve():
                 "advice": advice_for(g_result, response_lang),
                 "methods": _methods_localised(
                     session.get("last_question") or question,
-                    g_result, lang_request),
+                    g_result, response_lang),
                 "teach": teach_for(g_result, response_lang),
                 "w122": w122_payload(
                     g_result, lang=lang,
@@ -2053,7 +2052,7 @@ def _solve_response_payload(question, solve_text, result, lang,
         # in every normal case, but it can never delay the answer.
         "methods": [annotate_method(m) for m in
                     _methods_localised(solve_text, result,
-                                       lang_request)],
+                                       response_lang)],
         "teach": teach_for(result, response_lang),
         # Wave 122: the conditional-features payload — the
         # localised step-label word, and the follow-up chips
