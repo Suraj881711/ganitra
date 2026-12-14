@@ -6465,7 +6465,7 @@ def _hcf_lcm_other_number(q):
         return None
     mh = re.search(r"\bhcf\b[^.]{0,45}?\b(?:is|=)\s*(" + _NUM + r")", q)
     ml = re.search(r"\blcm\b[^.]{0,45}?\b(?:is|=)\s*(" + _NUM + r")", q)
-    mk = re.search(r"\b(?:one|1)\s+(?:of\s+the\s+)?(?:two|2)?\s* numbers?\s+(?:is|=)\s*(" + _NUM + r")", q)
+    mk = re.search(r"\b(?:one|1)\s+(?:of\s+the\s+)?(?:(?:two|2)\s+)?numbers?\s+(?:is|=)\s*(" + _NUM + r")", q)
     if not (mh and ml and mk):
         return None
     vals = [_num(m.group(1)) for m in (mh, ml, mk)]
