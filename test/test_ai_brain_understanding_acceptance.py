@@ -27,6 +27,17 @@ def test_math_payload_is_not_misclassified_as_general_information():
     assert prepare_turn("How many sides does a polygon with 7 sides have?")["intent"] == "solve"
     assert prepare_turn("What is 15% of 200?")["intent"] == "solve"
 
+    
+def test_numeric_power_and_root_questions_are_routed_to_math_solver():
+    for question in (
+        "What is 3 squared?",
+        "Calculate 2 raised to power 5",
+        "Find the square root of 144",
+        "What is the cube root of 125?",
+        "Find 5 factorial",
+    ):
+        assert prepare_turn(question)["intent"] == "solve", question
+
 
 def test_roman_hinglish_spelling_variants_keep_the_same_doubt_intent():
     messages = (
