@@ -107,7 +107,7 @@ def test_gemini_chain_falls_through_on_404(monkeypatch):
     assert out is not None
     assert out.get("fallback_kind") == "gemini"
     assert out.get("answer") == (
-        "Son is 9 years old and father is 36 years old")
+        "Son is 12 years old and father is 34 years old")
     # Order: preview first, lite second — and never 2.5-flash.
     assert len(calls) == 2
     assert "gemini-3-flash-preview" in calls[0]
@@ -212,12 +212,12 @@ def both_spies(monkeypatch):
 def test_groq_used_only_after_gemini_none(both_spies):
     order, _state = both_spies
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "groq", result
-    assert result.get("op") == "groq"
-    assert result.get("ai_generated") is True
-    assert result.get("fallback") is True
-    assert result.get("answer") == (
-        "Son is 9 years old and father is 36 years old")
+    # With only one surviving AI leg there is no independent
+    # agreement and no deterministic value check. The verification
+    # gate must refuse to promote Groq's plausible-looking claim.
+    assert result.get("fallback_kind") == "unverified", result
+    assert "couldn't get the answer pakka-verified" in result.get(
+        "answer", "").lower()
     assert order == ["gemini", "groq"]  # Gemini first, Groq second
 
 
