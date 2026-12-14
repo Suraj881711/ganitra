@@ -150,9 +150,9 @@ def test_menu_items_and_order_untouched():
     # Anchors with ids/classes are intentionally excluded by this
     # simple-link selector; the current centralized menu's plain
     # navigation destinations are pinned in their visible order.
-    assert items == ["/groups", "/practice", "/saved", "/progress",
-                     "/account", "/settings", "/help", "/about",
-                     "/?mode=login", "/?mode=signup"]
+    assert items == ["/groups", "/practice", "/saved", "/notes",
+                     "/progress", "/account", "/settings", "/help",
+                     "/about", "/?mode=login", "/?mode=signup"]
 
 
 def test_pins_bumped_for_this_css_change():
