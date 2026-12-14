@@ -52,3 +52,21 @@ def test_transcription_disagreement_blocks_automatic_solve():
     result = compare_transcriptions("3 - 2 = 1", "3 + 2 = 5")
     assert result["agreement"] is False
     assert result["needs_student_confirmation"] is True
+
+
+def test_solve_and_explain_is_a_combined_request_not_ambiguity():
+    result = analyze_question("Solve and explain 2x + 3 = 7")
+    assert result["action"] == "solve"
+    assert result["needs_clarification"] is False
+    assert result["actions_detected"] == ["solve", "explain"]
+
+
+def test_circle_area_without_measurement_requests_clarification():
+    result = analyze_question("Find area of a circle")
+    assert result["missing_information"] == ["circle_radius_or_diameter"]
+
+
+def test_transcription_failure_is_fail_closed():
+    result = compare_transcriptions("", "3 + 2 = 5")
+    assert result["agreement"] is False
+    assert result["needs_student_confirmation"] is True
