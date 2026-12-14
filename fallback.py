@@ -3900,7 +3900,17 @@ def _extract_equation(question):
         lhs, rhs = (part.strip() for part in cand.split("=", 1))
         # Function-only equations (sin(x)=cos(x)) are valid maths
         # even when neither side contains a digit.
-        if _mathy(lhs) and _mathy(rhs) and any(ch.isalpha() for ch in lhs):
+        # Validate each token, not the whole side as one token:
+        # ordinary equations contain spaces around operators
+        # ("3x + 7"), while function calls remain single atoms
+        # ("sin(x)"). Checking the whole side rejected every
+        # spaced polynomial equation before deterministic checking.
+        lhs_tokens = lhs.split()
+        rhs_tokens = rhs.split()
+        if (lhs_tokens and rhs_tokens
+                and all(_mathy(part) for part in lhs_tokens)
+                and all(_mathy(part) for part in rhs_tokens)
+                and any(ch.isalpha() for ch in lhs)):
             return cand
     return None
 
