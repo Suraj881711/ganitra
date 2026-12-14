@@ -500,6 +500,10 @@ def test_correct_ai_answer_byte_identical(db, monkeypatch):
     with_deep = fallback_answer(q)
     monkeypatch.setenv("GANITRA_DEEP_SOLVE", "0")
     without_deep = fallback_answer(q)
+    # The second request is served from the Live Bank; its
+    # live_bank marker is cache metadata, not an answer change.
+    without_deep = dict(without_deep)
+    without_deep.pop("live_bank", None)
     assert with_deep == without_deep
     # Deploy-27 merge: Wave 133 verification stamps every
     # served AI result with its two marks (ai_verification /
