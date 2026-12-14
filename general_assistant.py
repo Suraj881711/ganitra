@@ -14,8 +14,8 @@ _MATHS_INTENT = re.compile(
     r"\b(?:maths?|mathematics|algebra|geometry|trigonometry|calculus|"
     r"arithmetic|equation|inequality|polynomial|derivative|integral|"
     r"probability|statistics|mensuration|factor(?:ise|ize)?|simplif(?:y|ication)|"
-    r"solve|evaluate|calculate|compute|differentiate|integrate|"
-    r"find the value|hcf|lcm|gcd|prime number|quadratic|vector|matrix)\b"
+    r"differentiate|integrate|"
+    r"hcf|lcm|gcd|prime number|quadratic|vector|matrix)\b"
     r"|गणित|बीजगणित|ज्यामिति|त्रिकोणमिति|अवकलन|समाकलन|समीकरण|गुणनखंड|"
     r"सरलीकरण|हल कीजिए|मान ज्ञात",
     re.IGNORECASE,
@@ -27,6 +27,7 @@ _MATHS_SHAPE = re.compile(
 _GENERAL_INTENT = re.compile(
     r"\b(?:what|why|how|who|where|when|which|explain|describe|"
     r"tell|write|draft|create|make|summari[sz]e|translate|"
+    r"solve|calculate|compute|"
     r"help|can|could|would|should|is|are|do|does|did|"
     r"meaning|define|compare|suggest|recommend|teach|"
     r"kya|kaise|kyun|batao|samjhao|likho|madad|"
@@ -66,7 +67,7 @@ def should_use_general_ai(question, result):
     # A clarification sentinel for one/two-word noise should not trigger a
     # costly general-model call. Personal statements are intentionally allowed.
     words = re.findall(r"[A-Za-z\u0900-\u097F]{2,}", text)
-    if len(words) < 3:
+    if len(words) < 2:
         return False
     # Avoid sending random keyboard noise to a provider while still
     # allowing a personal statement without a question mark.
