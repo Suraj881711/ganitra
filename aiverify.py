@@ -493,7 +493,18 @@ def _check_equation(question, claim):
     # claimed value must not be labelled a simple wrong root when
     # the verifier cannot establish the full set.
     try:
-        solution_set = sp.solveset(diff, var, domain=sp.S.Complexes)
+        # SymPy cannot invert Abs over the complex domain in general.
+        # When the complete equation is exactly |f(x)| = 0, however,
+        # its roots are exactly the roots of f(x) = 0 (also over C).
+        # Use that identity instead of downgrading this finite case.
+        abs_terms = list(diff.atoms(sp.Abs))
+        if (len(abs_terms) == 1
+                and sp.simplify(diff - abs_terms[0]) == 0):
+            solution_set = sp.solveset(
+                abs_terms[0].args[0], var, domain=sp.S.Complexes)
+        else:
+            solution_set = sp.solveset(
+                diff, var, domain=sp.S.Complexes)
     except Exception:
         return "none", "equation_roots_incomplete"
     if not isinstance(solution_set, sp.FiniteSet):
