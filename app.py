@@ -458,12 +458,6 @@ def create_app():
         user_id = session.get("user_id")
         if not user_id:
             return None
-        # A narrow test-only switch lets isolated route tests use synthetic
-        # identities without creating account rows. It is ignored unless
-        # Flask TESTING is explicitly enabled.
-        if (current_app.testing and current_app.config.get(
-                "GANITRA_TEST_ALLOW_SYNTHETIC_USER_IDS")):
-            return None
         user = accounts.get_user_by_id(user_id)
         if user is None:
             session.clear()
