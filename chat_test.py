@@ -1064,7 +1064,10 @@ def _start(session, user_id, chat_id, req, text, lang,
     cls = req["class_num"]
     if cls is None:
         cls = student_class
-    if not isinstance(cls, int) or not (0 <= cls <= 12):
+    # Signup uses class_num=0 to represent an unspecified class.
+    # It is not a school grade with a topic bank; use the documented
+    # default class instead of starting an empty test and losing state.
+    if not isinstance(cls, int) or not (1 <= cls <= 12):
         cls = 10
     flavour = flavour_for(text, lang=lang,
                           lang_request=lang_request)
