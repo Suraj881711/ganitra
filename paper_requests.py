@@ -466,7 +466,11 @@ def paper_result(question, flavour=None):
                            "open it." if board_txt else "."))
             return _plain("paper_subject", line)
     year = _find_year(q)
-    hindi_wanted = flavour == "dev" or "hindi medium" in q \
+    # Paper medium follows the student's explicit request/script,
+    # not the UI response locale. Roman Hindi UI preference must not
+    # silently switch an unspecified paper to Hindi-medium.
+    has_devanagari = any("ऀ" <= ch <= "ॿ" for ch in raw)
+    hindi_wanted = has_devanagari or "hindi medium" in q \
         or "हिंदी माध्यम" in q or "hindi me" in q \
         or "हिंदी में" in q
     # --- board missing: name the boards that have the class
