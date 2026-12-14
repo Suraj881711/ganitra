@@ -2226,8 +2226,9 @@ def _is_nonmaths(question):
             or "कितना" in q or "कितने" in q or "कितनी" in q) and any(
             w in q for w in (
                 "dono", "khelte", "khelta", "umar", "yog",
-                "antar", "trijya", "volume", "kshetrafal",
-                "paridhi", "doori", "unchai", "anupat",
+                "antar", "trijya", "radius", "diameter",
+                "sphere", "gola", "volume", "surface area",
+                "kshetrafal", "paridhi", "doori", "unchai", "anupat",
                 "anupaat", "sambhavna", "probability",
                 "ausat", "byaj", "speed", "train",
                 # Wave 68: the same maths-context words in
