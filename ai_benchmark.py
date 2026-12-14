@@ -184,6 +184,8 @@ if __name__ == "__main__":
                         help="benchmark the real in-process Ganitra solve pipeline without provider calls")
     parser.add_argument("--json", default="",
                         help="optional path for a machine-readable report")
+    parser.add_argument("--topics", action="store_true",
+                        help="use the 24-case cross-topic Classes 3-12 corpus")
     args = parser.parse_args()
     if args.live and args.solver:
         parser.error("--live and --solver are mutually exclusive")
@@ -194,7 +196,12 @@ if __name__ == "__main__":
         else:
             from api import _solve_friendly
             solve = _solve_friendly
-        report = run_benchmark(solve)
+        if args.topics:
+            from topic_benchmark import TOPIC_CASES
+            benchmark_cases = TOPIC_CASES
+        else:
+            benchmark_cases = None
+        report = run_benchmark(solve, cases=benchmark_cases)
         summary = {key: report[key] for key in (
             "cases", "scored", "answered", "coverage", "accuracy",
             "step_score", "by_class", "by_language")}
@@ -207,4 +214,8 @@ if __name__ == "__main__":
             if row["correct"] is False or not row["steps_ok"]:
                 print("FAIL", row)
     else:
-        print(len(CASES), "cases; run with --live for live legs")
+        if args.topics:
+            from topic_benchmark import TOPIC_CASES
+            print(len(TOPIC_CASES), "cross-topic cases; use --solver or --live")
+        else:
+            print(len(CASES), "cases; run with --live for live legs")
