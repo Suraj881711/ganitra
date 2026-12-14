@@ -2355,6 +2355,15 @@ def _mensuration(q, t):
                 l, w, h = (float(x) for x in nums)
             else:
                 return None
+        if _has(t, "lateral", "lsa", "side surface", "पार्श्व"):
+            lsa = 2 * h * (l + w)
+            return _res(
+                "cuboid_lsa", _fmt(Fraction(str(lsa))),
+                [f"LSA = 2h(l + w) = 2×{_fmt(Fraction(str(h)))}×("
+                 f"{_fmt(Fraction(str(l)))} + "
+                 f"{_fmt(Fraction(str(w)))}) "
+                 f"= {_fmt(Fraction(str(lsa)))} square units."],
+                value=lsa, full_op="cuboid lsa")
         tsa = 2 * (l * w + w * h + h * l)
         return _res(
             "cuboid_tsa", _fmt(Fraction(str(tsa))),
@@ -2527,7 +2536,7 @@ def w212_upgrade(question, result):
     mine = solve_wave212(question)
     if mine is None:
         return None
-    if mine.get("op") in ("cuboid tsa",
+    if mine.get("op") in ("cuboid tsa", "cuboid lsa",
                           "cylinder tsa",
                           "cylinder csa"):
         mv = mine.get("value")
