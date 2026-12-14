@@ -5210,6 +5210,30 @@ def _with_fallback_chain(question, result, lang=None,
         if w228_saathi is not None:
             return w228_saathi
     if _is_nonmaths(question):
+        # Unified AI experience: maths remains Ganitra's specialist
+        # capability, but a clearly non-maths question is not rejected
+        # by the old maths-only guard. Use the same configured provider
+        # chain and fail-closed verification gate as the AI brain.
+        # Personal/emotional messages have already passed through
+        # Saathi above; explicit maths payloads never reach this branch.
+        try:
+            from ai_brain import brain_answer
+            general = brain_answer(
+                question, history=history, lang=lang,
+                student_class=student_class, mode="general")
+        except Exception:
+            general = None
+        if isinstance(general, dict) and str(
+                general.get("answer") or "").strip():
+            general = dict(general)
+            general["type"] = general.get("type") or "Ganitra"
+            general["op"] = "general_ai"
+            general["fallback"] = True
+            general["fallback_kind"] = "general_ai"
+            general["ai_generated"] = True
+            return general
+        # Provider outage / quota / unusable response: preserve the
+        # existing honest, local fallback instead of inventing content.
         return _nonmaths_result(question, hindi, req_flavour)
 
     # Wave 207: a question proven DEFECTIVE by a strict
