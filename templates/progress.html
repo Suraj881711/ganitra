@@ -99,28 +99,28 @@
       </section>
       {% if learning_profile.weak_topics %}
         <section class="report-card">
-          <h3>Recommended revision from your assessments</h3>
+          <h3>{{ t.progress_assessment_revision }}</h3>
           <ul class="report-list">
             {% for topic in learning_profile.weak_topics %}
-              <li><strong>{{ topic.topic|replace("_", " ")|title }}</strong> — {{ (topic.accuracy * 100)|round|int }}% accuracy; {{ topic.incorrect }} incorrect out of {{ topic.attempts }} attempts. <a href="/practice">Practise this topic</a></li>
+              <li><strong>{{ topic.topic|replace("_", " ")|title }}</strong> — {{ (topic.accuracy * 100)|round|int }}% {{ t.progress_accuracy }}; {{ topic.incorrect }} {{ t.progress_incorrect_out_of }} {{ topic.attempts }} {{ t.admin_analytics_attempts }}. <a href="/practice">{{ t.progress_practise_topic }}</a></li>
             {% endfor %}
           </ul>
         </section>
       {% endif %}
       {% if assessment_recommendations %}
         <section class="report-card">
-          <h3>Next practice suggestions</h3>
+          <h3>{{ t.progress_next_practice }}</h3>
           <ul class="report-list">
             {% for item in assessment_recommendations %}
-              <li>{{ item.topic|replace("_", " ")|title }} — {{ item.reason }} ({{ item.question_count }} questions suggested)</li>
+              <li>{{ item.topic|replace("_", " ")|title }} — {% if item.reason_key == "needs_revision" %}{{ t.progress_reason_needs_revision }} {{ (item.accuracy * 100)|round|int }}%.{% elif item.reason_key == "keep_active" %}{{ t.progress_reason_keep_active }}{% else %}{{ t.progress_reason_no_assessed_topic }}{% endif %} ({{ item.question_count }} {{ t.progress_questions_suggested }})</li>
             {% endfor %}
           </ul>
-          <p><a class="board-opt" href="/practice">Start practice</a></p>
+          <p><a class="board-opt" href="/practice">{{ t.progress_start_practice }}</a></p>
         </section>
       {% endif %}
       {% if assessment_runs %}
         <section class="report-card">
-          <h3>Recent assessment results</h3>
+          <h3>{{ t.progress_recent_results }}</h3>
           <ul class="report-list">
             {% for run in assessment_runs %}
               <li>{{ run.source }} — {{ run.score|int if run.score == run.score|int else run.score }} / {{ run.total|int if run.total == run.total|int else run.total }}</li>
