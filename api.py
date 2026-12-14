@@ -748,13 +748,17 @@ def api_solve():
     # the solve below, whose multipart layer splits it and
     # solves it part-wise (screenshot case 6).
     if _solve_rate_limited():
-        return jsonify({"ok": False,
-                        # Wave 233: localised (was a hard-coded
-                        # English line — it renders as a chat
-                        # bubble, so it follows the language).
-                        "message": strings["api_rate_limited"],
-                        **_lang_fields(lang, strings,
-                                        False)}), 429
+        response = jsonify({
+            "ok": False,
+            # Localised rate-limit feedback plus an explicit retry
+            # hint lets clients back off instead of immediately
+            # repeating a request that cannot be accepted.
+            "message": strings["api_rate_limited"],
+            **_lang_fields(lang, strings, False),
+        })
+        response.status_code = 429
+        response.headers["Retry-After"] = "60"
+        return response
 
     # Chip follow-ups are handled before language auto-detection. Give
     # Explicit one-turn language requests must also apply to early follow-ups.
