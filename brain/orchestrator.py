@@ -293,6 +293,9 @@ def prepare_turn(message: Any, *, language: str | None = None,
         normalized.lower()
     ))
     needs_context = reference_only or bool(available_context and short_followup)
+    # Keep recent turns available as bounded personalisation/history
+    # metadata, but only resolve pronouns or inject prior numbers when the
+    # current message explicitly refers to earlier work.
     context = available_context if needs_context else []
     # Elliptical follow-ups have no standalone referent. Resolve them only
     # from this chat; without history, ask instead of inventing context.
@@ -340,7 +343,7 @@ def prepare_turn(message: Any, *, language: str | None = None,
         "language": language or "en",
         "language_request": lang_request,
         "student_class": class_number,
-        "recent_context": context,
+        "recent_context": available_context,\n        "context_for_resolution": context,
         "learning_profile": profile,
         "needs_context": needs_context,
     }
