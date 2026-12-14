@@ -136,7 +136,7 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
             missing.append("equation_or_expression")
         if (_matches(r"\bsolve\s+(?:the\s+)?equation\b", lowered)
                 or (_matches(r"\bsolve\b", lowered) and variables)):
-            if "=" not in source and not history_available:
+            if not re.search(r"(?:<=|>=|≤|≥|=|<|>)", source) and not history_available:
                 missing.append("equation")
         rectangle_request = _matches(
             r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?rectangle\b|"
