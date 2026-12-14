@@ -285,11 +285,11 @@ def _mistake_category(raw_line, suggestion=None):
         correct_shape = re.sub(r"[+-]", "#", compact(suggestion))
         if student_shape == correct_shape and compact(raw) != compact(suggestion):
             return "sign_error"
-        if re.search(r"\b(?:formula|area|perimeter|volume|interest)\\b",
+        if re.search(r"\b(?:formula|area|perimeter|volume|interest)\b",
                      raw, re.I):
             return "formula_error"
         return "procedural_error"
-    if re.search(r"\b(?:assumed|confused|thought|means|formula|rule)\\b",
+    if re.search(r"\b(?:assumed|confused|thought|means|formula|rule)\b",
                  raw, re.I):
         return "conceptual_error"
     return "unknown"
