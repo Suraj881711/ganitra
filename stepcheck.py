@@ -280,16 +280,16 @@ def _mistake_category(raw_line, suggestion=None):
     if suggestion:
         # If the correction differs only in + / - operators, the strongest
         # supported explanation is a sign error, not a generic procedure error.
-        compact = lambda value: re.sub(r"\\s+", "", str(value))
+        compact = lambda value: re.sub(r"\s+", "", str(value))
         student_shape = re.sub(r"[+-]", "#", compact(raw))
         correct_shape = re.sub(r"[+-]", "#", compact(suggestion))
         if student_shape == correct_shape and compact(raw) != compact(suggestion):
             return "sign_error"
-        if re.search(r"\\b(?:formula|area|perimeter|volume|interest)\\b",
+        if re.search(r"\b(?:formula|area|perimeter|volume|interest)\\b",
                      raw, re.I):
             return "formula_error"
         return "procedural_error"
-    if re.search(r"\\b(?:assumed|confused|thought|means|formula|rule)\\b",
+    if re.search(r"\b(?:assumed|confused|thought|means|formula|rule)\\b",
                  raw, re.I):
         return "conceptual_error"
     return "unknown"
