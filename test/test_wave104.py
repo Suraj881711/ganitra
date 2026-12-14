@@ -149,7 +149,7 @@ def test_menu_panel_still_full_page_fixed():
 def test_menu_items_and_order_match_the_current_sidebar():
     nav = MENU.split('<nav class="menu-items">', 1)[1].split(
         "</nav>", 1)[0]
-    items = re.findall(r'<a\\b[^>]*href=["\\']([^"\\']+)["\\']', nav)
+    items = re.findall(r"<a\\b[^>]*href=['\\"]([^'\\"]+)['\\"]", nav)
     assert items == [
         "/?new=1", "/groups", "/practice", "/saved", "/progress",
         "/chats", "/", "/?newtab=1", "/account", "/settings",
