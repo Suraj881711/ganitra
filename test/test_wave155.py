@@ -237,14 +237,18 @@ def test_mascot_images_are_local_files_and_logo_free():
 
 
 def test_mascot_animation_css_and_reduced_motion():
-    # Wave 181: the circle crossfades the four poses and
-    # gently bobs; reduced motion rests it on the wave pose.
-    # Wave 197 (Suraj, 20 Nov): name/motion removed on his
-    # order — the circle is completely still (no bob, no
-    # crossfade) and reduced motion only drops the pop zoom.
+    # Wave 197 removed the pose cycle; Wave 217 later added
+    # a gentle motion to the wave image only. The circle itself
+    # stays fixed, and reduced-motion users get a still image.
     assert ".mascot-circle {" in CSS
     assert "@keyframes mascot-cycle" not in CSS
-    assert "@keyframes mascot-bob" not in CSS
+    assert "@keyframes mascot-bob" in CSS
+    wave = CSS[CSS.index(".mascot-pose-wave {"):
+               CSS.index("@keyframes mascot-bob")]
+    assert "animation: mascot-bob" in wave
+    reduced = CSS[CSS.index("@media (prefers-reduced-motion: reduce)"):
+                  CSS.index(".mascot-pose-think")]
+    assert "animation: none" in reduced
     assert ".empty-hello {" in CSS
     assert ".empty-thought {" in CSS
     assert ".mascot-pose { opacity: 0; }" not in CSS
