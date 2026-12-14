@@ -875,8 +875,13 @@ def post_message(group_id, author_id, text, reply_to=None):
                 "group_id = ?", (reply_to, group_id)).fetchone()
             if target is not None:
                 target = dict(target)
-        kind = "peer_answer" if (target and target["kind"]
-                                 == "question") else "chat"
+        # A reply to a question is normally a peer answer, but an explicit
+    # Ganitra mention changes the recipient: do not swallow it in the
+    # peer-answer judging path. The AI reply will remain threaded to this
+    # exact member post, while ordinary peer answers keep their old flow.
+    kind = ("peer_answer" if (target and target["kind"] == "question"
+                              and not _NAME_RE.search(text))
+            else "chat")
         post_id = _insert_post(conn, group_id, author_id, kind,
                                text, reply_to if target else None)
         conn.commit()
