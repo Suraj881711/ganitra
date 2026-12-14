@@ -107,11 +107,6 @@ def trimmed_history_entry(question, result):
 def _solve_friendly(question, lang=None, student_class=None,
                     lang_request=None, detail=False,
                     defer_ai=False, history=None):
-    # Older internal callers sometimes passed a result/options dict as
-    # the second positional argument. Treat non-string locale values as
-    # unspecified rather than letting them reach language selection.
-    if not isinstance(lang, str):
-        lang = None
     """Wave 5b: solve, and on failure gently re-ask once with a hint
     appended (same behaviour as the classic /solve route), so the
     chat never shows a raw solver failure when a small nudge fixes
@@ -516,7 +511,13 @@ _WORD_TYPES = {"applied", "word_problem"}
 
 
 def _intro_for(result, question):
-    """The framing first step of a solved word problem, or
+    """
+    # Older internal callers sometimes passed a result/options dict as
+    # the second positional argument. Treat non-string locale values as
+    # unspecified rather than letting them reach language selection.
+    if not isinstance(lang, str):
+        lang = None
+The framing first step of a solved word problem, or
     None. Conservative on purpose: a real solve only (never
     a fallback result), at least two steps (the intro is
     lifted OUT of the steps list in the chat, so the working
