@@ -136,9 +136,19 @@ def test_timed_out_ai_stages_cannot_create_unbounded_workers(monkeypatch):
     slots = threading.BoundedSemaphore(1)
     monkeypatch.setattr(fallback, "_W212_STAGE_SLOTS", slots)
     release = threading.Event()
-    completed, value = fallback._w212_run_bounded(
-        lambda: release.wait(2), 0.01)
-    assert completed is False and value is None
+    started = threading.Event()
+    result = {}
+
+    def slow_stage():
+        started.set()
+        release.wait(2)
+
+    caller = threading.Thread(target=lambda: result.setdefault(
+        "value", fallback._w212_run_bounded(slow_stage, 0.1)))
+    caller.start()
+    assert started.wait(1)
+    caller.join(1)
+    assert result["value"] == (False, None)
 
     # The first call is still executing despite the caller timing out; a
     # second request must be refused instead of spawning another worker.
