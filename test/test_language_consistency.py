@@ -47,3 +47,16 @@ def test_explicit_language_request_overrides_preference_for_one_response(client)
     assert first["language"] == "bn" and _has_script(first["explanation"], 0x0980, 0x09FF)
     second = client.post("/api/solve", json={"question": "What is the sum of angles of a triangle?"}).get_json()
     assert second["language"] == "mr" and _has_script(second["explanation"], 0x0900, 0x097F)
+
+
+@pytest.mark.parametrize("lang,low,high", [
+    ("bn", 0x0980, 0x09FF), ("mr", 0x0900, 0x097F),
+    ("ta", 0x0B80, 0x0BFF), ("te", 0x0C00, 0x0C7F),
+])
+def test_teach_me_has_localised_lines_for_every_supported_indic_language(lang, low, high):
+    from i18n import teach_for
+    for topic in ("algebra:equation", "algebra", "arithmetic",
+                  "calculus", "trigonometry", "geometry", "statistics", "generic"):
+        lines = teach_for({"type": topic.split(":")[0], "op": topic.split(":")[-1], "steps": ["step"]}, lang)
+        assert lines, (lang, topic)
+        assert all(any(low <= ord(ch) <= high for ch in line) for line in lines), (lang, topic, lines)
