@@ -447,3 +447,10 @@ def test_photo_vision_never_silently_solves_unclear_symbols(client,
     assert d["kind"] == "text"
     assert "[[UNCLEAR]]" in d["text"]
     assert "[[UNCLEAR]]" in d["confirm"]
+
+def test_chat_page_runs_independent_math_ocr_corroboration():
+    assert "function visionCorroborate" in INDEX
+    assert "function visionMathTokens" in INDEX
+    assert 'Tesseract.recognize(clean, "eng+hin")' in INDEX
+    assert "Independent OCR reads disagree" in INDEX
+    assert "Please compare with the original image" in INDEX

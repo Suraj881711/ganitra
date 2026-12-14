@@ -5403,6 +5403,35 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
          (3) .txt files are read as text straight into the
              composer. Everything else keeps the Wave 27
              server path, byte-identical. */
+      /* A second, independent browser OCR pass checks the
+         high-impact mathematical token stream against Gemini's
+         transcription. It never replaces either read: disagreement
+         only asks the student to inspect the original image. */
+      function visionMathTokens(value) {
+        var text = String(value || "").replace(/²/g, "^2")
+          .replace(/³/g, "^3").replace(/[−–]/g, "-")
+          .replace(/×/g, "*").replace(/÷/g, "/");
+        return text.match(/<=|>=|\\d+(?:\\.\\d+)?|[+\\-*\\/=<>≤≥^√π%¼½¾⅓⅔⅛⅜⅝⅞±∓∑∏∫∞∠∥∝∈∉∪∩⊂⊆°!]/g) || [];
+      }
+      function visionCorroborate(blob, visionText) {
+        if (!window.Tesseract ||
+            typeof window.Tesseract.recognize !== "function") {
+          return Promise.resolve(false);
+        }
+        return ocrPreprocess(blob, false).then(function (clean) {
+          return window.Tesseract.recognize(clean, "eng+hin");
+        }).then(function (result) {
+          var raw = result && result.data && result.data.text || "";
+          if (!raw.trim()) return false;
+          var expected = visionMathTokens(visionText);
+          var observed = visionMathTokens(raw);
+          if (expected.length !== observed.length) return true;
+          for (var i = 0; i < expected.length; i++) {
+            if (expected[i] !== observed[i]) return true;
+          }
+          return false;
+        }).catch(function () { return false; });
+      }
       function visionShowText(d) {
         var text = (d && (d.prefill || d.text) || "").trim();
         if (!text) return false;
@@ -5495,7 +5524,18 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
                               { method: "POST", body: fd })
             .then(function (r) { return r.json(); })
             .then(function (d) {
-              if (d && d.kind === "text" && visionShowText(d)) {
+              if (d && d.kind === "text") {
+                if (!visionShowText(d)) return;
+                var readForCheck = d.questions && d.questions.length
+                  ? d.questions.join("\\n") : d.text;
+                visionCorroborate(small, readForCheck).then(function (differs) {
+                  if (differs) {
+                    var warning = L.js_photo_check;
+                    if (d.confirm) warning += " " + d.confirm;
+                    warning += " Independent OCR reads disagree on mathematical values or symbols. Please compare with the original image.";
+                    say(warning);
+                  }
+                });
                 return;
               }
               if (d && d.code === "not_maths") {
