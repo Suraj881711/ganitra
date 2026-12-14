@@ -6016,7 +6016,7 @@ def _with_fallback_chain(question, result, lang=None,
     # gibberish produces no viable variant and falls
     # through untouched, at the cost of a few regex passes.)
     if result_out.get("fallback_kind") in _GEMINI_KINDS + (
-            "gibberish",):
+            "gibberish", "not_found", "unverified"):
         # Wave 212: the deep stage is budget-bounded (see
         # the deadline block above _verified_ai_answer) —
         # its reformulation retries each carry the solver's
