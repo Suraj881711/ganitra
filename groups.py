@@ -734,10 +734,10 @@ def _named_answer(text):
 
 
 _CONTEXTUAL_REPLY_RE = re.compile(
-    r"\\?|\\b(?:why|how|what|which|explain|meaning|means|"
+    r"\?|\b(?:why|how|what|which|explain|meaning|means|"
     r"correct|true|right|wrong|agree|disagree|"
     r"kyu|kyun|kaise|kya|iska|iski|iske|matlab|"
-    r"samjhao|samjha[o]?|sahi|galat|batao|reason)\\b|"
+    r"samjhao|samjha[o]?|sahi|galat|batao|reason)\b|"
     r"क्या|क्यों|कैसे|मतलब|समझाओ|सही|गलत|कारण",
     re.I)
 
