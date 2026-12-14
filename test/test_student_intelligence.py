@@ -679,11 +679,12 @@ def test_api_brain_history_injects_account_profile_without_cross_chat_turns(
         {"q": "This chat question", "a": "This chat answer",
          "t": "", "op": "", "topic": "general_maths"},
     ])
-    monkeypatch.setattr(si, "learning_profile", lambda user_id: {
+    monkeypatch.setattr(si, "learning_insights", lambda user_id: {
         "assessed": 4,
         "weak_topics": [{
             "topic": "fractions", "attempts": 4, "accuracy": 0.25,
         }],
+        "mistake_types": [{"type": "sign_error", "count": 2}],
     })
     with client.application.test_request_context("/"):
         session["user_id"] = "student-a"
@@ -691,6 +692,9 @@ def test_api_brain_history_injects_account_profile_without_cross_chat_turns(
 
     assert history[0]["_ganitra_learning_profile"]["weak_topics"] == [{
         "topic": "fractions", "attempts": 4, "accuracy": 0.25,
+    }]
+    assert history[0]["_ganitra_learning_profile"]["mistake_types"] == [{
+        "type": "sign_error", "count": 2,
     }]
     assert history[1] == {
         "q": "This chat question", "a": "This chat answer",
