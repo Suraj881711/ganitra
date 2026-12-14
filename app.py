@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 from datetime import timedelta
 from fractions import Fraction
 
-from flask import (Flask, Response, jsonify, render_template, request,
+from flask import (Flask, Response, current_app, jsonify, render_template, request,
                    redirect, session, url_for, flash)
 from api import (api_bp, trimmed_history_entry,
                  _methods_localised)
@@ -457,6 +457,12 @@ def create_app():
         """Revalidate signed-in identities against the account store."""
         user_id = session.get("user_id")
         if not user_id:
+            return None
+        # A narrow test-only switch lets isolated route tests use synthetic
+        # identities without creating account rows. It is ignored unless
+        # Flask TESTING is explicitly enabled.
+        if (current_app.testing and current_app.config.get(
+                "GANITRA_TEST_ALLOW_SYNTHETIC_USER_IDS")):
             return None
         user = accounts.get_user_by_id(user_id)
         if user is None:
