@@ -144,6 +144,12 @@ def _solve_friendly(question, lang=None, student_class=None,
     streaming endpoint's solves stop at the AI legs and come
     back with the chain's deferred marker instead of a
     finished answer (see api_solve_stream)."""
+    # Apply the same human/OCR normalization to every caller,
+    # including direct pipeline users such as the Live Bank and
+    # regression verifier. The HTTP route also normalizes its input;
+    # this second pass is intentionally idempotent.
+    from human_brain import normalize_human_text
+    question = normalize_human_text(question)
     # Wave 85: the step checker ("meri galti kahan hai"). A
     # message carrying the student's own working after a
     # Wave 212: the request clock starts here.  The whole
