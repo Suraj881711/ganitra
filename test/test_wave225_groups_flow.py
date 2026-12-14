@@ -1,10 +1,9 @@
 """Wave 225 (Suraj, 27 Nov 2026): Group Study — WhatsApp-style
 creation flow + the 23 Nov behaviour spec nuance.
 
-1. Creation ORDER is WhatsApp's: Step 1 members select/add
-   (by mobile number), Step 2 group name, then Create. The
-   backend contract (name + member_phones -> /groups/create)
-   is unchanged, so this pins the page order and the route.
+1. The current create page is a single form for group details
+   and member phone entries; the backend contract (name +
+   member_phones -> /groups/create) remains supported.
 2. Ganitra speaks in a group only when (a) a maths question
    is asked, or (b) it is called by name — any topic. A
    follow-up to Ganitra's OWN last answer ("samjhao",
@@ -84,8 +83,9 @@ def group_ab(app, trio):
 # 1. WhatsApp-order creation page
 # ---------------------------------------------------------------------------
 
-def test_create_page_uses_one_form_for_group_and_members():
-    body = _groups_page()
+def test_create_page_uses_one_form_for_group_and_members(app, trio):
+    owner, _a, _b = trio
+    body = owner.get("/groups").get_data(as_text=True)
     form_start = body.index('<form method="post" action="/groups/create" id="gs-create">')
     form_end = body.index("</form>", form_start)
     form = body[form_start:form_end]
