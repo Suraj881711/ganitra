@@ -367,19 +367,19 @@ def test_removed_favourite_reset_redirects_to_email_otp_flow():
     _signup(client, "Reset Kid")
     client.get("/logout")
     resp = client.post("/login-favourite", data={
-        "reset.kid", "favourite": "Pizza",
+        "name": "reset.kid", "favourite": "Pizza",
         "new_password": "abc45"})
     assert resp.status_code == 302
     assert resp.headers["Location"].endswith("/forgot")
     # The removed favourite-based flow cannot change a password,
     # regardless of the supplied answer or proposed new password.
     resp = client.post("/login", data={
-        "reset.kid", "password": "topsecret1",
+        "name": "reset.kid", "password": "topsecret1",
         "confirm": "topsecret1"})
     assert resp.status_code == 302
     client.get("/logout")
     resp = client.post("/login", data={
-        "reset.kid", "password": "brandnew6",
+        "name": "reset.kid", "password": "brandnew6",
         "confirm": "brandnew6"})
     assert resp.status_code == 200
 
