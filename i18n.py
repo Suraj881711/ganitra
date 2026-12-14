@@ -4892,6 +4892,58 @@ TEACH["hinglish"] = {
 }
 
 
+_TEACH_INDIC_FALLBACK = {
+    "bn": {
+        "generic": [
+            "গণিতের ধারণাটি আগে বুঝে নিন; তারপর ধাপে ধাপে সমাধান করুন।",
+            "প্রতিটি ধাপে কী দেওয়া আছে এবং কী বের করতে হবে তা লিখুন।",
+            "শেষে উত্তরটি মূল প্রশ্নে বসিয়ে যাচাই করুন।",
+        ],
+        "trigonometry": [
+            "ত্রিকোণমিতি ত্রিভুজের কোণ ও বাহুর দৈর্ঘ্যের সম্পর্ক নিয়ে আলোচনা করে।",
+            "sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent।",
+            "প্রশ্নে degree না radian আছে তা আগে যাচাই করুন।",
+        ],
+    },
+    "mr": {
+        "generic": [
+            "गणितातील संकल्पना आधी समजून घ्या; मग टप्प्याटप्प्याने सोडवा.",
+            "प्रत्येक टप्प्यात काय दिले आहे आणि काय शोधायचे आहे ते लिहा.",
+            "शेवटी उत्तर मूळ प्रश्नात ठेवून तपासा.",
+        ],
+        "trigonometry": [
+            "त्रिकोणमितीमध्ये कोन आणि त्रिकोणाच्या बाजूंचा संबंध अभ्यासला जातो.",
+            "sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.",
+            "प्रश्नात degree आहे की radian हे आधी तपासा.",
+        ],
+    },
+    "ta": {
+        "generic": [
+            "கணிதக் கருத்தை முதலில் புரிந்துகொண்டு, பின்னர் படிப்படியாகத் தீர்க்கவும்.",
+            "ஒவ்வொரு படியிலும் கொடுக்கப்பட்டவை மற்றும் கண்டுபிடிக்க வேண்டியதை எழுதவும்.",
+            "இறுதியில் விடையை அசல் கேள்வியில் வைத்து சரிபார்க்கவும்.",
+        ],
+        "trigonometry": [
+            "முக்கோணவியல் கோணங்களுக்கும் முக்கோணத்தின் பக்கங்களுக்கும் உள்ள தொடர்பைப் படிக்கிறது.",
+            "sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.",
+            "கேள்வியில் degree அல்லது radian எது கொடுக்கப்பட்டுள்ளது என்பதை முதலில் சரிபாருங்கள்.",
+        ],
+    },
+    "te": {
+        "generic": [
+            "గణిత భావనను ముందుగా అర్థం చేసుకొని, తర్వాత దశలవారీగా పరిష్కరించండి.",
+            "ప్రతి దశలో ఇచ్చిన వివరాలు మరియు కనుగొనాల్సిన విషయాన్ని రాయండి.",
+            "చివరగా సమాధానాన్ని అసలు ప్రశ్నలో పెట్టి సరిచూడండి.",
+        ],
+        "trigonometry": [
+            "త్రికోణమితి కోణాలు మరియు త్రిభుజ భుజాల మధ్య సంబంధాన్ని వివరిస్తుంది.",
+            "sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.",
+            "ప్రశ్నలో degree ఉందా radian ఉందా ముందుగా తనిఖీ చేయండి.",
+        ],
+    },
+}
+
+
 def teach_for(result, lang):
     """Wave 12 'Teach me': short teacher-style concept lines for a
     solver result. Lookup mirrors explanation_for ("type:op" ->
@@ -4905,7 +4957,10 @@ def teach_for(result, lang):
         rop = result.get("op", "") or ""
         table = TEACH.get(lang) or TEACH["en"]
         fallback = TEACH["en"]
+        indic = _TEACH_INDIC_FALLBACK.get(lang, {})
         lines = (table.get(f"{rtype}:{rop}") or table.get(rtype)
+                 or indic.get(f"{rtype}:{rop}") or indic.get(rtype)
+                 or indic.get("generic")
                  or fallback.get(f"{rtype}:{rop}")
                  or fallback.get(rtype) or fallback["generic"])
         return list(lines)
