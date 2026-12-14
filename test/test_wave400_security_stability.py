@@ -126,3 +126,25 @@ def test_auth_ip_failures_are_shared_between_workers(
     with second_worker.test_request_context(
             "/", environ_base={"REMOTE_ADDR": "198.51.100.24"}):
         assert security.auth_ip_throttled() is True
+
+
+def test_timed_out_ai_stages_cannot_create_unbounded_workers(monkeypatch):
+    import threading
+    import time
+    import fallback
+
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(fallback, "_W212_STAGE_SLOTS", slots)
+    release = threading.Event()
+    completed, value = fallback._w212_run_bounded(
+        lambda: release.wait(2), 0.01)
+    assert completed is False and value is None
+
+    # The first call is still executing despite the caller timing out; a
+    # second request must be refused instead of spawning another worker.
+    assert fallback._w212_run_bounded(lambda: "extra", 0.1) == (False, None)
+    release.set()
+    deadline = time.monotonic() + 1
+    while slots._value == 0 and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert fallback._w212_run_bounded(lambda: "ok", 0.5) == (True, "ok")
