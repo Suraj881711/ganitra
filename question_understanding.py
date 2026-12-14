@@ -172,12 +172,12 @@ def clarification_question(analysis: dict[str, Any], *, language: str = "en") ->
     }
     locale_prompts = {
         "mr": {
-            "equation_or_expression": "Kripaya solve karaychi purna equation kiwa expression pathva.",
-            "equation": "Kripaya donhi बाजूंसह purna equation pathva.",
-            "rectangle_dimensions": "Aayatachi lambai ani rundi kiti aahe?",
-            "circle_radius_or_diameter": "Vartulachi trijya kiwa vyas kiti aahe?",
-            "comparison_values": "Kontya don values kiwa goshtinchi tulana karaychi aahe?",
-            "referenced_context": "Tumhi magil kontya prashna kiwa step baddal bolat aahat?",
+            "equation_or_expression": "कृपया सोडवायचे संपूर्ण समीकरण किंवा व्यंजक पाठवा.",
+            "equation": "कृपया दोन्ही बाजूंसह संपूर्ण समीकरण पाठवा.",
+            "rectangle_dimensions": "आयताची लांबी आणि रुंदी किती आहे?",
+            "circle_radius_or_diameter": "वर्तुळाची त्रिज्या किंवा व्यास किती आहे?",
+            "comparison_values": "कोणत्या दोन मूल्यांची किंवा वस्तूंची तुलना करायची आहे?",
+            "referenced_context": "तुम्ही मागील कोणत्या प्रश्नाबद्दल किंवा पायरीबद्दल बोलत आहात?",
         },
         "bn": {
             "equation_or_expression": "যে চলকের মান বের করতে হবে, তার সম্পূর্ণ সমীকরণ বা রাশি দিন।",
