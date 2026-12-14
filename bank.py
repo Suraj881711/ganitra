@@ -66,37 +66,41 @@ def _load(path):
     a broken bank must not break the app."""
     by_question = {}
     by_class = {}
-    try:
-        fh = open(path, encoding="utf-8")
-    except OSError:
-        return by_question, by_class
-    with fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                item = json.loads(line)
-            except ValueError:
-                continue
-            if not isinstance(item, dict):
-                continue
-            question = item.get("question")
-            if not isinstance(question, str):
-                continue
-            norm = normalise_question(question)
-            if not norm:
-                continue
-            # First record wins on a duplicate key: the bank is
-            # deduped upstream by the same normalisation, so a
-            # collision here means two records for one question
-            # and either is a verified answer.
-            by_question.setdefault(norm, item)
-            try:
-                cls = int(item.get("class"))
-            except (TypeError, ValueError):
-                continue
-            by_class.setdefault((cls, norm), item)
+    # Load the original immutable snapshot and the independently
+    # versioned expansion. Missing files remain non-fatal so the
+    # app keeps its historical empty-bank fallback behaviour.
+    paths = [path, os.path.join(os.path.dirname(path),
+                                "bank_expansion_v1.jsonl")]
+    for bank_path in paths:
+        try:
+            fh = open(bank_path, encoding="utf-8")
+        except OSError:
+            continue
+        with fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    item = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(item, dict):
+                    continue
+                question = item.get("question")
+                if not isinstance(question, str):
+                    continue
+                norm = normalise_question(question)
+                if not norm:
+                    continue
+                # Original snapshot wins on legacy collisions; the
+                # expansion is audited to contain no such collisions.
+                by_question.setdefault(norm, item)
+                try:
+                    cls = int(item.get("class"))
+                except (TypeError, ValueError):
+                    continue
+                by_class.setdefault((cls, norm), item)
     return by_question, by_class
 
 

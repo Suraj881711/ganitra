@@ -1,0 +1,103 @@
+"""Independent quality gates for the versioned question-bank expansion."""
+import difflib
+import json
+import os
+import re
+from collections import Counter
+
+import sympy as sp
+
+import bank
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.join(ROOT, "bank_data.jsonl")
+EXPANSION = os.path.join(ROOT, "bank_expansion_v1.jsonl")
+
+
+def _records(path):
+    with open(path, encoding="utf-8") as handle:
+        return [json.loads(line) for line in handle if line.strip()]
+
+
+def _norm(value):
+    import unicodedata
+    value = unicodedata.normalize("NFC", str(value or "")).translate(
+        str.maketrans("०१२३४५६७८९", "0123456789")).lower()
+    value = "".join(" " if unicodedata.category(ch)[0] in ("P", "S") else ch
+                    for ch in value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def test_expansion_has_at_least_five_items_for_every_existing_class_topic():
+    original = _records(BASE)
+    added = _records(EXPANSION)
+    expected = {(int(item["class"]), item["topic"]) for item in original}
+    actual = Counter((int(item["class"]), item["topic"]) for item in added)
+    assert len(expected) == 87
+    assert set(actual) == expected
+    assert all(actual[pair] >= 5 for pair in expected)
+    assert len(added) >= 435
+
+
+def test_expansion_schema_metadata_and_independent_sympy_recomputation():
+    required = {"id", "class", "topic", "kind", "language", "question",
+                "steps", "final_answer", "givens", "answer_value",
+                "verify_method", "verified_at"}
+    added = _records(EXPANSION)
+    assert len({item["id"] for item in added}) == len(added)
+    for item in added:
+        assert required <= item.keys()
+        assert isinstance(item["class"], int) and 6 <= item["class"] <= 12
+        assert isinstance(item["topic"], str) and item["topic"].strip()
+        assert isinstance(item["question"], str) and len(item["question"]) > 35
+        assert isinstance(item["steps"], list) and len(item["steps"]) >= 3
+        assert all(isinstance(step, str) and step.strip() for step in item["steps"])
+        assert isinstance(item["givens"], dict) and "expression" in item["givens"]
+        assert item["verify_method"] == "sympy-recompute:arithmetic"
+        assert item["verified_at"] == "20261214"
+        calculated = sp.sympify(item["givens"]["expression"])
+        recorded = sp.sympify(item["answer_value"])
+        assert abs(float(sp.N(calculated - recorded))) < 1e-7, item["id"]
+        assert item["answer_value"] in item["final_answer"]
+        assert item["givens"]["expression"] in " ".join(item["steps"])
+
+
+def test_exact_normalized_duplicates_against_entire_legacy_bank_and_batch():
+    original = _records(BASE)
+    added = _records(EXPANSION)
+    legacy = {_norm(item["question"]) for item in original}
+    new = [_norm(item["question"]) for item in added]
+    assert len(new) == len(set(new)), "duplicate inside expansion"
+    assert not (legacy & set(new)), "expansion collides with legacy bank"
+
+
+def test_near_duplicate_guard_for_new_items_and_same_topic_legacy_items():
+    original = _records(BASE)
+    added = _records(EXPANSION)
+    # Compare new items pairwise and against legacy items in the same
+    # class/topic. The 0.94 threshold catches copy-with-number-changes
+    # while allowing genuinely different problem statements.
+    groups = {}
+    for item in original + added:
+        groups.setdefault((int(item["class"]), item["topic"]), []).append(item["question"])
+    for key, questions in groups.items():
+        for i, left in enumerate(questions):
+            for right in questions[i + 1:]:
+                ratio = difflib.SequenceMatcher(None, _norm(left), _norm(right)).ratio()
+                # Historical bank contains some near-duplicate pairs; only
+                # enforce this gate whenever at least one side is new.
+                if left in {x["question"] for x in added} or right in {x["question"] for x in added}:
+                    assert ratio < 0.94, (key, ratio, left, right)
+
+
+def test_real_class_aware_lookup_loads_versioned_expansion():
+    added = _records(EXPANSION)
+    for item in added:
+        found = bank.lookup(item["question"], student_class=item["class"])
+        assert found is not None
+        assert found["id"] == item["id"]
+        result = bank.lookup_result(item["question"], student_class=item["class"])
+        assert result["verified"] is True
+        assert result["bank_id"] == item["id"]
+        assert result["answer"] == item["final_answer"]
+    assert bank.bank_size() >= 1813 + len(added)
