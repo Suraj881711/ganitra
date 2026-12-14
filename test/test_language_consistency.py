@@ -60,3 +60,21 @@ def test_teach_me_has_localised_lines_for_every_supported_indic_language(lang, l
         lines = teach_for({"type": topic.split(":")[0], "op": topic.split(":")[-1], "steps": ["step"]}, lang)
         assert lines, (lang, topic)
         assert all(any(low <= ord(ch) <= high for ch in line) for line in lines), (lang, topic, lines)
+
+
+def test_roman_hindi_response_script_is_preserved():
+    from langdetect_local import response_language
+    assert response_language("mujhe 2+2 samjhao", "hi") == "hinglish"
+    assert response_language("मुझे 2+2 समझाओ", "hi") == "hi"
+    assert response_language("What is 2+2?", "hi") == "hi"
+
+def test_explicit_hinglish_overrides_selected_hindi_script():
+    from langdetect_local import response_language
+    assert response_language("Solve 2+2", "hi", "hinglish") == "hinglish"
+
+def test_hinglish_explanation_advice_and_teach_are_roman():
+    from i18n import advice_for, explanation_for, teach_for
+    result = {"type": "algebra", "op": "equation", "answer": "x = 4", "steps": ["Write in standard form"]}
+    values = [explanation_for(result, "hinglish"), advice_for(result, "hinglish"), *teach_for(result, "hinglish")]
+    assert values and all(values)
+    assert not any(0x0900 <= ord(ch) <= 0x097F for value in values for ch in value)

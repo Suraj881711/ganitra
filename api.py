@@ -9,7 +9,7 @@ from i18n import (LANG_NAMES, SPEECH_LANGS, advice_for,
                   result_is_plain, result_unsolvable,
                   solve_failed, teach_for)
 from langdetect_local import detect_detail_request, \
-    detect_language_confident, detect_language_request
+    detect_language_confident, detect_language_request, response_language
 from context_ref import build_context_response, make_turn, \
     parse_context_ref
 from detail import expand_detail
@@ -148,6 +148,12 @@ def _solve_friendly(question, lang=None, student_class=None,
     # safe message preparation before mistake-checking, deterministic
     # solving and AI fallback. The student's original display/history text
     # remains owned by the route; only this internal working copy changes.
+    if lang_request is None:
+        try:
+            if response_language(question, lang or "en") == "hinglish":
+                lang_request = "hinglish"
+        except Exception:
+            pass
     _brain_turn = None
     try:
         from brain.orchestrator import prepare_turn
@@ -835,13 +841,13 @@ def api_solve():
                 "result": result,
                 "intro": None,
                 "followup_note": fu_note,
-                "explanation": explanation_for(result, lang),
+                "explanation": explanation_for(result, response_lang),
                 "advice": (fu_advice if fu_advice is not None
-                           else advice_for(result, lang)),
+                           else advice_for(result, response_lang)),
                 "methods": (methods_nonblocking(fu_new_question,
                                                 result)
                             if fu_new_question else []),
-                "teach": teach_for(result, lang),
+                "teach": teach_for(result, response_lang),
                 # Wave 123: a chip-thread answer keeps its
                 # chips (followup=True); its step-label gate
                 # reads the ORIGINAL question, so a thread
@@ -894,6 +900,9 @@ def api_solve():
             session["lang"] = lang
             strings = get_strings(lang)
             switched = True
+    response_lang = response_language(question, lang, lang_request)
+    if response_lang == "hinglish" and lang_request is None:
+        lang_request = "hinglish"
     fields = _lang_fields(lang, strings, switched)
 
     # Wave 214 (human brain, phase 1): meaning-first
@@ -960,10 +969,10 @@ def api_solve():
         ct_w122["chips"] = []
         return jsonify({
             **ct_payload,
-            "explanation": explanation_for(ct_result, lang),
+            "explanation": explanation_for(ct_result, response_lang),
             "advice": None,
             "methods": [],
-            "teach": teach_for(ct_result, lang),
+            "teach": teach_for(ct_result, response_lang),
             "w122": ct_w122,
             **fields,
         })
@@ -1021,12 +1030,12 @@ def api_solve():
                 "ok": True,
                 "result": annotate_result(dict(g_result)),
                 "intro": g_payload.get("intro"),
-                "explanation": explanation_for(g_result, lang),
-                "advice": advice_for(g_result, lang),
+                "explanation": explanation_for(g_result, response_lang),
+                "advice": advice_for(g_result, response_lang),
                 "methods": _methods_localised(
                     session.get("last_question") or question,
                     g_result, lang_request),
-                "teach": teach_for(g_result, lang),
+                "teach": teach_for(g_result, response_lang),
                 "w122": w122_payload(
                     g_result, lang=lang,
                     lang_request=lang_request,
@@ -1043,10 +1052,10 @@ def api_solve():
         g_w122["chips"] = []
         return jsonify({
             **g_payload,
-            "explanation": explanation_for(g_result, lang),
+            "explanation": explanation_for(g_result, response_lang),
             "advice": None,
             "methods": [],
-            "teach": teach_for(g_result, lang),
+            "teach": teach_for(g_result, response_lang),
             "w122": g_w122,
             **fields,
         })
@@ -1082,10 +1091,10 @@ def api_solve():
         pl_w122["chips"] = []
         return jsonify({
             **pl_payload,
-            "explanation": explanation_for(pl_result, lang),
+            "explanation": explanation_for(pl_result, response_lang),
             "advice": None,
             "methods": [],
-            "teach": teach_for(pl_result, lang),
+            "teach": teach_for(pl_result, response_lang),
             "w122": pl_w122,
             **fields,
         })
@@ -1125,10 +1134,10 @@ def api_solve():
         pr_w122["chips"] = []
         return jsonify({
             **pr_payload,
-            "explanation": explanation_for(pr_result, lang),
+            "explanation": explanation_for(pr_result, response_lang),
             "advice": None,
             "methods": [],
-            "teach": teach_for(pr_result, lang),
+            "teach": teach_for(pr_result, response_lang),
             "w122": pr_w122,
             **fields,
         })
@@ -1161,10 +1170,10 @@ def api_solve():
         nr_w122["chips"] = []
         return jsonify({
             **nr_payload,
-            "explanation": explanation_for(nr_result, lang),
+            "explanation": explanation_for(nr_result, response_lang),
             "advice": None,
             "methods": [],
-            "teach": teach_for(nr_result, lang),
+            "teach": teach_for(nr_result, response_lang),
             "w122": nr_w122,
             **fields,
         })
@@ -1192,10 +1201,10 @@ def api_solve():
         fr_w122["chips"] = []
         return jsonify({
             **fr_payload,
-            "explanation": explanation_for(fr_result, lang),
+            "explanation": explanation_for(fr_result, response_lang),
             "advice": None,
             "methods": [],
-            "teach": teach_for(fr_result, lang),
+            "teach": teach_for(fr_result, response_lang),
             "w122": fr_w122,
             **fields,
         })
@@ -1256,10 +1265,10 @@ def api_solve():
             "ok": True,
             "result": galti_reply,
             "intro": None,
-            "explanation": explanation_for(galti_reply, lang),
-            "advice": advice_for(galti_reply, lang),
+            "explanation": explanation_for(galti_reply, response_lang),
+            "advice": advice_for(galti_reply, response_lang),
             "methods": [],
-            "teach": teach_for(galti_reply, lang),
+            "teach": teach_for(galti_reply, response_lang),
             **fields,
         })
 
@@ -1297,11 +1306,11 @@ def api_solve():
                 "intro": None,
                 "explanation": "" if result.get("op") in (
                     "clarify", "show_answer")
-                    else explanation_for(result, lang),
-                "advice": advice_for(advice_source, lang)
+                    else explanation_for(result, response_lang),
+                "advice": advice_for(advice_source, response_lang)
                           if advice_source else "",
                 "methods": [],
-                "teach": teach_for(advice_source, lang)
+                "teach": teach_for(advice_source, response_lang)
                          if advice_source else [],
                 **fields,
             })
@@ -1352,11 +1361,11 @@ def api_solve():
                 "result": annotate_result(dict(_prev_r)),
                 "intro": apology_line(question,
                                       lang_request=lang_request),
-                "explanation": explanation_for(_prev_r, lang),
-                "advice": advice_for(_prev_r, lang),
+                "explanation": explanation_for(_prev_r, response_lang),
+                "advice": advice_for(_prev_r, response_lang),
                 "methods": (methods_nonblocking(_prev_q, _prev_r)
                             if _prev_q else []),
-                "teach": teach_for(_prev_r, lang),
+                "teach": teach_for(_prev_r, response_lang),
                 "w122": w122_payload(
                     _prev_r, lang=lang,
                     lang_request=lang_request,
@@ -1444,10 +1453,10 @@ def api_solve():
                 # dict stays pristine).
                 "result": annotate_result(dict(result)),
                 "intro": None,
-                "explanation": explanation_for(result, lang),
-                "advice": advice_for(_prev_r, lang),
+                "explanation": explanation_for(result, response_lang),
+                "advice": advice_for(_prev_r, response_lang),
                 "methods": [],
-                "teach": teach_for(_prev_r, lang),
+                "teach": teach_for(_prev_r, response_lang),
                 "w122": w122_payload(
                     result, lang=lang,
                     lang_request=lang_request,
@@ -1497,10 +1506,10 @@ def api_solve():
                 # dict stays pristine).
                 "result": annotate_result(dict(result)),
                 "intro": None,
-                "explanation": explanation_for(result, lang),
-                "advice": advice_for(_prev_r, lang),
+                "explanation": explanation_for(result, response_lang),
+                "advice": advice_for(_prev_r, response_lang),
                 "methods": [],
-                "teach": teach_for(_prev_r, lang),
+                "teach": teach_for(_prev_r, response_lang),
                 "w122": w122_payload(
                     result, lang=lang,
                     lang_request=lang_request,
@@ -1560,10 +1569,10 @@ def api_solve():
                     "result": annotate_result(dict(result)),
                     "intro": None,
                     "explanation": explanation_for(
-                        result, lang),
-                    "advice": advice_for(_rc_prev, lang),
+                        result, response_lang),
+                    "advice": advice_for(_rc_prev, response_lang),
                     "methods": [],
-                    "teach": teach_for(_rc_prev, lang),
+                    "teach": teach_for(_rc_prev, response_lang),
                     "w122": w122_payload(
                         result, lang=lang,
                         question=question),
@@ -1574,7 +1583,7 @@ def api_solve():
                 str(_rc.get("question") or "") or question,
                 _rc_prev, lang=lang,
                 lang_request=lang_request) or _rc_prev
-            _rc_lines = teach_for(_rc_prev, lang)
+            _rc_lines = teach_for(_rc_prev, response_lang)
             if _rc_lines:
                 result = dict(result)
                 result["steps"] = list(_rc_lines) + [
@@ -1588,10 +1597,10 @@ def api_solve():
                 "ok": True,
                 "result": annotate_result(dict(result)),
                 "intro": None,
-                "explanation": explanation_for(result, lang),
-                "advice": advice_for(_rc_prev, lang),
+                "explanation": explanation_for(result, response_lang),
+                "advice": advice_for(_rc_prev, response_lang),
                 "methods": [],
-                "teach": teach_for(_rc_prev, lang),
+                "teach": teach_for(_rc_prev, response_lang),
                 "w122": w122_payload(
                     result, lang=lang,
                     lang_request=lang_request,
@@ -1626,7 +1635,7 @@ def api_solve():
             result = expand_detail(
                 _prev_q or question, _prev_r, lang=lang,
                 lang_request=lang_request) or _prev_r
-            _teach_lines = teach_for(_prev_r, lang)
+            _teach_lines = teach_for(_prev_r, response_lang)
             if _teach_lines:
                 result = dict(result)
                 result["steps"] = list(_teach_lines) + [
@@ -1640,10 +1649,10 @@ def api_solve():
                 "ok": True,
                 "result": annotate_result(dict(result)),
                 "intro": None,
-                "explanation": explanation_for(result, lang),
-                "advice": advice_for(_prev_r, lang),
+                "explanation": explanation_for(result, response_lang),
+                "advice": advice_for(_prev_r, response_lang),
                 "methods": [],
-                "teach": teach_for(_prev_r, lang),
+                "teach": teach_for(_prev_r, response_lang),
                 "w122": w122_payload(
                     result, lang=lang,
                     lang_request=lang_request,
@@ -1682,10 +1691,10 @@ def api_solve():
                 # the session's last_result) stays pristine.
                 "result": annotate_result(dict(result)),
                 "intro": None,
-                "explanation": explanation_for(result, lang),
-                "advice": advice_for(prev_result, lang),
+                "explanation": explanation_for(result, response_lang),
+                "advice": advice_for(prev_result, response_lang),
                 "methods": [],
-                "teach": teach_for(prev_result, lang),
+                "teach": teach_for(prev_result, response_lang),
                 # Wave 122: label word only — a doubt card is
                 # not a solved answer, so it never gets chips
                 # (w122_payload enforces that itself).
@@ -1737,10 +1746,10 @@ def api_solve():
                     "ok": True,
                     "result": _hb_result,
                     "intro": intro_line(_hb_kind, lang),
-                    "explanation": explanation_for(_hb_result, lang),
-                    "advice": advice_for(_hb_result, lang),
+                    "explanation": explanation_for(_hb_result, response_lang),
+                    "advice": advice_for(_hb_result, response_lang),
                     "methods": [],
-                    "teach": teach_for(_hb_result, lang),
+                    "teach": teach_for(_hb_result, response_lang),
                     **fields,
                 })
 
@@ -2018,8 +2027,8 @@ def _solve_response_payload(question, solve_text, result, lang,
         # the chat no longer renders it — it restated the
         # final answer, duplicating the answer line.
         "intro": _intro_for(result, solve_text),
-        "explanation": explanation_for(result, lang),
-        "advice": advice_for(result, lang),
+        "explanation": explanation_for(result, response_lang),
+        "advice": advice_for(result, response_lang),
         # Wave 12: genuinely-different extra methods for this
         # question (possibly none) + the "Teach me" concept lines.
         # The chat renders them as the small side chips; both are
@@ -2031,7 +2040,7 @@ def _solve_response_payload(question, solve_text, result, lang,
         "methods": [annotate_method(m) for m in
                     _methods_localised(solve_text, result,
                                        lang_request)],
-        "teach": teach_for(result, lang),
+        "teach": teach_for(result, response_lang),
         # Wave 122: the conditional-features payload — the
         # localised step-label word, and the follow-up chips
         # (only when this result is a solved maths answer).

@@ -42,7 +42,7 @@ from fallback import nonmaths_line_for, with_fallback
 from notation import annotate_method, annotate_result, \
     pretty_notation
 from langdetect_local import detect_language_confident, \
-    detect_language_request
+    detect_language_request, response_language
 import accounts
 import groups as study_groups
 import ocr
@@ -1907,6 +1907,9 @@ def create_app():
             if (not session.get("preferred_lang") and solid
                     and detected != _lang()):
                 session["lang"] = detected
+        response_lang = response_language(question, _lang(), lang_request)
+        if response_lang == "hinglish" and lang_request is None:
+            lang_request = "hinglish"
         # Wave 48: same negative-cache seam as api._solve_friendly
         # — a recently-failed question serves its finished fallback
         # result instead of re-paying the whole solve.
@@ -1975,9 +1978,9 @@ def create_app():
                                    dict(shown178 or result)),
                                explanation=(None if quiet
                                             else explanation_for(result,
-                                                                 _lang())),
+                                                                 response_lang)),
                                advice=(None if quiet
-                                       else advice_for(result, _lang())),
+                                       else advice_for(result, response_lang)),
                                # Wave 14: same non-blocking
                                # auto-teach budget as /api/solve.
                                # Wave 130: an explicit language
@@ -1992,7 +1995,7 @@ def create_app():
                                                   result,
                                                   lang_request)]),
                                teach=([] if quiet
-                                      else teach_for(result, _lang())),
+                                      else teach_for(result, response_lang)),
                                unsolvable=failed)
 
     # ------------------------------------------------- wave 27 files

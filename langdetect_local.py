@@ -48,7 +48,7 @@ import re
 
 __all__ = ["detect_language", "detect_language_confident",
            "detect_language_request", "detect_steps_request",
-           "detect_detail_request"]
+           "detect_detail_request", "response_language"]
 
 # ---------------------------------------------------------------- scripts
 # (language key or "deva", first codepoint, last codepoint)
@@ -797,3 +797,24 @@ def detect_detail_request(text):
     normalised = re.sub(r"\s+", " ",
                         text.lower().replace("-", " "))
     return any(p.search(normalised) for p in _DETAIL_PATTERNS)
+
+
+def response_language(text, ui_language="en", lang_request=None):
+    """Choose content language/script without changing the UI locale.
+
+    Explicit one-turn requests win. Roman-script Hindi questions receive
+    Roman Hindi content while the Hindi UI remains Devanagari; otherwise
+    the student's selected UI language is authoritative.
+    """
+    supported = {"en", "hi", "bn", "mr", "ta", "te", "hinglish"}
+    if lang_request in supported:
+        return lang_request
+    ui_language = ui_language if ui_language in supported else "en"
+    if ui_language == "hi":
+        value = str(text or "")
+        has_devanagari = any(0x0900 <= ord(ch) <= 0x097F for ch in value)
+        if not has_devanagari:
+            detected, solid = detect_language_confident(value)
+            if detected == "hi" and solid:
+                return "hinglish"
+    return ui_language

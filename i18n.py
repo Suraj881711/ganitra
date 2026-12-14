@@ -1413,6 +1413,35 @@ _EXPLAIN_TE = {
 EXPLANATIONS["ta"] = _EXPLAIN_TA
 EXPLANATIONS["te"] = _EXPLAIN_TE
 
+_EXPLAIN_HINGLISH = {
+    "generic": "Final answer {answer} hai — upar diye gaye steps mein dekho ki yeh kaise mila.",
+    "algebra": "Is algebra question ka final answer {answer} hai — poora method upar diya hai.",
+    "algebra:equation": "Equation ko step-by-step solve karne par {answer} milta hai — har step mein dono sides balanced rakhi hain.",
+    "arithmetic": "Calculation karne par {answer} milta hai — upar calculation sequence mein dikhayi hai.",
+    "calculus": "Calculus ke rules lagane par {answer} milta hai — poora method upar steps mein hai.",
+    "calculus:derivative": "Terms ka derivative lene par {answer} milta hai — har step ka rule upar dikhaya hai.",
+    "calculus:integral": "Integration karne par {answer} milta hai — upar antiderivative ka method dikhaya hai.",
+    "calculus:definite_integral": "Integration ke baad limits rakhne par {answer} milta hai — evaluation upar dikhaya hai.",
+    "calculus:limit": "Limit ko carefully evaluate karne par {answer} milta hai — method upar diya hai.",
+    "complex": "Real aur imaginary parts par kaam karne se {answer} milta hai — upar ke steps dekho.",
+    "distributions": "Distribution formula use karne par result {answer} hai — substitution upar dikhaya hai.",
+    "exponents_logs": "Exponents aur logarithms ke rules se answer {answer} hai — upar ke steps dekho.",
+    "geometry": "Relevant area/volume formula lagane par result {answer} hai — method upar diya hai.",
+    "linear_algebra": "Matrix operation karne par {answer} milta hai — method upar dikhaya hai.",
+    "number_theory": "Number theory ka result {answer} hai — factorisation ke steps reason samjhate hain.",
+    "plot": "Graph aapke liye plot kiya gaya hai — main result {answer} hai; upar ke steps curve batate hain.",
+    "sequences": "Sequence formula use karne par answer {answer} hai — substitution upar dikhaya hai.",
+    "sets": "Set operation lagane par {answer} milta hai — upar selected elements dikhaye hain.",
+    "statistics": "Diye gaye data se result {answer} hai — calculation upar dikhayi hai.",
+    "transforms": "Transform lagane par {answer} milta hai — standard form se matching upar dikhayi hai.",
+    "transforms:laplace_transform": "Standard Laplace table use karne par {answer} milta hai — matching upar dikhayi hai.",
+    "trigonometry": "Standard trigonometric values aur identities se answer {answer} hai — upar ke steps dekho.",
+    "units": "Standard conversion factor se {answer} milta hai — upar ke steps dekho.",
+    "word_problem": "Question ko dhyan se padhkar calculation banane par {answer} milta hai — method upar diya hai.",
+}
+EXPLANATIONS["hinglish"] = _EXPLAIN_HINGLISH
+
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -2390,6 +2419,26 @@ _ADVICE_TE = {
 
 ADVICE["ta"] = _ADVICE_TA
 ADVICE["te"] = _ADVICE_TE
+
+_ADVICE_HINGLISH = {
+    "generic": "Question ko do baar padho aur jo find karna hai use mark karo. Solve karne ke baad answer ko original question mein put karke check karo.",
+    "arithmetic": "Ek line mein ek operation karo aur BODMAS order follow karo. Negative number subtract karte waqt brackets use karo.",
+    "algebra": "Har step alag line mein likho aur equation balanced rakho. Minus sign ko dhyan se check karo.",
+    "algebra:equation": "Balance yaad rakho: ek side par jo karoge, wahi doosri side par bhi karo. Answer ko original equation mein substitute karke verify karo.",
+    "algebra:quadratic": "Quadratic equation mein pehle factorisation try karo; warna quadratic formula use karo. ± aur b ka sign miss mat karo.",
+    "trigonometry": "0°, 30°, 45°, 60°, 90° ke sin/cos/tan values practice karo. Degree aur radian ko mix mat karo.",
+    "calculus": "Power rule, chain rule aur standard integrals ki short list banao aur har week revise karo.",
+    "calculus:derivative": "Power rule yaad rakho: x^n ka derivative n·x^(n−1). Brackets mein chain rule mat bhoolo.",
+    "calculus:integral": "Integration derivative ka reverse hai. Answer ka derivative lekar check karo aur +C mat bhoolo.",
+    "calculus:definite_integral": "Upper limit minus lower limit carefully apply karo; sign error yahin common hoti hai.",
+    "statistics": "Pehle decide karo ki mean, median ya mode mein se kya poochha gaya hai. Median ke liye data sort karo.",
+    "statistics:probability": "Probability = favourable outcomes ÷ total equally likely outcomes. Dice ke sums ko equally likely mat samjho.",
+    "distributions": "Normal distribution mein pehle z-score nikalo aur curve ka sketch banao. Standard deviation aur variance mix mat karo.",
+    "geometry": "Pehle formula likho, phir values substitute karo aur units saath likho. Radius aur diameter confuse mat karo.",
+    "sequences": "Formula lagane se pehle identify karo ki sequence AP hai ya GP. nth-term formula mein n−1 check karo.",
+}
+ADVICE["hinglish"] = _ADVICE_HINGLISH
+
 
 
 def advice_for(result, lang):
@@ -4674,6 +4723,19 @@ TEACH["te"] = {
         "చివరగా జవాబును అసలు ప్రశ్నలో ఉంచి తనిఖీ చేయండి.",
     ],
 }
+
+TEACH["hinglish"] = {
+    "algebra:equation": ["Equation ek balance hai: dono sides equal rehni chahiye.", "Ek side par jo operation karoge, wahi doosri side par bhi karo.", "Variable ko ek side aur number ko doosri side akela rakho.", "Check: answer ko original equation mein substitute karo."],
+    "algebra": ["Algebra mein unknown number ki jagah letter use hota hai.", "Same type ke terms ko saath lao aur slowly simplify karo.", "Har '=' line par dono sides ka balance maintain rakho."],
+    "arithmetic:percentage": ["Percent ka matlab out of 100 — 15% means har 100 mein 15.", "Percent ko fraction mein badlo aur number se multiply karo.", "Unitary method mein pehle 1% nikalo, phir required percent se multiply karo."],
+    "arithmetic": ["Arithmetic mein BODMAS order follow hota hai: Brackets, Orders, Division, Multiplication, Addition, Subtraction.", "Ek time par ek small step karo aur har step ke baad full line likho.", "Same priority wale operations left se right solve hote hain."],
+    "calculus": ["Calculus change ko study karta hai; derivative kisi moment par change ki speed batata hai.", "x^n ka derivative n·x^(n−1) hota hai.", "Integration derivative ka reverse hai — yeh total change ya curve ke neeche ka area deta hai."],
+    "trigonometry": ["Trigonometry angles aur triangle ki sides ke beech relation batata hai.", "sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.", "Question mein degree hai ya radian, pehle check karo."],
+    "geometry": ["Pehle correct formula likho, phir given values substitute karo.", "Har number ke saath correct unit likho.", "Radius aur diameter alag hain: diameter = 2 × radius."],
+    "statistics": ["Mean average hai, median sorted list ka middle value hai, aur mode sabse frequent value hai.", "Median nikalne se pehle numbers ko ascending order mein sort karo.", "Pehle identify karo ki question kaunsa measure pooch raha hai."],
+    "generic": ["Question ko do baar padho aur identify karo ki kya find karna hai.", "Har step likho; isse mistake pakadna easy hota hai.", "End mein answer ko original question mein put karke verify karo."],
+}
+
 
 def teach_for(result, lang):
     """Wave 12 'Teach me': short teacher-style concept lines for a
