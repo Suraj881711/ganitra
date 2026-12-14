@@ -67,7 +67,8 @@ from proofs_data import PROOFS, PYTHAGOREAN_PROOFS
 # ---------------------------------------------------------------------------
 
 _PROOF_PHRASE = re.compile(
-    r"\bprove\b"
+    r"\bproof\b"
+    r"|\bprove\b"
     r"|\bshow\s+that\b"
     r"|\bverify\s+that\b"
     r"|सिद्ध"
