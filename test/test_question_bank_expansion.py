@@ -132,3 +132,38 @@ def test_topic_specific_hcf_triangle_and_simultaneous_equation_rules():
             solved = sp.solve((sp.Eq(sp.sympify(first_lhs), sp.sympify(first_rhs)),
                                sp.Eq(sp.sympify(second_lhs), sp.sympify(second_rhs))), (x, y))
             assert solved[x] == sp.Integer(item["answer_value"])
+
+
+def test_topic_formula_metadata_independently_recomputes_senior_and_cube_items():
+    for item in _records(EXPANSION):
+        givens = item["givens"]
+        topic = item["topic"].lower()
+        if topic == "compound interest" and "principal" in givens:
+            p = sp.Integer(givens["principal"])
+            rate = sp.Rational(str(givens["rate_percent"]))
+            years = int(givens["years"])
+            expected = p * (1 + rate / 100) ** years - p
+            assert expected == sp.sympify(item["answer_value"]), item["id"]
+        elif topic == "quadratic equations" and {"a", "b", "c"} <= givens.keys():
+            expected = sp.Integer(givens["b"])**2 - 4*sp.Integer(givens["a"])*sp.Integer(givens["c"])
+            assert expected == sp.sympify(item["answer_value"]), item["id"]
+        elif topic == "mensuration" and givens.get("shape") == "cube":
+            expected = sp.Integer(givens["edge_cm"])**3
+            assert expected == sp.sympify(item["answer_value"]), item["id"]
+        elif topic == "mensuration" and "radius_cm" in givens:
+            r = sp.Integer(givens["radius_cm"])
+            h = sp.Integer(givens.get("height_cm", 0))
+            shape, measure = givens["shape"], givens["measure"]
+            if shape == "cylinder" and measure == "volume":
+                expected = sp.Rational(22, 7) * r**2 * h
+            elif shape == "cylinder" and measure == "curved surface area":
+                expected = 2 * sp.Rational(22, 7) * r * h
+            elif shape == "sphere" and measure == "total surface area":
+                expected = 4 * sp.Rational(22, 7) * r**2
+            elif shape == "cone" and measure == "volume":
+                expected = sp.Rational(1, 3) * sp.Rational(22, 7) * r**2 * h
+            elif shape == "hemisphere" and measure == "hemisphere curved surface area":
+                expected = 2 * sp.Rational(22, 7) * r**2
+            else:
+                raise AssertionError(f"Unsupported mensuration formula: {item['id']}")
+            assert expected == sp.sympify(item["answer_value"]), item["id"]
