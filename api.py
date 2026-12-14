@@ -107,6 +107,11 @@ def trimmed_history_entry(question, result):
 def _solve_friendly(question, lang=None, student_class=None,
                     lang_request=None, detail=False,
                     defer_ai=False, history=None):
+    # Older internal callers sometimes passed a result/options dict as
+    # the second positional argument. Treat non-string locale values as
+    # unspecified rather than letting them reach language selection.
+    if not isinstance(lang, str):
+        lang = None
     """Wave 5b: solve, and on failure gently re-ask once with a hint
     appended (same behaviour as the classic /solve route), so the
     chat never shows a raw solver failure when a small nudge fixes
