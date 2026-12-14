@@ -758,9 +758,15 @@ def api_solve():
                                         False)}), 429
 
     # Chip follow-ups are handled before language auto-detection. Give
-    # their response the saved UI language here; the normal path below
-    # recalculates this after any explicit per-message language request.
-    response_lang = response_language(question, lang)
+    # Explicit one-turn language requests must also apply to early follow-ups.
+    early_language_request = detect_language_request(question)
+    response_lang = response_language(
+        question, lang,
+        early_language_request[0] if early_language_request else None)
+    if early_language_request:
+        lang = ("hi" if early_language_request[0] == "hinglish"
+                else early_language_request[0])
+        strings = get_strings(lang)
 
     # Wave 216: per-chat follow-up anchoring. If the session's
     # last_result belongs to a DIFFERENT chat than this request,
@@ -2120,7 +2126,7 @@ def api_solve_stream():
         return jsonify({"ok": False,
                         "message": "streaming is off"}), 404
     data = _json_object()
-    lang = normalise_lang(session.get("lang", "en"))
+    lang = normalise_lang(session.get("preferred_lang") or session.get("lang", "en"))
     strings = get_strings(lang)
     if data is None:
         return jsonify({"ok": False,
@@ -2157,8 +2163,7 @@ def api_solve_stream():
         lang_request, req_cleaned = req
         if req_cleaned:
             solve_text = req_cleaned
-        req_lang = ("hi" if lang_request in ("hi", "hinglish")
-                    else "en")
+        req_lang = ("hi" if lang_request == "hinglish" else lang_request)
         switched = req_lang != lang
         if switched:
             lang = req_lang
@@ -2167,11 +2172,14 @@ def api_solve_stream():
     else:
         detected, solid = detect_language_confident(question)
         switched = False
-        if solid and detected != lang:
+        if not session.get("preferred_lang") and solid and detected != lang:
             lang = detected
             session["lang"] = lang
             strings = get_strings(lang)
             switched = True
+    response_lang = response_language(question, lang, lang_request)
+    if response_lang == "hinglish" and lang_request is None:
+        lang_request = "hinglish"
     fields = _lang_fields(lang, strings, switched)
 
     # Wave 219: the Wave 216 per-chat anchor restore,
@@ -2243,10 +2251,10 @@ def api_solve_stream():
                 "ok": True,
                 "result": annotate_result(dict(result)),
                 "intro": None,
-                "explanation": explanation_for(result, lang),
-                "advice": advice_for(_prev_r, lang),
+                "explanation": explanation_for(result, response_lang),
+                "advice": advice_for(_prev_r, response_lang),
                 "methods": [],
-                "teach": teach_for(_prev_r, lang),
+                "teach": teach_for(_prev_r, response_lang),
                 "w122": w122_payload(
                     result, lang=lang,
                     lang_request=lang_request,
@@ -2280,10 +2288,10 @@ def api_solve_stream():
                 # copy + the Wave 122 label-only w122 field).
                 "result": annotate_result(dict(result)),
                 "intro": None,
-                "explanation": explanation_for(result, lang),
-                "advice": advice_for(prev_result, lang),
+                "explanation": explanation_for(result, response_lang),
+                "advice": advice_for(prev_result, response_lang),
                 "methods": [],
-                "teach": teach_for(prev_result, lang),
+                "teach": teach_for(prev_result, response_lang),
                 "w122": w122_payload(result, lang=lang,
                                      question=question),
                 **fields,
@@ -2320,10 +2328,10 @@ def api_solve_stream():
                     "ok": True,
                     "result": _hb_result,
                     "intro": intro_line(_hb_kind, lang),
-                    "explanation": explanation_for(_hb_result, lang),
-                    "advice": advice_for(_hb_result, lang),
+                    "explanation": explanation_for(_hb_result, response_lang),
+                    "advice": advice_for(_hb_result, response_lang),
                     "methods": [],
-                    "teach": teach_for(_hb_result, lang),
+                    "teach": teach_for(_hb_result, response_lang),
                     **fields,
                 }
                 return _sse_response(sse_event(
@@ -2505,7 +2513,7 @@ def api_solve_method():
                     pass
             return jsonify({"ok": True,
                             "method": annotate_method(method),
-                            "teach": teach_for(primary, lang)})
+                            "teach": teach_for(primary, response_lang)})
     return jsonify({"ok": False, "error": "method-unavailable"})
 
 
