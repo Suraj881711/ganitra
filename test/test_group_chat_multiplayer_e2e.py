@@ -244,3 +244,25 @@ def test_group_creation_form_and_separate_platform_owner_permissions(multiplayer
     })
     assert not study_groups.is_member(w["group_id"], w["member_id"])
     assert w["admin"].get("/owner/groups").status_code == 302
+
+
+def test_group_name_xss_is_escaped_and_member_can_leave(multiplayer):
+    w = multiplayer
+    hostile_name = '<script>alert("group-xss")</script> Algebra'
+    created = w["admin"].post("/groups/create", data={
+        "name": hostile_name,
+        "member_phones": "9800000103",
+    })
+    assert created.status_code == 302
+    group_id = int(created.headers["Location"].rstrip("/").split("/")[-1])
+    page = w["admin"].get(f"/groups/{group_id}")
+    html = page.get_data(as_text=True)
+    assert hostile_name not in html
+    assert "&lt;script&gt;" in html
+    assert study_groups.get_group(group_id)["name"] == hostile_name
+
+    # A regular member may leave without changing the current admin.
+    left = w["member"].post(f"/groups/{w['group_id']}/leave")
+    assert left.status_code == 302
+    assert not study_groups.is_member(w["group_id"], w["member_id"])
+    assert study_groups.get_group(w["group_id"])["admin_id"] == w["admin_id"]
