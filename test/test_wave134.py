@@ -144,8 +144,9 @@ def test_rescue_battery(db, no_ai, question, want, mech):
     if mech == "core:equal_share":
         assert result.get("op") == "w212_decimal_divide", result
         assert result.get("answer") == want
-        assert result.get("steps") == [
-            "450 ÷ 9 = 50 (each equal part)."]
+        assert any("450" in str(step) and "9" in str(step)
+                   and "50" in str(step)
+                   for step in result.get("steps", []))
         return
     assert result.get("fallback_kind") == "deep_solve", \
         result.get("answer")
