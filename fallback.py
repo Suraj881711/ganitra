@@ -3000,7 +3000,7 @@ def _w159_echo(question, result):
 _W159_ASK_WORDS = (
     "ज्ञात कीजिए", "ज्ञात करो", "ज्ञात करें", "निकालिए",
     "निकालो", "गणना कीजिए", "गणना करो", "हल कीजिए", "हल करो",
-    "बताइए", "क्या होगा", "क्या होगी", "क्या होंगे",
+    "बताइए", "बताओ", "बता दो", "क्या होगा", "क्या होगी", "क्या होंगे",
     "क्या है", "क्या हैं", "कितना", "कितने", "कितनी",
     "का मान", "मान ज्ञात",
     "find", "calculate", "compute", "evaluate", "determine",
@@ -3055,7 +3055,7 @@ def _w159_problem_bearing(question):
     # these exact asks because "what/how" also opens the concept gate.
     if _atom_count < 2:
         _single_atom_schema = re.search(
-            r"factorial|square\s+root|cube\s+root|\bsqrt\b|"
+            r"वर्गमूल|घनमूल|factorial|square\s+root|cube\s+root|\bsqrt\b|"
             r"\b(?:sin|cos|tan)\b|degrees?|radians?|"
             r"outcomes?|परिणाम|coin|toss|\bcard\b|\bdeck\b|"
             r"probabilit(?:y|ies)|पत्ता|पत्तों|patta|patto|taash|"
