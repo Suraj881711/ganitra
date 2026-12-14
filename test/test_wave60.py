@@ -79,14 +79,14 @@ def test_backnav_map(path, want):
 ])
 def test_inner_pages_use_shared_menu_not_back_bar(client, path):
     body = client.get(path).get_data(as_text=True)
-    assert re.search(r'class="[^"]*\\bchat-header\\b[^"]*"', body)
+    assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
 def test_chat_home_uses_the_same_shared_menu(client):
     body = client.get("/").get_data(as_text=True)
-    assert 'class="chat-header"' in body
+    assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
@@ -94,14 +94,14 @@ def test_chat_home_uses_the_same_shared_menu(client):
 def test_paper_view_uses_shared_menu(client):
     body = client.get(
         "/papers/" + papers_data.PAPERS[0]["id"]).get_data(as_text=True)
-    assert 'class="chat-header"' in body
+    assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
 
 
 def test_answer_page_uses_shared_menu(client):
     body = client.post(
         "/solve", data={"question": "2 + 2"}).get_data(as_text=True)
-    assert 'class="chat-header"' in body
+    assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
@@ -113,7 +113,7 @@ def test_quiz_pages_use_shared_menu(client):
                                "slug": "quadratic-equations"}),
     ):
         body = client.post(path, data=data).get_data(as_text=True)
-        assert 'class="chat-header"' in body
+        assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
         assert 'id="left-sidebar"' in body
         assert 'class="backnav-btn"' not in body
 
