@@ -142,6 +142,12 @@ def _solve_friendly(question, lang=None, student_class=None,
     streaming endpoint's solves stop at the AI legs and come
     back with the chain's deferred marker instead of a
     finished answer (see api_solve_stream)."""
+    # Older callers may pass a non-string context placeholder in the
+    # language slot. It is not a language code; ignore it rather than
+    # allowing downstream locale lookups to hash an unhashable object.
+    if not isinstance(lang, str):
+        lang = None
+
     # Central Brain Orchestrator: every solve entry point uses the same
     # safe message preparation before mistake-checking, deterministic
     # solving and AI fallback. The student's original display/history text
