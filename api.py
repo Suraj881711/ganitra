@@ -668,7 +668,7 @@ def _brain_history(chat_key):
     if user_id:
         try:
             import student_intelligence
-            profile = student_intelligence.learning_profile(user_id)
+            profile = student_intelligence.learning_insights(user_id)
             weak_topics = []
             for row in profile.get("weak_topics") or []:
                 if not isinstance(row, dict):
@@ -678,10 +678,19 @@ def _brain_history(chat_key):
                     "attempts": row.get("attempts", 0),
                     "accuracy": row.get("accuracy", 1.0),
                 })
+            mistake_types = []
+            for row in profile.get("mistake_types") or []:
+                if not isinstance(row, dict):
+                    continue
+                mistake_types.append({
+                    "type": row.get("type"),
+                    "count": row.get("count", 0),
+                })
             history.insert(0, {
                 "_ganitra_learning_profile": {
                     "assessed": profile.get("assessed", 0),
                     "weak_topics": weak_topics[:3],
+                    "mistake_types": mistake_types[:5],
                 }
             })
         except Exception:
