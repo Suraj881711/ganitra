@@ -85,7 +85,7 @@ def record_turn(user_id: Any, question: Any, result: Any, *,
     # Preserve the student's original bounded question text (including
     # meaningful trailing spacing at the storage boundary); normalise
     # internal whitespace without stripping the final character.
-    q = (re.sub(r"\\s+", " ", question).lstrip()[:800]
+    q = (re.sub(r"\s+", " ", question).lstrip()[:800]
          if isinstance(question, str) else "")
     if not uid or not q.strip() or not isinstance(result, dict):
         return False
