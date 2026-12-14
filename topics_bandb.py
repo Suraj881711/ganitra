@@ -821,7 +821,7 @@ TOPICS_9 += [
         'heron-formula-equilateral-triangle',
         "Heron's Formula: Equilateral Triangle", 'herons-formula',
         'Find the area of a triangle with sides 8 cm, 8 cm and 8 cm',
-        '27.7128 cm²',
+        '16√3 ≈ 27.7128 cm²',
         'For an equilateral triangle all three Heron factors repeat: s = 12 and area = sqrt(12 x 4 x 4 x 4) = sqrt(768) = 16 sqrt(3) ≈ 27.71.',
         ['Semi-perimeter: s = 24/2 = 12',
          'Each difference is 12 - 8 = 4',
