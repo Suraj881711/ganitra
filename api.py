@@ -377,7 +377,24 @@ def _solve_friendly(question, lang=None, student_class=None,
         neg_variant = f"{lang_request or ''}|w136detail"
     cached = get_negative(question, variant=neg_variant)
     if cached is not None:
-        return cached
+        # Negative-cache entries created before Wave 239 may pin a
+        # legacy concepts.py card. Revalidate those against the
+        # authoritative topics registry before returning the cache hit.
+        # If a curated topic now owns the ask, fall through and rebuild
+        # the result; otherwise preserve the existing cache behaviour.
+        _stale_concept = (
+            isinstance(cached, dict)
+            and cached.get("fallback_kind") == "concept"
+            and cached.get("source") != "topics")
+        if _stale_concept:
+            try:
+                from concept_topics import topic_concept_result
+                _stale_concept = (
+                    topic_concept_result(question) is not None)
+            except Exception:
+                _stale_concept = False
+        if not _stale_concept:
+            return cached
     # Preserve the student's original text for mistake / follow-up
     # parsers above and for fallback relevance checks. The central
     # planner's canonical copy is used only for the native solve.
