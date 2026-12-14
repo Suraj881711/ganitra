@@ -113,6 +113,7 @@ def test_invite_join_and_admin_only_membership_changes(multiplayer):
 
     # A regular member cannot add anyone; only the current admin can.
     extra_client = w["app"].test_client()
+    extra_client.environ_base["REMOTE_ADDR"] = "198.51.100.44"
     username = "new.student"
     response = extra_client.post("/signup", data={
         "name": "New Student", "username": username,
@@ -123,13 +124,13 @@ def test_invite_join_and_admin_only_membership_changes(multiplayer):
     })
     assert response.status_code == 302
     extra_client.post("/groups/phone", data={"phone": "9800000104"})
-    assert w["member"].post(f"/groups/{gid}/add",
-                            data={"phone": "9800000104"}).status_code == 200
-    assert not study_groups.is_member(gid, 4)
-    assert w["admin"].post(f"/groups/{gid}/add",
-                           data={"phone": "9800000104"}).status_code == 200
     with extra_client.session_transaction() as session:
         new_id = session["user_id"]
+    assert w["member"].post(f"/groups/{gid}/add",
+                            data={"phone": "9800000104"}).status_code == 200
+    assert not study_groups.is_member(gid, new_id)
+    assert w["admin"].post(f"/groups/{gid}/add",
+                           data={"phone": "9800000104"}).status_code == 200
     assert study_groups.is_member(gid, new_id)
     assert w["member"].post(f"/groups/{gid}/remove",
                             data={"user_id": str(new_id)}).status_code == 200
