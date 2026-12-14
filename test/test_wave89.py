@@ -246,13 +246,14 @@ def test_menu_link_appended_after_parent_report(app_env):
     client, _uid = _signup(app, "W89 Menu Check")
     body = client.get("/").get_data(as_text=True)
     assert 'href="/progress"' in body
-    assert 'href="/parent-report"' in body
-    # The shared menu lives in its own partial now, not inline
-    # in index.html/base.html; preserve the approved ordering there.
+    # The current compact menu retires the standalone parent-report
+    # destination; progress/account pages own the parent view now.
+    assert 'href="/parent-report"' not in body
     from pathlib import Path
     menu = (Path(__file__).resolve().parent.parent
             / "templates" / "_menu.html").read_text(encoding="utf-8")
-    assert menu.index('href="/parent-report"') < menu.index('href="/progress"')
+    assert 'href="/progress"' in menu
+    assert 'href="/parent-report"' not in menu
 
 
 def test_backnav_covers_progress():
