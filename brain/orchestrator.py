@@ -283,6 +283,20 @@ def prepare_turn(message: Any, *, language: str | None = None,
     available_context = _recent_context(history)
     profile = _learning_profile(history)
     intent = _classify_intent(normalized)
+    # Deterministic evidence extraction runs before any solver/AI sees the turn.
+    try:
+        from question_understanding import analyze_question
+        question_analysis = analyze_question(
+            normalized, history_available=bool(available_context))
+    except Exception:
+        question_analysis = {"schema_version": 1, "action": "unspecified",
+                             "needs_clarification": False,
+                             "missing_information": [], "quantities": [],
+                             "variables": [], "operators": [],
+                             "conditions": [], "requested_outputs": []}
+    if (question_analysis.get("needs_clarification")
+            and intent in ("solve", "question", "clarify")):
+        intent = "clarify"
     short_followup = bool(re.fullmatch(
         r"(?:why|how|what next|then what|and then|next|next step|"
         r"aur|phir|kyu|kyun|kaise|ab kya|uske baad|what about that)[?.! ]*",
@@ -349,6 +363,7 @@ def prepare_turn(message: Any, *, language: str | None = None,
         "context_for_resolution": context,
         "learning_profile": profile,
         "needs_context": needs_context,
+        "question_analysis": question_analysis,
     }
 
 
