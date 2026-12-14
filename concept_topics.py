@@ -905,8 +905,17 @@ def topic_concept_result(question):
     _priority = (
         ("cramer", "solving-a-system-by-cramers-rule"),
         ("mean value theorem", "lagrange-mean-value-theorem"),
+        # normalize_human_text folds number words to digits before
+        # this layer ("one" -> "1", "three" -> "3").
+        ("at most 1 head", "probability-of-at-most-one-head"),
         ("at most one head", "probability-of-at-most-one-head"),
+        ("collinearity of 3 points", "collinearity-of-three-points"),
         ("collinearity of three points", "collinearity-of-three-points"),
+        # Roman-Hinglish "ghaat ke niyam" is a laws-of-exponents
+        # concept ask, even when the generic gate misses "niyam".
+        ("ghaat ke niyam", "laws-of-exponents"),
+        ("exponent ke niyam", "laws-of-exponents"),
+        ("laws of exponents", "laws-of-exponents"),
         ("probablity", "classical-probability"),
     )
     for _phrase, _slug in _priority:
