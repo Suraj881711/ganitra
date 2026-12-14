@@ -4664,7 +4664,7 @@ def _solve_question_uncached(question: str):
     # consume its wording and force the exact question into the fallback
     # bank. solve_statistics declines unsupported card shapes unchanged.
     if (re.search(r"probabilit|प्रायिकता", working, re.I)
-            and re.search(r"\\b52\\b|गड्डी|pack|deck", working, re.I)
+            and re.search(r"\b52\b|गड्डी|pack|deck", working, re.I)
             and re.search(r"card|पत्त|ताश|patta|patto|taash", working, re.I)):
         try:
             _card_probability = solve_statistics(original)
