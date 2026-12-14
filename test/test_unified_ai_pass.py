@@ -87,9 +87,12 @@ def app(tmp_path, monkeypatch):
 def test_private_chat_promotes_verified_general_answer(app, monkeypatch):
     client = app.test_client()
     signup = client.post("/signup", data={
-        "name": "General AI Tester", "class": "8", "board": "CBSE",
+        "name": "General AI Tester", "username": "general.ai.tester",
+        "email": "general.ai.tester@example.test",
+        "class": "8", "board": "CBSE",
         "goal": "Learning", "hobby": "Reading", "favourite": "Science",
-        "password": "test-pass-general"})
+        "password": "test-pass-general",
+        "confirm": "test-pass-general"})
     assert signup.status_code == 302
 
     monkeypatch.setattr(api, "_solve_friendly", lambda *a, **k: {
