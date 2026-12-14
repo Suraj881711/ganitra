@@ -504,7 +504,8 @@ def test_unsolvable_mcq_still_never_guessed():
 def test_reg5_common_factor_part_is_solved_by_the_claim_schema():
     parts = split_mega_bundle(REG5)
     assert parts is not None
-    part_vii = dict(parts)["vii"]
+    from human_brain import normalize_human_text
+    part_vii = normalize_human_text(dict(parts)["vii"])
     result = mcq_result(part_vii)
     assert result is not None
     assert result["answer"].replace("−", "-") == "(c) (x - 2)"
