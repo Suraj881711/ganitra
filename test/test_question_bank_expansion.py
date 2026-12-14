@@ -103,3 +103,29 @@ def test_real_class_aware_lookup_loads_versioned_expansion():
         assert result["answer"] == item["final_answer"]
     all_questions = [_norm(item["question"]) for item in _records(BASE) + added]
     assert bank.bank_size() == len(set(all_questions))
+
+def test_topic_specific_hcf_triangle_and_simultaneous_equation_rules():
+    import math
+
+    x, y = sp.symbols("x y")
+    for item in _records(EXPANSION):
+        topic = item["topic"].lower()
+        if topic == "hcf and lcm":
+            first = item["givens"]["first_number"]
+            second = item["givens"]["second_number"]
+            common = item["givens"]["hcf"]
+            assert common == math.gcd(first, second)
+            assert int(item["answer_value"]) == first * second // common
+        elif topic == "triangles":
+            first = item["givens"]["first_angle_degrees"]
+            second = item["givens"]["second_angle_degrees"]
+            third = int(item["answer_value"])
+            assert 0 < first < 180 and 0 < second < 180 and 0 < third < 180
+            assert first + second + third == 180
+        elif topic in ("pair of linear equations",
+                       "linear equations in two variables"):
+            first_rhs = int(item["givens"]["first_equation"].split("=")[1])
+            second_rhs = int(item["givens"]["second_equation"].split("=")[1])
+            solved = sp.solve((sp.Eq(x + y, first_rhs),
+                               sp.Eq(x - y, second_rhs)), (x, y))
+            assert solved[x] == sp.Integer(item["answer_value"])
