@@ -540,7 +540,7 @@ def _route_solve(client, question):
 
 
 
-def test_ganitra_mention_in_reply_to_question_is_not_misclassified_as_peer_answer(
+def test_contextual_reply_to_question_is_not_misclassified_as_peer_answer(
         app, group_ab, monkeypatch):
     # A normal maths question is a question-post, so replies normally enter
     # peer-answer judging. A Ganitra mention changes the recipient and must
@@ -567,7 +567,7 @@ def test_ganitra_mention_in_reply_to_question_is_not_misclassified_as_peer_answe
         "steps": [], "fallback_kind": "gemini",
         "ai_generated": True})
     post, ganitra, err = study_groups.post_message(
-        gid, b_id, "Ganitra, please explain photosynthesis",
+        gid, b_id, "Please explain photosynthesis",
         reply_to=question["id"])
     assert err is None
     assert post["kind"] == "chat"
