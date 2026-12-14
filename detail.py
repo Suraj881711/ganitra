@@ -271,6 +271,26 @@ def _practice_block(result, flavour):
             break
     if topic is None:
         return []
+    # HCF is part of the broad arithmetic generator, but that
+    # generator's generic expressions do not practise HCF.
+    # Supply a small, deterministic HCF set for this exact
+    # concept instead of attaching unrelated arithmetic work.
+    concept_key = str(result.get("concept_id") or "") + " " + str(
+        result.get("topic_slug") or "")
+    if "hcf-and-lcm" in concept_key:
+        items = [
+            ("Find the HCF of 18 and 24.", "6"),
+            ("Find the HCF of 28 and 42.", "14"),
+            ("Find the HCF of 36 and 60.", "12"),
+        ]
+        prefix = _Q_PREFIXES[flavour]
+        lines = [_PRACTICE_HEADINGS[flavour]]
+        lines.extend(prefix.format(n=i + 1) + " " + question
+                     for i, (question, _answer) in enumerate(items))
+        lines.append(_PRACTICE_KEYS[flavour] + " " + "; ".join(
+            f"{i + 1}) {answer}"
+            for i, (_question, answer) in enumerate(items)))
+        return lines
     class_num = result.get("topic_class")
     if class_num not in (6, 7, 8, 9, 10):
         class_num = 8
