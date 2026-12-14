@@ -210,6 +210,12 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
           data-reply-id="{{ p.id }}"
           data-reply-author="{{ ('Ganitra' if p.author_id is none else p.author_name)|e }}"
           data-reply-body="{{ p.body|striptags|truncate(160, True, '…')|e }}">↩ Reply</button>
+        {% if p.reply_to and p.reply_preview_body %}
+        <div class="gs-reply-context">
+          <span>↪ {{ p.reply_preview_author or 'Group member' }} ko reply</span>
+          <p>{{ p.reply_preview_body|striptags|truncate(120, True, '…') }}</p>
+        </div>
+        {% endif %}
         <div class="gs-body">{{ p.body }}</div>
         {% if not group.closed_at %}
         <div class="gs-react">
@@ -432,6 +438,11 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 .gs-post .gs-meta{font-size:12px!important;font-weight:750;letter-spacing:.02em;
   color:#c9c4e8!important;margin-bottom:7px!important}
 .gs-post .gs-body{font-size:14.5px;line-height:1.65;color:#f7f6ff}
+.gs-reply-context{margin:0 0 9px;padding:7px 10px;border-left:3px solid #83cfc4;
+  border-radius:8px;background:rgba(5,14,34,.42);max-width:100%;overflow:hidden}
+.gs-reply-context span{display:block;color:#a8e2d8;font-size:10.5px;font-weight:750}
+.gs-reply-context p{margin:3px 0 0;color:#c8d5e2;font-size:11.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gs-reply-trigger{display:inline-flex;align-items:center;gap:5px;margin:8px 0 0;
   padding:5px 9px!important;border:1px solid rgba(196,181,253,.24)!important;
   border-radius:999px!important;background:rgba(255,255,255,.07)!important;
