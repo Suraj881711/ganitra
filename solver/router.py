@@ -3750,23 +3750,23 @@ def solve_question(question: str):
     q_text = str(question or "")
     # Exact sample-space counts are not probability teaching cards:
     # when the ask is only "how many outcomes", return the count.
-    if re.search(r"\\bhow\\s+many\\s+outcomes?\\b", q_text, re.I):
-        if (re.search(r"\\b(?:two|2)\\s+coins?\\b", q_text, re.I)
-                and re.search(r"\\b(?:toss|thrown|flipped)\\b", q_text, re.I)):
+    if re.search(r"\bhow\s+many\s+outcomes?\b", q_text, re.I):
+        if (re.search(r"\b(?:two|2)\s+coins?\b", q_text, re.I)
+                and re.search(r"\b(?:toss|thrown|flipped)\b", q_text, re.I)):
             return {"type": "statistics", "op": "sample_space",
                     "answer": "4",
                     "steps": ["Two coins have 2 × 2 = 4 equally likely outcomes.",
                               "The sample space is {HH, HT, TH, TT}."]}
-        if (re.search(r"\\b(?:two|2)\\s+dice\\b", q_text, re.I)
-                and re.search(r"\\b(?:throw|thrown|roll|rolled)\\b", q_text, re.I)):
+        if (re.search(r"\b(?:two|2)\s+dice\b", q_text, re.I)
+                and re.search(r"\b(?:throw|thrown|roll|rolled)\b", q_text, re.I)):
             return {"type": "statistics", "op": "sample_space",
                     "answer": "36",
                     "steps": ["Two dice have 6 × 6 = 36 equally likely outcomes."]}
     # A ratio-of-efficiencies story is a strict applied schema.
     # Try it before a nearby but unrelated "work together" topic card.
-    if (re.search(r"\\befficient\\b", q_text, re.I)
-            and re.search(r"\\btogether\\b", q_text, re.I)
-            and re.search(r"\\balone\\b", q_text, re.I)):
+    if (re.search(r"\befficient\b", q_text, re.I)
+            and re.search(r"\btogether\b", q_text, re.I)
+            and re.search(r"\balone\b", q_text, re.I)):
         try:
             _efficiency = solve_applied(q_text)
         except Exception:
