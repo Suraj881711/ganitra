@@ -201,10 +201,13 @@ def test_gemini_leg_detail_prompt_and_shape(monkeypatch):
     assert set(out) == {"type", "op", "answer", "steps",
                         "fallback", "fallback_kind",
                         "ai_generated"}
-    # A single provider cannot be promoted to a verified answer.
-    assert out["fallback_kind"] == "unverified"
-    assert out["answer"] != (
+    # This module is the raw provider leg; verification belongs
+    # to fallback._verified_ai_answer, which has the other legs
+    # available for deterministic checking and consensus.
+    assert out["fallback_kind"] == "gemini"
+    assert out["answer"] == (
         "Son is 12 years old and father is 34 years old")
+    assert "ai_verification" not in out
     # Without the flag the prompt is the plain one.
     out = gemini_fallback.try_gemini_answer(AGES_Q)
     assert out is not None
@@ -277,7 +280,8 @@ def test_chain_forwards_detail_and_keeps_old_call_shape(
               "steps": []}
     res = fallback.with_fallback(AGES_Q, dict(failed),
                                  lang="en", detail=True)
-    assert res["fallback_kind"] == "gemini"
+    # A single patched leg cannot satisfy the verification gate.
+    assert res["fallback_kind"] == "unverified"
     assert seen["kwargs"] == {"detail": True}
 
     def strict_gemini(question, hindi, lang_request=None):
@@ -337,11 +341,11 @@ def test_ai_path_end_to_end_with_detail(monkeypatch):
     monkeypatch.setattr(gemini_fallback, "_post_json",
                         fake_post)
     res = _solve_friendly(AGES_Q + " in detail", detail=True)
-    assert res.get("fallback_kind") == "gemini", res
+    assert res.get("fallback_kind") == "unverified", res
     assert "DETAILED answer" in seen["content"]
     cache.clear_cache()
     res = _solve_friendly(AGES_Q)
-    assert res.get("fallback_kind") == "gemini", res
+    assert res.get("fallback_kind") == "unverified", res
     assert "DETAILED answer" not in seen["content"]
 
 
