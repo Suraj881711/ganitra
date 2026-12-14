@@ -422,6 +422,14 @@ def _vetoed(question, mtext):
         r"त्रिभुज|चतुर्भुज|बहुभुज|tribhuj|chaturbhuj", text, re.I)
     if _sum_ask and _angle_ask and _shape_ask and not _why_ask:
         return True
+    # Counting outcomes for a concrete coin/dice experiment is a
+    # deterministic numeric question even when "sample space" and
+    # "probability" are not explicitly mentioned.
+    if (re.search(r"\bhow\s+many\s+outcomes?\b", text, re.I)
+            and re.search(
+                r"\b(?:coin|coins|toss(?:ed|ing)?|die|dice|"
+                r"roll(?:ed|ing)?|throw(?:n|ing)?)\b", text, re.I)):
+        return True
     # A request to list the actual sample-space outcomes is a concrete
     # answer request, not a request to explain the sample-space concept.
     if re.search(r"\bsample\s+space\b", text, re.I) and re.search(
