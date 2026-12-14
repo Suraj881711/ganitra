@@ -127,3 +127,13 @@ def test_mobile_menu_drawer_is_keyboard_and_screen_reader_accessible():
     assert 'ev.key !== "Tab"' in menu
     assert "document.activeElement === first" in menu
     assert 'aria-expanded' in menu
+
+
+def test_general_prompt_has_personal_safety_and_privacy_rules():
+    from gemini_fallback import _build_prompt
+    prompt = _build_prompt("I need personal advice", general=True)
+    assert "Treat personal questions with empathy" in prompt
+    assert "passwords, OTPs" in prompt
+    assert "medical, legal or financial" in prompt
+    assert "immediate danger" in prompt
+    assert "do not reveal or infer another person's private information" in prompt
