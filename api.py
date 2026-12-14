@@ -320,6 +320,43 @@ def _solve_friendly(question, lang=None, student_class=None,
         if isinstance(_dice_sum, dict) and _dice_sum.get("op") == "probability":
             return _dice_sum
 
+    # Deep Question Understanding: do not send a provably incomplete
+    # request into the deterministic solver. Reuse the established localized
+    # incomplete-question wording first; the structured engine supplies a
+    # precise fallback for missing context/equations not covered there.
+    if isinstance(_brain_turn, dict):
+        _qu = _brain_turn.get("question_analysis") or {}
+        if _qu.get("needs_clarification"):
+            _clarification = None
+            try:
+                from incomplete_q import check_incomplete
+                _incomplete = check_incomplete(question)
+                if isinstance(_incomplete, dict):
+                    _clarification = _incomplete.get("ask_line")
+            except Exception:
+                pass
+            _clarify_lang = (lang_request or lang or "en").lower()
+            _has_devanagari = bool(re.search(r"[\\u0900-\\u097f]", question))
+            if not _clarification and (
+                    _clarify_lang in ("en", "hi", "hinglish")
+                    or _has_devanagari):
+                try:
+                    from question_understanding import clarification_question
+                    _clarification = clarification_question(
+                        _qu, language=_clarify_lang)
+                except Exception:
+                    pass
+            if _clarification:
+                return {
+                    "type": "clarification",
+                    "op": "clarify",
+                    "answer": _clarification,
+                    "steps": [],
+                    "needs_clarification": True,
+                    "missing_information": list(
+                        _qu.get("missing_information") or []),
+                }
+
     # Wave 107: when the message carried an explicit language
     # request, the negative cache is keyed per request — a
     # fallback outcome's one-line texts are shaped by it, so
