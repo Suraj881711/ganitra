@@ -803,6 +803,16 @@ def _difference_match(mtext):
     None."""
     if not _DIFF_INTENT_RE.search(mtext):
         return None
+    # Conversational comparison phrasing often inserts an
+    # explanation ("confuse ho gaya hu") between the two
+    # topic names and the word fark. Preserve the known AP/GP
+    # pair even when no compact X-aur-Y-me-fark regex matches.
+    tokens = set(_tokens(mtext))
+    if {"ap", "gp"} <= tokens:
+        ap_topic = _topic("nth-term-of-an-ap")
+        gp_topic = _topic("geometric-progressions")
+        if ap_topic is not None and gp_topic is not None:
+            return (ap_topic, gp_topic)
     for rx in _DIFF_SPLITTERS:
         m = rx.search(mtext)
         if not m:
