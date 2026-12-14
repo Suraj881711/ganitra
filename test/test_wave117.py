@@ -11,10 +11,9 @@ andar"). Proven here:
   fall-through repeat is SERVED from the store (the
   live_bank=True marker; the original source is preserved,
   like the app's other caches) with the identical answer;
-- an AI-brain answer (Gemini seam monkeypatched, the Wave
-  41/107 pattern) is stored PENDING and is NEVER served —
-  with the AI down, the same question falls back to the
-  honest chain outcome, not the stored AI text;
+- a lone AI-brain answer is NOT served or stored: without
+  deterministic verification or a second agreeing leg it
+  returns the Wave-226 unverified response;
 - not-found / non-maths / greeting / science outcomes store
   NOTHING (Wave 90's log owns the not-found ones);
 - a question the master bank already answers is not
@@ -156,15 +155,13 @@ def test_ai_answer_pending_and_never_served(db, monkeypatch):
               "steps": []}
     res = fallback.with_fallback(AGES_Q, dict(failed),
                                  lang="en")
-    assert res["fallback_kind"] == "gemini"
-    rows = _rows()
-    assert len(rows) == 1
-    assert rows[0]["status"] == "pending"
-    assert rows[0]["kind"] == "gemini"
-    # The store itself refuses to serve a pending row...
+    # Wave 226: one AI leg is not enough to claim an answer.
+    assert res["op"] == "unverified"
+    assert res["answer"] != _AI_RESULT["answer"]
+    assert _rows() == []
     assert livebank.lookup_live_result(AGES_Q, "en") is None
-    # ...and with the AI brain down, the repeat ask gets the
-    # honest chain outcome — never the stored AI text.
+    # With the AI brain down, the repeat ask takes the
+    # ordinary no-answer path; no rejected text is persisted.
     monkeypatch.setattr(
         fallback, "_gemini_answer",
         lambda q, hindi, lang_request=None: None)
