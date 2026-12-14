@@ -734,7 +734,7 @@ def _named_answer(text):
 
 
 _CONTEXTUAL_REPLY_RE = re.compile(
-    r"\?|\b(?:why|how|what|which|explain|meaning|means|"
+    r"\b(?:why|how|what|which|explain|meaning|means|"
     r"correct|true|right|wrong|agree|disagree|"
     r"kyu|kyun|kaise|kya|iska|iski|iske|matlab|"
     r"samjhao|samjha[o]?|sahi|galat|batao|reason)\b|"
@@ -762,9 +762,16 @@ def _contextual_reply_prompt(target, reply_text):
 
 
 def _contextual_reply_requested(text):
-    """Only explicit question/explanation language triggers a contextual
-    answer; reactions and ordinary member-to-member chat stay silent."""
-    return bool(_CONTEXTUAL_REPLY_RE.search(str(text or "").strip()))
+    """Only clear question/explanation language triggers a contextual
+    answer. A bare reaction with a trailing question mark ("Nice?")
+    is not enough; one-word follow-ups like "Why?" remain valid."""
+    value = str(text or "").strip()
+    if not value:
+        return False
+    if _CONTEXTUAL_REPLY_RE.search(value):
+        return True
+    words = re.findall(r"\w+", value, flags=re.UNICODE)
+    return len(words) >= 2 and ("?" in value or "？" in value)
 
 
 def _named_body(result):
