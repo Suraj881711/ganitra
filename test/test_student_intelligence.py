@@ -467,3 +467,66 @@ def test_signed_in_context_restore_keeps_long_question_conditions(
     assert restored[-1]["q"] == question[:800]
     assert "120 litres" in restored[-1]["q"]
     assert "5 litres each hour" in restored[-1]["q"]
+
+
+
+def test_topic_difficulty_uses_recent_graded_attempts_only(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    assert si.topic_difficulty("adaptive", "algebra")["difficulty"] == "easy"
+    # Ordinary answered turns are not graded attempts.
+    si.record_turn("adaptive", "Solve 2x + 3 = 9", {"answer": "x = 3"})
+    assert si.topic_difficulty("adaptive", "algebra")["attempts"] == 0
+    for i in range(3):
+        si.record_assessment("adaptive", "Solve linear equation",
+                             is_correct=True, now=i + 1)
+    assert si.topic_difficulty("adaptive", "algebra")["difficulty"] == "hard"
+    for i in range(3):
+        si.record_assessment("adaptive", "Solve polynomial equation",
+                             is_correct=False, now=i + 10)
+    result = si.topic_difficulty("adaptive", "algebra")
+    assert result["difficulty"] == "easy"
+    assert result["attempts"] == 5
+
+
+def test_learning_insights_separate_mistakes_from_improvement(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    for i in range(10):
+        si.record_assessment("trend", "Solve linear equation",
+                             is_correct=False, now=i + 1)
+    for i in range(10):
+        si.record_assessment("trend", "Solve linear equation",
+                             is_correct=True, now=i + 11)
+    data = si.learning_insights("trend")
+    assert data["assessed"] == 20
+    assert data["progress"]["trend"] == "improving"
+    assert data["progress"]["recent_accuracy"] == 1.0
+    assert data["mistake_history"] == [
+        {"topic": "algebra", "incorrect_attempts": 10}
+    ]
+
+
+def test_adaptive_practice_refuses_unverified_class_coverage(tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    result = si.generate_adaptive_practice("student", student_class=5)
+    assert result["status"] == "unsupported_class"
+    assert result["items"] == []
+
+
+def test_adaptive_practice_uses_verified_weak_topic_builder(
+        tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    for i in range(3):
+        si.record_assessment("student", "Solve linear equation",
+                             is_correct=False, now=i + 1)
+    import weak_practice
+    monkeypatch.setattr(weak_practice, "build_weak_set", lambda mistakes, cls,
+                        count=5, seed=None: {
+        "items": [{"topic": "algebra", "question": "Solve 2x=4",
+                   "answer": "2", "checker": "exact"}],
+        "plan": [{"topic": "algebra", "allocated": 1, "served": 1}],
+        "general": False,
+    })
+    result = si.generate_adaptive_practice("student", student_class=9)
+    assert result["status"] == "ok"
+    assert result["items"][0]["difficulty"] == "easy"
+    assert result["student_class"] == 9
