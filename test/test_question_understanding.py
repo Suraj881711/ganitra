@@ -102,3 +102,31 @@ def test_clarification_uses_selected_indian_language_script(language, low, high)
     prompt = clarification_question(analysis, language=language)
     assert prompt
     assert any(low <= ord(char) <= high for char in prompt)
+
+
+def test_equation_construction_is_not_misread_as_missing_equation():
+    result = analyze_question(
+        "Find the equation of a line with slope -2 and y-intercept 5"
+    )
+    assert result["needs_clarification"] is False
+
+
+def test_value_of_parameter_with_given_coordinates_is_not_ambiguous():
+    result = analyze_question(
+        "Find the value of k for which points (1, 2), (3, 4) and (5, k) are collinear"
+    )
+    assert result["needs_clarification"] is False
+
+
+def test_mcq_distractor_does_not_trigger_circle_measurement_clarification():
+    result = analyze_question(
+        "Which of the following is the quadratic formula used for? "
+        "(A) Area of a circle (B) Roots of a quadratic equation "
+        "(C) Volume of a cube (D) Speed of a train"
+    )
+    assert result["needs_clarification"] is False
+
+
+def test_solve_equation_without_any_equation_still_requests_clarification():
+    result = analyze_question("Solve the equation")
+    assert result["missing_information"] == ["equation"]

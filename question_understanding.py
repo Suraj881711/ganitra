@@ -91,18 +91,25 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
                          if _matches(pattern, source)]
 
     missing: list[str] = []
+    # MCQ options may mention a shape or operation in a distractor; those
+    # words are not evidence that the student is asking to calculate it.
+    has_mcq_options = len(re.findall(r"\([A-D]\)", source, re.I)) >= 2
     # Only ask when the wording explicitly requests a calculation but omits
-    # data that the named operation cannot proceed without.
-    if _matches(r"\b(?:solve|find the value of|value of)\s+[a-z]\b", lowered) and not operators:
-        missing.append("equation_or_expression")
-    if _matches(r"\b(?:solve|find)\s+(?:the\s+)?equation\b", lowered) and "=" not in source:
-        missing.append("equation")
-    if _matches(r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?rectangle\b", lowered):
-        if len(quantities) < 2:
-            missing.append("rectangle_dimensions")
-    if _matches(r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?circle\b", lowered):
-        if not quantities:
-            missing.append("circle_radius_or_diameter")
+    # data that the named operation cannot proceed without. "Find the
+    # equation of a line" is a construction task, not a request to supply
+    # an equation; "solve the equation" is the latter.
+    if not has_mcq_options:
+        if (_matches(r"\b(?:solve|find the value of|value of)\s+[a-z]\b", lowered)
+                and not operators and not quantities):
+            missing.append("equation_or_expression")
+        if _matches(r"\bsolve\s+(?:the\s+)?equation\b", lowered) and "=" not in source:
+            missing.append("equation")
+        if _matches(r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?rectangle\b", lowered):
+            if len(quantities) < 2:
+                missing.append("rectangle_dimensions")
+        if _matches(r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?circle\b", lowered):
+            if not quantities:
+                missing.append("circle_radius_or_diameter")
     if _matches(r"\b(?:which|what)\s+(?:is\s+)?(?:bigger|greater|smaller|larger)\b", lowered):
         if len(quantities) < 2:
             missing.append("comparison_values")

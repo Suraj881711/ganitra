@@ -442,6 +442,9 @@ def _check_hcf_lcm(question, claim):
 
 def _check_equation(question, claim):
     q = str(question or "")
+    # Trigonometric equations belong to the trig solver, not algebra roots.
+    if re.search(r"\b(?:sin|cos|tan|cot|sec|csc|cosec|sine|cosine|tangent)\b", q, re.I):
+        return "none", "equation"
     try:
         from fallback import _extract_equation
         eq_text = _extract_equation(q) or _extract_function_equation(q)

@@ -94,10 +94,12 @@ def test_answer_reshow_hindi(client):
     assert result["answer"] == "6"
 
 
-def test_reference_with_no_turns_falls_through(client):
+def test_reference_with_no_turns_requests_missing_context(client):
     data = solve(client, "uska answer batao")
     result = data.get("result") or {}
-    assert result.get("op") not in CONTEXT_OPS
+    assert result.get("op") == "clarify"
+    assert result.get("needs_clarification") is True
+    assert "referenced_context" in result.get("missing_information", [])
 
 
 # --- 2. Another example ------------------------------------------
