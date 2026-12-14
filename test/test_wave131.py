@@ -324,12 +324,12 @@ def test_orchestrator_mid_stream_failure_next_leg(monkeypatch):
     assert result is not None
     assert result["answer"] == "1/6 square units"
     kinds = [e["type"] for e in events]
-    # Gemini's two shown pieces, then a reset, then Groq's.
-    assert kinds[0] == "delta" and "reset" in kinds
-    shown_after_reset = "".join(
-        e["text"] for e in events[kinds.index("reset") + 1:]
-        if e["type"] == "delta")
-    assert shown_after_reset == FULL_TEXT
+    # Provider chunks are buffered until the leg completes and
+    # passes validation. The truncated Gemini prefix is never
+    # exposed, so Groq's accepted answer needs no client reset.
+    assert kinds and set(kinds) == {"delta"}
+    shown = "".join(e["text"] for e in events)
+    assert shown == FULL_TEXT
 
 
 def test_orchestrator_all_legs_down_returns_none(monkeypatch):
