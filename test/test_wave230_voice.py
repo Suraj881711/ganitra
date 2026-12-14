@@ -70,10 +70,10 @@ def client(tmp_path, monkeypatch):
 
 def _signup(client):
     r = client.post("/signup", data={
-        "name": "W230 Voice Tester", "class": "10",
+        "name": "W230 Voice Tester", "username": "w230.voice.tester", "email": "w230.voice.tester@example.test", "class": "10",
         "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
-        "favourite": "Pizza", "password": "w230-voice-pass"})
-    assert r.status_code in (200, 302)
+        "favourite": "Pizza", "password": "w230-voice-pass", "confirm": "w230-voice-pass"})
+    assert r.status_code == 302
 
 
 # ---------------------------------------------------------------------------
