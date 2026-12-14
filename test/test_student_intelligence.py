@@ -550,3 +550,31 @@ def test_personalized_practice_api_is_authenticated_and_class_aware(
     assert payload["ok"] is True
     assert payload["status"] == "unsupported_class"
     assert payload["items"] == []
+
+
+
+def test_practice_generator_exposes_class_preserving_difficulty_tiers():
+    import practice_gen
+    easy = practice_gen.generate_question(9, "algebra", seed=17,
+                                          difficulty="easy")
+    hard = practice_gen.generate_question(9, "algebra", seed=17,
+                                          difficulty="hard")
+    assert easy["class_num"] == hard["class_num"] == 9
+    assert easy["difficulty"] == "easy"
+    assert hard["difficulty"] == "hard"
+    assert easy["params"] != hard["params"] or easy["kind"] != hard["kind"]
+
+
+def test_mistake_history_is_lifetime_while_progress_is_recent_window(
+        tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    for i in range(25):
+        si.record_assessment("history", "Solve linear equation",
+                             is_correct=False, now=i + 1)
+    for i in range(10):
+        si.record_assessment("history", "Solve linear equation",
+                             is_correct=True, now=i + 30)
+    data = si.learning_insights("history")
+    assert data["mistake_history"][0]["incorrect_attempts"] == 25
+    assert data["progress"]["recent_accuracy"] == 1.0
+    assert data["progress"]["trend"] == "improving"
