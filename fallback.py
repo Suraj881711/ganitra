@@ -5373,7 +5373,11 @@ def _with_fallback_chain(question, result, lang=None,
     # how-to asks). topic_concept_result has its own intent gate and
     # concrete-problem veto; the numeric/problem path remains untouched.
     _early_topic = None
-    if req_flavour in ("en", "dev", "roman"):
+    # Never let the curated teaching card outrank a concrete
+    # numerical problem. The same problem-bearing gate protects
+    # the legacy concept layer below; applying it here keeps the
+    # early topic priority from hijacking valid solver schemas.
+    if not _w159_pb and req_flavour in ("en", "dev", "roman"):
         try:
             from concept_topics import topic_concept_result
             _early_topic = topic_concept_result(question)
