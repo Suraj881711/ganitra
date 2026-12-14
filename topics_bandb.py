@@ -746,7 +746,7 @@ TOPICS_9 += [
         'circumference-using-diameter', 'Circumference Using Diameter',
         'circles',
         'Find the circumference of a circle of diameter 28 cm',
-        '88',
+        '88 cm',
         'Circumference = pi x diameter. Since the diameter is twice the radius, C = pi x d = (22/7) x 28 = 88.',
         ['Write C = pi x d',
          'Substitute d = 28: (22/7) x 28 = 88',
