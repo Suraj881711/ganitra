@@ -1411,7 +1411,7 @@ def semantic_step_check(question, result):
     # mathematical working to validate. Do not reject them merely
     # because their response has no numbered solution steps.
     if not _expects_value(question):
-        return "not_applicable", "semantic_steps_not_required"
+        return "not_applicable", "semantic_steps_out_of_scope"
     q = str(question or "").strip()
     # The student-facing step checker currently has a deliberately
     # narrower, solver-backed scope than the full maths domain. In
