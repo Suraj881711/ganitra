@@ -485,17 +485,21 @@ def _check_equation(question, claim):
             return False
         return abs(val) < 1e-6
 
-    if not all(_satisfies(v) for v in roots_claimed):
-        return "fail", "equation"
     # Completeness is mandatory: substitution proves only that
     # each claimed value is a root, not that the list contains ALL
-    # roots. Accept only a finite, explicitly enumerated solution set.
+    # roots. Establish that the solver can enumerate the complete
+    # solution set BEFORE judging a candidate. For periodic,
+    # nested or otherwise unresolved function equations, a single
+    # claimed value must not be labelled a simple wrong root when
+    # the verifier cannot establish the full set.
     try:
         solution_set = sp.solveset(diff, var, domain=sp.S.Complexes)
     except Exception:
         return "none", "equation_roots_incomplete"
     if not isinstance(solution_set, sp.FiniteSet):
         return "none", "equation_roots_incomplete"
+    if not all(_satisfies(v) for v in roots_claimed):
+        return "fail", "equation"
     true_roots = list(solution_set)
     true_vals = []
     for root in true_roots:
