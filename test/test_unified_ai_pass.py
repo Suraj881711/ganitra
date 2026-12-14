@@ -184,3 +184,33 @@ def test_streaming_chat_also_routes_nonmaths_to_general_ai(app, monkeypatch):
     stream = response.get_data(as_text=True)
     assert "general_ai" in stream
     assert "Photosynthesis uses light" in stream
+
+
+@pytest.mark.parametrize(("mode", "expect_general"), [
+    ("solve", False),
+    ("general", True),
+])
+def test_ai_brain_only_selects_general_prompt_when_explicit(
+        monkeypatch, mode, expect_general):
+    import ai_brain
+    import aiverify
+    import groq_fallback
+
+    calls = []
+
+    def provider(question, **kwargs):
+        calls.append(kwargs)
+        return {"answer": "A verified response", "steps": []}
+
+    def verify(question, legs, **kwargs):
+        _name, call = legs[0]
+        call()
+        return {"answer": "A verified response", "steps": []}
+
+    monkeypatch.setattr(groq_fallback, "try_groq_answer", provider)
+    monkeypatch.setattr(aiverify, "verify_chain", verify)
+    result = ai_brain.brain_answer("A question", mode=mode)
+
+    assert result["answer"] == "A verified response"
+    assert len(calls) == 1
+    assert calls[0].get("general", False) is expect_general
