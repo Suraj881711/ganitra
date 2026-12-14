@@ -2490,8 +2490,11 @@ def nonmaths_line_for(text, lang=None):
     read question's own flavour), never the photo not-found
     line. Empty text falls back to the English line."""
     flavour = _flavour(text)
-    if (flavour in _NONMATHS_LINES
-            and lang in (None, "hi", "hinglish")):
+    # The photo pipeline's default UI language is often "en";
+    # for a readable NOT_MATHS transcription, the detected script
+    # of the photographed question is the source of truth.
+    if flavour in _NONMATHS_LINES and lang in (
+            None, "en", "hi", "hinglish"):
         return _NONMATHS_LINES[flavour]
     locale = lang or {"dev": "hi", "roman": "hinglish"}.get(flavour, flavour)
     return get_strings(locale).get(
