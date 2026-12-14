@@ -2211,6 +2211,19 @@ def api_solve_stream():
 
     if not (isinstance(result, dict)
             and result.get("ai_deferred")):
+        # Keep streaming and classic chat feature-equivalent for genuine
+        # non-maths questions. The maths solver still gets first refusal;
+        # the general path only accepts its explicit non-maths fallback.
+        try:
+            import general_assistant
+            _general_result = general_assistant.answer_general_question(
+                solve_text, result, lang=lang,
+                lang_request=lang_request,
+                student_class=student_class)
+            if _general_result is not None:
+                result = _general_result
+        except Exception:
+            pass
         # A finished outcome (solver, bank, concept, step
         # check, cached fallback...): the session writes
         # happen now, before the response starts, exactly as
