@@ -4706,6 +4706,19 @@ def _verified_ai_answer(question, hindi, lang_request,
 _AI_LEG_ORDER = {"gemini": 0, "groq": 1, "openrouter": 2}
 
 
+def _last_resort_eligible(rejected):
+    """Only unresolved claims may enter the Wave-158 majority
+    resort. A candidate rejected by a deterministic check or
+    by its worked steps has already been disproved; provider
+    agreement must never override that evidence."""
+    if not isinstance(rejected, list) or not rejected:
+        return False
+    unresolved = {"no_claim", "single_unverified", "no_consensus"}
+    return all(isinstance(item, dict)
+               and item.get("check") in unresolved
+               for item in rejected)
+
+
 def _mark_last_resort(result, basis):
     """Copy a rejected AI candidate for its last-resort
     serve. The mark is deliberately NOT one of Wave 133's:
@@ -6205,10 +6218,15 @@ def _with_fallback_chain(question, result, lang=None,
         # changes nothing: the honest collapse below stands.
         if rejected_sink and result_out.get(
                 "fallback_kind") in ("similar", "guide"):
-            last = _last_resort_ai_answer(
-                question, rejected_sink[0].get("rejected"))
-            if last is not None:
-                return last
+            _rejected = rejected_sink[0].get("rejected")
+            # A deterministic contradiction (or unbalanced
+            # working) is final. Even a two-provider majority
+            # cannot resurrect a value already disproved by
+            # the question's own mathematics.
+            if _last_resort_eligible(_rejected):
+                last = _last_resort_ai_answer(question, _rejected)
+                if last is not None:
+                    return last
             # Wave 226 (BUG-001): the legs DID answer this
             # genuine question, but nothing verified — no
             # deterministic pass, no majority, no method
