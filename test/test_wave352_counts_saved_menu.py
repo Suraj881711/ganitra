@@ -53,8 +53,10 @@ def test_saved_and_menu_templates():
     saved = open(os.path.join(
         root, "templates", "mistakes.html"),
         encoding="utf-8").read()
-    assert "Saved Questions" in saved
-    assert "No saved questions yet" in saved
+    # The page is translated at render time; assert the template's
+    # canonical translation keys rather than stale English copy.
+    assert "{{ t.saved_questions_title }}" in saved
+    assert "{{ t.saved_view_empty }}" in saved
     assert 'name="next" value="/saved"' in saved
     menu = open(os.path.join(
         root, "templates", "_menu.html"), encoding="utf-8").read()
