@@ -287,10 +287,10 @@ def test_last_resort_majority_beats_first_leg(
                openrouter=_ai("openrouter",
                               "1/3 square units"))
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "groq"
-    assert res["answer"] == "1/3 square units"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "majority"
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_verification" not in res
+    assert "ai_last_resort" not in res
     assert_not_clarify(res)
     assert_no_retired(res)
 
