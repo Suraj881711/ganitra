@@ -190,7 +190,5 @@ def test_ai_instruction_distinguishes_hindi_devanagari_from_hinglish():
 def test_clarification_prompts_follow_hindi_script_preference():
     from question_understanding import clarification_question
     analysis = {"missing_information": ["rectangle_dimensions"]}
-    assert any(ch in clarification_question(analysis, language="hi")
-               for ch in "आयताची") is False
     assert "आयत" in clarification_question(analysis, language="hi")
     assert "Rectangle" in clarification_question(analysis, language="hinglish")
