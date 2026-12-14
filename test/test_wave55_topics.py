@@ -93,6 +93,16 @@ def test_every_example_solves_exactly(class_num, name, starter):
     answer = (result.get("answer") or "").strip()
     assert answer, (class_num, name, starter)
     assert not result.get("fallback"), (class_num, name, starter)
+    # Wave 374/383's dedicated local formula registry now
+    # owns formula/named-formula starters before the solver.
+    # This is verified static content, not an AI/bank fallback.
+    if result.get("op") == "formula_req":
+        import formula_req
+        assert formula_req.parse_formula_request(starter) is not None
+        assert result.get("fallback_kind") == "formula_req"
+        assert result.get("steps")
+        assert result.get("ai_generated") is not True
+        return
     assert not result.get("fallback_kind"), (
         class_num, name, starter, result.get("fallback_kind"))
 
