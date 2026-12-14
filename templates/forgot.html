@@ -1,34 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="acct-wrap">
-  <h2 class="acct-heading">Forgot password</h2>
+  <h2 class="acct-heading">{{ t.forgot_title }}</h2>
   {% if error %}<p class="auth-error">{{ error }}</p>{% endif %}
   {% if step == "otp" %}
   <form method="post" action="/forgot/otp" class="auth-form">
-    <label class="auth-field">OTP (6 digit)
-      <input type="text" name="otp" class="auth-input" inputmode="numeric" maxlength="6" required />
-    </label>
-    <button type="submit" class="auth-submit">Verify OTP</button>
+    <label class="auth-field">{{ t.forgot_otp_label }}<input type="text" name="otp" class="auth-input" inputmode="numeric" maxlength="6" required /></label>
+    <button type="submit" class="auth-submit">{{ t.forgot_verify_otp }}</button>
   </form>
   {% elif step == "reset" %}
   <form method="post" action="/forgot/reset" class="auth-form">
-    <label class="auth-field">New password
-      <input type="password" name="password" class="auth-input" required />
-    </label>
-    <label class="auth-field">Confirm password
-      <input type="password" name="confirm" class="auth-input" required />
-    </label>
-    <button type="submit" class="auth-submit">Save new password</button>
+    <label class="auth-field">{{ t.forgot_new_password }}<input type="password" name="password" class="auth-input" required /></label>
+    <label class="auth-field">{{ t.forgot_confirm_password }}<input type="password" name="confirm" class="auth-input" required /></label>
+    <button type="submit" class="auth-submit">{{ t.forgot_save_password }}</button>
   </form>
   {% else %}
   <form method="post" action="/forgot" class="auth-form">
-    <label class="auth-field">Username
-      <input type="text" name="username" class="auth-input" required />
-    </label>
-    <label class="auth-field">Email
-      <input type="email" name="email" class="auth-input" inputmode="email" autocomplete="email" required />
-    </label>
-    <button type="submit" class="auth-submit">Send OTP</button>
+    <label class="auth-field">{{ t.forgot_username }}<input type="text" name="username" class="auth-input" required /></label>
+    <label class="auth-field">{{ t.forgot_email }}<input type="email" name="email" class="auth-input" inputmode="email" autocomplete="email" required /></label>
+    <button type="submit" class="auth-submit">{{ t.forgot_send_otp }}</button>
   </form>
   {% endif %}
 </div>
