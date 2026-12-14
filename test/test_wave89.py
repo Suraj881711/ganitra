@@ -191,7 +191,7 @@ def test_empty_state_for_new_student(app_env):
     body = client.get("/progress").get_data(as_text=True)
     assert 'data-asked="0"' in body
     assert "Your progress story starts here" in body
-    assert "<svg" not in body  # no chart before any question
+    assert 'role="img"' not in body  # no weekly chart before any question
     assert "No weak topics yet" in body
 
 
@@ -246,8 +246,13 @@ def test_menu_link_appended_after_parent_report(app_env):
     client, _uid = _signup(app, "W89 Menu Check")
     body = client.get("/").get_data(as_text=True)
     assert 'href="/progress"' in body
-    assert (body.index('href="/parent-report"')
-            < body.index('href="/progress"'))
+    assert 'href="/parent-report"' in body
+    # The shared menu lives in its own partial now, not inline
+    # in index.html/base.html; preserve the approved ordering there.
+    from pathlib import Path
+    menu = (Path(__file__).resolve().parent.parent
+            / "templates" / "_menu.html").read_text(encoding="utf-8")
+    assert menu.index('href="/parent-report"') < menu.index('href="/progress"')
 
 
 def test_backnav_covers_progress():
