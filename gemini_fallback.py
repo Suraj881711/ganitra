@@ -225,31 +225,10 @@ Student's question:
 
 
 def _class_line(student_class):
-    """Wave 351 (audit P1): class-wise teaching level. Unknown
-    class keeps the old prompt byte-identical."""
-    try:
-        c = int(str(student_class).strip())
-    except Exception:
-        return ""
-    if c <= 5:
-        lvl = ("The student is in Class %d: use very simple words, "
-               "small numbers, counting/drawing examples, one tiny "
-               "step at a time. No algebra symbols." % c)
-    elif c <= 8:
-        lvl = ("The student is in Class %d: concept first in simple "
-               "words, then simple calculations, NCERT Class %d "
-               "method only." % (c, c))
-    elif c <= 10:
-        lvl = ("The student is in Class %d: NCERT board method, "
-               "formula then substitution, board-style final answer."
-               % c)
-    elif c <= 12:
-        lvl = ("The student is in Class %d: advanced rigorous "
-               "reasoning is fine — algebra, calculus, proof steps "
-               "in full, no baby language." % c)
-    else:
-        return ""
-    return "\n- " + lvl
+    """Shared class-aware teaching level (Wave 351 + adaptive teaching)."""
+    from teaching_intelligence import class_instruction
+    line = class_instruction(student_class)
+    return "\n- " + line if line else ""
 
 
 def _build_prompt(question, lang=None, detail=False,
@@ -280,6 +259,14 @@ def _build_prompt(question, lang=None, detail=False,
             lang_line=lang_line,
             detail_block=_DETAIL_RULES if detail else "",
             question=question)
+    # Shared teaching policy is used by Gemini, Groq and OpenRouter
+    # through this prompt builder. It changes explanation style only.
+    from teaching_intelligence import teaching_instruction
+    _teaching = teaching_instruction(
+        student_class=student_class, question=question)
+    prompt = prompt.replace(
+        "\n\nStudent's question:",
+        "\n\n" + _teaching + "\n\nStudent's question:", 1)
     if brain_instruction:
         prompt = prompt.replace(
             "\n\nStudent's question:",
