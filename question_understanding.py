@@ -124,7 +124,9 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
     if not has_mcq_options:
         if (_matches(
                 r"\b(?:solve|find the value of|value of|nikalo|nikaalo|"
-                r"gyat karo)\s+[a-z]\b", lowered)
+                r"gyat karo)\s+[a-z]\b|"
+                r"\b[a-z]\s+(?:ki|ka)\s+(?:value|maan)\s+"
+                r"(?:nikalo|nikaalo|batao|gyat karo)\b", lowered)
                 and not operators and not quantities):
             missing.append("equation_or_expression")
         if (_matches(r"\bsolve\s+(?:the\s+)?equation\b", lowered)
