@@ -364,6 +364,64 @@ def test_board_test_records_authenticated_grade_outcomes(
     assert sum(row["incorrect"] for row in profile["topics"]) == 1
 
 
+def test_full_paper_records_only_settled_marks_in_persistent_progress(
+        client, tmp_path, monkeypatch):
+    import app as app_module
+    import papers_data
+    import full_paper
+    _db(tmp_path, monkeypatch)
+    paper = {
+        "id": "phase5-synthetic",
+        "class_num": 10,
+        "board": "CBSE",
+        "year": 2025,
+        "questions": [
+            {"question": "Solve 2x + 3 = 9", "chapter": "algebra",
+             "marks": 1},
+            {"question": "Find triangle area", "chapter": "geometry",
+             "marks": 1},
+        ],
+    }
+    monkeypatch.setattr(papers_data, "get_paper",
+                        lambda paper_id: paper if paper_id == paper["id"] else None)
+    monkeypatch.setattr(papers_data, "paper_display_marks", lambda _paper: 2)
+    monkeypatch.setattr(papers_data, "chapter_title",
+                        lambda _cls, chapter: chapter.title())
+    monkeypatch.setattr(full_paper, "duration_for", lambda _paper, override=None: 60)
+    monkeypatch.setattr(full_paper, "attempt_view", lambda *args: {})
+    monkeypatch.setattr(app_module, "render_template",
+                        lambda template, **context: "rendered")
+    monkeypatch.setattr(full_paper, "grade_attempt", lambda _paper, _answers: {
+        "rows": [
+            {"question": "Solve 2x + 3 = 9", "expected": "3",
+             "given": "3", "chapter": "algebra", "status": "correct",
+             "settled": True, "marks": 1},
+            {"question": "Find triangle area", "expected": "12",
+             "given": "", "chapter": "geometry", "status": "self",
+             "settled": False, "marks": 1},
+        ],
+        "summary": {"total_questions": 2, "total_marks": 2,
+                    "score_marks": 1, "checked_marks": 1,
+                    "counts": {"correct": 1, "wrong": 0,
+                               "unattempted": 0, "self": 1}},
+    })
+    with client.session_transaction() as sess:
+        sess["user_id"] = "full-paper-student"
+    assert client.post(
+        "/papers/phase5-synthetic/attempt/start").status_code == 200
+    response = client.post(
+        "/papers/phase5-synthetic/attempt/submit",
+        data={"answer_0": "3", "answer_1": ""})
+    assert response.status_code == 200
+    profile = si.learning_profile("full-paper-student")
+    assert profile["assessed"] == 1
+    runs = si.list_assessment_runs("full-paper-student")
+    assert len(runs) == 1
+    assert runs[0]["source"] == "Full Paper (auto-checked marks)"
+    assert runs[0]["score"] == 1
+    assert runs[0]["total"] == 1
+
+
 def test_personal_api_responses_are_not_cacheable(client):
     response = client.get("/api/learning/recommendations")
     assert response.headers["Cache-Control"] == "private, no-store, max-age=0"
