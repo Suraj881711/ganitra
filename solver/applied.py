@@ -6485,7 +6485,7 @@ def _hcf_lcm_other_number(q):
         f"Check: HCF({known}, {other}) = {hcf} and "
         f"LCM({known}, {other}) = {lcm}.",
     ]
-    return {"type": "applied", "op": "hcf_lcm_other_number",
+    return {"type": "applied", "op": "hcf_lcm_other",
             "answer": str(other), "steps": steps, "value": other}
 
 
