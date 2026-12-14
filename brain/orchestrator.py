@@ -370,7 +370,8 @@ def prepare_turn(message: Any, *, language: str | None = None,
 def build_teacher_instruction(*, language: str | None = None,
                               student_class: Any = None,
                               intent: str | None = None,
-                              plan: list[str] | None = None) -> str:
+                              plan: list[str] | None = None,
+                              question_analysis: dict[str, Any] | None = None) -> str:
     """Shared teaching contract for all AI legs."""
     lang = (language or "en").lower()
     language_rule = (
@@ -385,8 +386,35 @@ def build_teacher_instruction(*, language: str | None = None,
             class_rule = ""
     except (TypeError, ValueError):
         class_rule = ""
+    analysis_rule = ""
+    if isinstance(question_analysis, dict):
+        if question_analysis.get("needs_clarification"):
+            try:
+                from question_understanding import clarification_question
+                prompt = clarification_question(
+                    question_analysis, language=lang)
+            except Exception:
+                prompt = None
+            analysis_rule = (
+                "The structured question analysis found essential missing "
+                "information. Do NOT calculate, infer, or invent it. Ask "
+                "one focused clarification before solving."
+                + ((" Suggested clarification: " + prompt) if prompt else "")
+            )
+        else:
+            analysis_rule = (
+                "Structured question evidence (not a replacement for the "
+                "student's original wording): quantities="
+                + repr(question_analysis.get("quantities", []))
+                + "; variables=" + repr(question_analysis.get("variables", []))
+                + "; operators=" + repr(question_analysis.get("operators", []))
+                + "; conditions=" + repr(question_analysis.get("conditions", []))
+                + ". Preserve every item exactly; never silently normalise "
+                "a changed sign, value, unit, or condition."
+            )
     return " ".join(part for part in (
         "Act as Ganitra, a patient maths tutor and reasoning assistant.",
+        analysis_rule,
         (f"Current intent: {intent}. Follow this reasoning checklist: "
          + " -> ".join(plan)) if intent and plan else "",
         language_rule,
