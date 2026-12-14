@@ -25,3 +25,14 @@ def test_topic_benchmark_accepts_correct_numeric_answers_and_reports_slices():
     assert report["topic_scores"]["arithmetic"]["cases"] == 4
     assert report["class_scores"]["12"]["cases"] == 4
     assert report["language_scores"]["en"]["cases"] > 0
+
+def test_real_solver_meets_cross_topic_baseline():
+    report = run_topic_benchmark()
+    failures = [
+        f"Class {row['class']} {row['topic']} [{row['language']}]: "
+        f"{row['question']} -> {row['answer']!r}; expected "
+        f"{row['expected']!r}, extracted {row['actual']!r}"
+        for row in report["details"] if not row["passed"]
+    ]
+    assert report["cases"] == len(TOPIC_CASES)
+    assert report["passed"] >= 16, "\\n".join(failures)
