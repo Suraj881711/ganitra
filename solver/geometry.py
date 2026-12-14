@@ -935,7 +935,7 @@ def _area_perimeter_volume(q: str):
 
     # ---- Sphere ------------------------------------------------------
     if "sphere" in q:
-        r = _param_flex(q, ["radius", "r"])
+        r = _param_flex(q, ["radius", "trijya", "त्रिज्या", "r"])
         if r is None:
             # Wave 56: diameter given instead of radius
             # ("volume of a sphere of diameter 14 cm").
