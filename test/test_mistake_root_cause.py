@@ -86,3 +86,11 @@ def test_existing_learning_database_gets_additive_mistake_columns(tmp_path, monk
     finally:
         conn.close()
     assert {"mistake_type", "mistake_evidence", "corrected_step"} <= columns
+
+
+def test_student_receives_root_cause_explanation_in_roman_hindi():
+    result = stepcheck._mistake(
+        {"answer": "5"}, stepcheck._STR["roman"],
+        1, "2 + 3 = 6", None)
+    assert any("Is line ka hisaab" in line for line in result["steps"])
+    assert result["_learning_assessment"]["mistake_type"] == "calculation_error"
