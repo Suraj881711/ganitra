@@ -897,11 +897,17 @@ def api_solve():
         if req_cleaned:
             solve_text = req_cleaned
         req_lang = ("hi" if lang_request == "hinglish" else lang_request)
-        switched = req_lang != lang
-        if switched:
-            lang = req_lang
-            session["lang"] = lang
-            strings = get_strings(lang)
+        # The explicit request also changes the answer language relative
+        # to the question itself, even when the current UI/session language
+        # already happens to match the requested target. Persist it every
+        # time so the next language-neutral follow-up inherits the choice.
+        detected_request, solid_request = detect_language_confident(
+            solve_text or question)
+        switched = (req_lang != lang or
+                    (solid_request and detected_request != req_lang))
+        lang = req_lang
+        session["lang"] = lang
+        strings = get_strings(lang)
     else:
         detected, solid = detect_language_confident(question)
         switched = False
