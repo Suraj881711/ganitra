@@ -493,3 +493,28 @@ def test_followup_context_retains_long_original_conditions():
     assert len(turn["recent_context"][0]["question"]) > 500
     assert turn["recent_context"][0]["question"].endswith(
         "loses 5 litres each hour.")
+
+
+def test_assessment_backed_weak_topics_reach_adaptive_teacher_context():
+    history = [{
+        "_ganitra_learning_profile": {
+            "assessed": 8,
+            "weak_topics": [
+                {"topic": "fractions", "attempts": 5, "accuracy": 0.4},
+            ],
+        }
+    }]
+    from brain.orchestrator import build_ai_context_instruction, prepare_turn
+
+    turn = prepare_turn(
+        "fraction samjhao", language="hinglish",
+        student_class=6, history=history)
+    assert turn["learning_profile"]["assessed"] == 8
+    assert turn["learning_profile"]["weak_topics"] == [{
+        "topic": "fractions", "attempts": 5, "accuracy_percent": 40,
+    }]
+    prompt = build_ai_context_instruction(
+        "fraction samjhao", language="hinglish",
+        student_class=6, history=history)
+    assert "fractions (40% observed accuracy)" in prompt
+    assert "one extra check for understanding" in prompt
