@@ -2447,8 +2447,10 @@ def _greeting_result(question, hindi, flavour=None):
         group = "bye"
     else:
         group = "default"
-    return _plain_result(
-        "greeting", _GREETING_LINES[group][flavour], hindi)
+    locale = {"dev": "hi", "roman": "hinglish"}.get(flavour, flavour)
+    line = get_strings(locale).get("greeting_" + group,
+                                    _GREETING_LINES[group].get(flavour, _GREETING_LINES[group]["en"]))
+    return _plain_result("greeting", line, hindi)
 
 
 _NONMATHS_LINES = {
@@ -2472,18 +2474,20 @@ _NONMATHS_LINES = {
 def _nonmaths_result(question, hindi, flavour=None):
     if flavour is None:
         flavour = _flavour(question)
-    return _plain_result(
-        "nonmaths", _NONMATHS_LINES[flavour], hindi)
+    locale = {"dev": "hi", "roman": "hinglish"}.get(flavour, flavour)
+    line = get_strings(locale).get("nonmaths_line", _NONMATHS_LINES.get(flavour, _NONMATHS_LINES["en"]))
+    return _plain_result("nonmaths", line, hindi)
 
 
-def nonmaths_line_for(text):
+def nonmaths_line_for(text, lang=None):
     """Wave 203: the maths-only guard line in the flavour of
     `text` — the very _NONMATHS_LINES the typed guard serves
     above, reused by the photo path: a photo whose question
     is readable but not maths earns this one-liner (in the
     read question's own flavour), never the photo not-found
     line. Empty text falls back to the English line."""
-    return _NONMATHS_LINES[_flavour(text)]
+    locale = lang or {"dev": "hi", "roman": "hinglish"}.get(_flavour(text), _flavour(text))
+    return get_strings(locale).get("nonmaths_line", _NONMATHS_LINES["en"])
 
 
 # ---------------------------------------------------------------------------
@@ -2609,94 +2613,30 @@ def _w207_wrong_question_result(question, hindi, lang=None,
 # ---------------------------------------------------------------------------
 
 def _science_result(question, hindi, flavour=None):
-    # Merge-5: Wave 68's per-flavour version, kept as-is;
-    # _plain_result now also sets Wave 67's `plain` flag,
-    # so the guard renders plainly under both waves.
-    # Wave 68: the topic line now comes in the question's own
-    # script (a Devanagari Physics question used to get the
-    # Roman-Hindi line), and the result is a PLAIN reply: the
-    # guard line plus the formula guidance as quiet sub-lines
-    # — no answer card, no extra invitation step (the guard
-    # line already says what Ganitra does). The guidance
-    # content itself is Wave 20's, unchanged.
+    """Return a language-consistent science guard with formula guidance."""
     q = str(question or "").lower()
     if flavour is None:
         flavour = _flavour(question)
-    if "refractive" in q or "speed of light" in q \
-            or "ray of light" in q or "light ray" in q:
-        steps = [
-            "Formula (guidance): refractive index of B with "
-            "respect to A, n = (speed of light in A) ÷ "
-            "(speed of light in B).",
-            "So speed in B = (speed in A) ÷ n — put your values "
-            "into this formula and the Physics answer follows.",
-        ]
-        topic_line = {
-            "en": "This is a Physics (Light / Optics) "
-                  "question — Ganitra only solves Maths, "
-                  "so I won't fake an answer for it. 😊",
-            "roman": "Ye Physics (Prakash / Optics) ka sawal "
-                     "hai — Ganitra sirf Maths ke sawal hal "
-                     "karta hai, isliye main iska nakli hal "
-                     "nahi dunga. 😊",
-            "dev": "यह Physics (प्रकाश / Optics) का सवाल है — "
-                   "Ganitra सिर्फ़ Maths के सवाल हल करता है, "
-                   "इसलिए मैं इसका नकली हल नहीं दूँगा। 😊",
-        }[flavour]
+    locale = {"dev": "hi", "roman": "hinglish"}.get(flavour, flavour)
+    copy = get_strings(locale)
+    if ("refractive" in q or "speed of light" in q
+            or "ray of light" in q or "light ray" in q):
+        topic_line = copy["science_light"]
+        steps = [copy["science_light_step1"], copy["science_light_step2"]]
     elif any(w in q for w in ("velocity", "acceleration", "force",
                               "newton", "momentum", "friction",
                               "gravity", "kinetic energy",
                               "potential energy")):
-        steps = [
-            "Useful formulas (guidance): speed v = distance ÷ "
-            "time; acceleration a = (v − u) ÷ t; force F = "
-            "mass × acceleration.",
-        ]
-        topic_line = {
-            "en": "This is a Physics (Motion / Force) "
-                  "question — Ganitra only solves Maths, "
-                  "so I won't fake an answer for it. 😊",
-            "roman": "Ye Physics (Gati / Bal) ka sawal hai "
-                     "— Ganitra sirf Maths ke sawal hal "
-                     "karta hai, isliye main iska nakli hal "
-                     "nahi dunga. 😊",
-            "dev": "यह Physics (गति / बल) का सवाल है — "
-                   "Ganitra सिर्फ़ Maths के सवाल हल करता है, "
-                   "इसलिए मैं इसका नकली हल नहीं दूँगा। 😊",
-        }[flavour]
+        topic_line = copy["science_motion"]
+        steps = [copy["science_motion_step1"]]
     elif any(w in q for w in ("voltage", "ampere", "resistance",
                               "ohm", "electric current", "circuit",
                               "capacitor")):
-        steps = [
-            "Useful formula (guidance): Ohm's law — V = I × R "
-            "(voltage = current × resistance).",
-        ]
-        topic_line = {
-            "en": "This is a Physics (Electricity) question "
-                  "— Ganitra only solves Maths, so I won't "
-                  "fake an answer for it. 😊",
-            "roman": "Ye Physics (Bijli / Electricity) ka "
-                     "sawal hai — Ganitra sirf Maths ke sawal "
-                     "hal karta hai, isliye main iska nakli "
-                     "hal nahi dunga. 😊",
-            "dev": "यह Physics (बिजली / Electricity) का सवाल "
-                   "है — Ganitra सिर्फ़ Maths के सवाल हल करता "
-                   "है, इसलिए मैं इसका नकली हल नहीं दूँगा। 😊",
-        }[flavour]
+        topic_line = copy["science_electricity"]
+        steps = [copy["science_electricity_step1"]]
     else:
+        topic_line = copy["science_generic"]
         steps = []
-        topic_line = {
-            "en": "This is a Science question — Ganitra "
-                  "only solves Maths, so I won't fake an "
-                  "answer for it. 😊",
-            "roman": "Ye Science ka sawal hai — Ganitra "
-                     "sirf Maths ke sawal hal karta hai, "
-                     "isliye main iska nakli hal nahi "
-                     "dunga. 😊",
-            "dev": "यह Science का सवाल है — Ganitra सिर्फ़ "
-                   "Maths के सवाल हल करता है, इसलिए मैं इसका "
-                   "नकली हल नहीं दूँगा। 😊",
-        }[flavour]
     return _plain_result("science", topic_line, hindi, steps)
 
 
@@ -4394,19 +4334,11 @@ _VAGUE_LINES = {
 def _guide_result(question, hindi, kind, flavour=None):
     if flavour is None:
         flavour = _flavour(question)
+    locale = {"dev": "hi", "roman": "hinglish"}.get(flavour, flavour)
+    copy = get_strings(locale)
     if kind == "vague":
-        return _plain_result(
-            "vague", _VAGUE_LINES[flavour], hindi)
-    # "gibberish" (letter-soup / jumbled words) and "guide"
-    # (a real question nothing could solve — the AI brains
-    # above get their chance first, since kind "guide" is in
-    # _GEMINI_KINDS and this result is only settled when they
-    # return None): both are the same honest one-liner. The
-    # fallback_kind is preserved for analytics/tests; the
-    # content is the Wave 67/68 one-liner — whose text Wave
-    # 204 made the clarification line (see _NOT_FOUND_LINES).
-    return _plain_result(
-        kind, _NOT_FOUND_LINES[flavour], hindi)
+        return _plain_result("vague", copy["vague_line"], hindi)
+    return _plain_result(kind, copy["answer_not_found"], hindi)
 
 
 # ---------------------------------------------------------------------------
@@ -5168,8 +5100,11 @@ def _with_fallback_chain(question, result, lang=None,
         hindi = False
     else:
         hindi = _looks_hindi(question)
-    req_flavour = {"en": "en", "hi": "dev",
-                   "hinglish": "roman"}.get(lang_request)
+    selected_language = lang_request or lang
+    req_flavour = {"en": "en", "hi": "dev", "hinglish": "roman",
+                   "bn": "bn", "mr": "mr", "ta": "ta", "te": "te"}.get(selected_language)
+    if req_flavour is None:
+        req_flavour = _flavour(question)
     ai_lang_request = (lang_request if lang_request is not None else
                        (lang if lang in ("hi", "bn", "mr", "ta", "te")
                         else None))
@@ -5326,8 +5261,8 @@ def _with_fallback_chain(question, result, lang=None,
     # layers or the AI legs.
     try:
         from paper_requests import paper_result
-        w174 = paper_result(question,
-                            req_flavour or _flavour(question))
+        w174 = (paper_result(question, req_flavour)
+                if req_flavour in ("en", "dev", "roman") else None)
     except Exception:
         w174 = None
     if w174 is not None:
@@ -5359,8 +5294,8 @@ def _with_fallback_chain(question, result, lang=None,
     _w159_pb = _w159_problem_bearing(question)
     try:
         from maths_meta import meta_result
-        meta = None if _w159_pb else meta_result(
-            question, req_flavour or _flavour(question))
+        meta = (None if _w159_pb or req_flavour not in ("en", "dev", "roman")
+                else meta_result(question, req_flavour))
     except Exception:
         meta = None
     if meta is not None:
@@ -6055,7 +5990,8 @@ def _with_fallback_chain(question, result, lang=None,
     if concept is not None:
         result_out = concept
     else:
-        similar = (None if _known_maths_person_ask
+        similar = (None if _known_maths_person_ask or
+                   req_flavour not in ("en", "dev", "roman")
                    else _similar_result(question, hindi))
         if similar is not None:
             result_out = similar
