@@ -2595,7 +2595,7 @@ def _w207_wrong_question_result(question, hindi, lang=None,
     return _plain_result(
         "wrong_question",
         _w207_wrong_question_line(question, hindi, lang=lang,
-                                  lang_request=ai_lang_request or lang_request),
+                                  lang_request=lang_request),
         hindi)
 
 
@@ -5202,9 +5202,8 @@ def _with_fallback_chain(question, result, lang=None,
     # flow on exactly as before. The serve is a plain
     # result, so the Live Bank never stores it (see
     # saathi.py's docstring).
-    if not _is_real(question, result):
-        try:
-            from saathi import saathi_result
+    try:
+        from saathi import saathi_result
             w228_saathi = saathi_result(
                 question, hindi, lang=lang,
                 lang_request=lang_request)
