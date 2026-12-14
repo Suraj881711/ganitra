@@ -177,7 +177,8 @@ def brain_answer(
             pass
         instruction = build_teacher_instruction(
             language=_script_language, student_class=student_class,
-            intent=_brain_turn["intent"], plan=_brain_turn["plan"])
+            intent=_brain_turn["intent"], plan=_brain_turn["plan"],
+            question_analysis=_brain_turn.get("question_analysis"))
         prompt_parts.append(
             "Instruction: " + instruction +
             " Keep the response age-appropriate, concise and supportive. "
