@@ -232,6 +232,7 @@ def recommend_practice(user_id: Any, *, student_class: Any = None,
     ]
     if not targets:
         return [{"topic": "general_maths", "reason": "No assessed topic yet; start with a short diagnostic set.",
+                 "reason_key": "no_assessed_topic", "accuracy": None,
                  "student_class": cls, "question_count": max(1, min(int(count), 10))}]
     return [{
         "topic": item["topic"],
@@ -239,6 +240,10 @@ def recommend_practice(user_id: Any, *, student_class: Any = None,
                    + str(round(item["accuracy"] * 100)) + "%.")
                   if item["topic"] in {x["topic"] for x in profile["weak_topics"]}
                   else "Keep this topic active with spaced practice.",
+        "reason_key": ("needs_revision" if item["topic"] in
+                       {x["topic"] for x in profile["weak_topics"]}
+                       else "keep_active"),
+        "accuracy": item["accuracy"],
         "student_class": cls,
         "question_count": max(1, min(int(count), 10)),
     } for item in targets[:max(1, min(int(count), 10))]]
