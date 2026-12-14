@@ -177,6 +177,7 @@ def test_equation_function_atoms_extract_and_verify_complete_roots():
     finite_cases = [
         ("Solve asin(x) = 0", Fraction(0)),
         ("Solve abs(x) = 0", Fraction(0)),
+        ("Solve abs(2*x - 4) = 0", Fraction(2)),
         ("Solve ln(x) = 0", Fraction(1)),
     ]
     for question, root in finite_cases:
