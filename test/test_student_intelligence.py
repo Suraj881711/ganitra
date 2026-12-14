@@ -519,14 +519,34 @@ def test_adaptive_practice_uses_verified_weak_topic_builder(
         si.record_assessment("student", "Solve linear equation",
                              is_correct=False, now=i + 1)
     import weak_practice
-    monkeypatch.setattr(weak_practice, "build_weak_set", lambda mistakes, cls,
-                        count=5, seed=None: {
-        "items": [{"topic": "algebra", "question": "Solve 2x=4",
-                   "answer": "2", "checker": "exact"}],
-        "plan": [{"topic": "algebra", "allocated": 1, "served": 1}],
-        "general": False,
-    })
+    seen = {}
+    def fake_build(mistakes, cls, count=5, seed=None,
+                   difficulty_by_topic=None):
+        seen.update(difficulty_by_topic or {})
+        return {
+            "items": [{"topic": "algebra", "question": "Solve 2x=4",
+                       "answer": "2", "checker": "exact"}],
+            "plan": [{"topic": "algebra", "allocated": 1, "served": 1}],
+            "general": False,
+        }
+    monkeypatch.setattr(weak_practice, "build_weak_set", fake_build)
     result = si.generate_adaptive_practice("student", student_class=9)
     assert result["status"] == "ok"
-    assert result["items"][0]["difficulty"] == "easy"
+    assert seen["algebra"] == "easy"
     assert result["student_class"] == 9
+
+
+
+def test_personalized_practice_api_is_authenticated_and_class_aware(
+        client, tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    assert client.post("/api/learning/practice", json={}).status_code == 401
+    with client.session_transaction() as sess:
+        sess["user_id"] = "practice-api"
+        sess["saathi_class"] = 5
+    response = client.post("/api/learning/practice", json={"count": 3})
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload["ok"] is True
+    assert payload["status"] == "unsupported_class"
+    assert payload["items"] == []
