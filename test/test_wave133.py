@@ -101,7 +101,7 @@ def _stub_legs(monkeypatch, gemini=None, groq=None,
             calls.append(name)
             v = value(question) if callable(value) else value
             return dict(v) if isinstance(v, dict) else v
-        def fake_or(question, hindi):
+        def fake_or(question, hindi, lang_request=None, **kwargs):
             calls.append(name)
             v = value(question) if callable(value) else value
             return dict(v) if isinstance(v, dict) else v
