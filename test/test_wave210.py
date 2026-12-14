@@ -112,7 +112,7 @@ def test_bug1_linear_e_rhs_bare_dress():
     # serve implicit_dydx "exp(x)".
     res = _solve("dy/dx + y = e^x")
     assert res["op"] == "differential_equation"
-    assert res["answer"] == "y = C1·exp(-x) + exp(x)/2"
+    assert res["answer"] == "y = C1·e^-x + e^x/2"
 
 
 def test_bug1_ode_unit_fold():
@@ -134,7 +134,7 @@ def test_bug1_dydx186_declines_de_shapes():
 def test_bug1_c12gaps142_upgrade_keeps_de_serve():
     from solver.c12gaps142 import c12gaps142_upgrade
     served = {"op": "differential_equation",
-              "answer": "y = C1·exp(-x) + exp(x)/2",
+              "answer": "y = C1·e^-x + e^x/2",
               "steps": []}
     assert c12gaps142_upgrade("dy/dx + y = e^x",
                               served) is None

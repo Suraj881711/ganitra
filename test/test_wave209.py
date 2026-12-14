@@ -303,11 +303,11 @@ def test_enrich_ignores_non_de_and_real_steps():
 
 OLD_SERVES = [
     (HEADLINE, "y = tan(C1 + x^3/3 + x)"),
-    ("Solve dy/dx = xy", "y = C1·exp(x^2/2)"),
+    ("Solve dy/dx = xy", "y = C1·e^(x^2/2)"),
     ("Find the general solution of dy/dx = (x + 1)/(y + 2)",
      "y = -sqrt(C1 + x^2 + 2·x) - 2"),
     ("dy/dx = y/x", "y = C1·x"),
-    ("Solve dy/dx + y = y^2", "y = C1/(C1 - exp(x))"),
+    ("Solve dy/dx + y = y^2", "y = C1/(C1 - e^x)"),
     ("Solve the differential equation dy/dx = (x+y)/x",
      "y = x·(C1 + log(x))"),
     ("Solve dy/dx = (x^2 + y^2)/(2xy)",
