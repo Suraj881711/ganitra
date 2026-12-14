@@ -1,37 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
-  <div class="card">
-    <h2>{% if saved_view %}Saved Questions{% else %}{{ t.mistakes_heading }}{% endif %}{% if entries %} ({{ entries|length }}){% endif %}</h2>
-    {% if entries %}
-      {% if saved_view %}
-        <p class="muted">{% if lang == "hi" %}Practice ke liye save hue sawal — sahi jawab ke saath. Dobara practice karke pakka karo.{% else %}Questions saved for practice, with the correct answer. Practise them again to make them stick.{% endif %}</p>
-      {% else %}
-        <p class="muted">{{ t.mistakes_intro }}</p>
-      {% endif %}
-      {% for e in entries %}
-        <div class="practice-q">
-          <p><strong>{{ e.question }}</strong></p>
-          <p class="muted">{{ t.mistakes_correct_is }}
-            <strong>{{ e.expected }}</strong>
-            {% if e.source %}· {{ e.source }}{% endif %}</p>
-        </div>
-      {% endfor %}
-      <div class="board-actions">
-        <a class="board-opt" href="/mistakes/practice">{{ t.mistakes_practice_btn }}</a>
-        <a class="board-opt" href="/weak-topics">{{ t.weak_heading }}</a>
-        <form method="post" action="/mistakes/clear" class="inline-form">
-          {% if saved_view %}<input type="hidden" name="next" value="/saved" />{% endif %}
-          <button type="submit">{{ t.mistakes_clear_btn }}</button>
-        </form>
-      </div>
-    {% else %}
-      {% if saved_view %}
-        <p class="muted">{% if lang == "hi" %}Abhi koi saved question nahi hai — quiz ya chapter test me galat hue sawal yaha practice ke liye save ho jayenge.{% else %}No saved questions yet — questions you get wrong in a quiz or chapter test will be saved here for practice.{% endif %}</p>
-      {% else %}
-        <p class="muted">{{ t.mistakes_empty }}</p>
-      {% endif %}
-      <p><a class="board-opt" href="/practice">{% if lang == "hi" %}Practice start karo{% else %}Start practice{% endif %}</a>
-      <a class="board-opt" href="/weak-topics">{{ t.weak_heading }}</a></p>
-    {% endif %}
-  </div>
+<div class="card">
+  <h2>{% if saved_view %}{{ t.saved_questions_title }}{% else %}{{ t.mistakes_heading }}{% endif %}{% if entries %} ({{ entries|length }}){% endif %}</h2>
+  {% if entries %}
+    {% if saved_view %}<p class="muted">{{ t.saved_view_intro }}</p>{% else %}<p class="muted">{{ t.mistakes_intro }}</p>{% endif %}
+    {% for e in entries %}
+      <div class="practice-q"><p><strong>{{ e.question }}</strong></p>
+      <p class="muted">{{ t.mistakes_correct_is }} <strong>{{ e.expected }}</strong>{% if e.source %}· {{ e.source }}{% endif %}</p></div>
+    {% endfor %}
+    <div class="board-actions">
+      <a class="board-opt" href="/mistakes/practice">{{ t.mistakes_practice_btn }}</a>
+      <a class="board-opt" href="/weak-topics">{{ t.weak_heading }}</a>
+      <form method="post" action="/mistakes/clear" class="inline-form">{% if saved_view %}<input type="hidden" name="next" value="/saved" />{% endif %}<button type="submit">{{ t.mistakes_clear_btn }}</button></form>
+    </div>
+  {% else %}
+    {% if saved_view %}<p class="muted">{{ t.saved_view_empty }}</p>{% else %}<p class="muted">{{ t.mistakes_empty }}</p>{% endif %}
+    <p><a class="board-opt" href="/practice">{{ t.saved_view_practice }}</a> <a class="board-opt" href="/weak-topics">{{ t.weak_heading }}</a></p>
+  {% endif %}
+</div>
 {% endblock %}
