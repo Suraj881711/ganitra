@@ -5740,6 +5740,18 @@ def _with_fallback_chain(question, result, lang=None,
     # general guide. Exact-only, so it can never shadow the
     # solver for a non-identical question; on a miss the layers
     # below run exactly as before.
+    # Exact, independently verified topic starters outrank legacy bank
+    # snapshots. The lookup is exact after the same spelling/punctuation
+    # normalization used by the concept registry; arbitrary numeric
+    # problems cannot be captured by a fuzzy topic match.
+    try:
+        from concept_topics import topic_starter_result
+        _topic_starter = topic_starter_result(question)
+    except Exception:
+        _topic_starter = None
+    if _topic_starter is not None:
+        return _topic_starter
+
     banked = _bank_answer(question)
     if banked is not None:
         return banked
