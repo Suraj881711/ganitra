@@ -105,3 +105,53 @@ def test_each_deterministic_check_is_exception_safe_for_prose_question():
                 f"{check.__name__} raised {type(exc).__name__}: {exc}"
             ) from exc
 
+def test_final_answer_is_recalculated_against_arithmetic_question():
+    assert aiverify.deterministic_check(
+        "What is 7 + 8?", {"answer": "15"}) == (
+            "pass", "arithmetic_chain")
+    assert aiverify.deterministic_check(
+        "What is 7 + 8?", {"answer": "16"}) == (
+            "fail", "arithmetic_chain")
+
+
+def test_wrong_intermediate_calculation_rejects_entire_answer():
+    result = {
+        "steps": ["7 + 8 = 16", "Therefore answer = 16"],
+        "answer": "16",
+    }
+    assert aiverify.step_check(result) == (False, "step_unbalanced")
+
+
+def test_equation_substitution_and_all_roots_are_required():
+    question = "Solve x^2 - 4 = 0"
+    assert aiverify._check_equation(
+        question, {"values": [Fraction(2)], "expr": None,
+                   "raw": "x = 2"})[0] == "fail"
+    assert aiverify._check_equation(
+        question, {"values": [Fraction(-2), Fraction(2)],
+                   "expr": None, "raw": "x = -2, x = 2"})[0] == "pass"
+    assert aiverify._check_equation(
+        question, {"values": [Fraction(-2), Fraction(3)],
+                   "expr": None, "raw": "x = -2, x = 3"})[0] == "fail"
+
+
+def test_equation_with_non_finite_or_unresolved_roots_never_passes():
+    verdict, check = aiverify._check_equation(
+        "Solve sin(x) = 0",
+        {"values": [Fraction(0)], "expr": None, "raw": "x = 0"})
+    assert (verdict, check) == ("none", "equation_roots_incomplete")
+
+
+def test_explicit_output_unit_dimension_mismatch_is_rejected():
+    assert aiverify.unit_dimension_check(
+        "Find the area of a rectangle", {"answer": "24 cm"}) == (
+            "fail", "unit_dimension")
+    assert aiverify.unit_dimension_check(
+        "Find the area of a rectangle", {"answer": "24 cm^2"}) == (
+            "pass", "unit_dimension")
+
+
+def test_unreadable_or_missing_claim_cannot_pass_a_deterministic_check():
+    assert aiverify.deterministic_check(
+        "What is 7 + 8?", {"answer": "The answer is probably fifteen"}) == (
+            "fail", "arithmetic_chain")
