@@ -39,9 +39,9 @@ def client(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     c.post("/signup", data={
-        "name": "W121 Test Tester", "class": "10", "board": "CBSE",
+        "name": "W121 Test Tester", "username": "w121.test.tester", "email": "w121.test.tester@example.test", "class": "10", "board": "CBSE",
         "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w121-test-pass"})
+        "favourite": "Mango", "password": "w121-test-pass", "confirm": "w121-test-pass"})
     return c
 
 
@@ -95,7 +95,7 @@ def test_signed_out_gate_has_no_bar(tmp_path, monkeypatch):
     assert 'class="backnav-btn"' not in body
     # A failed login re-renders the gate at /login — still none.
     body = c.post("/login", data={
-        "name": "Nobody Here", "password": "wrong-pass"}
+        "name": "Nobody Here", "password": "wrong-pass", "confirm": "wrong-pass"}
     ).get_data(as_text=True)
     assert 'class="backnav-btn"' not in body
 
