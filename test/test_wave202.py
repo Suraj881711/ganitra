@@ -278,20 +278,24 @@ def test_single_provider_unsettled_series_fails_closed(monkeypatch):
     assert "pakka-verified" in out.get("answer", "")
 
 
-def test_ai_backstop_serves_consensus_verified_series(monkeypatch):
+def test_ai_backstop_three_leg_consensus_is_explicitly_unverified(monkeypatch):
     gemini = {"type": "Ganitra", "op": "gemini", "answer": "9",
               "steps": ["A plausible pattern"], "fallback": True,
               "fallback_kind": "gemini", "ai_generated": True}
     groq = dict(gemini, op="groq", fallback_kind="groq")
+    openrouter = dict(gemini, op="openrouter",
+                      fallback_kind="openrouter")
     monkeypatch.setattr(fallback, "_gemini_answer",
                         lambda *a, **k: gemini)
     monkeypatch.setattr(fallback, "_groq_answer",
                         lambda *a, **k: groq)
     monkeypatch.setattr(fallback, "_openrouter_answer",
-                        lambda *a, **k: None)
-    out = fallback_answer(_UNSETTLED)
+                        lambda *a, **k: openrouter)
+    out = fallback_answer(_UNSET)
     assert str(out.get("answer")) == "9"
-    assert out.get("ai_verification") == "consensus"
+    assert out.get("ai_verification") == "unverified_consensus"
+    assert out.get("ai_verified") is False
+    assert out.get("ai_confidence") == "low"
 
 
 def test_malformed_candidate_never_served_on_series(monkeypatch):
