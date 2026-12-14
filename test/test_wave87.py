@@ -31,7 +31,7 @@ def test_aggregate_ranks_by_count_then_recency():
     # the head of the list, so on a 3-3 tie with algebra the
     # more recent topic (geometry) ranks first.
     mistakes = (_mistake("geometry", n=3) + _mistake("algebra", n=3)
-                + _mistake("arithmetic", n=1))
+                + _mistake("arithmetic", n=2))
     ranked = wp.aggregate_weak_topics(mistakes)
     assert [(r["topic"], r["count"]) for r in ranked] == [
         ("geometry", 3), ("algebra", 3), ("arithmetic", 2)]

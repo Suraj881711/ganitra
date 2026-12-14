@@ -5244,6 +5244,14 @@ def _with_fallback_chain(question, result, lang=None,
             w228_saathi = None
         if w228_saathi is not None:
             return w228_saathi
+    # The applied HCF/LCM schema validates all three givens and
+    # both number-theory invariants. Preserve that deterministic
+    # answer instead of letting the broad conversational guard
+    # misclassify the worded question as non-maths.
+    if (isinstance(result, dict)
+            and result.get("op") == "hcf_lcm_other"
+            and result.get("answer") not in (None, "")):
+        return result
     if _is_nonmaths(question):
         return _nonmaths_result(question, hindi, req_flavour)
 
@@ -6480,6 +6488,19 @@ def with_fallback(question, result, lang=None, student_class=None,
             out = enriched
     except Exception:
         pass
+    # Standardise English differential-equation working labels,
+    # including verified producer steps that Wave 209 cannot enrich.
+    if isinstance(out, dict) and out.get("op") == "differential_equation":
+        _de_steps = out.get("steps")
+        if isinstance(_de_steps, list):
+            if _de_steps:
+                _de_steps[0] = re.sub(
+                    r"^Separate variables:",
+                    "Separate the variables:", str(_de_steps[0]))
+            if len(_de_steps) > 1:
+                _de_steps[1] = re.sub(
+                    r"^Integrating both sides:",
+                    "Integrate:", str(_de_steps[1]))
     if lang_request in ("hi", "en", "hinglish"):
         try:
             from steplang import relanguage_result

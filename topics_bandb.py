@@ -762,7 +762,7 @@ TOPICS_9 += [
     _t(
         'radius-and-diameter', 'Radius and Diameter', 'circles',
         'The diameter of a circle is 35 cm. Find its radius',
-        '17.5',
+        '17.5 cm',
         'The radius is exactly half the diameter: r = d/2. This also works in reverse — double the radius to get the diameter.',
         ['Halve the diameter: 35/2',
          'The radius is 17.5 cm']),

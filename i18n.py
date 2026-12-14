@@ -4641,6 +4641,14 @@ STRINGS["mr"].update(_MR_W13)
 STRINGS["ta"].update(_TA_W13)
 STRINGS["te"].update(_TE_W13)
 
+# The shared sidebar uses one stable key in every UI language.
+STRINGS["en"]["menu_settings"] = "Settings"
+STRINGS["hi"]["menu_settings"] = "सेटिंग्स"
+STRINGS["bn"]["menu_settings"] = "সেটিংস"
+STRINGS["mr"]["menu_settings"] = "सेटिंग्ज"
+STRINGS["ta"]["menu_settings"] = "அமைப்புகள்"
+STRINGS["te"]["menu_settings"] = "సెట్టింగ్‌లు"
+
 # --- Explanations for the new types (all 6 languages) ---------
 _EXPLAIN_W13 = {
     "en": {
@@ -4791,6 +4799,15 @@ _ADVICE_W13 = {
                   "गोष्टीचे गणित सोपे होते।",
         "applied": "असे गणित नेहमी एका एककाच्या मूल्यापासून "
                    "सुरू होते — आधी 1 चे मूल्य काढा, मग वाढवा।",
+        "applied:speed": "वेग = अंतर ÷ वेळ. आधी एकके जुळवा "
+                         "(किमी आणि तास, मीटर आणि सेकंद), मग भागा "
+                         "— उत्तरासोबत योग्य एकक लिहा.",
+        "applied:unitary_cost": "एकक पद्धतीत आधी एका वस्तूची "
+                                "किंमत किंवा एका एककाचे मूल्य काढा, "
+                                "नंतर आवश्यक संख्येने गुणा.",
+        "applied:hinglish_unitary": "एकक पद्धतीत आधी 1 एककाचे "
+                                    "मूल्य काढा, मग आवश्यक "
+                                    "संख्येपर्यंत वाढवा.",
         "word_problem": "गोष्ट दोनदा वाचा: एकदा गोष्टीसाठी, "
                         "दुसऱ्यांदा संख्या आणि विचारलेली गोष्ट "
                         "अधोरेखित करण्यासाठी।",
