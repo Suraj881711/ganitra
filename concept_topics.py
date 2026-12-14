@@ -118,6 +118,8 @@ _DEV_PHRASES = [
     ("त्रिकोणमिति", "trigonometry"),
     ("गुणनखंड", "factors"),
     ("क्रमगुणित", "factorial"),
+    ("अधिवर्ष", "leap year"),
+    ("रविवार", "sunday"),
     ("प्रायिकता", "probability"),
     ("ब्याज", "interest"),
     ("प्रमेय", "theorem"),
