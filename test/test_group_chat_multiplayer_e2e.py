@@ -33,6 +33,8 @@ def multiplayer(tmp_path, monkeypatch):
             uid = session["user_id"]
         return client, uid
 
+    # Keep the platform owner distinct from the group creator/admin.
+    owner, owner_id = signup("Platform Owner", "9800000100")
     admin, admin_id = signup("Room Admin", "9800000101")
     member, member_id = signup("Room Member", "9800000102")
     outsider, outsider_id = signup("Room Outsider", "9800000103")
@@ -44,9 +46,10 @@ def multiplayer(tmp_path, monkeypatch):
         "plain": True,
     })
     return {
-        "app": app, "admin": admin, "member": member,
-        "outsider": outsider, "admin_id": admin_id,
-        "member_id": member_id, "outsider_id": outsider_id,
+        "app": app, "owner": owner, "owner_id": owner_id,
+        "admin": admin, "member": member, "outsider": outsider,
+        "admin_id": admin_id, "member_id": member_id,
+        "outsider_id": outsider_id,
         "group_id": group["id"],
     }
 
@@ -205,3 +208,39 @@ def test_admin_leave_transfers_admin_to_remaining_member(multiplayer):
     assert group["admin_id"] == w["member_id"]
     assert group["closed_at"] is None
     assert study_groups.is_member(gid, w["member_id"])
+
+
+def test_group_creation_form_and_separate_platform_owner_permissions(multiplayer):
+    w = multiplayer
+    assert w["owner_id"] == study_groups.OWNER_ID
+    assert w["admin_id"] != study_groups.OWNER_ID
+
+    # Exercise the actual create form route, not only the storage helper.
+    created = w["admin"].post("/groups/create", data={
+        "name": "Created through the group form",
+        "member_phones": "9800000103",
+    })
+    assert created.status_code == 302
+    created_groups = study_groups.list_groups_for(w["admin_id"])
+    created_group = next(
+        g for g in created_groups
+        if g["name"] == "Created through the group form")
+    assert study_groups.is_member(created_group["id"], w["outsider_id"])
+
+    # Owner dashboard is a distinct platform-level role. It must not
+    # accidentally grant the owner ordinary member-page access or
+    # group-admin actions through the member route.
+    assert w["owner"].get("/owner/groups").status_code == 200
+    private_page = w["owner"].get(f"/groups/{w['group_id']}")
+    assert "Concurrent Maths Room" not in private_page.get_data(as_text=True)
+    w["owner"].post(f"/groups/{w['group_id']}/remove", data={
+        "user_id": str(w["member_id"])
+    })
+    assert study_groups.is_member(w["group_id"], w["member_id"])
+
+    # The owner-only dashboard endpoint can perform the platform override.
+    w["owner"].post(f"/owner/groups/{w['group_id']}/remove", data={
+        "user_id": str(w["member_id"])
+    })
+    assert not study_groups.is_member(w["group_id"], w["member_id"])
+    assert w["admin"].get("/owner/groups").status_code == 302
