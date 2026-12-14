@@ -44,7 +44,7 @@ _ACTIONS = (
      r"(तुलना|बड़ा कौन|छोटा कौन|क्रम में)", "compare"),
 )
 _OUTPUT_PATTERNS = (
-    (r"\b(?:with steps|step by step|show working|full solution)\b|"
+    (r"\b(?:with steps|show steps?|step by step|show working|full solution)\b|"
      r"(चरणों में|स्टेप बाय स्टेप)", "steps"),
     (r"\b(?:only answer|just the answer|final answer)\b|"
      r"(केवल उत्तर|सिर्फ जवाब)", "final_only"),
