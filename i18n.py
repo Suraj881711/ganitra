@@ -1618,6 +1618,15 @@ _PAGE_COPY = {
 }
 }
 
+_PROGRESS_COPY = {
+"en": {"progress_assessment_revision":"Recommended revision from your assessments","progress_next_practice":"Next practice suggestions","progress_practise_topic":"Practise this topic","progress_start_practice":"Start practice","progress_accuracy":"accuracy","progress_incorrect_out_of":"incorrect out of","progress_questions_suggested":"questions suggested","progress_recent_results":"Recent assessment results","progress_reason_needs_revision":"Needs revision based on your assessed accuracy of","progress_reason_keep_active":"Keep this topic active with spaced practice.","progress_reason_no_assessed_topic":"No assessed topic yet; start with a short diagnostic set."},
+"hi": {"progress_assessment_revision":"आपके आकलन के आधार पर दोहराने वाले विषय","progress_next_practice":"अगले अभ्यास के सुझाव","progress_practise_topic":"इस विषय का अभ्यास करें","progress_start_practice":"अभ्यास शुरू करें","progress_accuracy":"सटीकता","progress_incorrect_out_of":"गलत, कुल","progress_questions_suggested":"प्रश्न सुझाए गए","progress_recent_results":"हाल के आकलन परिणाम","progress_reason_needs_revision":"आपकी आकलित सटीकता के आधार पर दोहराने की ज़रूरत है:","progress_reason_keep_active":"इस विषय का नियमित अंतराल पर अभ्यास जारी रखें।","progress_reason_no_assessed_topic":"अभी कोई आकलित विषय नहीं है; छोटे diagnostic अभ्यास से शुरू करें।"},
+"bn": {"progress_assessment_revision":"আপনার মূল্যায়নের ভিত্তিতে পুনরাবৃত্তির বিষয়","progress_next_practice":"পরবর্তী অনুশীলনের পরামর্শ","progress_practise_topic":"এই বিষয়টি অনুশীলন করুন","progress_start_practice":"অনুশীলন শুরু করুন","progress_accuracy":"নির্ভুলতা","progress_incorrect_out_of":"ভুল, মোট","progress_questions_suggested":"টি প্রশ্নের পরামর্শ","progress_recent_results":"সাম্প্রতিক মূল্যায়নের ফল","progress_reason_needs_revision":"আপনার মূল্যায়িত নির্ভুলতার ভিত্তিতে পুনরাবৃত্তি দরকার:","progress_reason_keep_active":"বিরতি দিয়ে এই বিষয়ের অনুশীলন চালিয়ে যান।","progress_reason_no_assessed_topic":"এখনও কোনো মূল্যায়িত বিষয় নেই; ছোট diagnostic অনুশীলন দিয়ে শুরু করুন।"},
+"mr": {"progress_assessment_revision":"तुमच्या मूल्यांकनानुसार उजळणीचे विषय","progress_next_practice":"पुढील सरावाच्या सूचना","progress_practise_topic":"या विषयाचा सराव करा","progress_start_practice":"सराव सुरू करा","progress_accuracy":"अचूकता","progress_incorrect_out_of":"चुकीचे, एकूण","progress_questions_suggested":"प्रश्न सुचवले","progress_recent_results":"अलीकडील मूल्यांकन निकाल","progress_reason_needs_revision":"मूल्यांकनातील अचूकतेनुसार उजळणी आवश्यक:","progress_reason_keep_active":"या विषयाचा ठराविक अंतराने सराव सुरू ठेवा.","progress_reason_no_assessed_topic":"अजून मूल्यांकन केलेला विषय नाही; छोट्या diagnostic सरावाने सुरुवात करा."},
+"ta": {"progress_assessment_revision":"உங்கள் மதிப்பீடுகளின் அடிப்படையிலான மறுபார்வைத் தலைப்புகள்","progress_next_practice":"அடுத்த பயிற்சிப் பரிந்துரைகள்","progress_practise_topic":"இந்தத் தலைப்பைப் பயிற்சி செய்யுங்கள்","progress_start_practice":"பயிற்சியைத் தொடங்குங்கள்","progress_accuracy":"துல்லியம்","progress_incorrect_out_of":"தவறு, மொத்தம்","progress_questions_suggested":"கேள்விகள் பரிந்துரைக்கப்பட்டன","progress_recent_results":"சமீபத்திய மதிப்பீட்டு முடிவுகள்","progress_reason_needs_revision":"மதிப்பிடப்பட்ட துல்லியத்தின் அடிப்படையில் மறுபார்வை தேவை:","progress_reason_keep_active":"இடைவெளி விட்டு இந்தத் தலைப்பைப் பயிற்சி செய்யுங்கள்.","progress_reason_no_assessed_topic":"மதிப்பிடப்பட்ட தலைப்பு இன்னும் இல்லை; சிறிய diagnostic பயிற்சியுடன் தொடங்குங்கள்."},
+"te": {"progress_assessment_revision":"మీ మూల్యాంకనాల ఆధారంగా పునశ్చరణ అంశాలు","progress_next_practice":"తదుపరి సాధన సూచనలు","progress_practise_topic":"ఈ అంశాన్ని సాధన చేయండి","progress_start_practice":"సాధన ప్రారంభించండి","progress_accuracy":"ఖచ్చితత్వం","progress_incorrect_out_of":"తప్పు, మొత్తం","progress_questions_suggested":"ప్రశ్నలు సూచించబడ్డాయి","progress_recent_results":"ఇటీవలి మూల్యాంకన ఫలితాలు","progress_reason_needs_revision":"మీ మూల్యాంకన ఖచ్చితత్వం ఆధారంగా పునశ్చరణ అవసరం:","progress_reason_keep_active":"ఈ అంశాన్ని విరామాలతో సాధన చేస్తూ ఉండండి.","progress_reason_no_assessed_topic":"ఇంకా మూల్యాంకన అంశం లేదు; చిన్న diagnostic సాధనతో ప్రారంభించండి."}
+}
+
 def get_strings(lang):
     """UI strings for `lang`, merged over English (fallback)."""
     merged = dict(STRINGS["en"])
@@ -1625,6 +1634,7 @@ def get_strings(lang):
         merged.update(STRINGS[lang])
     # Additional student-facing Phase 5 pages have dedicated translations.
     merged.update(_PAGE_COPY.get(lang, {}))
+    merged.update(_PROGRESS_COPY.get(lang, {}))
     # Wave 139: system messages are pinned to English/Hinglish
     # for every language (see SYSTEM_MESSAGE_KEYS above).
     for key in SYSTEM_MESSAGE_KEYS:
