@@ -743,6 +743,20 @@ _LOCALIZED_STEP_RULES = [
         "ta": "D < 0, எனவே மெய் மூலங்கள் இல்லை.", "te": "D < 0, కాబట్టి వాస్తవ మూలాలు లేవు."}),
 ]
 
+
+# Explicit English renderings for Hindi-native solver lines. These are
+# deliberately narrow so formula/value spans remain byte-for-byte intact.
+_RULES.extend([
+    _R(r"^मूलधन P = Rs (?P<p>.+?), दर R = (?P<r>.+?), समय T = (?P<t>\\d+) वर्ष$",
+       src="hi",
+       en=lambda g, t: "Principal P = Rs %s, rate R = %s, time T = %s years"
+           % (g["p"], g["r"], g["t"])),
+    _R(r"^यहाँ pi = (?P<pi>.+?) लिया है, इसलिए उत्तर ठीक-ठीक आएगा।$",
+       src="hi",
+       en=lambda g, t: "Take pi = %s here, so the answer comes out exact."
+           % g["pi"]),
+])
+
 _RULES_BY_SRC = {"en": [], "hi": []}
 for _rule in _RULES:
     _RULES_BY_SRC[_rule[0]].append(_rule)
