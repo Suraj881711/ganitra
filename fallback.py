@@ -2337,8 +2337,8 @@ def _not_found_line(question, hindi, lang=None, lang_request=None):
     (lang_request: "hi" / "en" / "hinglish") outranks the
     question's own language here exactly as it does for the
     answer itself."""
-    if lang_request == "hi":
-        return get_strings("hi")["answer_not_found"]
+    if lang_request in ("en", "hi", "bn", "mr", "ta", "te"):
+        return get_strings(lang_request)["answer_not_found"]
     if lang_request == "hinglish":
         return _HINGLISH_NOT_FOUND
     if lang_request == "en":
@@ -2553,8 +2553,8 @@ def _w207_wrong_question_line(question, hindi, lang=None,
     exactly (an explicit Wave-107 request first, then the
     question's script, then the UI language)."""
     lines = _W207_WRONG_QUESTION_LINES
-    if lang_request == "hi":
-        return lines["hi"]
+    if lang_request in ("en", "hi", "bn", "mr", "ta", "te"):
+        return lines.get(lang_request, lines["en"])
     if lang_request == "hinglish":
         return lines["roman"]
     if lang_request == "en":
@@ -4434,7 +4434,7 @@ def _ai_lang(hindi, lang_request):
     "hinglish"), else the pre-Wave-107 rule — "hi" for a
     Hindi-looking question, None (the prompt's own
     same-language rule) otherwise."""
-    if lang_request in ("en", "hi", "hinglish"):
+    if lang_request in ("en", "hi", "hinglish", "bn", "mr", "ta", "te"):
         return lang_request
     return "hi" if hindi else None
 
@@ -4784,12 +4784,12 @@ def _verified_ai_answer(question, hindi, lang_request,
                 pass
     legs = [
         ("gemini", lambda: _gemini_answer(question, hindi,
-                                          lang_request, **extra)),
+                                          ai_lang_request, **extra)),
         ("groq", lambda: _groq_answer(question, hindi,
-                                      lang_request, **extra)),
+                                      ai_lang_request, **extra)),
         ("openrouter", lambda: _openrouter_answer(question,
                                                   hindi,
-                                                  lang_request,
+                                                  ai_lang_request,
                                                   **extra)),
     ]
 
@@ -5134,12 +5134,15 @@ def _with_fallback_chain(question, result, lang=None,
     below are made exactly as before this wave."""
     if lang_request in ("hi", "hinglish"):
         hindi = True
-    elif lang_request == "en":
+    elif lang_request in ("en", "bn", "mr", "ta", "te"):
         hindi = False
     else:
         hindi = _looks_hindi(question)
     req_flavour = {"en": "en", "hi": "dev",
                    "hinglish": "roman"}.get(lang_request)
+    ai_lang_request = (lang_request if lang_request is not None else
+                       (lang if lang in ("hi", "bn", "mr", "ta", "te")
+                        else None))
 
     # Layer 0 / 0b run before the solver result is even looked
     # at: the solver's letter-products for "hi" / "what is the
@@ -6531,10 +6534,13 @@ def with_fallback(question, result, lang=None, student_class=None,
             out = enriched
     except Exception:
         pass
-    if lang_request in ("hi", "en", "hinglish"):
+    _step_target = (lang_request if lang_request in
+                    ("hi", "hinglish", "mr", "bn", "ta", "te") else
+                    (lang if lang in ("hi", "hinglish") else None))
+    if _step_target:
         try:
             from steplang import relanguage_result
-            out = relanguage_result(out, lang_request)
+            out = relanguage_result(out, _step_target)
         except Exception:
             pass
     # Wave 131: a deferred marker is not a finished outcome —

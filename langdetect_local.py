@@ -459,8 +459,14 @@ _REQ_LANG_NAMES = {
     "hinglish": "hinglish", "हिंग्लिश": "hinglish",
     "english": "en", "angrezi": "en", "angreji": "en",
     "अंग्रेज़ी": "en", "अंग्रेजी": "en", "इंग्लिश": "en",
+    "marathi": "mr", "मराठी": "mr",
+    "bengali": "bn", "bangla": "bn", "বাংলা": "bn", "বাঙালি": "bn",
+    "tamil": "ta", "தமிழ்": "ta",
+    "telugu": "te", "తెలుగు": "te",
 }
-_REQ_POSTPOSITIONS = {"me", "mein", "mai", "में", "मे"}
+_REQ_POSTPOSITIONS = {"me", "mein", "mai", "में", "मे",
+                      "madhe", "madhye", "मध्ये", "te", "তে",
+                      "la", "இல்", "lo", "లో"}
 _REQ_WORDS = {
     "answer", "ans", "jawab", "reply", "respond", "explain",
     "samjhao", "samjha", "samajhao", "samajhaao",
@@ -469,6 +475,10 @@ _REQ_WORDS = {
     "do", "dein", "dena", "chahiye",
     "जवाब", "समझाओ", "समझा", "बताओ", "बताइए", "बता",
     "चाहिए", "उत्तर", "दीजिए", "दो", "देना",
+    "सांगा", "सांग", "द्या", "समजावून",
+    "উত্তর", "বলুন", "বলো", "দাও", "দিন", "ব্যাখ্যা",
+    "பதில்", "சொல்லுங்கள்", "சொல்லு", "சொல்", "விளக்கவும்",
+    "సమాధానం", "చెప్పండి", "చెప్పు", "వివరించండి",
 }
 _REQ_FILLERS = {"please", "plz", "kripya", "कृपया",
                 "language", "bhasha", "भाषा"}
@@ -490,7 +500,8 @@ def _req_token_lang(key):
     (None, False)."""
     if key in _REQ_LANG_NAMES:
         return _REQ_LANG_NAMES[key], False
-    for suffix in ("में", "मे"):
+    for suffix in ("में", "मे", "मध्ये", "madhe", "madhye",
+                   "তে", "য়", "la", "இல்", "lo", "లో"):
         if key.endswith(suffix) and key[:-len(suffix)] \
                 in _REQ_LANG_NAMES:
             return _REQ_LANG_NAMES[key[:-len(suffix)]], True

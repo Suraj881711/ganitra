@@ -1,0 +1,49 @@
+"""Regression tests for language consistency and preference persistence."""
+import pytest
+from fallback import _ai_lang
+from i18n import SUPPORTED_LANGS, explanation_for, get_strings
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "language-consistency.db"))
+    monkeypatch.setenv("MPLCONFIGDIR", "/tmp/mplconfig")
+    from app import create_app
+    application = create_app()
+    application.config["TESTING"] = True
+    return application.test_client()
+
+def _has_script(text, low, high):
+    return any(low <= ord(ch) <= high for ch in str(text or ""))
+
+@pytest.mark.parametrize("lang,low,high", [
+    ("hi", 0x0900, 0x097F), ("mr", 0x0900, 0x097F),
+    ("bn", 0x0980, 0x09FF), ("ta", 0x0B80, 0x0BFF),
+    ("te", 0x0C00, 0x0C7F),
+])
+def test_localised_explanations_exist_for_all_indic_languages(lang, low, high):
+    text = explanation_for({"type": "geometry", "op": "area", "answer": "36 cm²"}, lang)
+    assert "36 cm²" in text and _has_script(text, low, high)
+
+def test_base_ui_keys_are_present_for_every_supported_language():
+    english = get_strings("en")
+    for lang in SUPPORTED_LANGS:
+        strings = get_strings(lang)
+        assert set(english).issubset(strings)
+        assert all(str(strings[k]).strip() for k in english)
+
+def test_ai_language_instruction_supports_all_locales():
+    for lang in SUPPORTED_LANGS:
+        assert _ai_lang(False, lang) == lang
+
+def test_manual_language_preference_survives_english_input(client):
+    client.get("/set-lang/mr")
+    body = client.post("/api/solve", json={"question": "What is the sum of angles of a triangle?"}).get_json()
+    assert body["ok"] and body["language"] == "mr"
+    assert _has_script(body["explanation"], 0x0900, 0x097F)
+
+def test_explicit_language_request_overrides_preference_for_one_response(client):
+    client.get("/set-lang/mr")
+    first = client.post("/api/solve", json={"question": "What is the sum of angles of a triangle? Answer in Bengali"}).get_json()
+    assert first["language"] == "bn" and _has_script(first["explanation"], 0x0980, 0x09FF)
+    second = client.post("/api/solve", json={"question": "What is the sum of angles of a triangle?"}).get_json()
+    assert second["language"] == "mr" and _has_script(second["explanation"], 0x0900, 0x097F)

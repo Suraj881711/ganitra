@@ -347,3 +347,18 @@ def test_content_mention_end_to_end(client):
                 "in a library")
     assert body["language"] == "en"
     assert body["result"]["answer"] == "36"
+
+
+@pytest.mark.parametrize("question,target,cleaned", [
+    ("What is 2+2? Answer in Marathi", "mr", "What is 2+2"),
+    ("2+2 bangla te bolo", "bn", "2+2"),
+    ("2+2 tamil la sollunga", "ta", "2+2"),
+    ("2+2 telugu lo cheppandi", "te", "2+2"),
+    ("2+2 मराठीमध्ये उत्तर द्या", "mr", "2+2"),
+    ("2+2 বাংলায় উত্তর দিন", "bn", "2+2"),
+    ("2+2 தமிழில் பதில் சொல்லுங்கள்", "ta", "2+2"),
+    ("2+2 తెలుగులో సమాధానం చెప్పండి", "te", "2+2"),
+])
+def test_supported_language_requests_fire_and_strip(question, target, cleaned):
+    got = detect_language_request(question)
+    assert got == (target, cleaned)

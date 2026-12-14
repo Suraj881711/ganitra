@@ -917,6 +917,7 @@ def create_app():
     def set_lang(code):
         if code in SUPPORTED_LANGS:
             session["lang"] = code
+            session["preferred_lang"] = code
         target = request.args.get("next") or ""
         if not target.startswith("/") or target.startswith("//"):
             target = url_for("index")
@@ -1873,6 +1874,8 @@ def create_app():
 
     @app.post("/solve")
     def solve():
+        if session.get("preferred_lang"):
+            session["lang"] = normalise_lang(session["preferred_lang"])
         question = request.form.get("question", "").strip()
         if not question:
             flash(_t()["flash_no_question"])
@@ -1896,13 +1899,13 @@ def create_app():
             lang_request, req_cleaned = req
             if req_cleaned:
                 solve_text = req_cleaned
-            req_lang = ("hi" if lang_request in ("hi", "hinglish")
-                        else "en")
+            req_lang = ("hi" if lang_request == "hinglish" else lang_request)
             if req_lang != _lang():
                 session["lang"] = req_lang
         else:
             detected, solid = detect_language_confident(question)
-            if solid and detected != _lang():
+            if (not session.get("preferred_lang") and solid
+                    and detected != _lang()):
                 session["lang"] = detected
         # Wave 48: same negative-cache seam as api._solve_friendly
         # — a recently-failed question serves its finished fallback

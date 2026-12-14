@@ -718,7 +718,8 @@ def _ctx_record(chat_key, question, result):
 @api_bp.post("/solve")
 def api_solve():
     data = _json_object()
-    lang = normalise_lang(session.get("lang", "en"))
+    # Manual language selection is a persistent student preference.
+    lang = normalise_lang(session.get("preferred_lang") or session.get("lang", "en"))
     strings = get_strings(lang)
     if data is None:
         return jsonify({"ok": False,
@@ -879,8 +880,7 @@ def api_solve():
         lang_request, req_cleaned = req
         if req_cleaned:
             solve_text = req_cleaned
-        req_lang = ("hi" if lang_request in ("hi", "hinglish")
-                    else "en")
+        req_lang = ("hi" if lang_request == "hinglish" else lang_request)
         switched = req_lang != lang
         if switched:
             lang = req_lang
@@ -889,7 +889,7 @@ def api_solve():
     else:
         detected, solid = detect_language_confident(question)
         switched = False
-        if solid and detected != lang:
+        if not session.get("preferred_lang") and solid and detected != lang:
             lang = detected
             session["lang"] = lang
             strings = get_strings(lang)
