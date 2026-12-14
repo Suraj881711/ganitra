@@ -228,7 +228,8 @@ def _solver_agrees(text, answer_value, answer_text, kind=None):
     return _sympy_equiv(got_text, answer_text, kind)
 
 
-def _verified_gen_item(class_num, topic, rng, numeric_only=False):
+def _verified_gen_item(class_num, topic, rng, numeric_only=False,
+                       difficulty="medium"):
     """One practice_gen question that the solver agrees with,
     projected to its JSON-safe session shape; None on failure.
     With numeric_only, string-answer kinds are left for pass 2 —
@@ -246,13 +247,13 @@ def _verified_gen_item(class_num, topic, rng, numeric_only=False):
     return projected
 
 
-def _verified_quiz_items(topic, rng, want):
+def _verified_quiz_items(topic, rng, want, difficulty="medium"):
     """Up to `want` solver.practice quiz questions (trig/stats)
     that the solver agrees with, harvested from ONE generated
     batch.  If none of the batch verifies, the topic is given up
     for this build (the solver, e.g., declines 'What is sin 60°?'
     outright, and re-asking costs ~1s per question)."""
-    batch = generate_quiz(topic, "medium", seed=rng.randrange(1 << 30))
+    batch = generate_quiz(topic, difficulty, seed=rng.randrange(1 << 30))
     rng.shuffle(batch)
     out = []
     for q in batch:
@@ -283,7 +284,7 @@ def _verified_quiz_items(topic, rng, want):
 # ------------------------------------------------------------------
 
 def build_weak_set(mistakes, class_num, count=SET_QUESTION_COUNT,
-                   seed=None):
+                   seed=None, difficulty_by_topic=None):
     """Build a verified practice set weighted to the notebook's
     weakest topics.  `class_num` is clamped to the practice_gen
     range (6-10).  Returns {"items", "plan", "general"} — plan has
@@ -327,9 +328,14 @@ def build_weak_set(mistakes, class_num, count=SET_QUESTION_COUNT,
                 batch = [_verified_gen_item(
                     class_num, topic, rng,
                     numeric_only=topic_attempts
-                    <= _MAX_TOPIC_ATTEMPTS // 2)]
+                    <= _MAX_TOPIC_ATTEMPTS // 2,
+                    difficulty=(difficulty_by_topic or {}).get(
+                        topic, "medium"))]
             else:
-                batch = _verified_quiz_items(topic, rng, want - got)
+                batch = _verified_quiz_items(
+                    topic, rng, want - got,
+                    difficulty=(difficulty_by_topic or {}).get(
+                        topic, "medium"))
                 if not batch:
                     break  # one empty probe batch ends this topic
             for item in batch:
