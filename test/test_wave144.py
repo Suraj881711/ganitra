@@ -44,11 +44,15 @@ import io
 import os
 import re
 import sys
+from pathlib import Path
 import urllib.error
 
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+ROOT = Path(__file__).resolve().parent.parent
+INDEX = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")
 
 import gemini_fallback  # noqa: E402
 import gemini_vision  # noqa: E402
