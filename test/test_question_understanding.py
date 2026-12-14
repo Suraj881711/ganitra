@@ -194,3 +194,26 @@ def test_teacher_instruction_preserves_and_orders_labelled_subquestions():
     assert "answer each one separately and in the original order" in instruction
     assert "Find 2 + 3." in instruction
     assert "Explain why 5 is prime." in instruction
+
+
+@pytest.mark.parametrize("text,missing", [
+    ("Rectangle ka area nikalo", "rectangle_dimensions"),
+    ("Circle ka area batao", "circle_radius_or_diameter"),
+    ("Solve 2x + 3", "equation"),
+    ("x ki value nikalo", "equation_or_expression"),
+    ("In dono mein kaun bada hai?", "comparison_values"),
+])
+def test_hinglish_missing_data_is_identified(text, missing):
+    result = analyze_question(text)
+    assert missing in result["missing_information"]
+    assert result["needs_clarification"] is True
+
+
+def test_hinglish_rectangle_with_dimensions_is_not_blocked():
+    result = analyze_question("Rectangle ka area nikalo length 8 cm aur width 5 cm")
+    assert result["needs_clarification"] is False
+
+
+def test_arithmetic_expression_without_variable_remains_solvable():
+    result = analyze_question("Solve 2 + 3")
+    assert result["needs_clarification"] is False
