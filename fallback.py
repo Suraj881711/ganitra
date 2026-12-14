@@ -2174,6 +2174,15 @@ def _is_nonmaths(question):
     # operator characters and matched a keyword below.
     if _w159_problem_bearing(question):
         return False
+    # Geometry vocabulary plus a measured value is a maths
+    # question even when wrapped in a sports scene ("a football
+    # is sphere-shaped; radius 7 cm; find volume"). Keep this
+    # guard independent of the quantitative-ask phrasing below.
+    if any(ch.isdigit() for ch in q) and any(
+            w in q for w in ("sphere", "gola", "golaakar", "gend",
+                             "trijya", "radius", "diameter",
+                             "volume", "aayatan", "surface area")):
+        return False
     if any(ch.isdigit() for ch in q) and any(
             ch in q for ch in "+-*/^=%"):
         return False  # an actual calculation rides along; not ours
@@ -4705,7 +4714,18 @@ def _verified_ai_answer(question, hindi, lang_request,
 
     try:
         from aiverify import verify_chain
-        return verify_chain(question, legs, on_rejected=_seam)
+        # The provider should see the student's original wording,
+    # but the independent verifier must see the same normalized
+    # numeric payload as the deterministic solver. Number words
+    # ("five thousand", "six percent", "three years") otherwise
+    # leave the verifier blind to a perfectly checkable answer.
+    try:
+        from human_brain import normalize_human_text
+        verification_question = normalize_human_text(question)
+    except Exception:
+        verification_question = question
+    return verify_chain(verification_question, legs,
+                        on_rejected=_seam)
     except Exception:
         # Wave 226 (BUG-003): fail-closed. An unverifiable
         # answer is not served; the chain continues to its
