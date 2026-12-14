@@ -3057,6 +3057,16 @@ def _w159_problem_bearing(question):
             and re.search(r"\b(?:kaise|kese|how|explain|samjhao)\b", q)
             and not re.search(r"\b(?:tends?\s+to|as\s+x\s*(?:->|→))", q)):
         return False
+    # A dimension-free teaching request about the circle-area method
+    # is not a one-value mensuration calculation. Keep it eligible for
+    # the curated topic lesson; a supplied radius/diameter still follows
+    # the numeric solver path below.
+    if (re.search(
+            r"\bexplain\s+how\s+to\s+calculate\s+the\s+area\s+of\s+a\s+circle\b",
+            q, re.I)
+            and not re.search(r"\d|\b(?:radius|diameter)\b", q, re.I)):
+        return False
+
     _atom_count = len(_w159_atoms(q))
     if _atom_count < 1:
         return False
