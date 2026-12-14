@@ -232,3 +232,25 @@ def test_chat_memory_query_uses_account_chat_recency_index(tmp_path, monkeypatch
         conn.close()
     assert any("idx_student_learning_user_chat_time" in str(row)
                for row in plan), plan
+
+
+def test_signed_in_context_restore_keeps_long_question_conditions(
+        tmp_path, monkeypatch):
+    from flask import Flask, session
+    from api import _ctx_record, _ctx_turns
+
+    _db(tmp_path, monkeypatch)
+    app = Flask("ganitra-long-context-memory")
+    app.secret_key = "test-only"
+    question = ("A tank initially contains 120 litres. " +
+                "The tank loses 5 litres each hour. " * 20)
+    with app.test_request_context("/api/solve"):
+        session["user_id"] = "long-context-student"
+        _ctx_record("c91", question, {
+            "answer": "After 4 hours, 100 litres remain.",
+            "type": "math", "op": "linear",
+        })
+        restored = _ctx_turns("c91")
+    assert restored[-1]["q"] == question[:800]
+    assert "120 litres" in restored[-1]["q"]
+    assert "5 litres each hour" in restored[-1]["q"]

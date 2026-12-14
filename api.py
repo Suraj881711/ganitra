@@ -623,26 +623,33 @@ def _chat_key(data):
 
 def _ctx_turns(chat_key):
     """This chat's solved-turn log (oldest first), restored from account memory."""
-    store = session.get("ctx_turns")
-    if isinstance(store, dict) and isinstance(store.get(chat_key), list):
-        turns = store[chat_key]
-        if turns:
-            return turns
-    # Session cookies are intentionally small and can expire. Restore only
-    # this signed-in student's own compact turns from the persistent store.
+    # For signed-in students SQLite is authoritative: it retains the
+    # complete bounded prompt/answer, while the cookie copy is intentionally
+    # compact and would otherwise truncate long word-problem conditions.
     user_id = session.get("user_id")
     if user_id:
         try:
             import student_intelligence
             remembered = student_intelligence.get_context(
                 user_id, chat_id=chat_key, limit=_CTX_TURNS_PER_CHAT)
-            restored = [make_turn(item.get("question", ""),
-                                  {"answer": item.get("answer", "")})
-                        for item in remembered if item.get("question")]
+            restored = []
+            for item in remembered:
+                q = str(item.get("question", "") or "")[:800]
+                a = str(item.get("answer", "") or "")[:1200]
+                if q:
+                    restored.append({
+                        "q": q, "a": a, "t": "", "op": "",
+                        "topic": item.get("topic") or topic_label_for(q, ""),
+                    })
             if restored:
                 return restored
         except Exception:
             pass
+    # Anonymous sessions have no account database; retain their compact,
+    # per-chat session-only context without crossing chat buckets.
+    store = session.get("ctx_turns")
+    if isinstance(store, dict) and isinstance(store.get(chat_key), list):
+        return store[chat_key]
     return []
 
 

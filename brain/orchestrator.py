@@ -34,12 +34,12 @@ def _recent_context(history: Any) -> list[dict[str, str]]:
         # mistaken for student-authored text or consume the chat context.
         if isinstance(item.get("_ganitra_learning_profile"), dict):
             continue
-        question = _safe_text(item.get("question") or item.get("q"), 500)
+        question = _safe_text(item.get("question") or item.get("q"), 1200)
         result = item.get("result")
         answer = item.get("answer") or item.get("a")
         if isinstance(result, dict):
             answer = result.get("answer") or answer
-        answer = _safe_text(answer, 500)
+        answer = _safe_text(answer, 1200)
         if question:
             out.append({"question": question, "answer": answer})
     return out
@@ -275,22 +275,25 @@ def prepare_turn(message: Any, *, language: str | None = None,
     except Exception:
         pass
     normalized = _safe_text(normalized, _MAX_MESSAGE) or original
-    context = _recent_context(history)
+    # Collect only the caller's already chat-scoped history. Prior turns
+    # are not automatically injected into standalone questions: doing so can
+    # contaminate a new topic with stale numbers or conditions.
+    available_context = _recent_context(history)
     profile = _learning_profile(history)
     intent = _classify_intent(normalized)
-    # A short elliptical follow-up ("why?", "and then?", "next?") has
-    # meaning only against the current chat. Use that context when it
-    # exists; without history, leave the message for normal clarification.
     short_followup = bool(re.fullmatch(
         r"(?:why|how|what next|then what|and then|next|next step|"
         r"aur|phir|kyu|kyun|kaise|ab kya|uske baad|what about that)[?.! ]*",
         normalized.lower().strip()))
-    reference_only = (not _has_math_payload(normalized) and bool(re.search(
+    # Keep context when the student explicitly refers back, even if they
+    # provide a changed number/condition ("same question, but use 7").
+    reference_only = bool(re.search(
         r"\b(it|that|this|previous|pichhle|pichla|uska|iska|is\s+ka|us\s+ka|"
         r"same|again|phir|dobara|wahi|ye wala|us wale|last one)\b",
         normalized.lower()
-    )))
-    needs_context = reference_only or bool(context and short_followup)
+    ))
+    needs_context = reference_only or bool(available_context and short_followup)
+    context = available_context if needs_context else []
     # Elliptical follow-ups have no standalone referent. Resolve them only
     # from this chat; without history, ask instead of inventing context.
     if intent not in ("redo", "explain") and (

@@ -447,3 +447,35 @@ def test_context_and_intent_are_stable_for_spelling_variants_and_paraphrases():
     )
     intents = [prepare_turn(value)["intent"] for value in variants]
     assert intents == ["understand", "understand", "understand"]
+
+
+def test_standalone_new_topic_does_not_inherit_old_chat_context():
+    history = [{"question": "Find HCF of 12 and 18", "answer": "6"}]
+    turn = prepare_turn(
+        "Find the area of a rectangle with length 5 cm and width 3 cm",
+        history=history)
+    assert turn["intent"] == "solve"
+    assert turn["needs_context"] is False
+    assert turn["recent_context"] == []
+
+
+def test_explicit_followup_keeps_context_when_new_numbers_are_supplied():
+    history = [{
+        "question": "A tank has 120 litres and loses 5 litres each hour",
+        "answer": "After 4 hours, 100 litres remain.",
+    }]
+    turn = prepare_turn("Same question, but use 7 litres each hour",
+                        history=history)
+    assert turn["needs_context"] is True
+    assert "5 litres each hour" in turn["recent_context"][0]["question"]
+    assert "7 litres each hour" in turn["normalized_text"]
+
+
+def test_followup_context_retains_long_original_conditions():
+    condition = "A tank has 120 litres and " + ("water " * 150) + (
+        "loses 5 litres each hour.")
+    turn = prepare_turn("why?", history=[{
+        "question": condition, "answer": "100 litres"}])
+    assert len(turn["recent_context"][0]["question"]) > 500
+    assert turn["recent_context"][0]["question"].endswith(
+        "loses 5 litres each hour.")
