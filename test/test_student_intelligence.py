@@ -13,6 +13,7 @@ def client(tmp_path, monkeypatch):
     from app import create_app
     application = create_app()
     application.config["TESTING"] = True
+    application.config["GANITRA_TEST_ALLOW_SYNTHETIC_USER_IDS"] = True
     return application.test_client()
 
 
