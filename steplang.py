@@ -747,7 +747,7 @@ _LOCALIZED_STEP_RULES = [
 # Explicit English renderings for Hindi-native solver lines. These are
 # deliberately narrow so formula/value spans remain byte-for-byte intact.
 _RULES.extend([
-    _R(r"^मूलधन P = Rs (?P<p>.+?), दर R = (?P<r>.+?), समय T = (?P<t>\\d+) वर्ष$",
+    _R(r"^मूलधन P = Rs (?P<p>.+?), दर R = (?P<r>.+?), समय T = (?P<t>\d+) वर्ष$",
        src="hi",
        en=lambda g, t: "Principal P = Rs %s, rate R = %s, time T = %s years"
            % (g["p"], g["r"], g["t"])),
