@@ -535,30 +535,38 @@ def _route_solve(client, question):
     return r.get_json()
 
 
+
 def test_ganitra_mention_in_reply_to_question_is_not_misclassified_as_peer_answer(
         app, group_ab, monkeypatch):
-    # Replying to a member's question normally enters peer-answer judging.
-    # An explicit Ganitra mention must instead invoke the AI participant and
-    # keep its response threaded to this exact post.
+    # A normal maths question is a question-post, so replies normally enter
+    # peer-answer judging. A Ganitra mention changes the recipient and must
+    # invoke the AI path while keeping the answer attached to this reply.
     gid, _owner, a_id, b_id = group_ab
-    question, _answers, err = study_groups.post_message(
-        gid, a_id, "What is photosynthesis?")
-    assert err is None
-    assert question["kind"] == "chat"
 
-    monkeypatch.setattr(study_groups, "_solve", lambda text: {
-        "answer": "Ganitra only solves Maths questions.",
-        "steps": [], "fallback_kind": "nonmaths", "plain": True})
+    def solve(text):
+        if "12 + 8" in text:
+            return {"answer": "20", "steps": ["12 + 8 = 20"],
+                    "fallback_kind": "evaluate"}
+        return {"answer": "Ganitra only solves Maths questions.",
+                "steps": [], "fallback_kind": "nonmaths", "plain": True}
+
+    monkeypatch.setattr(study_groups, "_solve", solve)
+    question, first_answer, err = study_groups.post_message(
+        gid, a_id, "What is 12 + 8?")
+    assert err is None
+    assert question["kind"] == "question"
+    assert len(first_answer) == 1
+
     monkeypatch.setattr(study_groups, "_named_answer", lambda text: {
         "answer": "Photosynthesis is how plants convert light into "
                   "chemical energy.",
         "steps": [], "fallback_kind": "gemini",
         "ai_generated": True})
     post, ganitra, err = study_groups.post_message(
-        gid, b_id, "Ganitra, please explain this question",
+        gid, b_id, "Ganitra, please explain photosynthesis",
         reply_to=question["id"])
     assert err is None
-    assert post["kind"] == "question"
+    assert post["kind"] == "chat"
     assert len(ganitra) == 1
     assert ganitra[0]["reply_to"] == post["id"]
     assert "chemical energy" in ganitra[0]["body"]
