@@ -85,7 +85,13 @@ def test_retired_favourite_login_redirects_without_authenticating(client):
                           "new_password": "w20-new-pass"})
     assert r.status_code == 302
     assert r.headers["Location"].endswith("/forgot")
-    assert not _session_cookie(r)
+    # Logout deliberately preserves the anonymous session's
+    # board/CSRF preferences. That can legitimately refresh its
+    # cookie; the retired route's security contract is that it
+    # never creates an authenticated account session.
+    with client.session_transaction() as sess:
+        assert "user_id" not in sess
+        assert "user_name" not in sess
 
 
 def test_persistent_session_still_logs_in(client):
