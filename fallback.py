@@ -4554,6 +4554,7 @@ def _openrouter_answer(question, hindi, lang_request=None,
 # anyway (its kind clarification / honest line), just in
 # time.  A stage that overruns is abandoned, never awaited.
 # ---------------------------------------------------------------------------
+import concurrent.futures as _w212_futures
 import threading as _w212_threading
 import time as _w212_time
 
@@ -4598,30 +4599,54 @@ def _w212_stage_budget(cap):
     return min(cap, left)
 
 
+# A bounded pool prevents timed-out provider calls from leaving an
+# unbounded number of daemon threads behind. Slots count both running and
+# queued tasks; when saturated, optional AI stages are skipped immediately.
+_W212_STAGE_WORKERS = 4
+_W212_STAGE_SLOTS_MAX = 8
+_W212_STAGE_SLOTS = _w212_threading.BoundedSemaphore(
+    _W212_STAGE_SLOTS_MAX)
+_W212_STAGE_POOL_LOCK = _w212_threading.Lock()
+_W212_STAGE_POOL = None
+
+
+def _w212_stage_pool():
+    global _W212_STAGE_POOL
+    if _W212_STAGE_POOL is None:
+        with _W212_STAGE_POOL_LOCK:
+            if _W212_STAGE_POOL is None:
+                _W212_STAGE_POOL = _w212_futures.ThreadPoolExecutor(
+                    max_workers=_W212_STAGE_WORKERS,
+                    thread_name_prefix="ganitra-ai-stage")
+    return _W212_STAGE_POOL
+
+
 def _w212_run_bounded(fn, seconds):
-    """Run fn() in a daemon worker thread, waiting at most
-    `seconds`.  Returns (True, value) or (False, None) on
-    timeout / exception — the router's own budget pattern
-    (solver/router.py's _solve_with_budget), applied to the
-    chain's stages.  An abandoned worker is a daemon: it
-    can finish into the void but never blocks the serve."""
-    if seconds <= 0:
-        return False, None
-    box = {}
+    """Run an optional AI stage with a deadline and bounded concurrency.
 
-    def _work():
-        try:
-            box["value"] = fn()
-        except Exception:
-            box["value"] = None
-
-    worker = _w212_threading.Thread(target=_work,
-                                    daemon=True)
-    worker.start()
-    worker.join(seconds)
-    if worker.is_alive():
+    Returns (True, value) or (False, None) on saturation, timeout, or
+    exception. A timed-out running call may finish in the background, but it
+    retains one of the fixed slots until it actually exits, so repeated slow
+    providers cannot create unbounded threads or queued work.
+    """
+    if seconds <= 0 or not _W212_STAGE_SLOTS.acquire(blocking=False):
         return False, None
-    return True, box.get("value")
+    try:
+        future = _w212_stage_pool().submit(fn)
+    except Exception:
+        _W212_STAGE_SLOTS.release()
+        return False, None
+    # Release only when the worker really finishes (or is cancelled before
+    # starting), not when the HTTP request stops waiting for it.
+    future.add_done_callback(
+        lambda _done: _W212_STAGE_SLOTS.release())
+    try:
+        return True, future.result(timeout=seconds)
+    except _w212_futures.TimeoutError:
+        future.cancel()
+        return False, None
+    except Exception:
+        return False, None
 
 
 def _w212_wrong_question_result(question, hindi, lang=None,
