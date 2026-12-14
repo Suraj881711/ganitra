@@ -179,6 +179,10 @@ def test_verified_learning_profile_personalises_ai_context_without_becoming_chat
     assert "geometry (0% observed accuracy)" in prompt
     assert "smaller steps" in prompt
     assert "Do not assume the student is wrong" in prompt
+    # A fresh standalone solve may use the assessed learning profile,
+    # but must not import old numbers/conditions from an unrelated turn.
+    assert "What is 2 + 2?" not in prompt
+    assert "Previous Ganitra answer: 4" not in prompt
 
 
 def test_authenticated_account_profile_is_attached_at_shared_fallback_boundary(monkeypatch):
