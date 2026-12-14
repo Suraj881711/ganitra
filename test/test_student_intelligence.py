@@ -13,7 +13,20 @@ def client(tmp_path, monkeypatch):
     from app import create_app
     application = create_app()
     application.config["TESTING"] = True
-    application.config["GANITRA_TEST_ALLOW_SYNTHETIC_USER_IDS"] = True
+
+    # Route tests use synthetic user keys in the student-learning DB. Return
+    # a row-shaped account for those IDs instead of weakening production
+    # session validation or skipping it under TESTING.
+    def synthetic_account(user_id):
+        if not user_id:
+            return None
+        return {
+            "id": user_id, "name": str(user_id),
+            "display_name": str(user_id), "class_num": 8,
+            "board": "CBSE", "board_text": "CBSE",
+            "class_text": "8", "medium": "English",
+        }
+    monkeypatch.setattr(accounts, "get_user_by_id", synthetic_account)
     return application.test_client()
 
 
