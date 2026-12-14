@@ -521,3 +521,27 @@ def test_factorisation_request_falls_back_honestly_when_rational_factors_do_not_
     joined = " ".join(result.get("steps") or []).lower()
     assert "does not split into rational linear factors" in joined
     assert "quadratic formula" in joined
+
+
+def test_definite_integral_rejects_a_correct_value_mixed_with_a_wrong_claim():
+    question = "Find the definite integral of x^2 from 0 to 1"
+    mixed = {"answer": "Answer: 1/3 or 1/2"}
+    assert aiverify.deterministic_check(question, mixed) == (
+        "fail", "integral"
+    )
+
+
+def test_definite_integral_accepts_an_exact_symbolic_scalar_claim():
+    question = "Find the definite integral of x^3 from 0 to 2"
+    good = {"answer": "Answer: 4"}
+    assert aiverify.deterministic_check(question, good) == (
+        "pass", "integral"
+    )
+
+
+def test_derivative_at_point_rejects_conflicting_scalar_claims():
+    question = "Find the derivative of x^3 at x = 2"
+    mixed = {"answer": "Answer: 12 or 11"}
+    assert aiverify.deterministic_check(question, mixed) == (
+        "fail", "derivative"
+    )
