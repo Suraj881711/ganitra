@@ -3764,6 +3764,24 @@ def solve_question(question: str):
         put_cached(question, _sub)
         return _sub
     result = _solve_with_budget(question)
+    # Linked HCF/LCM asks may mention the operands only once:
+    # "Find HCF of A and B. Find LCM of these numbers".
+    # A sentence-level/multipart fallback must not lose the
+    # referent and leave the student with only one quantity.
+    # Re-run the strict combined number-theory schema against
+    # the original full question and prefer it when complete.
+    _linked_low = str(question or "").lower()
+    if (re.search(r"\bhcf\b", _linked_low)
+            and re.search(r"\blcm\b", _linked_low)
+            and re.search(r"\b(?:these|those|same)\s+numbers\b",
+                          _linked_low)):
+        try:
+            _linked_hcf_lcm = solve_number_theory(question)
+        except Exception:
+            _linked_hcf_lcm = None
+        if isinstance(_linked_hcf_lcm, dict) and \
+                _linked_hcf_lcm.get("op") == "hcf_lcm":
+            result = _linked_hcf_lcm
     # Unit pin (Wave 140/350, completed): several serving
     # paths bypass solve_geometry (word_problem cuboid TSA,
     # tierA169 sector area, cylinder TSA) and served bare
