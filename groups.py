@@ -915,8 +915,14 @@ def post_message(group_id, author_id, text, reply_to=None):
         # Ganitra mention changes the recipient: do not swallow it in the
         # peer-answer judging path. The AI reply will remain threaded to this
         # exact member post, while ordinary peer answers keep their old flow.
+        _contextual_target = bool(
+            target is not None
+            and target.get("author_id") is not None
+            and target.get("kind") in ("chat", "question")
+            and _contextual_reply_requested(text))
         kind = ("peer_answer" if (target and target["kind"] == "question"
-                                  and not _NAME_RE.search(text))
+                                  and not _NAME_RE.search(text)
+                                  and not _contextual_target)
                 else "chat")
         post_id = _insert_post(conn, group_id, author_id, kind,
                                text, reply_to if target else None)
