@@ -244,6 +244,114 @@ def recommend_practice(user_id: Any, *, student_class: Any = None,
     } for item in targets[:max(1, min(int(count), 10))]]
 
 
+def topic_difficulty(user_id: Any, topic: Any, *, window: int = 5) -> dict:
+    """Choose practice level from the latest graded attempts only."""
+    uid = _clean(str(user_id or ""), 128)
+    name = _clean(str(topic or ""), 80)
+    try:
+        window = max(3, min(int(window), 20))
+    except (TypeError, ValueError):
+        window = 5
+    if not uid or not name:
+        return {"difficulty": "easy", "attempts": 0, "accuracy": None,
+                "reason": "Not enough graded attempts."}
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT outcome FROM student_learning_events "
+            "WHERE user_id=? AND topic=? AND outcome IN ('correct','incorrect') "
+            "ORDER BY created_at DESC,id DESC LIMIT ?",
+            (uid, name, window)).fetchall()
+    finally:
+        conn.close()
+    outcomes = [row["outcome"] for row in rows]
+    n = len(outcomes)
+    accuracy = (sum(x == "correct" for x in outcomes) / n if n else None)
+    if n < 3:
+        return {"difficulty": "easy", "attempts": n, "accuracy": accuracy,
+                "reason": "Build a reliable baseline with a few graded attempts."}
+    if accuracy >= 0.8:
+        level, reason = "hard", "Recent accuracy is at least 80%; increase the challenge."
+    elif accuracy <= 0.4:
+        level, reason = "easy", "Recent accuracy is 40% or lower; reinforce fundamentals."
+    else:
+        level, reason = "medium", "Recent accuracy is developing; keep practising at medium level."
+    return {"difficulty": level, "attempts": n, "accuracy": accuracy, "reason": reason}
+
+
+def learning_insights(user_id: Any, *, limit: int = 200) -> dict:
+    """Separate accumulated mistakes from assessed progress and recent trend."""
+    profile = learning_profile(user_id, limit=limit)
+    uid = _clean(str(user_id or ""), 128)
+    if not uid:
+        return {**profile, "mistake_history": [], "progress": {
+            "recent_accuracy": None, "previous_accuracy": None,
+            "trend": "not_enough_data"}}
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT topic,outcome FROM student_learning_events "
+            "WHERE user_id=? AND outcome IN ('correct','incorrect') "
+            "ORDER BY created_at DESC,id DESC LIMIT 20", (uid,)).fetchall()
+    finally:
+        conn.close()
+    outcomes = [dict(row) for row in rows]
+    recent, previous = outcomes[:10], outcomes[10:20]
+    def accuracy(items):
+        return (sum(x["outcome"] == "correct" for x in items) / len(items)
+                if items else None)
+    recent_accuracy, previous_accuracy = accuracy(recent), accuracy(previous)
+    if recent_accuracy is None or previous_accuracy is None:
+        trend = "not_enough_data"
+    elif recent_accuracy >= previous_accuracy + 0.1:
+        trend = "improving"
+    elif recent_accuracy <= previous_accuracy - 0.1:
+        trend = "declining"
+    else:
+        trend = "steady"
+    mistakes = {}
+    for row in outcomes:
+        if row["outcome"] == "incorrect":
+            mistakes[row["topic"]] = mistakes.get(row["topic"], 0) + 1
+    mistake_history = [{"topic": topic, "incorrect_attempts": count}
+                       for topic, count in sorted(mistakes.items(),
+                                                  key=lambda pair: (-pair[1], pair[0]))]
+    return {**profile, "mistake_history": mistake_history, "progress": {
+        "graded_attempts": len(outcomes), "recent_accuracy": recent_accuracy,
+        "previous_accuracy": previous_accuracy, "trend": trend}}
+
+
+def generate_adaptive_practice(user_id: Any, *, student_class: Any = None,
+                               count: int = 5, seed: int | None = None) -> dict:
+    """Build verified weak-topic practice where the class generator exists.
+
+    Current exact-question generation supports Classes 6–10. Other classes
+    return an explicit unsupported status rather than mislabeled questions.
+    """
+    try:
+        cls = int(student_class)
+    except (TypeError, ValueError):
+        cls = None
+    count = max(1, min(int(count), 10))
+    if cls not in (6, 7, 8, 9, 10):
+        return {"status": "unsupported_class", "student_class": cls,
+                "items": [], "plan": [],
+                "message": "Verified adaptive generator currently supports Classes 6–10 only."}
+    profile = learning_profile(user_id)
+    aliases = {"fractions": "arithmetic", "number_system": "arithmetic",
+               "trigonometry": "trig", "statistics": "stats"}
+    mistakes = []
+    for row in profile["topics"]:
+        topic = aliases.get(row["topic"], row["topic"])
+        mistakes.extend({"topic": topic} for _ in range(row["incorrect"]))
+    import weak_practice
+    built = weak_practice.build_weak_set(mistakes, cls, count=count, seed=seed)
+    for item in built.get("items", []):
+        item["difficulty"] = topic_difficulty(user_id, item.get("topic"))["difficulty"]
+    return {"status": "ok" if built.get("items") else "no_verified_questions",
+            "student_class": cls, "items": built.get("items", []),
+            "plan": built.get("plan", []), "general": built.get("general", False)}
+
 def create_note(user_id: Any, title: Any, body: Any, *,
                 now: float | None = None) -> int | None:
     """Create a private note owned by one authenticated account."""
