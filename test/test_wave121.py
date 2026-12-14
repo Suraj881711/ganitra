@@ -109,7 +109,7 @@ def test_signed_out_gate_has_no_bar(tmp_path, monkeypatch):
 ])
 def test_inner_pages_use_shared_menu_not_back_button(client, path):
     body = client.get(path).get_data(as_text=True)
-    assert re.search(r'class="[^"]*\\bchat-header\\b[^"]*"', body)
+    assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
@@ -117,14 +117,14 @@ def test_inner_pages_use_shared_menu_not_back_button(client, path):
 def test_paper_attempt_uses_shared_menu(client):
     pid = papers_data.PAPERS[0]["id"]
     body = client.get(f"/papers/{pid}/attempt").get_data(as_text=True)
-    assert 'class="chat-header"' in body
+    assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
 
 def test_classic_practice_uses_shared_menu(client):
     body = client.get("/practice/classic").get_data(as_text=True)
-    assert 'class="chat-header"' in body
+    assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
@@ -133,7 +133,7 @@ def test_board_test_override_uses_shared_menu(client):
     body = client.post("/board/test/start", data={
         "class_num": "10", "slug": "quadratic-equations"
     }).get_data(as_text=True)
-    assert 'class="chat-header"' in body
+    assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
@@ -143,7 +143,7 @@ def test_full_paper_attempt_uses_shared_menu(client):
     client.get(f"/papers/{pid}/attempt")
     body = client.post(
         f"/papers/{pid}/attempt/start").get_data(as_text=True)
-    assert 'class="chat-header"' in body
+    assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
@@ -151,7 +151,7 @@ def test_full_paper_attempt_uses_shared_menu(client):
 def test_answer_page_uses_shared_menu(client):
     body = client.post(
         "/solve", data={"question": "2 + 2"}).get_data(as_text=True)
-    assert 'class="chat-header"' in body
+    assert re.search(r'class="[^"]*\bchat-header\b[^"]*"', body)
     assert 'id="left-sidebar"' in body
     assert 'class="backnav-btn"' not in body
 
