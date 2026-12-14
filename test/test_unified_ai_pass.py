@@ -115,3 +115,15 @@ def test_private_chat_promotes_verified_general_answer(app, monkeypatch):
     assert body["ok"] is True
     assert body["result"]["general_ai"] is True
     assert "plants use light" in body["result"]["answer"]
+
+
+def test_mobile_menu_drawer_is_keyboard_and_screen_reader_accessible():
+    from pathlib import Path
+    menu = (Path(__file__).resolve().parents[1]
+            / "templates" / "_menu.html").read_text(encoding="utf-8")
+    assert 'bar.setAttribute("inert", "")' in menu
+    assert 'bar.setAttribute("aria-hidden", "true")' in menu
+    assert 'ev.key === "Escape"' in menu
+    assert 'ev.key !== "Tab"' in menu
+    assert "document.activeElement === first" in menu
+    assert 'aria-expanded' in menu
