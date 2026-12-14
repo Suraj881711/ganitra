@@ -86,12 +86,12 @@ def test_not_solved_inputs_get_exactly_one_line(question, line):
      "नमस्ते! 😊 मैं बिल्कुल ठीक हूँ। अपना गणित का सवाल "
      "भेजिए — मैं चरण-दर-चरण हल दूँगा।"),
     ("samjhao", "vague",
-     "Bilkul! 😊 Apna maths ka sawal poora likh kar bhejo "
-     "— jaise 'solve 2x + 3 = 7' — main step-by-step hal "
+     "Bilkul! 😊 Apna maths ka poora sawal likh kar bhejo "
+     "— jaise '2x + 3 = 7 solve karo' — main step-by-step hal "
      "dunga."),
     ("ye wala samjhao", "vague",
-     "Bilkul! 😊 Apna maths ka sawal poora likh kar bhejo "
-     "— jaise 'solve 2x + 3 = 7' — main step-by-step hal "
+     "Bilkul! 😊 Apna maths ka poora sawal likh kar bhejo "
+     "— jaise '2x + 3 = 7 solve karo' — main step-by-step hal "
      "dunga."),
 ])
 def test_merge5_greetings_and_vague_get_friendly_lines(
