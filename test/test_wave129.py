@@ -308,3 +308,14 @@ def test_wave129_steps_only_for_the_last_question(client):
     # Hinglish verdict — the intent phrase set the flavour.
     assert "Pehla step hi galat ho gaya hai" in s
     assert "3·x = 15" in s
+
+
+def test_wave129_flavour_preserves_roman_hinglish_script():
+    from galti import flavour_of
+    assert flavour_of("meri galti batao") == "roman"
+    assert flavour_of("maine aise kiya hai") == "roman"
+
+
+def test_wave129_flavour_preserves_devanagari_hindi_script():
+    from galti import flavour_of
+    assert flavour_of("मेरी गलती बताओ") == "dev"
