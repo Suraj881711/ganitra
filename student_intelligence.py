@@ -422,6 +422,8 @@ def generate_adaptive_practice(user_id: Any, *, student_class: Any = None,
     built = weak_practice.build_weak_set(
         mistakes, cls, count=count, seed=seed,
         difficulty_by_topic=difficulty_by_topic)
+    if not built.get("items"):
+        return _catalog_practice(user_id, cls, profile, count, seed)
     return {"status": "ok" if built.get("items") else "no_verified_questions",
             "student_class": cls, "items": built.get("items", []),
             "plan": built.get("plan", []), "general": built.get("general", False)}
