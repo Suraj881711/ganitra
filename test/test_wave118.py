@@ -64,9 +64,9 @@ def page(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     client = app.test_client()
     client.post("/signup", data={
-        "name": "W118 Comfort Tester", "class": "10", "board": "CBSE",
+        "name": "W118 Comfort Tester", "username": "w118.comfort.tester", "email": "w118.comfort.tester@example.test", "class": "10", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w118-comfort-pass"})
+        "password": "w118-comfort-pass", "confirm": "w118-comfort-pass"})
     return client.get("/").get_data(as_text=True)
 
 
