@@ -28,5 +28,6 @@ jobs:
         run: >-
           python -m pytest -q
           test/test_unified_ai_pass.py
+          test/test_general_assistant.py
           test/test_question_understanding.py
           test/test_wave228_group_saathi.py
