@@ -122,18 +122,31 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
     # equation of a line" is a construction task, not a request to supply
     # an equation; "solve the equation" is the latter.
     if not has_mcq_options:
-        if (_matches(r"\b(?:solve|find the value of|value of)\s+[a-z]\b", lowered)
+        if (_matches(
+                r"\b(?:solve|find the value of|value of|nikalo|nikaalo|"
+                r"gyat karo)\s+[a-z]\b", lowered)
                 and not operators and not quantities):
             missing.append("equation_or_expression")
-        if _matches(r"\bsolve\s+(?:the\s+)?equation\b", lowered) and "=" not in source:
-            missing.append("equation")
-        if _matches(r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?rectangle\b", lowered):
-            if len(quantities) < 2:
-                missing.append("rectangle_dimensions")
-        if _matches(r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?circle\b", lowered):
-            if not quantities:
-                missing.append("circle_radius_or_diameter")
-    if _matches(r"\b(?:which|what)\s+(?:is\s+)?(?:bigger|greater|smaller|larger)\b", lowered):
+        if (_matches(r"\bsolve\s+(?:the\s+)?equation\b", lowered)
+                or (_matches(r"\bsolve\b", lowered) and variables)):
+            if "=" not in source and not history_available:
+                missing.append("equation")
+        rectangle_request = _matches(
+            r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?rectangle\b|"
+            r"\brectangle\s+(?:ka|ki)\s+(?:area|kshetrafal)\b|"
+            r"\baayat\s+ka\s+(?:area|kshetrafal)\b", lowered)
+        if rectangle_request and len(quantities) < 2:
+            missing.append("rectangle_dimensions")
+        circle_request = _matches(
+            r"\b(?:area|kshetrafal)\s+of\s+(?:a\s+)?circle\b|"
+            r"\bcircle\s+(?:ka|ki)\s+(?:area|kshetrafal)\b|"
+            r"\b(?:circle|vritt)\s+ka\s+(?:area|kshetrafal)\b", lowered)
+        if circle_request and not quantities:
+            missing.append("circle_radius_or_diameter")
+    if _matches(
+            r"\b(?:which|what)\s+(?:is\s+)?(?:bigger|greater|smaller|larger)\b|"
+            r"\b(?:kaun|kon)\s+(?:bada|badi|chhota|chhoti)\s+hai\b|"
+            r"\bcompare\s+(?:these|dono|them)\b", lowered):
         if len(quantities) < 2:
             missing.append("comparison_values")
     if _matches(r"\b(?:this|that|it|same|iska|uska|ye|woh)\b", lowered) and not history_available:
