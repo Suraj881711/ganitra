@@ -282,7 +282,14 @@ def test_resume_after_reload(env):
 def test_per_chat_isolation(env):
     client, db = env
     chat_a = _new_chat(client)
+    # The product intentionally reuses an empty chat instead of
+    # creating piles of blank threads. Persist a real message so
+    # the next create request produces a distinct second chat.
+    saved = client.put(f"/api/chats/{chat_a}", json={
+        "messages": [{"role": "user", "text": "existing thread"}]})
+    assert saved.status_code == 200
     chat_b = _new_chat(client)
+    assert chat_a != chat_b
     _solve(client, "test do", chat_a)
     # A plain maths question in chat B is a normal solve, NOT
     # an answer attempt on chat A's test.
