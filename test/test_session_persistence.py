@@ -16,9 +16,9 @@ import re
 
 import pytest
 
-SIGNUP = {"name": "W20 User", "class": "8", "board": "CBSE",
+SIGNUP = {"name": "W20 User", "username": "w20.user", "email": "w20.user@example.test", "class": "8", "board": "CBSE",
           "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-          "password": "w20-pass"}
+          "password": "w20-pass", "confirm": "w20-pass"}
 
 THIRTY_DAYS = 30 * 24 * 3600
 
