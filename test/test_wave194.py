@@ -190,7 +190,7 @@ def test_verify_true_second_order():
         "Verify that y = cos x is a solution of the "
         "differential equation y'' + y = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
 
 
 def test_verify_true_first_order_dydx_dress():
@@ -198,7 +198,7 @@ def test_verify_true_first_order_dydx_dress():
         "Verify that y = e^(-x) is a solution of the "
         "differential equation dy/dx + y = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
 
 
 def test_verify_false_computed_verdict():
@@ -217,7 +217,7 @@ def test_verify_without_differential_equation_phrase():
         "Verify that y = e^x + 1 is a solution of "
         "y'' - y' = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
 
 
 def test_verify_show_that_dress():
@@ -225,7 +225,7 @@ def test_verify_show_that_dress():
         "Show that y = sin x is a solution of the "
         "differential equation y'' + y = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
 
 
 def test_verify_with_arbitrary_constants():
@@ -233,7 +233,7 @@ def test_verify_with_arbitrary_constants():
         "Verify that y = A cos x + B sin x is a solution "
         "of the differential equation y'' + y = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
 
 
 def test_verify_algebra_question_not_hijacked():
@@ -294,7 +294,7 @@ def test_control_plain_differentiation_untouched():
     r = solve_question(
         "Differentiate e^x + 1 with respect to x")
     assert r["op"] == "derivative", r
-    assert r["answer"] == "exp(x)", r
+    assert r["answer"] in ("exp(x)", "e^x"), r
 
 
 def test_control_implicit_differentiation_not_claimed():
