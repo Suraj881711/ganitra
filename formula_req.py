@@ -1394,7 +1394,12 @@ def parse_formula_request(text):
     has_formula = _has_word(t, _FORMULA_WORDS)
     wants_list = _has_word(t, _STRONG_LIST_WORDS)
     asks = _has_word(t, _ASK_WORDS)
-    # Vetoes: a concrete problem is never a formula ask.
+    # Vetoes: a concrete problem or a conceptual "what is it
+    # used for?" ask is not a formula-list/named-formula request.
+    # The latter must continue to the general concept/knowledge
+    # layers instead of returning only the formula expression.
+    if re.search(r"\\b(used for|use of|purpose of)\\b", t):
+        return None
     if "=" in t and any(ch.isdigit() for ch in t):
         return None
     if _has_word(t, ("solve", "hal karo", "solve karo",
