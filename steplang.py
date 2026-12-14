@@ -42,7 +42,7 @@ _DEV = re.compile(r"[ऀ-ॿ]")
 _BN_SCRIPT = re.compile(r"[\u0980-\u09FF]")
 _TA_SCRIPT = re.compile(r"[\u0B80-\u0BFF]")
 _TE_SCRIPT = re.compile(r"[\u0C00-\u0C7F]")
-_MR_HINT = re.compile(r"(?:आहेत|आहे|नाहीये|मिळते|सोडवा|तपासा|दाखवले|करा|घ्या|लावा)")
+_MR_HINT = re.compile(r"(?:आहेत|आहे|नाहीये|मिळते|सोडवा|तपासा|दाखवले|करा|घ्या|लावा|उकल|परिमिती|घनफळ|क्षेत्रफळ|सरासरी|संभाव्यता|बहुलक|प्रमाणित|दोन्ही)")
 # English function/label words that mark a step as carrying
 # English boilerplate (formula lines never contain them).
 _EN_HINT = re.compile(

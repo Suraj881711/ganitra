@@ -2478,22 +2478,12 @@ def create_app():
 
     @app.post("/photo-solve")
     def photo_solve():
-        # Text recognised from a photo by Tesseract.js in the browser.
-        # Normalise it, solve it, and render the answer page with the
-        # recognised text in an editable box on top — agar OCR ne galat
-        # padha ho, user text theek karke normal /solve se dobara bhej
-        # sakta hai.
-        # Wave 28: the form also carries WHERE the text came from
-        # (Wave 27's any-file upload rides this same route): "photo"
-        # (a real photo, OCR'd in the browser), "file" (clean text
-        # extracted from a PDF/.docx/.txt — no OCR ran) or "file-ocr"
-        # (a scanned file page, OCR'd). The answer page words its
-        # header accordingly and shows the OCR-misread warning only
-        # when OCR actually ran. Anything unexpected counts as a
-        # photo (the historical behaviour of this route).
+        # Text recognised from a photo / file by the browser.
         source = request.form.get("source", "photo")
         if source not in ("photo", "file", "file-ocr"):
             source = "photo"
+        if session.get("preferred_lang"):
+            session["lang"] = normalise_lang(session["preferred_lang"])
         raw = request.form.get("question", "")
         question = normalize_ocr_text(raw)
         if not question:
@@ -2502,62 +2492,60 @@ def create_app():
         if len(question) > _QUESTION_LIMIT:
             flash(_t()["flash_too_long"])
             return redirect(url_for("index"))
-        # Wave 48: negative-cache seam, as in /solve above.
-        result = get_negative(question)
+
+        lang = _lang()
+        lang_request = None
+        solve_text = question
+        req = detect_language_request(question)
+        if req is not None:
+            lang_request, cleaned = req
+            if cleaned:
+                solve_text = cleaned
+            lang = ("hi" if lang_request == "hinglish" else lang_request)
+            session["lang"] = lang
+        elif not session.get("preferred_lang"):
+            detected, solid = detect_language_confident(question)
+            if solid:
+                lang = detected
+                session["lang"] = lang
+        response_lang = response_language(question, lang, lang_request)
+        if response_lang == "hinglish" and lang_request is None:
+            lang_request = "hinglish"
+
+        result = get_negative(solve_text, variant=lang_request)
         if result is None:
-            result = solve_question(question)
-            if solve_failed(question, result):
-                retry = solve_question(_ask_again(question))
-                if not solve_failed(question, retry):
+            result = solve_question(solve_text)
+            if solve_failed(solve_text, result):
+                retry = solve_question(_ask_again(solve_text))
+                if not solve_failed(solve_text, retry):
                     result = retry
-            # Wave 18: same no-dead-end fallback as /solve.
             result = with_fallback(
-                question, result, lang=_lang(),
-                student_class=session.get("saathi_class"))
-            put_negative(question, result)
-        failed = solve_failed(question, result)
-        # Wave 67: one-line responses get no extras (as /solve).
+                solve_text, result, lang=lang,
+                student_class=session.get("saathi_class"),
+                lang_request=lang_request)
+            put_negative(solve_text, result, variant=lang_request)
+        failed = solve_failed(solve_text, result)
         quiet = failed or result_is_plain(result)
         session["last_question"] = question
         session["last_result"] = result
         history = session.get("history", [])
-        # Wave 46 (audit F4): trimmed entry — see
-        # api.trimmed_history_entry.
         history.insert(0, trimmed_history_entry(question, result))
         session["history"] = history[:_HISTORY_LIMIT]
-        # Wave 178: repeat-ask variation, as in /solve above
-        # (the photo route shares the "page" counting
-        # bucket; the session keeps the base result).
-        shown178 = _w178_shown_page(question, result,
-                                    lang=_lang())
-        return render_template("answer.html", question=question,
-                               # Wave 138: as in /solve above.
-                               result=annotate_result(
-                                   dict(shown178 or result)),
-                               photo_text=question,
-                               source=source,
-                               explanation=(None if quiet
-                                            else explanation_for(result,
-                                                                 _lang())),
-                               advice=(None if quiet
-                                       else advice_for(result, _lang())),
-                               # Wave 14: same non-blocking
-                               # auto-teach budget as /api/solve.
-                               methods=([] if quiet
-                                        else [annotate_method(m)
-                                              for m in
-                                              methods_nonblocking(
-                                                  question,
-                                                  result)]),
-                               teach=([] if quiet
-                                      else teach_for(result, _lang())),
-                               unsolvable=failed)
+        shown178 = _w178_shown_page(
+            solve_text, result, lang_request=lang_request, lang=lang)
+        return render_template(
+            "answer.html", question=question,
+            result=annotate_result(dict(shown178 or result)),
+            photo_text=question, source=source,
+            lang_requested=lang_request is not None,
+            explanation=(None if quiet else explanation_for(result, response_lang)),
+            advice=(None if quiet else advice_for(result, response_lang)),
+            methods=([] if quiet else [annotate_method(m) for m in
+                      _methods_localised(solve_text, result, response_lang)]),
+            teach=([] if quiet else teach_for(result, response_lang)),
+            unsolvable=failed)
 
-    # Public identity page (Suraj, 23 Nov 2026): anyone arriving
-    # from Google sees what Ganitra is — Classes 1–12 maths, free,
-    # step-by-step answers, the robot, and one clear button into
-    # the app. A separate page on purpose: the app's own pages
-    # and flow are untouched.
+
     @app.get("/welcome")
     def welcome():
         return render_template("welcome.html")
