@@ -897,9 +897,11 @@ def topic_concept_result(question):
     mtext = _match_text(question)
     if _vetoed(question, mtext):
         return None
-    if not _has_gate(question, mtext):
-        return None
-    # Exact Band-C concept phrases beat broad fallback cards.
+    # Explicit Band-C concept phrases are stronger evidence than
+    # the generic concept gate and broad aliases. Keep the concrete-
+    # problem veto first, then match against both normalized and raw
+    # text so punctuation folding cannot erase a curated topic name.
+    raw_lower = str(question).lower()
     _priority = (
         ("cramer", "solving-a-system-by-cramers-rule"),
         ("mean value theorem", "lagrange-mean-value-theorem"),
@@ -908,10 +910,12 @@ def topic_concept_result(question):
         ("probablity", "classical-probability"),
     )
     for _phrase, _slug in _priority:
-        if _phrase in mtext:
+        if _phrase in mtext or _phrase in raw_lower:
             _hit = _topic(_slug)
             if _hit is not None:
                 return _single_result(_hit)
+    if not _has_gate(question, mtext):
+        return None
     pair = _difference_match(mtext)
     if pair is not None:
         return _difference_result(pair)
