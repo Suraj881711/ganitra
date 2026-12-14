@@ -14,8 +14,8 @@ def solve_word_problem(question: str):
 
     # Two unknowns from their sum and positive difference.
     m = re.search(
-        r"sum of (?:the )?(?:two )?numbers? is (\\d+).*?"
-        r"(?:their )?difference is (\\d+)", q)
+        r"sum of (?:the )?(?:(?:two|2) )?numbers? is (\d+).*?"
+        r"(?:their )?difference is (\d+)", q)
     if m:
         total, diff = map(int, m.groups())
         if total >= diff >= 0 and (total + diff) % 2 == 0:
@@ -34,8 +34,8 @@ def solve_word_problem(question: str):
     # A two-digit number reconstructed from its digit sum and
     # the amount by which its reversal is larger.
     m = re.search(
-        r"sum of (?:the )?digits of (?:a )?two[- ]digit number"
-        r" is (\\d+).*?revers(?:ed|ing).*?(\\d+)\\s+more "
+        r"sum of (?:the )?digits of (?:a )?(?:two|2)[- ]digit number"
+        r" is (\d+).*?revers(?:ed|ing).*?(\d+)\s+more "
         r"than (?:the )?original", q)
     if m:
         digit_sum, delta = map(int, m.groups())
@@ -43,7 +43,7 @@ def solve_word_problem(question: str):
             gap = delta // 9
             tens = (digit_sum - gap) // 2
             units = (digit_sum + gap) // 2
-            if (digit_sum - gap) % 2 == 0 and 0 <= tens <= 9 \\
+            if (digit_sum - gap) % 2 == 0 and 0 <= tens <= 9 \
                     and 0 <= units <= 9 and tens != 0:
                 number = 10 * tens + units
                 return {"type": "word_problem", "op": "reversed_digits",
@@ -57,7 +57,7 @@ def solve_word_problem(question: str):
 
     # Product of two consecutive integers: n(n+1) = P.
     m = re.search(
-        r"product of (?:two )?consecutive integers? is (\\d+)", q)
+        r"product of (?:(?:two|2) )?consecutive integers? is (\d+)", q)
     if m:
         product = int(m.group(1))
         disc = 1 + 4 * product
@@ -77,12 +77,12 @@ def solve_word_problem(question: str):
                     ]}
 
     # Missing value from a mean when all other values are listed.
-    m = re.search(r"mean of (\\d+) numbers? is (\\d+)", q)
+    m = re.search(r"mean of (\d+) numbers? is (\d+)", q)
     if m:
         count, mean = map(int, m.groups())
-        listed = re.search(r"(?:the )?numbers? are\\s+([^.!?]+)", q)
+        listed = re.search(r"(?:the )?numbers? are\s+([^.!?]+)", q)
         if listed:
-            known = [int(v) for v in re.findall(r"\\d+", listed.group(1))]
+            known = [int(v) for v in re.findall(r"\d+", listed.group(1))]
             if len(known) == count - 1:
                 missing = count * mean - sum(known)
                 return {"type": "word_problem", "op": "missing_mean_value",
@@ -99,10 +99,10 @@ def solve_word_problem(question: str):
     # Congruent triangles have equal corresponding sides, so their
     # perimeters are equal too.
     m = re.search(
-        r"sides of (?:one|the first) triangle are\\s+"
-        r"(\\d+(?:\\.\\d+)?)\\s*cm[, ]+"
-        r"(\\d+(?:\\.\\d+)?)\\s*cm[, ]+(?:and\\s+)?"
-        r"(\\d+(?:\\.\\d+)?)\\s*cm", q)
+        r"sides of (?:one|1|the first) triangle are\s+"
+        r"(\d+(?:\.\d+)?)\s*cm[, ]+"
+        r"(\d+(?:\.\d+)?)\s*cm[, ]+(?:and\s+)?"
+        r"(\d+(?:\.\d+)?)\s*cm", q)
     if m and "congruent" in q and "perimeter" in q:
         sides = [float(v) for v in m.groups()]
         perimeter = sum(sides)
@@ -119,10 +119,10 @@ def solve_word_problem(question: str):
     # Two trains cross: add speeds in opposite directions, subtract
     # speeds in the same direction. Convert km/h to m/s exactly.
     m = re.search(
-        r"trains? of lengths? (\\d+(?:\\.\\d+)?)\\s*m "
-        r"and (\\d+(?:\\.\\d+)?)\\s*m.*?"
-        r"run at (\\d+(?:\\.\\d+)?)\\s*km/h "
-        r"and (\\d+(?:\\.\\d+)?)\\s*km/h.*?"
+        r"(?:two|2) trains? of lengths? (\d+(?:\.\d+)?)\s*m "
+        r"and (\d+(?:\.\d+)?)\s*m.*?"
+        r"run at (\d+(?:\.\d+)?)\s*km/h "
+        r"and (\d+(?:\.\d+)?)\s*km/h.*?"
         r"(opposite|same) direction", q)
     if m and re.search(r"(?:how much time|in how much time|time.*cross)",
                        q):
@@ -147,9 +147,9 @@ def solve_word_problem(question: str):
     # Two articles sold at the same price, one at a gain and one at
     # an equal-rate loss: calculate on total cost, not on selling price.
     m = re.search(
-        r"two articles at (?:rs\\.?\\s*)?(\\d+(?:\\.\\d+)?)"
-        r" each.*?one.*?(?:gain|gains) (\\d+(?:\\.\\d+)?)%"
-        r".*?other.*?(?:loss|loses) (\\d+(?:\\.\\d+)?)%", q)
+        r"(?:two|2) articles at (?:rs\.?\s*)?(\d+(?:\.\d+)?)"
+        r" each.*?one.*?(?:gain|gains) (\d+(?:\.\d+)?)%"
+        r".*?other.*?(?:loss|loses) (\d+(?:\.\d+)?)%", q)
     if m and re.search(r"overall (?:profit|loss)|overall", q):
         sp, gain, loss = map(Fraction, m.groups())
         cp1 = sp / (1 + gain / 100)

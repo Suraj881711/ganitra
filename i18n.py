@@ -523,6 +523,9 @@ _BN = {
     "js_pdf_unavailable": "The PDF reader could not load — please check your connection and try again, or send a photo of the page.",
     "js_photo_error": "ছবি পড়তে সমস্যা হয়েছে — আবার চেষ্টা করুন বা "
                       "প্রশ্নটি লিখে দিন।",
+    "quiz_topic_circles": "বৃত্তসমূহ",
+    "parent_account_note": "মনে রাখবেন: এই গণনা শিক্ষার্থীর Ganitra অ্যাকাউন্ট থেকে নেওয়া — My Progress-এ দেখানো প্রশ্ন করা ও উত্তর দেওয়ার সংখ্যাই এখানে দেখানো হয়েছে।",
+    "parent_account_stars_rule": "তারকা গণনার নিয়ম: প্রতি 5টি উত্তর দেওয়া প্রশ্নের জন্য 1টি তারকা, এবং 80% বা তার বেশি নম্বর পাওয়া প্রতিটি পরীক্ষার জন্য 1টি তারকা।",
 }
 
 STRINGS["bn"] = _BN
