@@ -2353,7 +2353,7 @@ def _not_found_line(question, hindi, lang=None, lang_request=None):
     if lang in ("bn", "mr", "ta", "te"):
         return get_strings(lang)["answer_not_found"]
     if lang == "hi":
-        return _HINGLISH_NOT_FOUND
+        return get_strings("hi")["answer_not_found"]
     return get_strings("en")["answer_not_found"]
 
 
@@ -2573,7 +2573,7 @@ def _w207_wrong_question_line(question, hindi, lang=None,
     if lang in ("bn", "mr", "ta", "te"):
         return lines[lang]
     if lang == "hi":
-        return lines["roman"]
+        return lines["hi"]
     return lines["en"]
 
 
@@ -5101,6 +5101,8 @@ def _with_fallback_chain(question, result, lang=None,
     else:
         hindi = _looks_hindi(question)
     selected_language = lang_request or lang
+    if selected_language == "hi" and _flavour(question) == "roman":
+        selected_language = "hinglish"
     req_flavour = {"en": "en", "hi": "dev", "hinglish": "roman",
                    "bn": "bn", "mr": "mr", "ta": "ta", "te": "te"}.get(selected_language)
     if req_flavour is None:
@@ -5960,6 +5962,7 @@ def _with_fallback_chain(question, result, lang=None,
                          "hilbert", "riemann", "cantor", "noether",
                          "poincare", "hardy")))
     if (not options_bearing and not _w159_pb
+            and req_flavour in ("en", "dev", "roman")
             and not (_meta_miss or _known_maths_person_ask
                      or (_knowledge_miss and _who_knowledge_ask))):
         # Wave 159: the concept layers yield to a concrete
