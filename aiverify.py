@@ -959,7 +959,7 @@ def _check_mensuration(question, claim):
     # Independent solid-formula audit. Only labelled dimensions are
     # accepted; ambiguous lists are left to the strict geometry solver.
     def _solid_dim(label):
-        m = re.search(r"\b" + label + r"\s*(?:is|=|of)?\s*(-?\d+(?:\.\d+)?)", t, re.I)
+        m = re.search(r"\b(?:" + label + r")\s*(?:is|=|of)?\s*(-?\d+(?:\.\d+)?)", t, re.I)
         return Fraction(m.group(1)) if m else None
 
     _L, _B, _H = (_solid_dim("length"), _solid_dim("breadth|width"), _solid_dim("height"))
@@ -968,8 +968,11 @@ def _check_mensuration(question, claim):
     _solid = next((name for name in ("hemisphere", "sphere", "cylinder", "cone", "cuboid", "cube")
                    if re.search(r"\b" + name + r"\b", ql)), None)
     _vol = bool(re.search(r"\bvolume\b", ql))
-    _csa = bool(re.search(r"\b(?:curved|lateral)\s+surface\s+area\b|\b(?:csa|lsa)\b", ql))
+    _csa = bool(re.search(r"\b(?:curved)\s+surface\s+area\b|\bcsa\b", ql))
+    _lsa = bool(re.search(r"\blateral\s+surface\s+area\b|\blsa\b", ql))
     _tsa = bool(re.search(r"\b(?:total\s+surface\s+area|tsa)\b", ql))
+    if "surface area" in ql and not (_csa or _lsa):
+        _tsa = True
     if _solid and (_vol or _csa or _tsa or "surface area" in ql):
         _expected, _pi_coeff = None, None
         if _solid == "cuboid" and all(v is not None and v > 0 for v in (_L, _B, _H)):
