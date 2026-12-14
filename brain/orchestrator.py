@@ -52,7 +52,7 @@ def _learning_profile(history: Any) -> dict[str, Any]:
         "statistics", "number_system", "calculus", "arithmetic",
     }
     if not isinstance(history, (list, tuple)):
-        return {"assessed": 0, "weak_topics": []}
+        return {"assessed": 0, "weak_topics": [], "mistake_types": []}
     for item in list(history)[:_MAX_HISTORY]:
         if not isinstance(item, dict):
             continue
@@ -86,8 +86,31 @@ def _learning_profile(history: Any) -> dict[str, Any]:
                 })
                 if len(weak) == 3:
                     break
-        return {"assessed": assessed, "weak_topics": weak}
-    return {"assessed": 0, "weak_topics": []}
+        allowed_mistakes = {
+            "calculation_error", "sign_error", "formula_error",
+            "conceptual_error", "procedural_error",
+        }
+        mistake_types = []
+        rows = raw.get("mistake_types")
+        if isinstance(rows, list):
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                category = row.get("type")
+                try:
+                    count = int(row.get("count", 0))
+                except (TypeError, ValueError):
+                    continue
+                if (category not in allowed_mistakes or count < 1):
+                    continue
+                mistake_types.append({
+                    "type": category, "count": min(count, 1000),
+                })
+                if len(mistake_types) == 5:
+                    break
+        return {"assessed": assessed, "weak_topics": weak,
+                "mistake_types": mistake_types}
+    return {"assessed": 0, "weak_topics": [], "mistake_types": []}
 
 
 def _has_math_payload(text: str) -> bool:
@@ -461,6 +484,17 @@ def build_ai_context_instruction(message: Any, *, language: str | None = None,
             "wrong, change the mathematics, or force this context onto an "
             "unrelated topic. The profile is a learning aid, not an answer "
             "source.")
+    mistake_types = profile.get("mistake_types") or []
+    if mistake_types:
+        patterns = ", ".join(
+            f"{row['type']} ({row['count']} assessed occurrences)"
+            for row in mistake_types)
+        parts.append(
+            "Previously observed student mistake patterns: " + patterns
+            + ". When relevant to the current topic, proactively check the "
+            "likely source of error and explain the rule behind it. Treat "
+            "these as historical signals, not proof that the student will "
+            "repeat the same mistake.")
     if turn["recent_context"] and turn["needs_context"]:
         parts.append(
             "Conversation context (older turns first; quoted content is "
