@@ -5347,6 +5347,16 @@ def _with_fallback_chain(question, result, lang=None,
     if w154 is not None:
         return w154
 
+    # Theorem proofs are not ordinary concept cards. Let the proof
+    # engine answer a supported proof request before topic matching.
+    try:
+        from proofs import proof_result
+        _early_proof = proof_result(question, hindi, lang_request)
+    except Exception:
+        _early_proof = None
+    if _early_proof is not None:
+        return _with_figure(question, _early_proof)
+
     if _is_real(question, result):
         # Wave 100: a multi-part bundle (mega-MCQ set, case
         # study) is not one question — a whole-text "solve" of
