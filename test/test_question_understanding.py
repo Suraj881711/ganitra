@@ -71,7 +71,7 @@ def test_http_endpoint_returns_structured_question_reading(tmp_path, monkeypatch
     assert response.status_code == 200
     payload = response.get_json()
     assert payload["ok"] is True
-    assert payload["analysis"]["intent"] == "unknown"
+    assert payload["analysis"]["intent"] == "solve"
     assert payload["analysis"]["source"] == "handwriting"
     assert payload["analysis"]["conditions"] == ["Find x where x > 0"]
 
