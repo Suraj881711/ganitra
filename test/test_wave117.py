@@ -115,6 +115,26 @@ def test_repeat_ask_bumps_hits_not_rows(db):
     assert rows[0]["question_text"] == PERCENT_Q
 
 
+def test_stale_legacy_concept_row_is_rebuilt_from_topics(db):
+    # Simulate a verified row left by an older deployment, before
+    # topic_concept_result was authoritative for this question.
+    legacy = {
+        "type": "Concept", "op": "concept",
+        "answer": "Prime number — legacy concept card",
+        "steps": ["Legacy concepts.py payload"],
+        "fallback": True, "fallback_kind": "concept",
+        "source": "concepts",
+    }
+    assert livebank.record_answer(PRIME_Q, legacy, "en") is True
+    rebuilt = fallback_answer(PRIME_Q)
+    assert rebuilt.get("source") == "topics"
+    assert rebuilt.get("topic_slug") == "prime-and-composite-numbers"
+    assert rebuilt.get("live_bank") is not True
+    row = _rows()[0]
+    assert row["source"] == "topics"
+    assert json.loads(row["answer_json"]).get("source") == "topics"
+
+
 def test_concept_answer_stored_and_served(db):
     first = fallback_answer(PRIME_Q)
     assert first.get("source") == "topics"
