@@ -1581,6 +1581,7 @@ def create_app():
             polls=study_groups.list_polls(group["id"]),
             tasks=study_groups.list_tasks(group["id"]),
             my_groups=study_groups.list_groups_for(user["id"]),
+            message_key=secrets.token_urlsafe(18),
             error=error, notice=notice)
 
     @app.get("/groups/<int:group_id>")
@@ -1645,7 +1646,8 @@ def create_app():
         reply_to = int(reply_raw) if reply_raw.isdigit() else None
         _post, _ganitra, error = study_groups.post_message(
             group_id, user["id"], request.form.get("text", ""),
-            reply_to=reply_to)
+            reply_to=reply_to,
+            client_message_id=request.form.get("client_message_id"))
         group = study_groups.get_group(group_id)
         if group is None:
             return redirect(url_for("groups_view"))
