@@ -73,13 +73,20 @@ def _split_subquestions(source: str) -> list[str]:
         r"(?im)^\s*(?:(?:question|ques|q)\s*)?(?:"
         r"\(?[a-h]\)|[1-9][0-9]*[.)])\s+"
     )
-    matches = list(marker.finditer(source))
+    # Some clients and prompt fixtures serialize line breaks as the
+    # two-character escape "\\n". Treat those exactly like real line
+    # boundaries for parsing, while leaving the original question text
+    # untouched in the returned evidence.
+    parse_source = (source.replace("\\r\\n", "\n")
+                    .replace("\\n", "\n").replace("\\r", "\n"))
+    matches = list(marker.finditer(parse_source))
     if len(matches) < 2:
         return []
     parts = []
     for index, match in enumerate(matches):
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(source)
-        part = source[match.end():end].strip()
+        end = (matches[index + 1].start()
+               if index + 1 < len(matches) else len(parse_source))
+        part = parse_source[match.end():end].strip()
         if part:
             parts.append(part)
     return parts if len(parts) >= 2 else []

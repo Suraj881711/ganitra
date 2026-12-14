@@ -423,6 +423,14 @@ def build_teacher_instruction(*, language: str | None = None,
                 "separately and in the original order. Do not omit or merge "
                 "parts. Preserve every item exactly; never silently "
                 "normalise a changed sign, value, unit, or condition."
+                + (
+                    " Verbatim subquestions, in required answer order: "
+                    + " | ".join(
+                        f"Part {index + 1}: {part}"
+                        for index, part in enumerate(
+                            question_analysis.get("subquestions") or []))
+                    if question_analysis.get("subquestions") else ""
+                )
             )
     return " ".join(part for part in (
         "Act as Ganitra, a patient maths tutor and reasoning assistant.",
