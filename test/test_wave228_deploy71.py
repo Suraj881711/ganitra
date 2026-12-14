@@ -200,11 +200,10 @@ def test_named_gk_hindi_answered_live_shape(
     # A general question is not dressed up as a maths
     # question post.
     assert post["kind"] == "chat"
-    # The route really reached the provider with the
-    # GENERAL prompt (no NOT_MATHS rule) — the native
-    # chain's own call still carried the maths prompt.
-    assert any("NOT_MATHS" not in p for p in seen)
-    assert any("NOT_MATHS" in p for p in seen)
+    # A non-maths group question uses the general prompt only;
+    # it must not trigger a redundant maths-only provider call.
+    assert seen
+    assert all("NOT_MATHS" not in p for p in seen)
 
 
 def test_named_gk_english_answered_live_shape(
