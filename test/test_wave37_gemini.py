@@ -100,10 +100,9 @@ def test_fallback_question_is_upgraded_by_gemini(gemini_spy):
     assert result.get("answer") != (
         "Son is 9 years old and father is 36 years old")
     assert result.get("ai_generated") is not True
-    steps = result.get("steps") or []
-    assert len(steps) >= 3
-    assert all("Answer:" not in s for s in steps)
-    assert all(not s[:1].isdigit() or "x" in s[:3] for s in steps)
+    # The rejected candidate's worked steps must not leak
+    # into the user-visible unverified response.
+    assert result.get("steps") == []
     assert len(gemini_spy) == 1
     sent = gemini_spy[0]["payload"]["contents"][0]["parts"][0]["text"]
     assert AGES_Q in sent
