@@ -89,3 +89,16 @@ def test_turn_planner_keeps_complete_geometry_question_solvable():
     )
     assert turn["intent"] == "solve"
     assert turn["question_analysis"]["needs_clarification"] is False
+
+
+@pytest.mark.parametrize("language,low,high", [
+    ("mr", 0x0900, 0x097F),
+    ("bn", 0x0980, 0x09FF),
+    ("ta", 0x0B80, 0x0BFF),
+    ("te", 0x0C00, 0x0C7F),
+])
+def test_clarification_uses_selected_indian_language_script(language, low, high):
+    analysis = analyze_question("Find area of a rectangle")
+    prompt = clarification_question(analysis, language=language)
+    assert prompt
+    assert any(low <= ord(char) <= high for char in prompt)
