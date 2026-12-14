@@ -105,7 +105,11 @@ def test_fallback_question_is_upgraded_by_gemini(gemini_spy):
     assert result.get("steps") == []
     assert len(gemini_spy) == 1
     sent = gemini_spy[0]["payload"]["contents"][0]["parts"][0]["text"]
-    assert AGES_Q in sent
+    # The app normalizes spelled-out numbers before the solver
+    # and provider prompt; the normalized question, not stale raw
+    # wording, is the canonical content sent to the model.
+    from human_brain import normalize_human_text
+    assert normalize_human_text(AGES_Q) in sent
     assert "Answer:" in sent  # the house-style instruction rides along
     assert gemini_spy[0]["timeout"] == gemini_fallback.TIMEOUT_SECONDS
 
