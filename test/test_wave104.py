@@ -98,10 +98,13 @@ def test_menu_button_keeps_tap_target_and_press_effect():
 
 # --- (b) ☰ is the rightmost item in the bar ------------------------------
 
-def test_plus_comes_before_menu_in_chat_header():
+def test_chat_header_uses_the_sidebar_menu_and_centered_mascot():
     header = _header_block(INDEX)
-    assert header.index('class="chats-plus"') \
-        < header.index('{% include "_menu.html" %}')
+    assert 'class="mascot-buddy"' in header
+    assert '{% include "_menu.html" %}' in header
+    # The redesigned sidebar owns New Chat; the old header plus
+    # control is intentionally no longer rendered.
+    assert 'class="chats-plus"' not in header
 
 
 def test_plus_comes_before_menu_in_base_header():
@@ -143,16 +146,21 @@ def test_menu_panel_still_full_page_fixed():
     assert decl in CSS and decl in BASE
 
 
-def test_menu_items_and_order_untouched():
-    items = re.findall(r'<a href="([^"]+)">', MENU)
-    assert items == ["/chats", "/board", "/papers",
-                     "/practice-mode", "/practice", "/test",
-                     "/topics", "/mistakes",
-                     "/solution/print?style=hand",
-                     "/parent-report", "/progress"]
+def test_menu_items_and_order_match_the_current_sidebar():
+    nav = MENU.split('<nav class="menu-items">', 1)[1].split(
+        "</nav>", 1)[0]
+    items = re.findall(r'<a\\b[^>]*href=["\\']([^"\\']+)["\\']', nav)
+    assert items == [
+        "/?new=1", "/groups", "/practice", "/saved", "/progress",
+        "/chats", "/", "/?newtab=1", "/account", "/settings",
+        "/help", "/about", "/logout", "/?mode=login", "/?mode=signup",
+    ]
+    assert 'class="menu-section">LEARNING' in nav
+    assert 'class="menu-section">WORKSPACE' in nav
+    assert 'class="menu-section">ACCOUNT' in nav
 
 
 def test_pins_bumped_for_this_css_change():
-    assert "filename='style.css', v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "filename='style.css', v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW
