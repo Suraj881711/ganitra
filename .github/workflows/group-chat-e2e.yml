@@ -7,6 +7,8 @@ on:
     paths:
       - "groups.py"
       - "app.py"
+      - "api.py"
+      - "fallback.py"
       - "templates/group.html"
       - "test/test_group_chat_multiplayer_e2e.py"
       - "test/test_wave225_groups_flow.py"
