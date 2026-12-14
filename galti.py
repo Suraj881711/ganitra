@@ -272,14 +272,20 @@ def natural_check_result(text, lang=None):
     # contains their intent phrase, hence no language signal.
     return step_check_result(
         _synthesised(split["question"], split["steps"]),
-        lang=lang, flavour_hint=_flavour(text))
+        lang=lang, flavour_hint=flavour_of(text))
 
 
 def flavour_of(text):
-    """The reply flavour (en / roman / dev) of a message —
-    parked alongside a pending prompt so the verdict two
-    turns later still speaks the student's language."""
-    return _flavour(text)
+    """Preserve explicit script evidence in mixed-language check requests."""
+    raw = str(text or "")
+    if re.search(r"[\\u0900-\\u097f]", raw):
+        return "dev"
+    lower = normalize_hinglish_text(raw).lower()
+    if re.search(
+            r"\\b(?:meri|mera|maine|mene|galti|sahi|samjhao|"
+            r"batao|nikalo|karo|kaise|kyun|kyu)\\b", lower):
+        return "roman"
+    return _flavour(raw)
 
 
 def check_pending_steps(pending_question, text, lang=None,
@@ -356,7 +362,7 @@ def prompt_result(text, has_question):
     (plain, so the chat renders it as a simple bubble with no
     explanation/advice/teach attached — exactly like the
     Wave 67 one-liners)."""
-    flavour = _flavour(text)
+    flavour = flavour_of(text)
     line = _PROMPT.get((flavour, bool(has_question)),
                        _PROMPT[("en", bool(has_question))])
     return {

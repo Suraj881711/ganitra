@@ -286,8 +286,10 @@ def prepare_turn(message: Any, *, language: str | None = None,
     # Deterministic evidence extraction runs before any solver/AI sees the turn.
     try:
         from question_understanding import analyze_question
+        # Route on normalized text, but extract evidence from the untouched
+        # student message so values, units, coordinates and MCQ options survive.
         question_analysis = analyze_question(
-            normalized, history_available=bool(available_context))
+            original, history_available=bool(available_context))
     except Exception:
         question_analysis = {"schema_version": 1, "action": "unspecified",
                              "needs_clarification": False,

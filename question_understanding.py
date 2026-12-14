@@ -111,6 +111,9 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
     ])
     requested_outputs = [name for pattern, name in _OUTPUT_PATTERNS
                          if _matches(pattern, source)]
+    if (re.search(r"\\bshow\\s+(?:the\\s+)?steps?\\b", source, re.I)
+            and "steps" not in requested_outputs):
+        requested_outputs.append("steps")
     subquestions = _split_subquestions(original[:_MAX_TEXT])
 
     missing: list[str] = []
