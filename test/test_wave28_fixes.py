@@ -54,10 +54,12 @@ def client(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     c = app.test_client()
+    c.environ_base["REMOTE_ADDR"] = "198.51.100.28"
     c.post("/signup", data={
-        "name": "W28 Fixes Tester", "class": "8", "board": "CBSE",
+        "name": "W28 Fixes Tester", "username": "w28.fixes.tester",
+        "email": "w28@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w28-fixes-pass"})
+        "password": "w28-fixes-pass", "confirm": "w28-fixes-pass"})
     return c
 
 
@@ -99,7 +101,8 @@ def test_sprite_urls_versioned_everywhere(client):
     # sprite remains, so the count drops from two to one.
     assert page.count("scene-eagle.webp?v=29") == 0
     assert page.count("scene-tiger.webp?v=29") == 0
-    assert page.count("scene-boy.webp?v=29") == 1
+    assert "robot-wave.webp" in page
+    assert "scene-boy.webp" not in page
     # No unversioned sprite URL survives anywhere in the page:
     # every mention of a sprite file carries the version query.
     for name in ("eagle", "tiger", "boy"):
