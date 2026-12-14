@@ -2433,10 +2433,11 @@ def create_app():
         try:
             if ocr.backend_available():
                 corroboration = ocr.ocr_image(data)
-                conflicts = question_reading.math_token_conflicts(
+                from question_understanding import compare_transcriptions
+                comparison = compare_transcriptions(
                     "\n".join(questions),
                     normalize_ocr_text(corroboration.text))
-                if conflicts:
+                if comparison["needs_student_confirmation"]:
                     confirmations.append(
                         "Please verify the mathematical numbers and "
                         "symbols: independent OCR reads disagree.")
