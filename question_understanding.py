@@ -165,7 +165,14 @@ def analyze_question(text: Any, *, history_available: bool = False) -> dict[str,
             r"\bcompare\s+(?:these|dono|them)\b", lowered):
         if len(quantities) < 2:
             missing.append("comparison_values")
-    if _matches(r"\b(?:this|that|it|same|iska|uska|ye|woh)\b", lowered) and not history_available:
+    # "that" is also a grammatical complementiser ("probability that
+    # both coins show heads"), not necessarily a reference to prior chat.
+    # Only treat it as contextual when it explicitly points to a noun.
+    has_context_reference = (
+        _matches(r"\b(?:this|it|same|iska|uska|ye|woh)\b", lowered)
+        or _matches(r"\bthat\s+(?:one|question|step|method|answer)\b",
+                    lowered))
+    if has_context_reference and not history_available:
         # A pronoun alone is not enough: require an otherwise elliptical ask.
         if len(source.split()) <= 7 and not quantities and not operators:
             missing.append("referenced_context")
