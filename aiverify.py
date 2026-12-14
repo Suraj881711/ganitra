@@ -1036,17 +1036,17 @@ def unit_dimension_check(question, result):
     if not answer:
         return "none", "unit_dimension"
     expected = None
-    if re.search(r"\b(area|क्षेत्रफल)\b", q):
+    if re.search(r"\b(area|क्षेत्रफल|kshetrafal|kshetra\s+phal)\b", q):
         expected = "area"
-    elif re.search(r"\b(volume|आयतन)\b", q):
+    elif re.search(r"\b(volume|आयतन|aayatan)\b", q):
         expected = "volume"
-    elif re.search(r"\b(speed|velocity|गति|चाल)\b", q):
+    elif re.search(r"\b(speed|velocity|गति|चाल|gati|chaal)\b", q):
         expected = "speed"
-    elif re.search(r"\b(time|duration|समय)\b", q):
+    elif re.search(r"\b(time|duration|समय|samay)\b", q):
         expected = "time"
-    elif re.search(r"\b(mass|weight|वजन|द्रव्यमान)\b", q):
+    elif re.search(r"\b(mass|weight|वजन|द्रव्यमान|vajan|dravyman)\b", q):
         expected = "mass"
-    elif re.search(r"\b(length|height|breadth|width|distance|radius|diameter|perimeter|circumference|लंबाई|चौड़ाई|ऊंचाई|दूरी|परिधि)\b", q):
+    elif re.search(r"\b(length|height|breadth|width|distance|radius|diameter|perimeter|circumference|लंबाई|चौड़ाई|ऊंचाई|दूरी|परिधि|lambai|chaudai|unchai|duri|paridhi)\b", q):
         expected = "length"
     # A conversion asks for the target unit, which is stronger than
     # generic wording such as "convert 3 hours into minutes".
