@@ -12,9 +12,13 @@ from typing import Any
 _MAX_TEXT = 8000
 
 _NUMBER = re.compile(
-    r"(?<![A-Za-z])[-+]?\d+(?:\.\d+)?(?:\s*/\s*\d+)?"
-    r"(?:\s*(?:cm|mm|km|m|kg|g|ml|l|litres?|liters?|°|degrees?|"
-    r"rupees?|rs\.?|hours?|minutes?|seconds?|days?|years?|%))?",
+    # Prefer a unit-bearing whole/decimal quantity first, but keep
+    # fractions as their own token (e.g. "3/4 m" -> "3/4"). This
+    # preserves the exact rational value for downstream reasoning.
+    r"(?<![A-Za-z])(?:[-+]?\d+(?:\.\d+)?\s*"
+    r"(?:cm|mm|km|m|kg|g|ml|l|litres?|liters?|°|degrees?|"
+    r"rupees?|rs\.?|hours?|minutes?|seconds?|days?|years?|%)"
+    r"|[-+]?\d+(?:\.\d+)?(?:\s*/\s*\d+)?)",
     re.IGNORECASE,
 )
 _VARIABLE = re.compile(r"(?<![A-Za-z])[a-z](?![A-Za-z])", re.IGNORECASE)
