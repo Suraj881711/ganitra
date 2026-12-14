@@ -74,7 +74,7 @@ def test_page_renders_for_signed_in_student(client):
     for n in (6, 7, 8, 9, 10):
         assert f'value="{n}"' in html
     # nav entry added next to Previous Papers in the shared menu
-    assert 'href="/practice-mode"' in html
+    assert 'href="/practice"' in html
 
 
 def test_anonymous_visitors_are_kept_out(anon_client):
