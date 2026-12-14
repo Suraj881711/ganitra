@@ -22,40 +22,6 @@ def _db(tmp_path, monkeypatch):
     return path
 
 
-def test_chat_step_check_verdicts_are_saved_as_assessments(tmp_path, monkeypatch):
-    from flask import Flask, session
-    from api import _ctx_record
-    _db(tmp_path, monkeypatch)
-    app = Flask("step-check-assessment-test")
-    app.secret_key = "test-only"
-    with app.test_request_context("/api/solve"):
-        session["user_id"] = "step-student"
-        session["saathi_class"] = 9
-        _ctx_record("chat-1", "Solve 2x=8", {"type": "step_check",
-            "fallback_kind": "step_check", "_learning_assessment": {"correct": True}})
-        _ctx_record("chat-1", "Solve x+3=7", {"type": "step_check",
-            "fallback_kind": "step_check", "_learning_assessment": {"correct": False}})
-        _ctx_record("chat-1", "Solve x+1=2", {"type": "step_check",
-            "fallback_kind": "step_check"})
-    profile = si.learning_profile("step-student")
-    assert profile["assessed"] == 2
-    assert sum(t["correct"] for t in profile["topics"]) == 1
-    assert sum(t["incorrect"] for t in profile["topics"]) == 1
-
-
-def test_admin_analytics_requires_allowlisted_account(client, monkeypatch):
-    monkeypatch.setenv("GANITRA_ADMIN_USER_IDS", "admin-1")
-    assert client.get("/api/admin/analytics").status_code == 401
-    with client.session_transaction() as sess:
-        sess["user_id"] = "student-1"
-    assert client.get("/api/admin/analytics").status_code == 403
-    assert client.get("/admin/analytics").status_code == 403
-    with client.session_transaction() as sess:
-        sess["user_id"] = "admin-1"
-    assert client.get("/api/admin/analytics").status_code == 200
-    assert client.get("/admin/analytics").status_code == 200
-
-
 def test_memory_persists_across_calls_and_is_account_scoped(tmp_path, monkeypatch):
     _db(tmp_path, monkeypatch)
     assert si.record_turn(
@@ -553,14 +519,96 @@ def test_adaptive_practice_uses_verified_weak_topic_builder(
         si.record_assessment("student", "Solve linear equation",
                              is_correct=False, now=i + 1)
     import weak_practice
-    monkeypatch.setattr(weak_practice, "build_weak_set", lambda mistakes, cls,
-                        count=5, seed=None: {
-        "items": [{"topic": "algebra", "question": "Solve 2x=4",
-                   "answer": "2", "checker": "exact"}],
-        "plan": [{"topic": "algebra", "allocated": 1, "served": 1}],
-        "general": False,
-    })
+    seen = {}
+    def fake_build(mistakes, cls, count=5, seed=None,
+                   difficulty_by_topic=None):
+        seen.update(difficulty_by_topic or {})
+        return {
+            "items": [{"topic": "algebra", "question": "Solve 2x=4",
+                       "answer": "2", "checker": "exact"}],
+            "plan": [{"topic": "algebra", "allocated": 1, "served": 1}],
+            "general": False,
+        }
+    monkeypatch.setattr(weak_practice, "build_weak_set", fake_build)
     result = si.generate_adaptive_practice("student", student_class=9)
     assert result["status"] == "ok"
-    assert result["items"][0]["difficulty"] == "easy"
+    assert seen["algebra"] == "easy"
     assert result["student_class"] == 9
+
+
+
+def test_personalized_practice_api_is_authenticated_and_class_aware(
+        client, tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    assert client.post("/api/learning/practice", json={}).status_code == 401
+    with client.session_transaction() as sess:
+        sess["user_id"] = "practice-api"
+        sess["saathi_class"] = 5
+    response = client.post("/api/learning/practice", json={"count": 3})
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload["ok"] is True
+    assert payload["status"] == "unsupported_class"
+    assert payload["items"] == []
+
+
+
+def test_practice_generator_exposes_class_preserving_difficulty_tiers():
+    import practice_gen
+    easy = practice_gen.generate_question(9, "algebra", seed=17,
+                                          difficulty="easy")
+    hard = practice_gen.generate_question(9, "algebra", seed=17,
+                                          difficulty="hard")
+    assert easy["class_num"] == hard["class_num"] == 9
+    assert easy["difficulty"] == "easy"
+    assert hard["difficulty"] == "hard"
+    assert easy["params"] != hard["params"] or easy["kind"] != hard["kind"]
+
+
+def test_mistake_history_is_lifetime_while_progress_is_recent_window(
+        tmp_path, monkeypatch):
+    _db(tmp_path, monkeypatch)
+    for i in range(25):
+        si.record_assessment("history", "Solve linear equation",
+                             is_correct=False, now=i + 1)
+    for i in range(10):
+        si.record_assessment("history", "Solve linear equation",
+                             is_correct=True, now=i + 30)
+    data = si.learning_insights("history")
+    assert data["mistake_history"][0]["incorrect_attempts"] == 25
+    assert data["progress"]["recent_accuracy"] == 1.0
+    assert data["progress"]["trend"] == "improving"
+
+
+def test_chat_step_check_verdicts_are_saved_as_assessments(tmp_path, monkeypatch):
+    from flask import Flask, session
+    from api import _ctx_record
+    _db(tmp_path, monkeypatch)
+    app = Flask("step-check-assessment-test")
+    app.secret_key = "test-only"
+    with app.test_request_context("/api/solve"):
+        session["user_id"] = "step-student"
+        session["saathi_class"] = 9
+        _ctx_record("chat-1", "Solve 2x=8", {"type": "step_check",
+            "fallback_kind": "step_check", "_learning_assessment": {"correct": True}})
+        _ctx_record("chat-1", "Solve x+3=7", {"type": "step_check",
+            "fallback_kind": "step_check", "_learning_assessment": {"correct": False}})
+        _ctx_record("chat-1", "Solve x+1=2", {"type": "step_check",
+            "fallback_kind": "step_check"})
+    profile = si.learning_profile("step-student")
+    assert profile["assessed"] == 2
+    assert sum(t["correct"] for t in profile["topics"]) == 1
+    assert sum(t["incorrect"] for t in profile["topics"]) == 1
+
+
+def test_admin_analytics_requires_allowlisted_account(client, monkeypatch):
+    monkeypatch.setenv("GANITRA_ADMIN_USER_IDS", "admin-1")
+    assert client.get("/api/admin/analytics").status_code == 401
+    with client.session_transaction() as sess:
+        sess["user_id"] = "student-1"
+    assert client.get("/api/admin/analytics").status_code == 403
+    assert client.get("/admin/analytics").status_code == 403
+    with client.session_transaction() as sess:
+        sess["user_id"] = "admin-1"
+    assert client.get("/api/admin/analytics").status_code == 200
+    assert client.get("/admin/analytics").status_code == 200
