@@ -35,8 +35,8 @@ def test_expansion_has_at_least_five_items_for_every_existing_class_topic():
     actual = Counter((int(item["class"]), item["topic"]) for item in added)
     assert len(expected) == 87
     assert set(actual) == expected
-    assert all(actual[pair] >= 5 for pair in expected)
-    assert len(added) >= 435
+    assert all(actual[pair] >= (10 if pair[0] in (11, 12) else 5) for pair in expected)
+    assert len(added) >= 495
 
 
 def test_expansion_schema_metadata_and_independent_sympy_recomputation():
@@ -124,8 +124,8 @@ def test_topic_specific_hcf_triangle_and_simultaneous_equation_rules():
             assert first + second + third == 180
         elif topic in ("pair of linear equations",
                        "linear equations in two variables"):
-            first_rhs = int(item["givens"]["first_equation"].split("=")[1])
-            second_rhs = int(item["givens"]["second_equation"].split("=")[1])
-            solved = sp.solve((sp.Eq(x + y, first_rhs),
-                               sp.Eq(x - y, second_rhs)), (x, y))
+            first_lhs, first_rhs = item["givens"]["first_equation"].split("=")
+            second_lhs, second_rhs = item["givens"]["second_equation"].split("=")
+            solved = sp.solve((sp.Eq(sp.sympify(first_lhs), sp.sympify(first_rhs)),
+                               sp.Eq(sp.sympify(second_lhs), sp.sympify(second_rhs))), (x, y))
             assert solved[x] == sp.Integer(item["answer_value"])
