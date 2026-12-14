@@ -1407,13 +1407,34 @@ def semantic_step_check(question, result):
     not_applicable and still need the deterministic final-answer or
     cross-provider gate below. A checker exception fails closed.
     """
+    # Prose answers (history, advice, definitions) do not contain
+    # mathematical working to validate. Do not reject them merely
+    # because their response has no numbered solution steps.
+    if not _expects_value(question):
+        return "not_applicable", "semantic_steps_not_required"
+    q = str(question or "").strip()
+    # The student-facing step checker currently has a deliberately
+    # narrower, solver-backed scope than the full maths domain. In
+    # particular, applied/word-problem reference solves can be
+    # imperfect; treating their "incorrect" verdict as authoritative
+    # would reject valid provider working (e.g. simple-interest steps).
+    # Use this semantic gate only for explicit algebraic equation or
+    # expression questions; other families retain deterministic answer,
+    # numeric-balance, units and provider-consensus checks.
+    algebraic = bool(
+        re.search(r"\\b(?:solve|simplify|factori[sz]e|expand|equation)\\b", q, re.I)
+        and re.search(r"[A-Za-z]", q)
+        and re.search(r"[=+*/^()-]", q)
+    )
+    if not algebraic:
+        return "not_applicable", "semantic_steps_out_of_scope"
     steps = (result or {}).get("steps") or []
     if not steps:
         return "fail", "steps_missing"
     try:
         from stepcheck import step_check_result
         submitted = (
-            str(question or "").strip()
+            q
             + "\nmy solution:\n"
             + "\n".join(str(item) for item in steps)
         )
