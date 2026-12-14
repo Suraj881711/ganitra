@@ -133,7 +133,7 @@ def test_separable_family(q, expected):
     steps = _steps(res)
     assert len(steps) >= 3
     assert "Separate the variables" in steps[0]
-    assert "Integrating both sides" in steps[1]
+    assert steps[1].startswith("Integrate:")
     assert steps[-1].endswith(expected + ".")
 
 
