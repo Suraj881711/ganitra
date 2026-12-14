@@ -1112,8 +1112,13 @@ def step_check_result(question, lang=None, flavour_hint=None):
     # Selected response language wins over the language/script of the
     # submitted steps. This keeps a Marathi/Tamil/Telugu preference stable.
     lang_flavour = {"hi": "dev", "hinglish": "roman"}.get(lang, lang)
-    flavour = (lang_flavour if lang_flavour in _STR else
-               (flavour_hint or _flavour(question)))
+    # A two-turn "check my work" flow carries the language style
+    # from the student's original intent message. Bare equations in
+    # the follow-up contain no language signal, and auto-detection can
+    # otherwise mistake them for Hindi; preserve that explicit context.
+    flavour = (flavour_hint if flavour_hint in _STR else
+               (lang_flavour if lang_flavour in _STR else
+                _flavour(question)))
     S = _STR.get(flavour, _STR["en"])
     if scope is None:
         return _out_of_scope(ref, S)
