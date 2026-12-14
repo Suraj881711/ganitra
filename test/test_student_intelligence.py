@@ -676,7 +676,8 @@ def test_api_brain_history_injects_account_profile_without_cross_chat_turns(
     from flask import session
 
     monkeypatch.setattr(api, "_ctx_turns", lambda chat_key: [
-        {"q": "This chat question", "a": "This chat answer"},
+        {"q": "This chat question", "a": "This chat answer",
+         "t": "", "op": "", "topic": "general_maths"},
     ])
     monkeypatch.setattr(si, "learning_profile", lambda user_id: {
         "assessed": 4,
