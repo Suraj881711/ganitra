@@ -3047,6 +3047,7 @@ def _w159_problem_bearing(question):
     _atom_count = len(_w159_atoms(q))
     if _atom_count < 1:
         return False
+    _single_atom_problem = False
     # A one-number ask can still be a complete computation:
     # sqrt(144), 5! (in prose), sin 75, 180 degrees to radians,
     # a 52-card event, or a side/radius supplied for mensuration.
@@ -3073,7 +3074,9 @@ def _w159_problem_bearing(question):
                 r"\bnikale\b|\bwhat'?s\b|kya\s+hota",
                 q, re.I)
         )
-        if not (_single_atom_schema and _single_atom_ask):
+        _single_atom_problem = bool(
+            _single_atom_schema and _single_atom_ask)
+        if not _single_atom_problem:
             return False
     # A why-question ("probability 0 aur 1 ke beech kyun hoti
     # hai?") is a concept ask, not a concrete problem, even
@@ -3083,6 +3086,8 @@ def _w159_problem_bearing(question):
                 "find", "calculate", "compute", "evaluate",
                 "nikalo", "batao", "kitna", "kitne", "kitni")):
         return False
+    if _single_atom_problem:
+        return True
     if any(w in q for w in _W159_ASK_WORDS):
         return True
     return any(w in q for w in _W159_SCHEMA_WORDS)
