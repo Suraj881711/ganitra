@@ -5411,7 +5411,7 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
         var text = String(value || "").replace(/²/g, "^2")
           .replace(/³/g, "^3").replace(/[−–]/g, "-")
           .replace(/×/g, "*").replace(/÷/g, "/");
-        return text.match(/<=|>=|\\d+(?:\\.\\d+)?|[+\\-*\\/=<>≤≥^√π%¼½¾⅓⅔⅛⅜⅝⅞±∓∑∏∫∞∠∥∝∈∉∪∩⊂⊆°!]/g) || [];
+        return text.match(/<=|>=|[0-9]+([.][0-9]+)?|[+*/=<>≤≥^√π%¼½¾⅓⅔⅛⅜⅝⅞±∓∑∏∫∞∠∥∝∈∉∪∩⊂⊆°!-]/g) || [];
       }
       function visionCorroborate(blob, visionText) {
         if (!window.Tesseract ||
