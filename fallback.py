@@ -5216,13 +5216,13 @@ def _with_fallback_chain(question, result, lang=None,
     # saathi.py's docstring).
     try:
         from saathi import saathi_result
-            w228_saathi = saathi_result(
-                question, hindi, lang=lang,
-                lang_request=lang_request)
-        except Exception:
-            w228_saathi = None
-        if w228_saathi is not None:
-            return w228_saathi
+        w228_saathi = saathi_result(
+            question, hindi, lang=lang,
+            lang_request=lang_request)
+    except Exception:
+        w228_saathi = None
+    if w228_saathi is not None:
+        return w228_saathi
     if _is_nonmaths(question):
         return _nonmaths_result(question, hindi, req_flavour)
 
