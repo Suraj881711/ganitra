@@ -11,7 +11,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ganitra-full-regression-${{ github.event.pull_request.number || github.ref }}
+  # Use the head branch name for both push and pull_request events
+  # so one commit cannot launch two independent full-suite queues.
+  group: ganitra-full-regression-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
