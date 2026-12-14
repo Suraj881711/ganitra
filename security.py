@@ -72,9 +72,9 @@ Three pieces live here so app.py only wires them:
 """
 import os
 import secrets
-import time
 
-from flask import Response, current_app, jsonify, request, session
+from flask import Response, jsonify, request, session
+from rate_limit import count_events, record_event
 
 # ------------------------------------------------------------------ CSRF
 
@@ -254,42 +254,30 @@ _AUTH_IP_WINDOW = float(os.environ.get("GANITRA_AUTH_IP_WINDOW",
                                        "900"))
 
 
-def _auth_ip_hits():
-    """The live (unexpired) failure timestamps for this IP.
-    Fail-open: any bookkeeping error reads as no hits."""
-    store = current_app.extensions.setdefault(
-        "ganitra_auth_ip_fails", {})
-    ip = request.remote_addr or "unknown"
-    now = time.monotonic()
-    hits = [t for t in store.get(ip, [])
-            if now - t < _AUTH_IP_WINDOW]
-    store[ip] = hits
-    return hits
-
-
 def auth_ip_throttled():
     """True when this IP has burned its failed-auth budget.
-    Fail-open on any error: a limiter bug must never lock a
-    classroom out."""
+
+    Failure timestamps are persisted in the shared SQLite database, so
+    multiple workers cannot reset the spray budget by receiving requests
+    in different processes. Storage/limiter errors fail open.
+    """
     if _AUTH_IP_LIMIT <= 0:
         return False
     try:
-        return len(_auth_ip_hits()) >= _AUTH_IP_LIMIT
+        return count_events(
+            "auth-failure", request.remote_addr or "unknown",
+            _AUTH_IP_WINDOW) >= _AUTH_IP_LIMIT
     except Exception:
         return False
 
 
 def record_auth_ip_failure():
-    """Count one FAILED auth attempt (bad login, bad favourite,
-    failed signup) against this IP. Successful attempts are
-    never recorded — that is what keeps a school NAT safe."""
+    """Persist one FAILED auth attempt for this client IP only."""
     if _AUTH_IP_LIMIT <= 0:
         return
     try:
-        hits = _auth_ip_hits()
-        hits.append(time.monotonic())
-        store = current_app.extensions.setdefault(
-            "ganitra_auth_ip_fails", {})
-        store[request.remote_addr or "unknown"] = hits
+        record_event(
+            "auth-failure", request.remote_addr or "unknown",
+            _AUTH_IP_WINDOW)
     except Exception:
         pass
