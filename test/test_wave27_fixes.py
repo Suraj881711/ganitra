@@ -32,10 +32,12 @@ def page(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     client = app.test_client()
+    client.environ_base["REMOTE_ADDR"] = "198.51.100.27"
     client.post("/signup", data={
-        "name": "W27 Fixes Tester", "class": "8", "board": "CBSE",
+        "name": "W27 Fixes Tester", "username": "w27.fixes.tester",
+        "email": "w27@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w27-fixes-pass"})
+        "password": "w27-fixes-pass", "confirm": "w27-fixes-pass"})
     return client.get("/").get_data(as_text=True)
 
 
