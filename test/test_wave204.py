@@ -252,16 +252,24 @@ def test_messy_but_real_native(question, want):
     (LADKE_Q, "20 rupaye bache", "20",
      ["Spent = 3 × 10 = 30", "Remaining = 50 - 30 = 20"]),
 ])
-def test_messy_but_real_ai_answered(db, monkeypatch,
-                                    question, leg_answer,
-                                    want, steps):
+def test_two_provider_value_claim_fails_closed(db, monkeypatch,
+                                               question, leg_answer,
+                                               want, steps):
+    # Two matching providers are not independent enough to
+    # establish a value claim. The verifier requires all three
+    # provider legs before it can return low-confidence,
+    # explicitly unverified consensus.
     leg_g = _ai("gemini", leg_answer, steps)
     leg_q = _ai("groq", leg_answer, steps)
     _stub_legs(monkeypatch, gemini=leg_g, groq=leg_q,
                openrouter=None)
     res = fallback_answer(question)
-    assert want in str(res.get("answer") or "")
-    assert res.get("fallback_kind") in ("gemini", "groq")
+    answer = str(res.get("answer") or "")
+    assert res.get("fallback_kind") == "unverified"
+    assert res.get("op") == "unverified"
+    assert want not in answer
+    assert leg_answer not in answer
+    assert res.get("steps") == []
     assert_not_clarify(res)
     assert_no_retired(res)
 
