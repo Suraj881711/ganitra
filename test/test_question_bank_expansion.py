@@ -77,6 +77,7 @@ def test_near_duplicate_guard_for_new_items_and_same_topic_legacy_items():
     # Compare new items pairwise and against legacy items in the same
     # class/topic. The 0.94 threshold catches copy-with-number-changes
     # while allowing genuinely different problem statements.
+    new_questions = {item["question"] for item in added}
     groups = {}
     for item in original + added:
         groups.setdefault((int(item["class"]), item["topic"]), []).append(item["question"])
@@ -86,7 +87,7 @@ def test_near_duplicate_guard_for_new_items_and_same_topic_legacy_items():
                 ratio = difflib.SequenceMatcher(None, _norm(left), _norm(right)).ratio()
                 # Historical bank contains some near-duplicate pairs; only
                 # enforce this gate whenever at least one side is new.
-                if left in {x["question"] for x in added} or right in {x["question"] for x in added}:
+                if left in new_questions or right in new_questions:
                     assert ratio < 0.94, (key, ratio, left, right)
 
 
@@ -100,4 +101,5 @@ def test_real_class_aware_lookup_loads_versioned_expansion():
         assert result["verified"] is True
         assert result["bank_id"] == item["id"]
         assert result["answer"] == item["final_answer"]
-    assert bank.bank_size() >= 1813 + len(added)
+    all_questions = [_norm(item["question"]) for item in _records(BASE) + added]
+    assert bank.bank_size() == len(set(all_questions))
