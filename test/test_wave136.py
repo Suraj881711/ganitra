@@ -201,8 +201,9 @@ def test_gemini_leg_detail_prompt_and_shape(monkeypatch):
     assert set(out) == {"type", "op", "answer", "steps",
                         "fallback", "fallback_kind",
                         "ai_generated"}
-    assert out["fallback_kind"] == "gemini"
-    assert out["answer"] == (
+    # A single provider cannot be promoted to a verified answer.
+    assert out["fallback_kind"] == "unverified"
+    assert out["answer"] != (
         "Son is 12 years old and father is 34 years old")
     # Without the flag the prompt is the plain one.
     out = gemini_fallback.try_gemini_answer(AGES_Q)
