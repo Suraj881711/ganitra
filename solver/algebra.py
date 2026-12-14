@@ -178,16 +178,38 @@ def _factor_steps(a, b, c, var):
         return []
 
 
-def _quadratic_steps(a, b, c, var):
+def _quadratic_steps(a, b, c, var, requested_method=None):
     D = b**2 - 4 * a * c
+    if requested_method == "completing_square":
+        half = sp.simplify(b / (2 * a))
+        added = sp.simplify(half ** 2)
+        right = sp.simplify(added - c / a)
+        linear = sp.simplify(b / a)
+        return [
+            f"Divide both sides by {fmt(a)}: {var}^2 + "
+            f"{fmt(linear)}·{var} + {fmt(c / a)} = 0",
+            f"Move the constant term: {var}^2 + {fmt(linear)}·{var} = {fmt(-c / a)}",
+            f"Add ({fmt(half)})^2 = {fmt(added)} to both sides",
+            f"Complete the square: ({var} + {fmt(half)})^2 = {fmt(right)}",
+            f"Take square roots: {var} + {fmt(half)} = ±sqrt({fmt(right)})",
+            f"Therefore, {var} = -({fmt(half)}) ± sqrt({fmt(right)})",
+        ]
+    if requested_method == "factorisation":
+        factor_steps = _factor_steps(a, b, c, var)
+        if factor_steps:
+            return factor_steps
+        return [
+            "This quadratic does not split into rational linear factors; "
+            "use the quadratic formula instead."
+        ] + _quadratic_steps(a, b, c, var, "quadratic_formula")
     steps = [
         f"Write in standard form: {fmt(a)}·{var}^2 + {fmt(b)}·{var} + "
         f"{fmt(c)} = 0, so a = {fmt(a)}, b = {fmt(b)}, c = {fmt(c)}",
     ]
-    # The factor step a student is taught first — it was
-    # missing, so a factorable quadratic jumped straight to
-    # the discriminant/formula with no (x - 2)(x - 3) line.
-    steps.extend(_factor_steps(a, b, c, var))
+    # Default teaching includes a factorisation insight when it exists;
+    # an explicitly requested quadratic-formula method stays focused.
+    if requested_method != "quadratic_formula":
+        steps.extend(_factor_steps(a, b, c, var))
     steps.append(
         f"Discriminant D = b^2 - 4ac = ({fmt(b)})^2 - 4·{fmt(a)}·{fmt(c)} "
         f"= {fmt(D)}")
@@ -205,7 +227,7 @@ def _quadratic_steps(a, b, c, var):
     return steps
 
 
-def _solve_single_equation(eq_text: str):
+def _solve_single_equation(eq_text: str, requested_method=None):
     left, right = eq_text.split("=", 1)
     left_expr = parse_expression(left)
     right_expr = parse_expression(right)
@@ -231,7 +253,8 @@ def _solve_single_equation(eq_text: str):
             coeffs.get(1, 0), coeffs.get(0, 0), var)
     elif degree == 2:
         steps = _quadratic_steps(
-            coeffs.get(2, 0), coeffs.get(1, 0), coeffs.get(0, 0), var
+            coeffs.get(2, 0), coeffs.get(1, 0), coeffs.get(0, 0), var,
+            requested_method=requested_method,
         )
     else:
         steps = [
@@ -1077,6 +1100,13 @@ def _proportion59(q):
 
 def solve_algebra(question: str):
     q = question.strip()
+    requested_method = None
+    if re.search(r"\b(?:by|using)\s+(?:the\s+)?completing\s+(?:the\s+)?square\b", q, re.I):
+        requested_method = "completing_square"
+    elif re.search(r"\b(?:by|using)\s+(?:the\s+)?(?:factorisation|factorization|factoring|factorising|factorizing|splitting\s+the\s+middle\s+term)\b", q, re.I):
+        requested_method = "factorisation"
+    elif re.search(r"\b(?:by|using)\s+(?:the\s+)?quadratic\s+formula\b", q, re.I):
+        requested_method = "quadratic_formula"
 
     # Wave 59: an equation followed by a Hinglish ask tail —
     # "x^2 + 7x + 12 = 0 ke mool batao" — is one equation,
@@ -1594,7 +1624,7 @@ def solve_algebra(question: str):
     if n_eq >= 2:
         return _solve_system(eq_text)
     if is_equation(eq_text) or n_eq == 1:
-        return _solve_single_equation(eq_text)
+        return _solve_single_equation(eq_text, requested_method=requested_method)
 
     # Bare symbolic expression: simplify it.
     expr = parse_expression(q)
