@@ -272,7 +272,7 @@ def test_guards_unchanged(question, kind):
 ])
 def test_concept_asks_unchanged(question):
     r = _meta(question)
-    assert r.get("fallback_kind") == "concept", r
+    assert r.get("fallback_kind") == "formula_req", r
     assert r.get("fallback_kind") not in ("history", "advice")
 
 

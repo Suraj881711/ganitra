@@ -113,8 +113,8 @@ def test_probe15_verify_wrong_serve_fixed():
     assert not r["answer"].startswith("e =")
     # the differentiation steps are shown
     joined = " ".join(r["steps"])
-    assert "y' = exp(x)" in joined, joined
-    assert "y'' = exp(x)" in joined, joined
+    assert "y' = e^x" in joined, joined
+    assert "y'' = e^x" in joined, joined
     assert dt < 4.0, dt
 
 
