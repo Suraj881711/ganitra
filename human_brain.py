@@ -247,6 +247,14 @@ def normalize_human_text(text):
     if not text:
         return text
     out = text.strip()
+    # OCR commonly reads a lowercase x as a right double quote.
+    # In an explicit "solve the equation" context, a quote
+    # immediately after a coefficient and before +/- is a
+    # variable glyph, not an inch mark or punctuation.
+    if re.search(r"\\bsolve\\b.*\\bequation\\b", out,
+                 flags=re.IGNORECASE):
+        out = re.sub(r"(?<=\\d)\\s*[”″“]\\s*(?=[+\\-])",
+                     "x", out)
     out = _words_to_digits(out)
     # Fraction words the solver knows in one spelling only:
     # "50 ka half" / "50 ka adha" mean "50 ka aadha" (op half).
