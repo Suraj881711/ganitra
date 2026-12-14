@@ -73,6 +73,8 @@ jobs:
         run: python ai_benchmark.py --solver --json /tmp/ganitra-solver-benchmark.json
       - name: Run 24-case cross-topic Class 3-12 benchmark
         run: python topic_benchmark.py
+      - name: Score cross-topic corpus through the application pipeline
+        run: python ai_benchmark.py --solver --topics --json /tmp/ganitra-topic-solver-benchmark.json
       - name: Run opt-in 1,018-case live AI benchmark
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live_benchmark }}
         env:
@@ -85,12 +87,15 @@ jobs:
             exit 1
           fi
           python ai_benchmark.py --live --json /tmp/ganitra-live-benchmark.json
+          python ai_benchmark.py --live --topics --json /tmp/ganitra-live-topic-benchmark.json
       - name: Upload live AI benchmark report
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live_benchmark }}
         uses: actions/upload-artifact@v4
         with:
           name: ganitra-live-ai-benchmark
-          path: /tmp/ganitra-live-benchmark.json
+          path: |
+            /tmp/ganitra-live-benchmark.json
+            /tmp/ganitra-live-topic-benchmark.json
           if-no-files-found: error
       - name: Run complete repository test suite
         run: python -m pytest -q -rs test
