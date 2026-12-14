@@ -82,8 +82,12 @@ def record_turn(user_id: Any, question: Any, result: Any, *,
                 outcome: str = "answered", now: float | None = None) -> bool:
     """Persist one student's completed learning turn. Anonymous turns are ignored."""
     uid = _clean(str(user_id or ""), 128)
-    q = _clean(question)
-    if not uid or not q or not isinstance(result, dict):
+    # Preserve the student's original bounded question text (including
+    # meaningful trailing spacing at the storage boundary); normalise
+    # internal whitespace without stripping the final character.
+    q = (re.sub(r"\\s+", " ", question).lstrip()[:800]
+         if isinstance(question, str) else "")
+    if not uid or not q.strip() or not isinstance(result, dict):
         return False
     answer = _clean(result.get("answer"), 1200)
     if not answer or result.get("op") == "error":
