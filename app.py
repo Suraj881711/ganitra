@@ -2705,7 +2705,8 @@ def create_app():
             "class_num": user["class_num"] if user else None,
             "board_text": user["board_text"] if user else "",
             "since_text": progress_mod.format_date(
-                user["created_at"]) if user else None,
+                user["created_at"])
+                if user and "created_at" in user.keys() else None,
             "weak_topics": weak[:5],
             "mistakes_count": len(mistakes),
             "last_report": last_report,
