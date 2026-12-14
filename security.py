@@ -64,11 +64,12 @@ Three pieces live here so app.py only wires them:
    logins, a handful of typos) can never trip it;
    a sprayer burning through names hits it after 100 tries
    total, whatever names they used. Bookkeeping is the same
-   in-memory, fail-open pattern as api.py's solve rate limit
-   (Wave 227): a limiter bug must never lock students out.
-   Numbers are env-tunable: GANITRA_AUTH_IP_LIMIT (default
-   100, 0 disables), GANITRA_AUTH_IP_WINDOW seconds (default
-   900).
+   persisted in the shared SQLite request_rate_limits table, with
+   hashed IP identities, so all workers sharing GANITRA_DB_PATH
+   enforce the same failure window. Storage/limiter errors fail
+   open rather than locking a classroom out. Numbers are
+   env-tunable: GANITRA_AUTH_IP_LIMIT (default 100, 0 disables),
+   GANITRA_AUTH_IP_WINDOW seconds (default 900).
 """
 import os
 import secrets
