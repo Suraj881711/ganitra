@@ -5329,16 +5329,16 @@ def _solve_question_uncached(question: str):
     # A three-given HCF/LCM problem is not a plain number-theory
     # query: route its missing-member schema before the generic
     # HCF/LCM intent can return only one of the two invariants.
-    if re.search(r"\bhcf\\b", working, re.I) and \\
-            re.search(r"\blcm\\b", working, re.I) and \\
-            re.search(r"\bother\\s+number\\b|\\bmissing\\s+number\\b",
-                      working, re.I):
+    if (re.search(r"\bhcf\b", working, re.I)
+            and re.search(r"\blcm\b", working, re.I)
+            and re.search(r"\bother\s+number\b|\bmissing\s+number\b",
+                          working, re.I)):
         try:
             _hcf_lcm_other = solve_applied(working)
         except Exception:
             _hcf_lcm_other = None
-        if _hcf_lcm_other is not None and \\
-                _hcf_lcm_other.get("op") == "hcf_lcm_other_number":
+        if (_hcf_lcm_other is not None
+                and _hcf_lcm_other.get("op") == "hcf_lcm_other_number"):
             if was_translated:
                 _hcf_lcm_other["interpreted_as"] = translated
             return _hcf_lcm_other
