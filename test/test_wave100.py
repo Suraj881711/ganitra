@@ -468,11 +468,16 @@ def test_similar_triangles_variant():
 
 # --- Guards: nothing else moved -------------------------------
 
-def test_genuine_concept_ask_still_gets_topics():
+def test_genuine_concept_and_named_formula_asks_use_their_owners():
     out = _solve_friendly("what is a prime number")
     assert out.get("source") == "topics"
     out = _solve_friendly("quadratic formula kya hai?")
-    assert out.get("source") == "topics"
+    import formula_req
+    assert formula_req.parse_formula_request(
+        "quadratic formula kya hai?") is not None
+    assert out.get("op") == "formula_req"
+    assert out.get("fallback_kind") == "formula_req"
+    assert out.get("steps")
 
 
 def test_ordinary_mcq_unchanged():
