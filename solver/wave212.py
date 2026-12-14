@@ -2392,25 +2392,26 @@ def _mensuration(q, t):
             coeff = 2 * r * (r + h)
             kind = "total surface area"
             formula = f"TSA = 2πr(r + h) = {coeff:g}π"
-        # Pi convention (house rule): true pi by default,
-        # 22/7 for the school mensuration shapes designed
-        # for it — a radius that is a multiple of 7, where
-        # native serves the exact 22/7 value (r=7, h=10
-        # TSA is 748, not 747.70).
-        if float(r).is_integer() and int(r) % 7 == 0:
-            val = float(coeff) * 22.0 / 7.0
+        # Use the shared pi policy: a radius of 3.5 also
+        # qualifies because its diameter is 7. Do not narrow
+        # the rule here to integral radii; that disagrees with
+        # the native mensuration solver and school-style topics.
+        from solver.pi_policy import pi_choice
+        _pi, _use_227, _reason = pi_choice(radius=r)
+        if _use_227:
+            val = float(coeff) * float(_pi)
             ans = (f"{val:g}" if float(val).is_integer()
                    else f"≈ {val:.2f}")
             return _res(
                 "cylinder_lsa" if lateral else "cylinder_tsa",
                 ans,
                 [f"Cylinder ka {kind}: {formula} "
-                 f"(π = 22/7).",
+                 f"(π = 22/7; {_reason}).",
                  f"= {ans} square units."],
                 value=val,
                 full_op="cylinder csa" if lateral
                 else "cylinder tsa")
-        val = float(coeff) * 3.141592653589793
+        val = float(coeff) * float(_pi)
         return _res(
             "cylinder_lsa" if lateral else "cylinder_tsa",
             f"≈ {val:.2f}",
