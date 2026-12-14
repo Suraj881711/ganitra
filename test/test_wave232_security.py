@@ -286,11 +286,11 @@ def test_ip_throttle_trips_after_the_threshold(monkeypatch):
     client.get("/logout")
     for i in range(5):
         resp = client.post("/login", data={
-            "name": "Spray Name %d" % i, "password": "guess123", "confirm": "guess123"})
+            "name": "spray.name.%d" % i, "password": "guess123", "confirm": "guess123"})
         assert resp.status_code == 200  # ordinary friendly error
     # The budget is burned: even the REAL name + password waits.
     resp = client.post("/login", data={
-        "throttle.real", "password": "topsecret1", "confirm": "topsecret1"})
+        "name": "throttle.real", "password": "topsecret1", "confirm": "topsecret1"})
     assert resp.status_code == 200
     assert "Too many tries" in resp.get_data(as_text=True)
 
@@ -302,17 +302,17 @@ def test_ip_throttle_counts_failures_only(monkeypatch):
     client.get("/logout")
     for i in range(4):
         client.post("/login", data={
-            "mixed.miss.%d" % i, "password": "guess123", "confirm": "guess123"})
+            "name": "mixed.miss.%d" % i, "password": "guess123", "confirm": "guess123"})
     # A success in between neither counts nor clears the slate.
     resp = client.post("/login", data={
-        "throttle.mixed", "password": "topsecret1", "confirm": "topsecret1"})
+        "name": "throttle.mixed", "password": "topsecret1", "confirm": "topsecret1"})
     assert resp.status_code == 302
     client.get("/logout")
-    client.post("/login", data={"mixed.miss.9",
+    client.post("/login", data={"name": "mixed.miss.9",
                                 "password": "guess123", "confirm": "guess123"})
     # That was failure number five — the next attempt waits.
     resp = client.post("/login", data={
-        "throttle.mixed", "password": "topsecret1", "confirm": "topsecret1"})
+        "name": "throttle.mixed", "password": "topsecret1", "confirm": "topsecret1"})
     assert resp.status_code == 200
     assert "Too many tries" in resp.get_data(as_text=True)
 
@@ -324,17 +324,17 @@ def test_name_lockout_behaviour_is_unchanged():
     client.get("/logout")
     for _i in range(8):
         client.post("/login", data={
-            "lockout.kid", "password": "wrongpass", "confirm": "wrongpass"})
+            "name": "lockout.kid", "password": "wrongpass", "confirm": "wrongpass"})
     # The Wave-17b rule exactly: that NAME waits, even with the
     # right password...
     resp = client.post("/login", data={
-        "lockout.kid", "password": "topsecret1", "confirm": "topsecret1"})
+        "name": "lockout.kid", "password": "topsecret1", "confirm": "topsecret1"})
     assert resp.status_code == 200
     assert "Too many tries" in resp.get_data(as_text=True)
     # ...while everyone else signs in as normal (8 failures is
     # nowhere near the IP budget of 100).
     resp = client.post("/login", data={
-        "lockout.bystander", "password": "topsecret1", "confirm": "topsecret1"})
+        "name": "lockout.bystander", "password": "topsecret1", "confirm": "topsecret1"})
     assert resp.status_code == 302
 
 
