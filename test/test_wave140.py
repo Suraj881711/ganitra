@@ -273,3 +273,17 @@ def test_pythagoras_verdict_never_gets_a_length_unit():
     assert _ans("Check whether a triangle with sides 6 cm, 8 cm "
                 "and 10 cm is right-angled") == \
         "Yes, it is a right-angled triangle"
+
+def test_height_distance_labels_control_length_units():
+    # The shared height_distance solver returns both lengths and
+    # angles. Physical lengths inherit the question's unit; angles
+    # remain dimensionless.
+    assert _ans(
+        "Two poles of heights 6 m and 11 m stand on a plane ground. "
+        "If the distance between their feet is 12 m, find the "
+        "distance between their tops") == "13 m"
+    angle = _r(
+        "A pole 12 m high casts a shadow 12 m long. Find the angle "
+        "of elevation of the sun")
+    assert angle.get("op") == "height_distance"
+    assert str(angle.get("answer")) == "45"

@@ -3816,7 +3816,8 @@ def solve_question(question: str):
     if isinstance(result, dict) and result.get("answer") \
             is not None and result.get("type") != "units":
         _unit_ans = _wave140_with_unit(
-            question, result.get("op"), result.get("answer"))
+            question, result.get("op"), result.get("answer"),
+            result.get("answer_label"))
         if _unit_ans != result.get("answer"):
             result = dict(result)
             result["answer"] = _unit_ans

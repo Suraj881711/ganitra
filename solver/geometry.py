@@ -2846,7 +2846,7 @@ def _wave65_geometry(q):
     return None
 
 
-def _wave140_with_unit(question, op, answer):
+def _wave140_with_unit(question, op, answer, answer_label=None):
     """Wave 140: mensuration answers dropped the question's
     unit — "bhuja 5 cm, kshetrafal?" was answered "25"
     instead of "25 cm²", and cube volumes likewise lost
@@ -2863,13 +2863,24 @@ def _wave140_with_unit(question, op, answer):
                               "scale", "circle_area",
                               "pythagoras_check")):
         return answer
+    # Wave 56 height/distance schemas share one op, but the
+    # answer label distinguishes physical lengths from angles.
+    # Do not attach metres to an angle-of-elevation answer.
+    if opl == "height_distance":
+        label = str(answer_label or "").lower()
+        if "angle" in label:
+            return answer
+        if any(word in label for word in ("distance", "length", "height")):
+            power = ""
+        else:
+            return answer
     # Inverse / length-result ops first: "length_from_area"
     # answers a length (cm), not an area (cm²) — the old
     # order served "8 cm²" for a rectangle's length. Sector
     # area-from-perimeter ops answer an AREA despite the
     # word "perimeter" in the op name, and the sector
     # area->perimeter op answers a length despite "area".
-    if opl in ("w169_sector_from_perimeter",
+    elif opl in ("w169_sector_from_perimeter",
                "w169_sector_perimeter_arc"):
         power = "²"
     elif opl in ("circumference", "perimeter", "diameter",
