@@ -107,6 +107,57 @@ def test_every_example_solves_exactly(class_num, name, starter):
         class_num, name, starter, result.get("fallback_kind"))
 
 
+def test_mensuration_topic_answers_match_the_live_solver_exactly():
+    """Mensuration topic cards must store the exact current solver
+    answer, including physical units, the selected pi convention and
+    the solver's established decimal precision."""
+    import topics_banda
+
+    chapters = {
+        "perimeter-and-area", "mensuration", "circles",
+        "areas-related-to-circles", "surface-areas-and-volumes",
+        "herons-formula", "geometry-and-measurement-class-4",
+        "measurement-class-5",
+    }
+    shape_words = re.compile(
+        r"\\b(area|perimeter|volume|surface area|circumference|"
+        r"radius|diameter|circle|tangent|sector|arc|ring|segment|"
+        r"heron|trapezium|parallelogram|triangle|rectangle|square|"
+        r"cube|cuboid|cylinder|cone|sphere|hemisphere|frustum|"
+        r"tank|capacity)\\b", re.IGNORECASE)
+
+    cases = [
+        (class_num, topic)
+        for class_num, topic in topics_data.all_topics()
+        if topic["chapter"] in chapters
+        and shape_words.search(topic["starter"])
+    ]
+    for class_num, entries in topics_banda.TOPICS_BANDA.items():
+        cases.extend(
+            (class_num, topic) for topic in entries
+            if topic["chapter"] in chapters
+            and shape_words.search(topic["starter"])
+        )
+
+    mismatches = []
+    for class_num, topic in cases:
+        result = _solve_friendly(topic["starter"],
+                                 student_class=class_num)
+        actual = (result.get("answer") or "").strip()
+        expected = topic["answer"].strip()
+        if (result.get("fallback") or result.get("fallback_kind")
+                or actual != expected):
+            mismatches.append(
+                f"class {class_num} / {topic['slug']}: "
+                f"stored={expected!r}, solver={actual!r}, "
+                f"fallback={result.get('fallback_kind')!r}"
+            )
+    assert not mismatches, (
+        f"{len(mismatches)} mensuration starter answer mismatches:\\n"
+        + "\\n".join(mismatches)
+    )
+
+
 def test_topics_page_renders_the_directory(client):
     resp = client.get("/topics")
     assert resp.status_code == 200
