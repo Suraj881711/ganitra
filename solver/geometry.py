@@ -2859,9 +2859,9 @@ def _wave140_with_unit(question, op, answer, answer_label=None):
     # Ops whose answer is NOT a plain mensuration quantity:
     # costs, ratios, formulae and multi-part text answers
     # must never gain a unit suffix here.
-    if any(k in opl for k in ("cost", "ratio", "formula",
-                              "scale", "circle_area",
-                              "pythagoras_check")):
+    if any(k in opl for k in ("cost", "formula", "scale",
+                              "circle_area", "pythagoras_check")) or (
+            "ratio" in opl and opl != "triangle_sides_ratio"):
         return answer
     # Wave 56 height/distance schemas share one op, but the
     # answer label distinguishes physical lengths from angles.
@@ -2883,8 +2883,9 @@ def _wave140_with_unit(question, op, answer, answer_label=None):
     elif opl in ("w169_sector_from_perimeter",
                "w169_sector_perimeter_arc"):
         power = "²"
-    elif opl in ("circumference", "perimeter", "diameter",
-                 "radius", "arc length", "tangent length",
+    elif opl in ("triangle_sides_ratio", "circumference",
+                 "perimeter", "diameter", "radius", "arc length",
+                 "tangent length",
                  "chord distance", "length", "breadth",
                  "distance") \
             or any(k in opl for k in (

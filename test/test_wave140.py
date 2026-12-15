@@ -287,3 +287,18 @@ def test_height_distance_labels_control_length_units():
         "of elevation of the sun")
     assert angle.get("op") == "height_distance"
     assert str(angle.get("answer")) == "45"
+
+
+# --- Triangle side-ratio answers are physical lengths --------
+def test_triangle_sides_ratio_keeps_perimeter_unit():
+    q = ("The sides of a triangle are in the ratio 3:4:5 and "
+         "its perimeter is 36 cm. Find the longest side")
+    assert _ans(q) == "15 cm"
+    from api import _solve_friendly
+    assert str(_solve_friendly(q).get("answer")) == "15 cm"
+
+
+def test_non_length_ratio_answers_do_not_gain_length_units():
+    assert _ans(
+        "Divide Rs 900 among A, B and C in the ratio 2:3:4. "
+        "How much does C get?") == "Rs 400"
