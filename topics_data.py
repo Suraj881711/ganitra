@@ -968,7 +968,7 @@ TOPICS_BY_CLASS = {
         _t(
             'frustum-of-a-cone', 'Frustum of a Cone', 'surface-areas-and-volumes',
             'Find the volume of a frustum of a cone with radii 4 cm and 2 cm and height 6 cm',
-            '56·pi ≈ 175.9292 cm³',
+            '56·pi ≈ 175.929 cm³',
             'Volume of a frustum = (1/3)πh(R² + Rr + r²) — a big cone minus the small cut-off cone, combined into one formula.',
             ['Note R, r and h', 'Put them in the frustum formula', 'Calculate']),
         _t(
