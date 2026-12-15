@@ -120,11 +120,11 @@ def test_mensuration_topic_answers_match_the_live_solver_exactly():
         "measurement-class-5",
     }
     shape_words = re.compile(
-        r"\\b(area|perimeter|volume|surface area|circumference|"
+        r"\b(area|perimeter|volume|surface area|circumference|"
         r"radius|diameter|circle|tangent|sector|arc|ring|segment|"
         r"heron|trapezium|parallelogram|triangle|rectangle|square|"
         r"cube|cuboid|cylinder|cone|sphere|hemisphere|frustum|"
-        r"tank|capacity)\\b", re.IGNORECASE)
+        r"tank|capacity)\b", re.IGNORECASE)
 
     cases = [
         (class_num, topic)
@@ -153,8 +153,8 @@ def test_mensuration_topic_answers_match_the_live_solver_exactly():
                 f"fallback={result.get('fallback_kind')!r}"
             )
     assert not mismatches, (
-        f"{len(mismatches)} mensuration starter answer mismatches:\\n"
-        + "\\n".join(mismatches)
+        f"{len(mismatches)} mensuration starter answer mismatches:\n"
+        + "\n".join(mismatches)
     )
 
 

@@ -1089,7 +1089,7 @@ TOPICS_BANDA = {
         _t(
             "area-by-formula", "Area of Rectangle and Square by Formula", "geometry-and-measurement-class-4",
             "Find the area of a rectangle 12 cm long and 9 cm wide.",
-            "108 cm²",
+            "108 square cm",
             "Area of a rectangle = length × width; area of a square = side × side. The answer is always in square units.",
             ["Write the formula: length × width", "Multiply: 12 × 9 = 108", "Attach square units: 108 square cm"],
             "आयत का क्षेत्रफल = लंबाई × चौड़ाई और वर्ग का = भुजा × भुजा। उत्तर हमेशा वर्ग इकाइयों में होता है।"),
@@ -1280,7 +1280,7 @@ TOPICS_BANDA = {
         _t(
             "area-and-perimeter-word-problems", "Area and Perimeter Word Problems", "measurement-class-5",
             "A square tile has side 30 cm. Find its area.",
-            "900 cm²",
+            "900 square cm",
             "Covering, tiling and painting ask for area; fencing, framing and borders ask for perimeter. Spot the signal word first.",
             ["Tiling means area: side × side", "30 × 30 = 900", "Area: 900 square cm"],
             "बिछाना, टाइल और रंगना क्षेत्रफल माँगते हैं; बाड़ और फ्रेम परिमाप माँगते हैं। पहले संकेत शब्द पहचानो।"),
@@ -1732,7 +1732,7 @@ TOPICS_BANDA = {
         _t(
             "area-of-a-parallelogram", "Area of a Parallelogram", "perimeter-and-area",
             "Find the area of a parallelogram with base 10 cm and height 6 cm.",
-            "60 cm²",
+            "60 square cm",
             "Area of a parallelogram = base × height, using the perpendicular height — not the slant side.",
             ["Write the formula: base × height", "Multiply: 10 × 6 = 60", "Area: 60 square cm"],
             "समांतर चतुर्भुज का क्षेत्रफल = आधार × ऊँचाई, जहाँ ऊँचाई लंबवत दूरी होती है, तिरछी भुजा नहीं।"),
@@ -1846,7 +1846,7 @@ TOPICS_BANDA = {
         _t(
             "area-of-a-trapezium", "Area of a Trapezium", "mensuration",
             "Find the area of a trapezium whose parallel sides are 8 cm and 12 cm and whose height is 5 cm.",
-            "50 cm²",
+            "50 square cm",
             "Area of a trapezium = ½ × (sum of the parallel sides) × height — the average of the two parallel sides times the distance between them.",
             ["Add the parallel sides: 8 + 12 = 20", "Multiply by the height: 20 × 5 = 100", "Take half: 50 square cm"],
             "समलंब का क्षेत्रफल = ½ × (समानांतर भुजाओं का योग) × ऊँचाई।"),
