@@ -1027,13 +1027,13 @@ def _probability(q: str):
     # both forms as a two-dice experiment so the single-die
     # shortcut can never claim a face probability for a sum.
     _two_dice = bool(re.search(
-        r"\\b(?:two|2)\\s+dice\\b|\\bpair\\s+of\\s+dice\\b|"
-        r"\\btwo\\s+die\\b", ql))
+        r"\b(?:two|2)\s+dice\b|\bpair\s+of\s+dice\b|"
+        r"\btwo\s+die\b", ql))
     # Two dice: sum
     m = re.search(
-        r"sum\\s+(?:of\\s+)?(\\d+)\\s+(?:with|on|of)?\\s*"
-        r"(?:two|2)\\s+dice", ql) or re.search(
-            r"(?:two|2)\\s+dice.*?sum\\s+(?:of\\s+)?(\\d+)", ql)
+        r"sum\s+(?:of\s+)?(\d+)\s+(?:with|on|of)?\s*"
+        r"(?:two|2)\s+dice", ql) or re.search(
+            r"(?:two|2)\s+dice.*?sum\s+(?:of\s+)?(\d+)", ql)
     if m:
         target = int(m.group(1))
         fav = sum(1 for a, b in _iproduct(range(1, 7), repeat=2)
