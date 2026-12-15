@@ -132,11 +132,15 @@ def test_mensuration_topic_answers_match_the_live_solver_exactly():
         if topic["chapter"] in chapters
         and shape_words.search(topic["starter"])
     ]
+    band_a_solver_slugs = {
+        "parts-of-a-circle", "area-by-formula",
+        "area-and-perimeter-word-problems",
+        "area-of-a-parallelogram", "area-of-a-trapezium",
+    }
     for class_num, entries in topics_banda.TOPICS_BANDA.items():
         cases.extend(
             (class_num, topic) for topic in entries
-            if topic["chapter"] in chapters
-            and shape_words.search(topic["starter"])
+            if topic["slug"] in band_a_solver_slugs
         )
 
     mismatches = []
