@@ -302,3 +302,13 @@ def test_non_length_ratio_answers_do_not_gain_length_units():
     assert _ans(
         "Divide Rs 900 among A, B and C in the ratio 2:3:4. "
         "How much does C get?") == "Rs 400"
+
+
+
+def test_sector_area_carries_squared_length_unit():
+    assert _ans(
+        "Find the area of a sector of a circle with radius 14 cm "
+        "and angle 90 degrees") == "154 cm²"
+    assert _ans(
+        "Find the area of a sector of a circle with radius 10.5 cm "
+        "and angle 120 degrees") == "115.5 cm²"
