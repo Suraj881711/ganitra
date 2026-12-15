@@ -312,3 +312,9 @@ def test_sector_area_carries_squared_length_unit():
     assert _ans(
         "Find the area of a sector of a circle with radius 10.5 cm "
         "and angle 120 degrees") == "115.5 cm²"
+
+
+def test_concentric_ring_area_carries_squared_length_unit():
+    assert _ans(
+        "Find the area between two concentric circles of radii "
+        "3.5 cm and 7 cm") == "115.5 cm²"
