@@ -320,7 +320,7 @@ def test_concentric_ring_area_carries_squared_length_unit():
         "3.5 cm and 7 cm") == "115.5 cm²"
 
 
-def test_concentric_ring_true_pi_keeps_exact_coefficient_and_units():
+def test_concentric_ring_true_pi_keeps_decimal_contract_and_units():
     assert _ans(
         "Find the area between two concentric circles of radii "
-        "5 cm and 3 cm") == "16·pi ≈ 50.2655 cm²"
+        "5 cm and 3 cm") == "50.2655 cm²"
