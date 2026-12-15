@@ -1492,6 +1492,16 @@ def _circles_extra(q):
                 ]
                 if _u227:
                     steps = [pi_note(_reason)] + steps
+                else:
+                    # Keep the exact pi coefficient when the radii
+                    # yield an exact rational area coefficient.
+                    # The unit wrapper below converts "square units"
+                    # to the physical squared unit from the question.
+                    _lead = _pi_lead(
+                        _frac_of(_R * _R - _r * _r), fmt_num(_val))
+                    if _lead is not None:
+                        return ("ring area",
+                                f"{_lead} square units", steps)
                 return ("ring area",
                         f"{fmt_num(_val)} square units", steps)
     if "tangent" in q and "length" in q:

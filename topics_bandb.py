@@ -2178,10 +2178,10 @@ TOPICS_10 += [
         'areas-related-to-circles',
         'Find the area between two concentric circles of radii 5 cm and 3 cm',
         '16·pi ≈ 50.2655 cm²',
-        'Subtract the inner disc from the outer disc: pi (25 - 9) = 16 pi ≈ 50.27.',
+        'Subtract the inner disc from the outer disc: pi (25 - 9) = 16 pi ≈ 50.27 cm².',
         ['Outer area: pi x 25; inner area: pi x 9',
          'Difference: 16 pi',
-         'Ring area ≈ 50.27 square units']),
+         'Ring area = 16 pi ≈ 50.27 cm²']),
     # ---------------- Surface Areas and Volumes (Class 10) ----------------
     _t(
         'frustum-curved-surface-area', 'Curved Surface Area of a Frustum',
