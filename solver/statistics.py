@@ -1022,9 +1022,18 @@ def _probability(q: str):
                 ]
                 return _prob_answer(_prob, steps)
 
+    # The human-text normaliser spells number words as digits
+    # before this solver runs ("two dice" -> "2 dice"). Treat
+    # both forms as a two-dice experiment so the single-die
+    # shortcut can never claim a face probability for a sum.
+    _two_dice = bool(re.search(
+        r"\\b(?:two|2)\\s+dice\\b|\\bpair\\s+of\\s+dice\\b|"
+        r"\\btwo\\s+die\\b", ql))
     # Two dice: sum
-    m = re.search(r"sum\s+(?:of\s+)?(\d+)\s+(?:with|on|of)?\s*two\s+dice",
-                  ql) or re.search(r"two\s+dice.*?sum\s+(?:of\s+)?(\d+)", ql)
+    m = re.search(
+        r"sum\\s+(?:of\\s+)?(\\d+)\\s+(?:with|on|of)?\\s*"
+        r"(?:two|2)\\s+dice", ql) or re.search(
+            r"(?:two|2)\\s+dice.*?sum\\s+(?:of\\s+)?(\\d+)", ql)
     if m:
         target = int(m.group(1))
         fav = sum(1 for a, b in _iproduct(range(1, 7), repeat=2)
@@ -1040,8 +1049,7 @@ def _probability(q: str):
     # the dice sit in different clauses, so the two patterns
     # above miss it) and "a die is thrown twice ... sum is
     # 12" (no word "two" at all). Same schema, any target.
-    if ("two dice" in ql or "pair of dice" in ql
-            or "two die" in ql or "thrown twice" in ql
+    if (_two_dice or "thrown twice" in ql
             or "rolled twice" in ql or "tossed twice" in ql):
         _m56 = re.search(
             r"sum[^.]{0,45}?\bis\s+(?:equal\s+to\s+)?(\d+)",
@@ -1077,7 +1085,7 @@ def _probability(q: str):
     # die pattern just below, which reads ANY digit in the
     # question as the wanted face ("greater than 4" answered
     # 1/6, the chance of exactly 4).
-    if ("die" in ql or "dice" in ql) and "two" not in ql:
+    if ("die" in ql or "dice" in ql) and not _two_dice:
         _faces, _label = None, None
         _mg = re.search(r"(?:greater|more)\s+than\s+(\d)", ql)
         _ml = re.search(r"less\s+than\s+(\d)", ql)
@@ -1152,7 +1160,7 @@ def _probability(q: str):
     m = re.search(r"(?:getting|rolling|of)\s+(?:a\s+)?(\d)\s+on\s+a\s+"
                   r"(?:die|dice)", ql) or re.search(
                       r"die|dice", ql) and re.search(r"\b(\d)\b", ql)
-    if m and ("die" in ql or "dice" in ql) and "two" not in ql:
+    if m and ("die" in ql or "dice" in ql) and not _two_dice:
         steps = ["A fair die has 6 equally likely faces (1-6); the "
                  "wanted face is 1 of them."]
         return _prob_answer(Fraction(1, 6), steps)

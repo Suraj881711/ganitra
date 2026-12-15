@@ -371,3 +371,33 @@ def test_client_sends_chat_id_and_renders_w124_next():
     assert INDEX.count("chat_id: chatId") == 4
     assert "w124AppendNext" in INDEX
     assert 'result.op !== "chat_test_solve"' in INDEX
+
+
+def test_solve_karke_do_uses_verified_work_when_solver_falls_back(
+        env, monkeypatch):
+    import api
+
+    def not_found(*args, **kwargs):
+        return {
+            "type": "Not Found",
+            "op": "not_found",
+            "answer": "I did not understand that question.",
+            "steps": [],
+            "fallback": True,
+            "fallback_kind": "not_found",
+        }
+
+    monkeypatch.setattr(api, "_solve_friendly", not_found)
+    client, db = env
+    chat_id = _new_chat(client)
+    _solve(client, "2 sawal ka test do", chat_id)
+    state = _state(db, chat_id)
+    assert state and state["items"]
+    item = state["items"][0]
+
+    data = _solve(client, "solve karke do", chat_id)
+    card = data["result"]
+    assert card["op"] == "chat_test_solve"
+    assert card["fallback_kind"] == "chat_test"
+    assert card["answer"] == item["answer"]
+    assert card["steps"]

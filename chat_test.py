@@ -1139,6 +1139,8 @@ def _solve_payload(session, state, solve_fn, lang,
         except Exception:
             solved = None
         if isinstance(solved, dict) and solved.get("answer") \
+                and not solved.get("fallback") \
+                and not solved.get("fallback_kind") \
                 and not solve_failed(item["question"], solved):
             card = solved
     if card is None:
