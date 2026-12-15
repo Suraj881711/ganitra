@@ -265,3 +265,11 @@ def test_chat_path_headlines():
     assert str(_solve_friendly(
         "Ek varg ki bhuja 5 cm hai, uska kshetrafal batao")
         .get("answer")) == "25 cm²"
+
+
+def test_pythagoras_verdict_never_gets_a_length_unit():
+    # A right-angle verdict is dimensionless even when the side
+    # measurements in the question carry a length unit.
+    assert _ans("Check whether a triangle with sides 6 cm, 8 cm "
+                "and 10 cm is right-angled") == \
+        "Yes, it is a right-angled triangle"

@@ -2860,7 +2860,8 @@ def _wave140_with_unit(question, op, answer):
     # costs, ratios, formulae and multi-part text answers
     # must never gain a unit suffix here.
     if any(k in opl for k in ("cost", "ratio", "formula",
-                              "scale", "circle_area")):
+                              "scale", "circle_area",
+                              "pythagoras_check")):
         return answer
     # Inverse / length-result ops first: "length_from_area"
     # answers a length (cm), not an area (cm²) — the old
