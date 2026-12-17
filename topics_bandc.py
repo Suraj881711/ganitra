@@ -3195,6 +3195,7 @@ ALIASES_BANDC = [
     ("bayes theorem", "bayes-theorem-with-two-bags"),
     ("bayes", "bayes-theorem-with-two-bags"),
     ("cramer", "solving-a-system-by-cramers-rule"),
+    ("collinearity of three points", "collinearity-of-three-points"),
     ("eigenvalues", "eigenvalues-of-a-matrix"),
     ("eigenvalue", "eigenvalues-of-a-matrix"),
     # Wave 185: the inverse asks themselves — "matrix ka

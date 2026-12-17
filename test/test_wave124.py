@@ -36,9 +36,9 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = (ROOT / "templates" / "index.html").read_text(
     encoding="utf-8")
 
-SIGNUP = {"name": "W124 Tester", "class": "10", "board": "CBSE",
+SIGNUP = {"name": "W124 Tester", "username": "w124.tester", "email": "w124.tester@example.test", "class": "10", "board": "CBSE",
           "goal": "Doctor", "hobby": "Cricket",
-          "favourite": "Pizza", "password": "w124-test-pass"}
+          "favourite": "Pizza", "password": "w124-test-pass", "confirm": "w124-test-pass"}
 
 
 @pytest.fixture()
@@ -51,7 +51,7 @@ def env(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     r = c.post("/signup", data=SIGNUP)
-    assert r.status_code in (200, 302)
+    assert r.status_code == 302
     return c, db
 
 
@@ -268,7 +268,7 @@ def test_resume_after_reload(env):
     app2 = create_app()
     app2.config["TESTING"] = True
     c2 = app2.test_client()
-    r = c2.post("/login", data={"name": SIGNUP["name"],
+    r = c2.post("/login", data={"name": SIGNUP["username"],
                                 "password": SIGNUP["password"]})
     assert r.status_code in (200, 302)
     state = _state(db, chat_id)
@@ -282,7 +282,14 @@ def test_resume_after_reload(env):
 def test_per_chat_isolation(env):
     client, db = env
     chat_a = _new_chat(client)
+    # The product intentionally reuses an empty chat instead of
+    # creating piles of blank threads. Persist a real message so
+    # the next create request produces a distinct second chat.
+    saved = client.put(f"/api/chats/{chat_a}", json={
+        "messages": [{"role": "user", "text": "existing thread"}]})
+    assert saved.status_code == 200
     chat_b = _new_chat(client)
+    assert chat_a != chat_b
     _solve(client, "test do", chat_a)
     # A plain maths question in chat B is a normal solve, NOT
     # an answer attempt on chat A's test.
@@ -359,6 +366,38 @@ def test_every_served_question_is_checkable():
 
 def test_client_sends_chat_id_and_renders_w124_next():
     assert "chat_id: chatId" in INDEX
-    assert INDEX.count("chat_id: chatId") == 2
+    # Two chat IDs on classic/follow-up requests plus the
+    # streaming solve and its session-commit request (Wave 219).
+    assert INDEX.count("chat_id: chatId") == 4
     assert "w124AppendNext" in INDEX
     assert 'result.op !== "chat_test_solve"' in INDEX
+
+
+def test_solve_karke_do_uses_verified_work_when_solver_falls_back(
+        env, monkeypatch):
+    import api
+
+    def not_found(*args, **kwargs):
+        return {
+            "type": "Not Found",
+            "op": "not_found",
+            "answer": "I did not understand that question.",
+            "steps": [],
+            "fallback": True,
+            "fallback_kind": "not_found",
+        }
+
+    monkeypatch.setattr(api, "_solve_friendly", not_found)
+    client, db = env
+    chat_id = _new_chat(client)
+    _solve(client, "2 sawal ka test do", chat_id)
+    state = _state(db, chat_id)
+    assert state and state["items"]
+    item = state["items"][0]
+
+    data = _solve(client, "solve karke do", chat_id)
+    card = data["result"]
+    assert card["op"] == "chat_test_solve"
+    assert card["fallback_kind"] == "chat_test"
+    assert card["answer"] == item["answer"]
+    assert card["steps"]

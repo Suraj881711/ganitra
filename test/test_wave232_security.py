@@ -38,8 +38,12 @@ from app import create_app  # noqa: E402
 
 ORIGIN = {"Origin": "http://localhost"}
 SIGNUP = {
-    "class": "10", "board": "CBSE", "goal": "Doctor",
-    "hobby": "Cricket", "favourite": "Pizza",
+    "name": "Security Test Kid",
+    "username": "security.test.kid",
+    "email": "security.test.kid@example.test",
+    "password": "topsecret1",
+    "confirm": "topsecret1",
+    "class": "10", "board": "CBSE",
 }
 
 
@@ -61,7 +65,14 @@ def _token(client, path="/"):
 
 
 def _signup(client, name, password="topsecret1"):
-    data = dict(SIGNUP, name=name, password=password)
+    data = dict(
+        SIGNUP,
+        name=name,
+        username=name.lower().replace(" ", "."),
+        email=name.lower().replace(" ", ".") + "@example.test",
+        password=password,
+        confirm=password,
+    )
     resp = client.post("/signup", data=data)
     assert resp.status_code == 302, resp.status_code
     return resp
@@ -81,8 +92,8 @@ def test_csrf_missing_token_on_a_form_post_is_a_clean_403():
     client.get("/logout")
     client.get("/?mode=login")  # a browser holds a token by now
     resp = client.post(
-        "/login", data={"name": "Csrf Form Kid",
-                        "password": "topsecret1"},
+        "/login", data={"name": "csrf.form.kid",
+                        "password": "topsecret1", "confirm": "topsecret1"},
         headers=ORIGIN)
     assert resp.status_code == 403  # clean 403 — never a 500
     assert "could not be verified" in resp.get_data(as_text=True)
@@ -94,8 +105,8 @@ def test_csrf_wrong_token_is_also_403():
     client.get("/logout")
     client.get("/?mode=login")
     resp = client.post(
-        "/login", data={"name": "Csrf Wrong Kid",
-                        "password": "topsecret1",
+        "/login", data={"name": "csrf.wrong.kid",
+                        "password": "topsecret1", "confirm": "topsecret1",
                         "csrf_token": "not-the-real-token"},
         headers=ORIGIN)
     assert resp.status_code == 403
@@ -107,8 +118,8 @@ def test_csrf_form_field_token_is_accepted():
     client.get("/logout")
     token = _token(client, "/?mode=login")
     resp = client.post(
-        "/login", data={"name": "Csrf Field Kid",
-                        "password": "topsecret1",
+        "/login", data={"name": "csrf.field.kid",
+                        "password": "topsecret1", "confirm": "topsecret1",
                         "csrf_token": token},
         headers=ORIGIN)
     assert resp.status_code == 302  # signed in, off to the chat
@@ -172,8 +183,8 @@ def test_csrf_token_rotates_when_the_account_session_starts():
     client.get("/logout")
     before = _token(client, "/?mode=login")
     resp = client.post(
-        "/login", data={"name": "Csrf Rotate Kid",
-                        "password": "topsecret1",
+        "/login", data={"name": "csrf.rotate.kid",
+                        "password": "topsecret1", "confirm": "topsecret1",
                         "csrf_token": before},
         headers=ORIGIN)
     assert resp.status_code == 302
@@ -191,11 +202,11 @@ def test_csrf_forced_mode_checks_even_without_origin(monkeypatch):
     _app, client = _client()
     token = _token(client, "/?mode=login")
     resp = client.post("/login", data={"name": "Nobody Here",
-                                       "password": "whatever1"})
+                                       "password": "whatever1", "confirm": "whatever1"})
     assert resp.status_code == 403
     resp = client.post(
         "/login", data={"name": "Nobody Here",
-                        "password": "whatever1",
+                        "password": "whatever1", "confirm": "whatever1",
                         "csrf_token": token})
     # The token passed, so the request reached the login view
     # (which answers with its ordinary friendly error page).
@@ -275,11 +286,11 @@ def test_ip_throttle_trips_after_the_threshold(monkeypatch):
     client.get("/logout")
     for i in range(5):
         resp = client.post("/login", data={
-            "name": "Spray Name %d" % i, "password": "guess123"})
+            "name": "spray.name.%d" % i, "password": "guess123", "confirm": "guess123"})
         assert resp.status_code == 200  # ordinary friendly error
     # The budget is burned: even the REAL name + password waits.
     resp = client.post("/login", data={
-        "name": "Throttle Real", "password": "topsecret1"})
+        "name": "throttle.real", "password": "topsecret1", "confirm": "topsecret1"})
     assert resp.status_code == 200
     assert "Too many tries" in resp.get_data(as_text=True)
 
@@ -291,17 +302,17 @@ def test_ip_throttle_counts_failures_only(monkeypatch):
     client.get("/logout")
     for i in range(4):
         client.post("/login", data={
-            "name": "Mixed Miss %d" % i, "password": "guess123"})
+            "name": "mixed.miss.%d" % i, "password": "guess123", "confirm": "guess123"})
     # A success in between neither counts nor clears the slate.
     resp = client.post("/login", data={
-        "name": "Throttle Mixed", "password": "topsecret1"})
+        "name": "throttle.mixed", "password": "topsecret1", "confirm": "topsecret1"})
     assert resp.status_code == 302
     client.get("/logout")
-    client.post("/login", data={"name": "Mixed Miss 9",
-                                "password": "guess123"})
+    client.post("/login", data={"name": "mixed.miss.9",
+                                "password": "guess123", "confirm": "guess123"})
     # That was failure number five — the next attempt waits.
     resp = client.post("/login", data={
-        "name": "Throttle Mixed", "password": "topsecret1"})
+        "name": "throttle.mixed", "password": "topsecret1", "confirm": "topsecret1"})
     assert resp.status_code == 200
     assert "Too many tries" in resp.get_data(as_text=True)
 
@@ -313,17 +324,17 @@ def test_name_lockout_behaviour_is_unchanged():
     client.get("/logout")
     for _i in range(8):
         client.post("/login", data={
-            "name": "Lockout Kid", "password": "wrongpass"})
+            "name": "lockout.kid", "password": "wrongpass", "confirm": "wrongpass"})
     # The Wave-17b rule exactly: that NAME waits, even with the
     # right password...
     resp = client.post("/login", data={
-        "name": "Lockout Kid", "password": "topsecret1"})
+        "name": "lockout.kid", "password": "topsecret1", "confirm": "topsecret1"})
     assert resp.status_code == 200
     assert "Too many tries" in resp.get_data(as_text=True)
     # ...while everyone else signs in as normal (8 failures is
     # nowhere near the IP budget of 100).
     resp = client.post("/login", data={
-        "name": "Lockout Bystander", "password": "topsecret1"})
+        "name": "lockout.bystander", "password": "topsecret1", "confirm": "topsecret1"})
     assert resp.status_code == 302
 
 
@@ -331,15 +342,18 @@ def test_name_lockout_behaviour_is_unchanged():
 
 def test_signup_rejects_five_chars_and_accepts_six():
     _app, client = _client()
-    resp = client.post("/signup", data=dict(
-        SIGNUP, name="Short Pass Kid", password="abc45"))
+    short_signup = dict(
+        SIGNUP, name="Short Pass Kid", username="short.pass.kid",
+        email="short.pass.kid@example.test",
+        password="abc45", confirm="abc45")
+    resp = client.post("/signup", data=short_signup)
     assert resp.status_code == 200
     assert "at least 6" in resp.get_data(as_text=True)
-    assert accounts.get_user("Short Pass Kid") is None
-    resp = client.post("/signup", data=dict(
-        SIGNUP, name="Short Pass Kid", password="abc456"))
+    assert accounts.get_user("short.pass.kid") is None
+    short_signup.update(password="abc456", confirm="abc456")
+    resp = client.post("/signup", data=short_signup)
     assert resp.status_code == 302
-    assert accounts.get_user("Short Pass Kid") is not None
+    assert accounts.get_user("short.pass.kid") is not None
 
 
 def test_signup_form_states_the_password_rule():
@@ -348,25 +362,26 @@ def test_signup_form_states_the_password_rule():
     assert "At least 6 characters" in body
 
 
-def test_favourite_reset_rejects_a_short_new_password():
+def test_removed_favourite_reset_redirects_to_email_otp_flow():
     _app, client = _client()
     _signup(client, "Reset Kid")
     client.get("/logout")
     resp = client.post("/login-favourite", data={
-        "name": "Reset Kid", "favourite": "Pizza",
+        "name": "reset.kid", "favourite": "Pizza",
         "new_password": "abc45"})
-    assert resp.status_code == 200
-    assert "at least 6" in resp.get_data(as_text=True)
-    # The frozen flow itself is untouched: any one favourite +
-    # a proper new password still signs in and resets.
-    resp = client.post("/login-favourite", data={
-        "name": "Reset Kid", "favourite": "Pizza",
-        "new_password": "brandnew6"})
+    assert resp.status_code == 302
+    assert resp.headers["Location"].endswith("/forgot")
+    # The removed favourite-based flow cannot change a password,
+    # regardless of the supplied answer or proposed new password.
+    resp = client.post("/login", data={
+        "name": "reset.kid", "password": "topsecret1",
+        "confirm": "topsecret1"})
     assert resp.status_code == 302
     client.get("/logout")
     resp = client.post("/login", data={
-        "name": "Reset Kid", "password": "brandnew6"})
-    assert resp.status_code == 302
+        "name": "reset.kid", "password": "brandnew6",
+        "confirm": "brandnew6"})
+    assert resp.status_code == 200
 
 
 def test_account_password_change_rejects_short():
@@ -391,5 +406,5 @@ def test_existing_short_password_still_logs_in():
         "Doctor", "Cricket", "Pizza")
     assert problem is None and user_id
     resp = client.post("/login", data={
-        "name": "Old Timer", "password": "abc4"})
+        "name": "Old Timer", "password": "abc4", "confirm": "abc4"})
     assert resp.status_code == 302  # verify-only path unchanged

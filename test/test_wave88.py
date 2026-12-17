@@ -47,9 +47,9 @@ def client(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     c.post("/signup", data={
-        "name": "W88 Test Tester", "class": "10", "board": "CBSE",
+        "name": "W88 Test Tester", "username": "w88.test.tester", "email": "w88.test.tester@example.test", "class": "10", "board": "CBSE",
         "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w88-test-pass"})
+        "favourite": "Mango", "password": "w88-test-pass", "confirm": "w88-test-pass"})
     return c
 
 
@@ -245,10 +245,12 @@ def test_start_renders_whole_paper_with_discard_guard(client):
     assert indices == set(range(len(paper["questions"])))
     # Paper order is the stored order: Q1 before Q38.
     assert body.index("Q1.") < body.index("Q38.")
-    # Wave 60 discard guard: always-confirm back bar whose
-    # fallback is this paper's page.
-    assert 'data-fallback="/papers/cbse-12-2024"' in body
-    assert "data-confirm-msg" in body
+    # The shared sidebar replaced the old back bar, but leaving
+    # an active exam or closing its tab still raises a browser
+    # discard warning. Timer/submit paths explicitly bypass it.
+    assert 'window.addEventListener("beforeunload"' in body
+    assert "submitting = true;" in body
+    assert 'data-fallback="/papers/cbse-12-2024"' not in body
     # Timer: full duration rendered, auto-submit wired.
     assert "var total = 10800;" in body
     assert 'id="full-paper-form"' in body

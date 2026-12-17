@@ -363,3 +363,15 @@ def test_reasoning_answer_is_not_junk():
            "steps": []}
     assert not _is_junk(fed["q"], res)
 
+
+
+def test_three_plan_investment_schema_is_reached_before_generic_routing():
+    from solver.router import solve_question
+
+    question = ("A man invests ₹5000 in three plans at 6%, 7% and 8%. "
+                "Total annual income is ₹350. Income from the first "
+                "two plans is ₹70 more than from the third. Find each amount.")
+    from human_brain import normalize_human_text
+    result = solve_question(normalize_human_text(question))
+    assert result.get("op") == "three_plan_investment", result
+    assert "1750" in result.get("answer", "")

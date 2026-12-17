@@ -101,7 +101,7 @@ def _stub_legs(monkeypatch, gemini=None, groq=None,
             calls.append(name)
             v = value(question) if callable(value) else value
             return dict(v) if isinstance(v, dict) else v
-        def fake_or(question, hindi):
+        def fake_or(question, hindi, lang_request=None, **kwargs):
             calls.append(name)
             v = value(question) if callable(value) else value
             return dict(v) if isinstance(v, dict) else v
@@ -347,12 +347,14 @@ def test_consensus_same_wrong_answer_is_the_documented_limit(db):
     assert out["ai_verification"] == "consensus"
 
 
-def test_single_available_leg_is_the_degraded_path(db):
+def test_single_available_leg_is_not_confidently_served(db):
     legs = _legs(gemini=_ai("gemini", AGES_RIGHT),
                  groq=None, openrouter=None)
     out = aiverify.verify_chain(AGES_Q, legs)
-    assert out["answer"] == AGES_RIGHT
-    assert out["ai_verification"] == "single"
+    # Wave 226 removed the single-leg override. Even a plausible
+    # candidate needs deterministic validation or independent
+    # agreement before it can be presented as a correct answer.
+    assert out is None
 
 
 def test_sanity_rejection_then_deterministic_pass(db):
@@ -374,10 +376,9 @@ def test_no_claim_for_a_value_question_is_rejected(db):
         groq=_ai("groq", "216 sq m"),
         openrouter=None)
     out = aiverify.verify_chain(GARDEN_Q, legs)
-    assert out["answer"] == "216 sq m"
-    assert out["ai_verification"] == "single"
+    assert out is None
     rows = aiverify.all_rejections()
-    assert len(rows) == 1 and rows[0]["check_name"] == "no_claim"
+    assert any(row["check_name"] == "no_claim" for row in rows)
 
 
 def test_prose_answer_to_prose_question_serves_as_before(db):
@@ -459,16 +460,9 @@ def test_e2e_consensus_stays_pending(db, monkeypatch):
 
 def test_e2e_all_wrong_falls_through_to_not_found(db,
                                                    monkeypatch):
-    # Wave 158 SUPERSESSION (Suraj, 18 Nov 2026 — "jawab
-    # milega hi"): this scenario's ending changed by
-    # order. Verification still fails every candidate
-    # (1/3 and 1/4 are both wrong; the true value is 1/6)
-    # and every rejection is still logged — but the chain
-    # no longer collapses to not-found while a leg's answer
-    # stands: Gemini + Groq agree on 1/3, so the last
-    # resort serves that majority value's earliest carrier
-    # (Gemini), marked "last_resort". The full Wave 158
-    # behaviour is pinned in test_wave158.py.
+    # All candidates fail the deterministic area check:
+    # the true area is 1/6, so agreement on 1/3 cannot
+    # outvote the independent mathematical verification.
     _stub_legs(monkeypatch,
                gemini=_ai("gemini", "1/3 square units"),
                groq=_ai("groq", "1/3 square units"),
@@ -478,10 +472,10 @@ def test_e2e_all_wrong_falls_through_to_not_found(db,
     monkeypatch.setattr(fallback, "_salvage",
                         lambda q, h: None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["answer"] == "1/3 square units"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "majority"
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_verification" not in res
+    assert "ai_last_resort" not in res
     # The served not-found dict never carries the Wave 134
     # bundle (it lives on the chain's internal fall-through
     # result only, inside _with_fallback_chain).

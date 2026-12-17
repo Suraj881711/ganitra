@@ -165,10 +165,12 @@ def test_prompt_detail_variant_keeps_language_line():
 # ---------------------------------------------------------------------------
 
 _GEMINI_DETAIL_TEXT = (
-    "Let the son's age be x years - we take the son's age "
-    "as x\n"
-    "Father's age = 45 - x - the two ages add up to 45\n"
-    "Answer: Son is 9 years old and father is 36 years old")
+    "Let the son's present age be x years.\n"
+    "Ten years ago: father's age = 12(x - 10).\n"
+    "Ten years hence: father's age + 10 = 2(x + 10).\n"
+    "Equating gives 12x - 110 = 2x + 10, so x = 12 and "
+    "the father's present age is 34.\n"
+    "Answer: Son is 12 years old and father is 34 years old")
 
 
 def _gemini_payload(text):
@@ -199,9 +201,13 @@ def test_gemini_leg_detail_prompt_and_shape(monkeypatch):
     assert set(out) == {"type", "op", "answer", "steps",
                         "fallback", "fallback_kind",
                         "ai_generated"}
+    # This module is the raw provider leg; verification belongs
+    # to fallback._verified_ai_answer, which has the other legs
+    # available for deterministic checking and consensus.
     assert out["fallback_kind"] == "gemini"
     assert out["answer"] == (
-        "Son is 9 years old and father is 36 years old")
+        "Son is 12 years old and father is 34 years old")
+    assert "ai_verification" not in out
     # Without the flag the prompt is the plain one.
     out = gemini_fallback.try_gemini_answer(AGES_Q)
     assert out is not None
@@ -263,7 +269,7 @@ def test_chain_forwards_detail_and_keeps_old_call_shape(
         seen.update(question=question, hindi=hindi,
                     lang_request=lang_request, kwargs=kwargs)
         return {"type": "Ganitra", "op": "gemini",
-                "answer": "42", "steps": ["working"],
+                "answer": "The present ages are 34 and 12.", "steps": ["Father = 34", "Son = 12"],
                 "fallback": True, "fallback_kind": "gemini",
                 "ai_generated": True}
 
@@ -274,14 +280,15 @@ def test_chain_forwards_detail_and_keeps_old_call_shape(
               "steps": []}
     res = fallback.with_fallback(AGES_Q, dict(failed),
                                  lang="en", detail=True)
-    assert res["fallback_kind"] == "gemini"
+    # A single patched leg cannot satisfy the verification gate.
+    assert res["fallback_kind"] == "unverified"
     assert seen["kwargs"] == {"detail": True}
 
     def strict_gemini(question, hindi, lang_request=None):
         # The pre-Wave-136 double: no detail parameter at
         # all. Any extra argument would raise TypeError.
         return {"type": "Ganitra", "op": "gemini",
-                "answer": "42", "steps": ["working"],
+                "answer": "The present ages are 34 and 12.", "steps": ["Father = 34", "Son = 12"],
                 "fallback": True, "fallback_kind": "gemini",
                 "ai_generated": True}
 
@@ -289,7 +296,9 @@ def test_chain_forwards_detail_and_keeps_old_call_shape(
                         strict_gemini)
     res = fallback.with_fallback(AGES_Q, dict(failed),
                                  lang="en")
-    assert res["fallback_kind"] == "gemini"
+    # The legacy call signature is preserved, but a lone provider
+    # still cannot be promoted past the verification gate.
+    assert res["fallback_kind"] == "unverified"
 
 
 def test_solve_friendly_keeps_old_with_fallback_shape(
@@ -334,11 +343,11 @@ def test_ai_path_end_to_end_with_detail(monkeypatch):
     monkeypatch.setattr(gemini_fallback, "_post_json",
                         fake_post)
     res = _solve_friendly(AGES_Q + " in detail", detail=True)
-    assert res.get("fallback_kind") == "gemini", res
+    assert res.get("fallback_kind") == "unverified", res
     assert "DETAILED answer" in seen["content"]
     cache.clear_cache()
     res = _solve_friendly(AGES_Q)
-    assert res.get("fallback_kind") == "gemini", res
+    assert res.get("fallback_kind") == "unverified", res
     assert "DETAILED answer" not in seen["content"]
 
 

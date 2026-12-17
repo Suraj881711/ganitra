@@ -264,16 +264,25 @@ def test_guards_unchanged(question, kind):
 
 
 @pytest.mark.parametrize("question", [
-    "Pythagoras theorem kya hai?",       # statement ask
-    "What is a prime number?",           # concept ask
-    "Algebra kya hai?",                  # concept ask
-    "Trigonometry me kaun sa formula lagta hai?",  # which-ask
-    "Pythagoras theorem ka proof batao",  # proof ask
+    "Pythagoras theorem kya hai?",
+    "What is a prime number?",
+    "Algebra kya hai?",
+    "Trigonometry me kaun sa formula lagta hai?",
 ])
-def test_concept_asks_unchanged(question):
+def test_concept_asks_keep_their_concept_owner(question):
     r = _meta(question)
     assert r.get("fallback_kind") == "concept", r
     assert r.get("fallback_kind") not in ("history", "advice")
+
+
+def test_pythagoras_theorem_proof_uses_verified_proof_layer():
+    r = _meta("Pythagoras theorem ka proof batao")
+    assert r.get("fallback_kind") == "proof", r
+    assert r.get("source") == "proofs"
+    assert r.get("verified") is True
+    assert "a² + b² = c²" in r.get("answer", "")
+    assert any("AC² = AB" in step for step in r.get("steps", []))
+    assert any("BC² = AB" in step for step in r.get("steps", []))
 
 
 @pytest.mark.parametrize("question,answer_part", [

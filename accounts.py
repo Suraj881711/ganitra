@@ -11,10 +11,10 @@ Storage is a small SQLite database via the stdlib ``sqlite3``
 module. The path comes from the GANITRA_DB_PATH environment
 variable, defaulting to ``ganitra_users.db`` beside this file.
 
-IMPORTANT deployment honesty: Render's free filesystem is
-EPHEMERAL — the database file vanishes on redeploy/restart, so
-accounts are effectively per-deployment until a hosted database
-is added (see README "Notes & honest limits").
+Deployment note: SQLite data is stored in one file. On a persistent
+host such as PythonAnywhere, keep GANITRA_DB_PATH pointed at a
+writable persistent location and back up that file before deployments
+or path changes. The database must not be placed in a temporary directory.
 
 Security: passwords and favourite answers are NEVER stored in
 plain text. Each secret is hashed with hashlib.pbkdf2_hmac

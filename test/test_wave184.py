@@ -36,9 +36,9 @@ BASE = (ROOT / "templates" / "base.html").read_text(encoding="utf-8")
 SW = (ROOT / "static" / "sw.js").read_text(encoding="utf-8")
 I18N = (ROOT / "i18n.py").read_text(encoding="utf-8")
 
-SIGNUP = {"name": "W184 User", "class": "10", "board": "CBSE",
+SIGNUP = {"name": "W184 User", "username": "w184.user", "email": "w184.user@example.test", "class": "10", "board": "CBSE",
           "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-          "password": "w184-pass"}
+          "password": "w184-pass", "confirm": "w184-pass"}
 
 
 @pytest.fixture()
@@ -121,6 +121,6 @@ def test_served_chat_page_keeps_mic(client):
 # --- Pins --------------------------------------------------------------
 
 def test_wave184_pins():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW

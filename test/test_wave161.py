@@ -18,7 +18,7 @@ exactly and is what this file pins now:
     body.chat-active hides the home one;
   * the palette pins of the old SVG are retired with the
     artwork (a photograph carries its own colours);
-  * pins moved with the CSS: ?v=60 / ganitra-static-v38.
+  * pins moved with the CSS: ?v=60 / ganitra-static-v49.
 """
 from pathlib import Path
 
@@ -42,7 +42,7 @@ def test_buddy_markup_is_the_wave_portrait_circle():
         in INDEX[buddy:buddy + 400]
     # The buddy lives in the chat header (its Wave 161 seat)
     # and comes before the scrolling thread.
-    assert INDEX.index('<header class="chat-header">') < buddy
+    assert INDEX.index('<header class="chat-header"') < buddy
     assert buddy < INDEX.index('<div class="chat-scroll"')
 
 
@@ -104,6 +104,6 @@ def test_home_circle_holds_only_the_wave_pose_still():
 # --- Pins -----------------------------------------------------------
 
 def test_pins_current():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW

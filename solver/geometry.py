@@ -935,7 +935,7 @@ def _area_perimeter_volume(q: str):
 
     # ---- Sphere ------------------------------------------------------
     if "sphere" in q:
-        r = _param_flex(q, ["radius", "r"])
+        r = _param_flex(q, ["radius", "trijya", "त्रिज्या", "r"])
         if r is None:
             # Wave 56: diameter given instead of radius
             # ("volume of a sphere of diameter 14 cm").
@@ -2846,7 +2846,7 @@ def _wave65_geometry(q):
     return None
 
 
-def _wave140_with_unit(question, op, answer):
+def _wave140_with_unit(question, op, answer, answer_label=None):
     """Wave 140: mensuration answers dropped the question's
     unit — "bhuja 5 cm, kshetrafal?" was answered "25"
     instead of "25 cm²", and cube volumes likewise lost
@@ -2859,20 +2859,33 @@ def _wave140_with_unit(question, op, answer):
     # Ops whose answer is NOT a plain mensuration quantity:
     # costs, ratios, formulae and multi-part text answers
     # must never gain a unit suffix here.
-    if any(k in opl for k in ("cost", "ratio", "formula",
-                              "scale", "circle_area")):
+    if any(k in opl for k in ("cost", "formula", "scale",
+                              "circle_area", "pythagoras_check")) or (
+            "ratio" in opl and opl != "triangle_sides_ratio"):
         return answer
+    # Wave 56 height/distance schemas share one op, but the
+    # answer label distinguishes physical lengths from angles.
+    # Do not attach metres to an angle-of-elevation answer.
+    if opl == "height_distance":
+        label = str(answer_label or "").lower()
+        if "angle" in label:
+            return answer
+        if any(word in label for word in ("distance", "length", "height")):
+            power = ""
+        else:
+            return answer
     # Inverse / length-result ops first: "length_from_area"
     # answers a length (cm), not an area (cm²) — the old
     # order served "8 cm²" for a rectangle's length. Sector
     # area-from-perimeter ops answer an AREA despite the
     # word "perimeter" in the op name, and the sector
     # area->perimeter op answers a length despite "area".
-    if opl in ("w169_sector_from_perimeter",
+    elif opl in ("w169_sector_from_perimeter",
                "w169_sector_perimeter_arc"):
         power = "²"
-    elif opl in ("circumference", "perimeter", "diameter",
-                 "radius", "arc length", "tangent length",
+    elif opl in ("triangle_sides_ratio", "circumference",
+                 "perimeter", "diameter", "radius", "arc length",
+                 "tangent length",
                  "chord distance", "length", "breadth",
                  "distance") \
             or any(k in opl for k in (
@@ -2940,11 +2953,78 @@ def _wave140_with_unit(question, op, answer):
     return f"{a} {unit}{power}"
 
 
+def _line_through_intersection_parallel(q):
+    if "intersection" not in q or "parallel" not in q:
+        return None
+    eqs = re.findall(
+        r"([+-]?\s*\d*(?:\.\d+)?\s*x\s*[+-]\s*\d*(?:\.\d+)?\s*y"
+        r"\s*=\s*[+-]?\s*\d+(?:\.\d+)?)", q, re.I)
+    if len(eqs) < 3:
+        return None
+    def coefficients(equation):
+        lhs, rhs = equation.split("=", 1)
+        mx = re.search(r"([+-]?\s*\d*(?:\.\d+)?)\s*x", lhs, re.I)
+        my = re.search(r"([+-]\s*\d*(?:\.\d+)?)\s*y", lhs, re.I)
+        if not mx or not my:
+            return None
+        def number(token, default):
+            token = token.replace(" ", "")
+            if token in ("", "+"):
+                return Fraction(default)
+            if token == "-":
+                return Fraction(-default)
+            return Fraction(token)
+        try:
+            return (number(mx.group(1), 1), number(my.group(1), 1),
+                    Fraction(rhs.strip()))
+        except Exception:
+            return None
+    first, second, parallel = [coefficients(e) for e in eqs[:3]]
+    if any(v is None for v in (first, second, parallel)):
+        return None
+    a1, b1, c1 = first
+    a2, b2, c2 = second
+    a3, b3, _c3 = parallel
+    determinant = a1 * b2 - a2 * b1
+    if determinant == 0:
+        return None
+    xi = (c1 * b2 - c2 * b1) / determinant
+    yi = (a1 * c2 - a2 * c1) / determinant
+    c = -(a3 * xi + b3 * yi)
+    def fmt_fraction(value):
+        return (str(value.numerator) if value.denominator == 1
+                else f"{value.numerator}/{value.denominator}")
+    terms = []
+    for coefficient, variable in ((a3, "x"), (b3, "y"), (c, "")):
+        if coefficient == 0:
+            continue
+        sign = "-" if coefficient < 0 else "+"
+        magnitude = abs(coefficient)
+        body = (("" if magnitude == 1 else fmt_fraction(magnitude)) + variable
+                if variable else fmt_fraction(magnitude))
+        if not terms:
+            terms.append(("-" if sign == "-" else "") + body)
+        else:
+            terms.append(f" {sign} {body}")
+    answer = "".join(terms) + " = 0"
+    steps = [
+        f"Solving the first two lines gives the intersection "
+        f"({fmt_fraction(xi)}, {fmt_fraction(yi)}).",
+        "A parallel line keeps the x- and y-coefficients of "
+        f"the third line: {fmt_fraction(a3)}x and {fmt_fraction(b3)}y.",
+        f"Substitute the intersection to get the constant {fmt_fraction(c)}.",
+        f"Required line: {answer}",
+    ]
+    return ("line_through_intersection_parallel", answer, steps)
+
+
 def solve_geometry(question: str):
     q = question.lower()
+    out = _line_through_intersection_parallel(q)
     # Wave 57 (merge-3): Devanagari mensuration first, as in
     # the Wave 57 tree; disjoint from Wave 56's vectors.
-    out = _mensuration_hindi(q)
+    if out is None:
+        out = _mensuration_hindi(q)
     if out is None:
         out = _wave65_geometry(q)
     if out is None:

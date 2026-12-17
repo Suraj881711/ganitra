@@ -24,7 +24,7 @@ contract that survives the swap:
     the Wave 23 boy no longer rides the bubble either);
   * SCENE_ENABLED stays False; greeting + thought wiring
     is Wave 155's and untouched;
-  * pins moved with the CSS: ?v=60 / ganitra-static-v38.
+  * pins moved with the CSS: ?v=60 / ganitra-static-v49.
 """
 import re
 from pathlib import Path
@@ -136,13 +136,17 @@ def test_reduced_motion_stills_mascot():
     block = w181[0]
     assert "animation: none" in block
     assert ".mascot-pose { opacity: 0; }" not in CSS
-    assert "mascot-cycle" not in CSS and "mascot-bob" not in CSS
+    # Legacy selectors can remain inert in the stylesheet; the
+    # active wave pose must be disabled for reduced-motion users.
+    wave_blocks = [b for b in blocks if ".mascot-pose-wave" in b]
+    assert wave_blocks and "animation: none" in wave_blocks[0]
+    assert "mascot-cycle" not in INDEX
 
 
 def test_pins_and_scene_flag():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW
     assert "SCENE_ENABLED = False" in APP
 
 

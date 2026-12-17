@@ -148,7 +148,33 @@ def brain_answer(
             cls = f" The student is in Class {c}; teach at Class {c} level."
         except Exception:
             pass
-        prompt_parts.append("Instruction: Understand the student intent (solve, practice questions, follow-up, concept). Answer in the student's own language and script, short and teacher-like, maths correct. Never say Answer not found or Samajh nahi aaya; if truly incomplete, say exactly what is missing. Finish a solved question with exactly one last line: Answer: <final answer>." + cls)
+        if mode == "general":
+            instruction = (
+                "Instruction: You are Ganitra, a friendly general-purpose "
+                "AI assistant with special strength in Maths and learning. "
+                "Answer the user's actual question across everyday life, "
+                "science, technology, coding, careers, writing, and general "
+                "knowledge. Be clear, useful, respectful, and appropriately "
+                "detailed. Use the student's language and script. Do not "
+                "invent facts, sources, personal details, or certainty. "
+                "Separate established facts from opinions or suggestions; "
+                "state uncertainty when needed and ask one focused question "
+                "only when essential information is missing. For medical, "
+                "legal, financial, or safety-critical matters, give general "
+                "information, avoid pretending to be a professional, and "
+                "encourage qualified help for consequential decisions. "
+                "Never claim to have performed an action you did not perform."
+                + cls)
+        else:
+            instruction = (
+                "Instruction: Understand the student intent (solve, "
+                "practice questions, follow-up, concept). Answer in the "
+                "student's own language and script, short and teacher-like, "
+                "maths correct. Never say Answer not found or Samajh nahi "
+                "aaya; if truly incomplete, say exactly what is missing. "
+                "Finish a solved question with exactly one last line: "
+                "Answer: <final answer>." + cls)
+        prompt_parts.append(instruction)
         prompt_parts.append(f"Student: {question}")
         prompt = "\n".join(prompt_parts)
         banned = ["answer not found", "samajh nahi aaya",
@@ -160,11 +186,15 @@ def brain_answer(
                     mod = __import__(module_name,
                                      fromlist=[func_name])
                     kw = {}
+                    # Keep the established maths prompt byte-for-byte for
+                    # the default solve/practice modes. Only an explicit
+                    # general-mode request may switch provider prompting.
+                    if mode == "general":
+                        kw["general"] = True
                     if student_class is not None:
                         kw["student_class"] = student_class
                     result = getattr(mod, func_name)(
-                        prompt, lang=lang, detail=False,
-                        general=True, **kw)
+                        prompt, lang=lang, detail=False, **kw)
                 except Exception:
                     return None
                 if not isinstance(result, dict) \

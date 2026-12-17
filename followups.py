@@ -101,7 +101,7 @@ CHIP_LABELS = {
             "simpler": "और आसान में समझाओ"},
     "roman": {"example": "Ek aur example do",
               "test": "Isi topic ka chhota test do",
-              "simpler": "Aur asaan me sam(?:a)?jha+o"},
+              "simpler": "Aur asaan me samjhao"},
 }
 
 _EXAMPLE_NOTES = {"en": "One more example:",

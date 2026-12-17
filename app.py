@@ -692,8 +692,16 @@ def create_app():
         # the moment an account session exists.
         security.rotate_csrf_token()
         session["user_id"] = user["id"]
-        session["user_name"] = user["name"]
-        session["saathi_name"] = user["name"]
+        # The login key is not necessarily the student's chosen
+        # display name. Keep the friendly identity in all UI-facing
+        # session fields while account lookup remains keyed by ID.
+        display_name = (
+            user["display_name"]
+            if "display_name" in user.keys() and user["display_name"]
+            else user["name"]
+        )
+        session["user_name"] = display_name
+        session["saathi_name"] = display_name
         session["saathi_class"] = user["class_num"]
         session["saathi_skipped"] = False
         session["board"] = user["board"]
@@ -2534,7 +2542,11 @@ def create_app():
                                f"{last_report.get('total', 0)}")
         return {
             "progress": progress_mod.collect_progress(uid),
-            "account_name": user["name"] if user else "",
+            "account_name": (
+                (user["display_name"] or user["name"])
+                if user and "display_name" in user.keys()
+                else (user["name"] if user else "")
+            ),
             "class_num": user["class_num"] if user else None,
             "board_text": user["board_text"] if user else "",
             "since_text": progress_mod.format_date(
@@ -4001,6 +4013,9 @@ def create_app():
         if not isinstance(text, str):
             return None
         t = text.strip().replace("−", "-").replace(",", "")
+        # Fraction() rejects whitespace around the slash even
+        # though students commonly type "3 / 4".
+        t = re.sub(r"\s*/\s*", "/", t)
         t = re.sub(r"^(x\s*=|answer\s*:)\s*", "", t,
                    flags=re.IGNORECASE)
         if not t:

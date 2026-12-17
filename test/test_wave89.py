@@ -30,10 +30,10 @@ def app_env(tmp_path, monkeypatch):
 def _signup(app, name):
     c = app.test_client()
     resp = c.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
+        "name": name, "username": name.lower().replace(" ", "."), "email": name.lower().replace(" ", ".") + "@example.test", "class": "8", "board": "CBSE",
         "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w89-test-pass"})
-    assert resp.status_code in (200, 302)
+        "favourite": "Mango", "password": "w89-test-pass", "confirm": "w89-test-pass"})
+    assert resp.status_code == 302
     with c.session_transaction() as sess:
         uid = sess.get("user_id")
     assert uid
@@ -191,7 +191,7 @@ def test_empty_state_for_new_student(app_env):
     body = client.get("/progress").get_data(as_text=True)
     assert 'data-asked="0"' in body
     assert "Your progress story starts here" in body
-    assert "<svg" not in body  # no chart before any question
+    assert 'role="img"' not in body  # no weekly chart before any question
     assert "No weak topics yet" in body
 
 
@@ -246,8 +246,14 @@ def test_menu_link_appended_after_parent_report(app_env):
     client, _uid = _signup(app, "W89 Menu Check")
     body = client.get("/").get_data(as_text=True)
     assert 'href="/progress"' in body
-    assert (body.index('href="/parent-report"')
-            < body.index('href="/progress"'))
+    # The current compact menu retires the standalone parent-report
+    # destination; progress/account pages own the parent view now.
+    assert 'href="/parent-report"' not in body
+    from pathlib import Path
+    menu = (Path(__file__).resolve().parent.parent
+            / "templates" / "_menu.html").read_text(encoding="utf-8")
+    assert 'href="/progress"' in menu
+    assert 'href="/parent-report"' not in menu
 
 
 def test_backnav_covers_progress():

@@ -1165,8 +1165,13 @@ def _ap_family(q, t):
                     value=float(s))
     if series:
         a, d = series[0], series[1] - series[0]
-        extra = [Fraction(str(n)) for n in nums
-                 if Fraction(str(n)) not in series]
+        # Preserve signs when separating the AP terms from other
+        # numbers. _nums() intentionally normalises magnitudes for
+        # other schemas; here -2 must not become a false term count.
+        signed_nums = [Fraction(value) for value in re.findall(
+            r"(?<![A-Za-z])[+-]?\d+(?:\.\d+)?", t)]
+        extra = [value for value in signed_nums
+                 if value not in series]
         # Inverse nth term: which term equals the target?
         if _has(t, "which term", "kaun sa pad", "कौन सा पद",
                 "कौन सा अंक", "which number") and extra:
@@ -2355,6 +2360,15 @@ def _mensuration(q, t):
                 l, w, h = (float(x) for x in nums)
             else:
                 return None
+        if _has(t, "lateral", "lsa", "side surface", "पार्श्व"):
+            lsa = 2 * h * (l + w)
+            return _res(
+                "cuboid_lsa", _fmt(Fraction(str(lsa))),
+                [f"LSA = 2h(l + w) = 2×{_fmt(Fraction(str(h)))}×("
+                 f"{_fmt(Fraction(str(l)))} + "
+                 f"{_fmt(Fraction(str(w)))}) "
+                 f"= {_fmt(Fraction(str(lsa)))} square units."],
+                value=lsa, full_op="cuboid lsa")
         tsa = 2 * (l * w + w * h + h * l)
         return _res(
             "cuboid_tsa", _fmt(Fraction(str(tsa))),
@@ -2383,25 +2397,26 @@ def _mensuration(q, t):
             coeff = 2 * r * (r + h)
             kind = "total surface area"
             formula = f"TSA = 2πr(r + h) = {coeff:g}π"
-        # Pi convention (house rule): true pi by default,
-        # 22/7 for the school mensuration shapes designed
-        # for it — a radius that is a multiple of 7, where
-        # native serves the exact 22/7 value (r=7, h=10
-        # TSA is 748, not 747.70).
-        if float(r).is_integer() and int(r) % 7 == 0:
-            val = float(coeff) * 22.0 / 7.0
+        # Use the shared pi policy: a radius of 3.5 also
+        # qualifies because its diameter is 7. Do not narrow
+        # the rule here to integral radii; that disagrees with
+        # the native mensuration solver and school-style topics.
+        from solver.pi_policy import pi_choice
+        _pi, _use_227, _reason = pi_choice(radius=r)
+        if _use_227:
+            val = float(coeff) * float(_pi)
             ans = (f"{val:g}" if float(val).is_integer()
                    else f"≈ {val:.2f}")
             return _res(
                 "cylinder_lsa" if lateral else "cylinder_tsa",
                 ans,
                 [f"Cylinder ka {kind}: {formula} "
-                 f"(π = 22/7).",
+                 f"(π = 22/7; {_reason}).",
                  f"= {ans} square units."],
                 value=val,
                 full_op="cylinder csa" if lateral
                 else "cylinder tsa")
-        val = float(coeff) * 3.141592653589793
+        val = float(coeff) * float(_pi)
         return _res(
             "cylinder_lsa" if lateral else "cylinder_tsa",
             f"≈ {val:.2f}",
@@ -2527,9 +2542,9 @@ def w212_upgrade(question, result):
     mine = solve_wave212(question)
     if mine is None:
         return None
-    if mine.get("op") in ("cuboid tsa",
-                          "cylinder tsa",
-                          "cylinder csa"):
+    if mine.get("op") in ("cuboid tsa", "cuboid lsa",
+                          "cylinder tsa", "cylinder csa",
+                          "ap_sum"):
         mv = mine.get("value")
         if mv is None:
             return None

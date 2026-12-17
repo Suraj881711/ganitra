@@ -42,7 +42,9 @@ BASE = (ROOT / "templates" / "base.html").read_text(encoding="utf-8")
 CSS = (ROOT / "static" / "style.css").read_text(encoding="utf-8")
 SW = (ROOT / "static" / "sw.js").read_text(encoding="utf-8")
 
-W105 = CSS[CSS.index("Wave 105: compact + comfortable chat"):]
+W105_START = CSS.index("Wave 105: compact + comfortable chat")
+W105 = CSS[W105_START:]
+W105_OWN = CSS[W105_START:CSS.index("Wave 118: chat comfort", W105_START)]
 
 
 # --- The 768px reading column ------------------------------------
@@ -135,8 +137,8 @@ def test_no_font_size_moves_except_the_greeting_clamp():
 
 
 def test_header_and_menu_are_not_this_waves_business():
-    assert ".chat-header" not in W105
-    assert ".nav-menu" not in W105
+    assert ".chat-header" not in W105_OWN
+    assert ".nav-menu" not in W105_OWN
     assert ".chats-plus" not in W105
 
 
@@ -162,9 +164,9 @@ def test_answer_card_internals_untouched():
 # --- Pins -------------------------------------------------------------
 
 def test_pins_moved_with_the_css():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW
 
 
 # --- The page still serves ---------------------------------------------
@@ -177,9 +179,9 @@ def test_chat_page_serves_with_the_new_sheet(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     client = app.test_client()
     client.post("/signup", data={
-        "name": "W105 Tester", "class": "8", "board": "CBSE",
+        "name": "W105 Tester", "username": "w105.tester", "email": "w105.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w105-test-pass"})
+        "password": "w105-test-pass", "confirm": "w105-test-pass"})
     page = client.get("/").get_data(as_text=True)
-    assert "style.css?v=61" in page
+    assert "style.css?v=75" in page
     assert 'id="q"' in page

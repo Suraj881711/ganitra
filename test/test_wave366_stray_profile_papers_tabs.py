@@ -56,11 +56,11 @@ def test_papers_search_tokens():
 
 
 def test_my_tabs_other_page():
-    assert 'window.localStorage.getItem("ganitra-open-tabs")' in MENU
-    assert 'window.localStorage.setItem(\n              "ganitra-open-tabs"' in MENU \
-        or 'localStorage.setItem(\n              "ganitra-open-tabs"' in MENU
-    assert "No open tabs" in MENU
-    assert "window.localStorage.setItem(TABS_KEY" in INDEX
-    # click toggle + default band barkarar
+    # The partial owns accessible navigation markup; persistence
+    # lives in the home-page tab controller.
+    assert 'id="menu-my-tabs"' in MENU
     assert 'id="menu-tabs-list" hidden' in MENU
-    assert "box.hidden = !box.hidden;" in MENU
+    assert 'var TABS_KEY = "ganitra-open-tabs-v2";' in INDEX
+    assert "window.localStorage.getItem(TABS_KEY)" in INDEX
+    assert "window.localStorage.setItem(TABS_KEY" in INDEX
+    assert "window.sessionStorage.setItem(TABS_KEY" in INDEX

@@ -75,10 +75,10 @@ def client(tmp_path, monkeypatch):
 
 def _signup(client):
     r = client.post("/signup", data={
-        "name": "W203 Photo Tester", "class": "8", "board": "CBSE",
+        "name": "W203 Photo Tester", "username": "w203.photo.tester", "email": "w203.photo.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w203-photo-pass"})
-    assert r.status_code in (200, 302)
+        "password": "w203-photo-pass", "confirm": "w203-photo-pass"})
+    assert r.status_code == 302
 
 
 def _post_vision(client, data=PNG, name="photo.png"):

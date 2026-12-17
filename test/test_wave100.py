@@ -468,11 +468,16 @@ def test_similar_triangles_variant():
 
 # --- Guards: nothing else moved -------------------------------
 
-def test_genuine_concept_ask_still_gets_topics():
+def test_genuine_concept_and_named_formula_asks_use_their_owners():
     out = _solve_friendly("what is a prime number")
     assert out.get("source") == "topics"
     out = _solve_friendly("quadratic formula kya hai?")
-    assert out.get("source") == "topics"
+    import formula_req
+    assert formula_req.parse_formula_request(
+        "quadratic formula kya hai?") is not None
+    assert out.get("op") == "formula_req"
+    assert out.get("fallback_kind") == "formula_req"
+    assert out.get("steps")
 
 
 def test_ordinary_mcq_unchanged():
@@ -494,3 +499,15 @@ def test_unsolvable_mcq_still_never_guessed():
         "of order 7 with entries from a poem is: (A) 3 "
         "(B) 6 (C) 9 (D) 36")
     assert out is None
+
+
+def test_reg5_common_factor_part_is_solved_by_the_claim_schema():
+    parts = split_mega_bundle(REG5)
+    assert parts is not None
+    from human_brain import normalize_human_text
+    part_vii = normalize_human_text(dict(parts)["vii"])
+    result = mcq_result(part_vii)
+    assert result is not None
+    assert result["answer"].replace("−", "-") == "(c) (x - 2)"
+    assert result.get("source") == "mcq"
+    assert result.get("mcq", {}).get("label") == "c"

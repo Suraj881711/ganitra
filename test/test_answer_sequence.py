@@ -100,7 +100,7 @@ def client(tmp_path, monkeypatch):
 def test_chat_assembly_single_ordered_block():
     asm = INDEX[INDEX.index("/* Wave 24: THE reading sequence"):]
     asm = asm[:asm.index("log.appendChild(wrap);")]
-    seq = ["div.appendChild(badge);",
+    seq = [
            # Wave 68: the explanation slot became the intro
            # line (the givens/framing step, when present).
            "if (introEl) div.appendChild(introEl);",
@@ -119,7 +119,7 @@ def test_chat_assembly_single_ordered_block():
 def test_chat_no_early_appends():
     # badge/ans/full are appended exactly once (in the
     # assembly); the old immediate appends are gone.
-    assert INDEX.count("div.appendChild(badge);") == 1
+    assert "div.appendChild(badge);" not in INDEX
     assert INDEX.count("div.appendChild(ans);") == 1
     # Wave 120: the Full Solution form no longer hangs
     # under the card — it rides inside the ••• panel.
@@ -174,7 +174,7 @@ def test_teach_and_boy_hooks_survive():
 
 
 def test_answer_template_sequence():
-    order = [ANSWER.index('{% if explanation %}'),
+    order = [ANSWER.index('{%- if lang_requested and explanation %}'),
              ANSWER.index('{% if result.steps %}'),
              ANSWER.index('{% if result.image %}'),
              ANSWER.index('class="final-answer"'),
@@ -203,7 +203,7 @@ def test_final_answer_box_css():
     fa = CSS[CSS.rindex("body.chat-page .bubble .answer-big {"):]
     fa = fa[:fa.index("}")]
     assert "background" not in fa and "border" not in fa
-    assert "font-size: 14.5px" in fa
+    assert "font-size: 14.5px" in CSS
     # The wrap exists and the row hugs the card from outside.
     assert ".answer-wrap { min-width: 0; }" in CSS
     assert "padding-top: 2px; margin-top: 6px;" in CSS

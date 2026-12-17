@@ -144,6 +144,12 @@ def _solve_friendly(question, lang=None, student_class=None,
     streaming endpoint's solves stop at the AI legs and come
     back with the chain's deferred marker instead of a
     finished answer (see api_solve_stream)."""
+    # Apply the same human/OCR normalization to every caller,
+    # including direct pipeline users such as the Live Bank and
+    # regression verifier. The HTTP route also normalizes its input;
+    # this second pass is intentionally idempotent.
+    from human_brain import normalize_human_text
+    question = normalize_human_text(question)
     # Wave 85: the step checker ("meri galti kahan hai"). A
     # message carrying the student's own working after a
     # Wave 212: the request clock starts here.  The whole
@@ -1622,6 +1628,24 @@ def api_solve():
         student_class=session.get("saathi_class"),
         lang_request=lang_request, detail=detail)
 
+    # Unified AI pass: keep the specialist maths pipeline first. Only when
+    # it returns an explicit non-maths/science/clarification fallback do we
+    # ask the same configured AI providers with their GENERAL prompt and
+    # shared verification gate. The helper vetoes maths-shaped questions,
+    # so an unverified maths result is never silently replaced by general
+    # prose. It sends only this message (not chat history or profile data).
+    try:
+        import general_assistant
+        _general_result = general_assistant.answer_general_question(
+            solve_text, result, lang=lang,
+            lang_request=lang_request,
+            student_class=session.get("saathi_class"))
+        if _general_result is not None:
+            result = _general_result
+    except Exception:
+        # Provider/routing failures preserve the existing honest fallback.
+        pass
+
     # Wave 5 (additive): a chat solve on the homepage counts exactly
     # like a classic /solve — it lands in the session history and
     # becomes the "last solution" for /history, /download and the
@@ -2193,6 +2217,19 @@ def api_solve_stream():
 
     if not (isinstance(result, dict)
             and result.get("ai_deferred")):
+        # Keep streaming and classic chat feature-equivalent for genuine
+        # non-maths questions. The maths solver still gets first refusal;
+        # the general path only accepts its explicit non-maths fallback.
+        try:
+            import general_assistant
+            _general_result = general_assistant.answer_general_question(
+                solve_text, result, lang=lang,
+                lang_request=lang_request,
+                student_class=student_class)
+            if _general_result is not None:
+                result = _general_result
+        except Exception:
+            pass
         # A finished outcome (solver, bank, concept, step
         # check, cached fallback...): the session writes
         # happen now, before the response starts, exactly as

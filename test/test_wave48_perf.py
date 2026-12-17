@@ -198,29 +198,31 @@ def test_stats_match_legacy_parse_and_track_writes(db):
     c1 = chats.create_chat(uid)
     chats.save_chat(uid, c1["id"], _turns(3))
     c2 = chats.create_chat(uid)
-    chats.save_chat(uid, c2["id"],
-                    [{"role": "bot", "data": {"result": {}}}])
+    chats.save_chat(uid, c2["id"], [
+        {"role": "user", "text": "one historical question"},
+        {"role": "bot", "data": {"result": {}}},
+    ])
     c3 = chats.create_chat(uid)
     chats.save_chat(uid, c3["id"], _turns(5) + ["junk", 42])
 
     assert accounts.chats_count(uid) == 3
-    assert accounts.questions_count(uid) == 8
+    assert accounts.questions_count(uid) == 9
     assert accounts.questions_count(uid) == _legacy_questions(uid)
 
     # Rewriting a thread re-counts it (no double counting).
     chats.save_chat(uid, c1["id"], _turns(10))
-    assert accounts.questions_count(uid) == 15
+    assert accounts.questions_count(uid) == 16
     assert accounts.questions_count(uid) == _legacy_questions(uid)
 
     # The 200-message cap is reflected in the counter.
     big = chats.create_chat(uid)
     chats.save_chat(uid, big["id"], _turns(125))
-    assert accounts.questions_count(uid) == 15 + 100
+    assert accounts.questions_count(uid) == 16 + 100
 
     # Deletes take their counts with them.
     chats.delete_chat(uid, c3["id"])
     assert accounts.chats_count(uid) == 3
-    assert accounts.questions_count(uid) == 15 + 100 - 5
+    assert accounts.questions_count(uid) == 16 + 100 - 5
     chats.delete_all_chats(uid)
     assert accounts.chats_count(uid) == 0
     assert accounts.questions_count(uid) == 0

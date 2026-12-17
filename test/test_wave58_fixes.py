@@ -80,9 +80,22 @@ def test_triangle_angles_ratio():
 
 
 def test_hcf_lcm_other_number():
-    assert _ans("The HCF of two numbers is 12 and their "
+    question = ("The HCF of two numbers is 12 and their "
                 "LCM is 240. If one number is 60, find the "
-                "other number.") == "48"
+                "other number.")
+    from solver.router import solve_question
+    result = solve_question(question)
+    assert result.get("op") == "hcf_lcm_other", result
+    assert result.get("answer") == "48"
+    assert _ans(question) == "48"
+
+
+def test_hcf_lcm_other_number_rejects_inconsistent_givens():
+    from solver.applied import solve_applied
+    assert solve_applied(
+        "The HCF of two numbers is 12 and their LCM is 240. "
+        "If one number is 50, find the other number."
+    ) is None
 
 
 # --- probability ----------------------------------------------

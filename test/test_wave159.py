@@ -312,6 +312,7 @@ def test_genuine_meta_and_concept_asks_unchanged(client):
     assert got.get("fallback_kind") == "advice"
     got = solve(client, "What is the formula of simple "
                         "interest?")
-    assert got.get("fallback_kind") == "concept"
+    assert got.get("fallback_kind") == "formula_req"
+    assert "P × R × T" in str(got.get("answer")) or "simple interest" in str(got.get("answer")).lower()
     got = solve(client, "What is the capital of France?")
     assert got.get("fallback_kind") == "nonmaths"

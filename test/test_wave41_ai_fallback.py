@@ -59,16 +59,20 @@ SCIENCE_Q = ("A ray of light travels from medium A to medium "
              "light in medium B?")
 
 GEMINI_TEXT = (
-    "Let the son's age be x years\n"
-    "Father's age = 45 - x\n"
-    "x^2 - 45x + 324 = 0\n"
-    "Answer: Son is 9 years old and father is 36 years old")
+    "Let the son's present age be x years.\n"
+    "Ten years ago: father's age = 12(x - 10).\n"
+    "Ten years hence: father's age + 10 = 2(x + 10).\n"
+    "Equating the two expressions gives 12x - 110 = 2x + 10, "
+    "so x = 12 and the father's present age is 34.\n"
+    "Answer: Son is 12 years old and father is 34 years old")
 
 GROQ_TEXT = (
-    "Let the son's age be x years\n"
-    "Father's age = 45 - x\n"
-    "x^2 - 45x + 324 = 0\n"
-    "Answer: Son is 9 years old and father is 36 years old")
+    "Let the son's present age be x years.\n"
+    "Ten years ago: father's age = 12(x - 10).\n"
+    "Ten years hence: father's age + 10 = 2(x + 10).\n"
+    "Equating the two expressions gives 12x - 110 = 2x + 10, "
+    "so x = 12 and the father's present age is 34.\n"
+    "Answer: Son is 12 years old and father is 34 years old")
 
 
 def _gemini_payload(text):
@@ -103,7 +107,7 @@ def test_gemini_chain_falls_through_on_404(monkeypatch):
     assert out is not None
     assert out.get("fallback_kind") == "gemini"
     assert out.get("answer") == (
-        "Son is 9 years old and father is 36 years old")
+        "Son is 12 years old and father is 34 years old")
     # Order: preview first, lite second — and never 2.5-flash.
     assert len(calls) == 2
     assert "gemini-3-flash-preview" in calls[0]
@@ -208,12 +212,12 @@ def both_spies(monkeypatch):
 def test_groq_used_only_after_gemini_none(both_spies):
     order, _state = both_spies
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "groq", result
-    assert result.get("op") == "groq"
-    assert result.get("ai_generated") is True
-    assert result.get("fallback") is True
-    assert result.get("answer") == (
-        "Son is 9 years old and father is 36 years old")
+    # With only one surviving AI leg there is no independent
+    # agreement and no deterministic value check. The verification
+    # gate must refuse to promote Groq's plausible-looking claim.
+    assert result.get("fallback_kind") == "unverified", result
+    assert "couldn't get the answer pakka-verified" in result.get(
+        "answer", "").lower()
     assert order == ["gemini", "groq"]  # Gemini first, Groq second
 
 

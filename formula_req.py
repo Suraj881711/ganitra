@@ -1394,13 +1394,37 @@ def parse_formula_request(text):
     has_formula = _has_word(t, _FORMULA_WORDS)
     wants_list = _has_word(t, _STRONG_LIST_WORDS)
     asks = _has_word(t, _ASK_WORDS)
-    # Vetoes: a concrete problem is never a formula ask.
+    # Vetoes: a concrete problem or a conceptual "what is it
+    # used for?" ask is not a formula-list/named-formula request.
+    # The latter must continue to the general concept/knowledge
+    # layers instead of returning only the formula expression.
+    if re.search(r"\b(used for|use of|purpose of)\b", t):
+        return None
+    # A theorem-name question ("Pythagoras theorem kya hai?")
+    # asks for the concept, not a formula card. Keep named
+    # theorem aliases available when the user explicitly asks
+    # for its formula, but don't hijack a plain explanation ask.
+    if not has_formula and (
+            _has_word(t, ("theorem",))
+            or "प्रमेय" in t or re.search(r"\bpramey\b", t)):
+        # "Pythagoras theorem kya hai?" / "explain the theorem"
+        # asks for the concept; "Pythagoras theorem batao" is
+        # a named-formula ask and should still receive the card.
+        if re.search(r"\b(what is|kya hai|explain|samjhao|samjhaao)\b",
+                     t) or "क्या है" in t or "समझाओ" in t:
+            return None
     if "=" in t and any(ch.isdigit() for ch in t):
         return None
     if _has_word(t, ("solve", "hal karo", "solve karo",
                      "value nikalo", "maan nikalo",
                      "हल करो")) and \
             any(ch.isdigit() for ch in t):
+        return None
+    numeric_values = re.findall(r"\d+(?:\.\d+)?", t)
+    if (len(numeric_values) >= 2
+            and _has_word(t, ("find", "calculate", "evaluate",
+                              "area", "volume", "perimeter",
+                              "निकालो", "ज्ञात करो"))):
         return None
     if any(ch.isdigit() for ch in raw) and any(
             ch in t for ch in "+-*/^") and not has_formula:

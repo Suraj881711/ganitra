@@ -2174,6 +2174,15 @@ def _is_nonmaths(question):
     # operator characters and matched a keyword below.
     if _w159_problem_bearing(question):
         return False
+    # Geometry vocabulary plus a measured value is a maths
+    # question even when wrapped in a sports scene ("a football
+    # is sphere-shaped; radius 7 cm; find volume"). Keep this
+    # guard independent of the quantitative-ask phrasing below.
+    if any(ch.isdigit() for ch in q) and any(
+            w in q for w in ("sphere", "gola", "golaakar", "gend",
+                             "trijya", "radius", "diameter",
+                             "volume", "aayatan", "surface area")):
+        return False
     if any(ch.isdigit() for ch in q) and any(
             ch in q for ch in "+-*/^=%"):
         return False  # an actual calculation rides along; not ours
@@ -2186,6 +2195,11 @@ def _is_nonmaths(question):
     if any(ch.isdigit() for ch in q) and (
             "play both" in q or "play neither" in q
             or "power set" in q):
+        return False
+    if any(ch.isdigit() for ch in q) and re.search(
+            r"\d+\s+(?:both|dono)\b", q) and re.search(
+            r"\b(?:cricket|football|hockey)\b", q) and re.search(
+            r"\b(?:how many|kitne|kitna|kitni)\b", q):
         return False
     # Wave 212: two maths shapes in scene dress slipped
     # past every exemption above and were refused as
@@ -2221,8 +2235,9 @@ def _is_nonmaths(question):
             or "कितना" in q or "कितने" in q or "कितनी" in q) and any(
             w in q for w in (
                 "dono", "khelte", "khelta", "umar", "yog",
-                "antar", "trijya", "volume", "kshetrafal",
-                "paridhi", "doori", "unchai", "anupat",
+                "antar", "trijya", "radius", "diameter",
+                "sphere", "gola", "golaakar", "gend", "volume", "aayatan", "surface area",
+                "kshetrafal", "paridhi", "doori", "unchai", "anupat",
                 "anupaat", "sambhavna", "probability",
                 "ausat", "byaj", "speed", "train",
                 # Wave 68: the same maths-context words in
@@ -3059,7 +3074,18 @@ def _w159_problem_bearing(question):
     folded) plus a computation ask or a problem-schema
     keyword. maths_meta.py carries the mirror for its own
     fresh-problem veto."""
-    q = str(question or "").lower().translate(_W159_DEV)
+    raw = str(question or "")
+    # Direct fallback callers (Live Bank, regression verifier,
+    # streaming preflight) may bypass api._solve_friendly's
+    # human-text pass. Normalize number words here too, so a
+    # concrete problem such as "five thousand at six percent
+    # for three years" cannot be hijacked by a concept card.
+    try:
+        from human_brain import normalize_human_text
+        raw = normalize_human_text(raw)
+    except Exception:
+        pass
+    q = raw.lower().translate(_W159_DEV)
     if len(_w159_atoms(q)) < 2:
         return False
     # A why-question ("probability 0 aur 1 ke beech kyun hoti
@@ -4688,7 +4714,17 @@ def _verified_ai_answer(question, hindi, lang_request,
 
     try:
         from aiverify import verify_chain
-        return verify_chain(question, legs, on_rejected=_seam)
+        # The provider sees the student's original wording, while
+        # the independent verifier receives the same normalized
+        # numeric payload as the deterministic solver. Number words
+        # otherwise leave verification blind to checkable answers.
+        try:
+            from human_brain import normalize_human_text
+            verification_question = normalize_human_text(question)
+        except Exception:
+            verification_question = question
+        return verify_chain(verification_question, legs,
+                            on_rejected=_seam)
     except Exception:
         # Wave 226 (BUG-003): fail-closed. An unverifiable
         # answer is not served; the chain continues to its
@@ -4704,6 +4740,19 @@ def _verified_ai_answer(question, hindi, lang_request,
 # Chain order of the AI legs (Wave 37/41/108): the
 # last-resort preferences below are stated in this order.
 _AI_LEG_ORDER = {"gemini": 0, "groq": 1, "openrouter": 2}
+
+
+def _last_resort_eligible(rejected):
+    """Only unresolved claims may enter the Wave-158 majority
+    resort. A candidate rejected by a deterministic check or
+    by its worked steps has already been disproved; provider
+    agreement must never override that evidence."""
+    if not isinstance(rejected, list) or not rejected:
+        return False
+    unresolved = {"no_claim", "single_unverified", "no_consensus"}
+    return all(isinstance(item, dict)
+               and item.get("check") in unresolved
+               for item in rejected)
 
 
 def _mark_last_resort(result, basis):
@@ -5020,25 +5069,11 @@ def _honest_after_ai_miss(question, result_out, hindi, lang,
         if _inc:
             return _plain_result("wrong_question",
                                  _inc["ask_line"], hindi)
-        # Wave 236 AI-first terminal: one AI-brain attempt
-        # with context before any canned line.
-        try:
-            from ai_brain import brain_answer
-            _brain = brain_answer(
-                question, lang=lang, history=history,
-                student_class=student_class)
-        except Exception:
-            _brain = None
-        if isinstance(_brain, dict) and _brain.get("answer"):
-            try:
-                from self_develop import learn_verified
-                learn_verified(
-                    question, _brain["answer"], "ai_terminal",
-                    verification=_brain.get(
-                        "ai_verification"))
-            except Exception:
-                pass
-            return _brain
+        # The verified provider chain has already run before this
+        # terminal collapse. Do not call ai_brain a second time here:
+        # that duplicated Gemini/Groq/OpenRouter requests after an
+        # all-provider outage. Contextual AI intents (practice, paper
+        # Q-ref and multi-part asks) are handled at the front door.
         # Self-develop: record the failure so Ganitra can
         # analyse it and propose its own fix.
         try:
@@ -5209,6 +5244,14 @@ def _with_fallback_chain(question, result, lang=None,
             w228_saathi = None
         if w228_saathi is not None:
             return w228_saathi
+    # The applied HCF/LCM schema validates all three givens and
+    # both number-theory invariants. Preserve that deterministic
+    # answer instead of letting the broad conversational guard
+    # misclassify the worded question as non-maths.
+    if (isinstance(result, dict)
+            and result.get("op") == "hcf_lcm_other"
+            and result.get("answer") not in (None, "")):
+        return result
     if _is_nonmaths(question):
         return _nonmaths_result(question, hindi, req_flavour)
 
@@ -5328,6 +5371,16 @@ def _with_fallback_chain(question, result, lang=None,
         w154 = None
     if w154 is not None:
         return w154
+
+    # Theorem proofs are not ordinary concept cards. Let the proof
+    # engine answer a supported proof request before topic matching.
+    try:
+        from proofs import proof_result
+        _early_proof = proof_result(question, hindi, lang_request)
+    except Exception:
+        _early_proof = None
+    if _early_proof is not None:
+        return _with_figure(question, _early_proof)
 
     if _is_real(question, result):
         # Wave 100: a multi-part bundle (mega-MCQ set, case
@@ -6016,7 +6069,7 @@ def _with_fallback_chain(question, result, lang=None,
     # gibberish produces no viable variant and falls
     # through untouched, at the cost of a few regex passes.)
     if result_out.get("fallback_kind") in _GEMINI_KINDS + (
-            "gibberish",):
+            "gibberish", "not_found", "unverified"):
         # Wave 212: the deep stage is budget-bounded (see
         # the deadline block above _verified_ai_answer) —
         # its reformulation retries each carry the solver's
@@ -6205,10 +6258,15 @@ def _with_fallback_chain(question, result, lang=None,
         # changes nothing: the honest collapse below stands.
         if rejected_sink and result_out.get(
                 "fallback_kind") in ("similar", "guide"):
-            last = _last_resort_ai_answer(
-                question, rejected_sink[0].get("rejected"))
-            if last is not None:
-                return last
+            _rejected = rejected_sink[0].get("rejected")
+            # A deterministic contradiction (or unbalanced
+            # working) is final. Even a two-provider majority
+            # cannot resurrect a value already disproved by
+            # the question's own mathematics.
+            if _last_resort_eligible(_rejected):
+                last = _last_resort_ai_answer(question, _rejected)
+                if last is not None:
+                    return last
             # Wave 226 (BUG-001): the legs DID answer this
             # genuine question, but nothing verified — no
             # deterministic pass, no majority, no method
@@ -6430,6 +6488,28 @@ def with_fallback(question, result, lang=None, student_class=None,
             out = enriched
     except Exception:
         pass
+    # Standardise English differential-equation working labels,
+    # including verified producer steps that Wave 209 cannot enrich.
+    if isinstance(out, dict) and out.get("op") == "differential_equation":
+        _de_steps = out.get("steps")
+        if isinstance(_de_steps, list):
+            if _de_steps:
+                _de_steps[0] = re.sub(
+                    r"^Separate variables:",
+                    "Separate the variables:", str(_de_steps[0]))
+            if len(_de_steps) > 1:
+                _de_steps[1] = re.sub(
+                    r"^Integrating both sides:",
+                    "Integrate:", str(_de_steps[1]))
+            # Keep the final general/particular solution explicit
+            # even when an upstream producer's last step is only a
+            # verification check. The answer itself remains unchanged.
+            if _de_steps and out.get("answer"):
+                _answer_text = str(out["answer"]).strip()
+                if not str(_de_steps[-1]).strip().endswith(
+                        _answer_text + "."):
+                    _de_steps.append(
+                        f"Therefore, the solution is: {_answer_text}.")
     if lang_request in ("hi", "en", "hinglish"):
         try:
             from steplang import relanguage_result

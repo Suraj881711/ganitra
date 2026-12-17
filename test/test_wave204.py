@@ -262,7 +262,7 @@ def test_messy_but_real_ai_answered(db, monkeypatch,
 
 
 # ---------------------------------------------------------------------------
-# 3. The last-resort discipline is unchanged (Wave 158), minus not-found
+# 3. The verified/majority-only last-resort discipline (Wave 226)
 # ---------------------------------------------------------------------------
 
 def test_last_resort_single_leg(db, no_salvage, monkeypatch):
@@ -271,10 +271,10 @@ def test_last_resort_single_leg(db, no_salvage, monkeypatch):
     _stub_legs(monkeypatch, gemini=leg, groq=None,
                openrouter=None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "single"
-    assert res["answer"] == "1/3 square units"
+    # A single AI leg is not independent verification.
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_verification" not in res
     assert_not_clarify(res)
     assert_no_retired(res)
 
@@ -287,10 +287,10 @@ def test_last_resort_majority_beats_first_leg(
                openrouter=_ai("openrouter",
                               "1/3 square units"))
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "groq"
-    assert res["answer"] == "1/3 square units"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "majority"
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_verification" not in res
+    assert "ai_last_resort" not in res
     assert_not_clarify(res)
     assert_no_retired(res)
 

@@ -953,7 +953,7 @@ def _speed_time_quadratic(q):
 
 def _sum_difference(q):
     m = re.search(
-        r"sum\s+of\s+(?:the\s+)?two\s+numbers\s+is\s+(" + _NUM
+        r"sum\s+of\s+(?:the\s+)?(?:two|2)\s+numbers\s+is\s+(" + _NUM
         + r")\s+and\s+(?:their\s+)?difference\s+is\s+(" + _NUM
         + r")", q) or re.search(
             r"sum\s+is\s+(" + _NUM + r")\s+and\s+(?:the\s+)?"
@@ -1220,12 +1220,12 @@ def _ages(q):
 
 def _consecutive_product(q):
     m = re.search(
-        r"product\s+of\s+two\s+consecutive\s+(odd|even)\s+"
+        r"product\s+of\s+(?:two|2)\s+consecutive\s+(odd|even)\s+"
         r"(?:integers|numbers)\s+is\s+(" + _NUM + r")", q)
     gap = 2
     if not m:
         m = re.search(
-            r"product\s+of\s+two\s+consecutive\s+(?:integers|"
+            r"product\s+of\s+(?:two|2)\s+consecutive\s+(?:integers|"
             r"numbers|natural\s+numbers|positive\s+integers)\s+"
             r"is\s+(" + _NUM + r")", q)
         gap = 1
@@ -1851,10 +1851,10 @@ def _train_crossing(q):
 def _digits(q):
     # Wave 56 form: (number + reversed number) = 11(a + b),
     # with the digits differing by d — "The sum of a
-    # two-digit number and the number obtained by
+    # (?:two|2)-digit number and the number obtained by
     # reversing the digits is 66. The digits differ by 2."
     _m56 = re.search(
-        r"sum\s+of\s+a\s+two-digit\s+number\s+and\s+the\s+"
+        r"sum\s+of\s+a\s+(?:two|2)-digit\s+number\s+and\s+the\s+"
         r"number\s+obtained\s+by\s+reversing\s+(?:the\s+)?"
         r"digits\s+is\s+(" + _NUM + r")", q)
     _md56 = re.search(r"digits\s+differ\s+by\s+(" + _NUM +
@@ -1886,7 +1886,7 @@ def _digits(q):
                             ]}
         return None
     m1 = re.search(
-        r"sum\s+of\s+the\s+digits\s+of\s+a\s+two-digit\s+"
+        r"sum\s+of\s+the\s+digits\s+of\s+a\s+(?:two|2)-digit\s+"
         r"number\s+is\s+(" + _NUM + r")", q)
     m2 = re.search(
         r"reversing\s+the\s+digits\s+is\s+(" + _NUM + r")\s+"
@@ -2128,7 +2128,7 @@ def _successive_discount(q):
 
 
 def _two_articles_same_sp(q):
-    m = re.search(r"two\s+(?:articles|items|watches|shirts|"
+    m = re.search(r"(?:two|2)\s+(?:articles|items|watches|shirts|"
                   r"objects)[^.]{0,40}?(?:" + _RS + r"\s*)?("
                   + _NUM + r")\s+each", q)
     if not m:
@@ -2666,7 +2666,7 @@ def _boat_stream(q):
 
 
 def _two_trains(q):
-    if "two trains" not in q and "two train" not in q:
+    if not re.search(r"\b(?:two|2)\s+trains?\b", q):
         return None
     ml = re.search(r"lengths?\s+(?:of\s+)?(" + _NUM + r")\s*m"
                    r"(?:etres?)?\s+and\s+(" + _NUM + r")\s*m", q)
@@ -3425,6 +3425,64 @@ def _hindi_word_problems(q):
 
 _COUNT56 = {"two": 2, "three": 3, "four": 4, "five": 5,
             "six": 6, "seven": 7, "eight": 8}
+
+
+def _congruent_triangle_perimeter(q):
+    """Perimeter of a congruent triangle from the first triangle's sides."""
+    if not re.search(r"\bcongruent\b", q) or not re.search(
+            r"\btriangles?\b", q) or not re.search(
+            r"\bperimeter\b", q):
+        return None
+    m = re.search(
+        r"sides?\s+of\s+(?:the\s+)?(?:one|1|first)\s+triangle"
+        r"\s+(?:are|is)\s+([^.;]+)", q)
+    if not m:
+        return None
+    sides = [_num(v) for v in re.findall(_NUM, m.group(1))]
+    if len(sides) != 3 or any(v <= 0 for v in sides):
+        return None
+    perimeter = sum(sides)
+    steps = [
+        "Congruent triangles have equal corresponding sides.",
+        "So the other triangle has the same three side lengths: "
+        + " + ".join(fmt_num(v) for v in sides),
+        f"Perimeter = {fmt_num(sides[0])} + {fmt_num(sides[1])} + "
+        f"{fmt_num(sides[2])} = {fmt_num(perimeter)}",
+    ]
+    return {"type": "applied", "op": "congruent_triangle_perimeter",
+            "answer": fmt_num(perimeter), "steps": steps,
+            "value": perimeter}
+
+
+def _consecutive_pair_sum(q):
+    """Find two consecutive even/odd numbers when their sum is given."""
+    m = re.search(
+        r"\b(?:two|2)\s+consecutive\s+(even|odd)\s+"
+        r"(?:numbers|integers)\b.{0,60}?\bsum\s+(?:is|=)\s*("
+        + _NUM + r")", q)
+    if not m:
+        return None
+    kind, total = m.group(1), _num(m.group(2))
+    step = 2  # consecutive even OR odd integers differ by two
+    first = (total - step) / 2
+    if not float(first).is_integer():
+        return None
+    first = int(first)
+    second = first + step
+    if kind == "even" and (first % 2 or second % 2):
+        return None
+    if kind == "odd" and (first % 2 == 0 or second % 2 == 0):
+        return None
+    steps = [
+        f"Let the first {kind} number be x; the next is x + {step}.",
+        f"x + (x + {step}) = {fmt_num(total)}, so "
+        f"2x + {step} = {fmt_num(total)}.",
+        f"x = {fmt_num(first)}, so the numbers are "
+        f"{fmt_num(first)} and {fmt_num(second)}.",
+    ]
+    return {"type": "applied", "op": "consecutive_pair_sum",
+            "answer": f"{fmt_num(first)} and {fmt_num(second)}",
+            "steps": steps, "value": [first, second]}
 
 
 def _consecutive_sum(q):
@@ -5254,7 +5312,7 @@ def _three_plan_investment(qt):
     linear system: x+y+z = T; r1x + r2y + r3z = 100*I;
     r1x + r2y - r3z = 100*D. Narrow gates: "three plans",
     three rates, the two income facts."""
-    if "three plans" not in qt or "invest" not in qt:
+    if not re.search(r"\b(?:three|3)\s+plans\b", qt) or "invest" not in qt:
         return None
     _rates = re.findall(r"(\d+(?:\.\d+)?)\s*%", qt)
     if len(_rates) < 3:
@@ -5268,7 +5326,7 @@ def _three_plan_investment(qt):
         r"total (?:annual )?income\b[^.]{0,40}?is\s*"
         r"(?:rs\.?|₹)?\s*(\d+(?:\.\d+)?)", qt)
     _more = re.search(
-        r"first two (?:plans|investments) is\s*"
+        r"first (?:two|2) (?:plans|investments) is\s*"
         r"(?:rs\.?|₹)?\s*(\d+(?:\.\d+)?)\s*more than", qt)
     if not (_t and _inc and _more):
         return None
@@ -6398,6 +6456,39 @@ def _english_commercial(q):
 
 
 
+def _hcf_lcm_other_number(q):
+    """Find the missing member of a pair from its HCF, LCM
+    and known member. Validate both invariants before serving."""
+    if not re.search(r"\bhcf\b", q) or not re.search(r"\blcm\b", q):
+        return None
+    if not re.search(r"\bother\s+number\b|\bmissing\s+number\b", q):
+        return None
+    mh = re.search(r"\bhcf\b[^.]{0,45}?\b(?:is|=)\s*(" + _NUM + r")", q)
+    ml = re.search(r"\blcm\b[^.]{0,45}?\b(?:is|=)\s*(" + _NUM + r")", q)
+    mk = re.search(r"\b(?:one|1)\s+(?:of\s+the\s+)?(?:(?:two|2)\s+)?numbers?\s+(?:is|=)\s*(" + _NUM + r")", q)
+    if not (mh and ml and mk):
+        return None
+    vals = [_num(m.group(1)) for m in (mh, ml, mk)]
+    if any(v <= 0 or not float(v).is_integer() for v in vals):
+        return None
+    hcf, lcm, known = (int(v) for v in vals)
+    if hcf > known or lcm < known or (hcf * lcm) % known:
+        return None
+    other = (hcf * lcm) // known
+    if (other <= 0 or math.gcd(known, other) != hcf
+            or math.lcm(known, other) != lcm):
+        return None
+    steps = [
+        "For two positive integers: first number × second number = HCF × LCM.",
+        f"Other number = (HCF × LCM) / known number = "
+        f"({hcf} × {lcm}) / {known} = {other}.",
+        f"Check: HCF({known}, {other}) = {hcf} and "
+        f"LCM({known}, {other}) = {lcm}.",
+    ]
+    return {"type": "applied", "op": "hcf_lcm_other",
+            "answer": str(other), "steps": steps, "value": other}
+
+
 _FAMILIES = (_hindi_word_problems,
              _ratio, _unitary_cost, _simple_interest,
              _simple_interest_hindi, _profit_loss,
@@ -6415,7 +6506,7 @@ _FAMILIES = (_hindi_word_problems,
              _compound_interest_freq, _compound_interest,
              _discount, _percent_score,
              _profit_loss_forms, _ratio_share_ask,
-             _inverse_proportion, _bells_lcm, _train_crossing,
+             _inverse_proportion, _hcf_lcm_other_number, _bells_lcm, _train_crossing,
              _digits,
              _lp_corners, _lp_inequalities, _bayes_bags,
              _bayes_medical,
@@ -6424,6 +6515,7 @@ _FAMILIES = (_hindi_word_problems,
              # Wave 56 method-first families (appended last:
              # they only fire on phrasings no earlier family
              # claims).
+             _congruent_triangle_perimeter, _consecutive_pair_sum,
              _consecutive_sum, _item_cost, _fraction_word,
              _percent_change, _growth_decay, _si_doubles,
              _angle_word, _temperature, _cuboid_capacity,

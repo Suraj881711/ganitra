@@ -818,6 +818,10 @@ def _session_key(chat_id):
 
 
 def load_state(session, user_id, chat_id):
+    # Keep a per-chat session shadow as a recovery path when a
+    # database lookup misses (e.g. a renewed login/session or a
+    # transient SQLite read issue). The database remains primary.
+    session_state = session.get(_session_key(chat_id))
     if user_id and chat_id:
         try:
             conn = _connect()
@@ -834,14 +838,19 @@ def load_state(session, user_id, chat_id):
             try:
                 state = json.loads(row[0])
             except (ValueError, TypeError):
-                return None
-            return state if isinstance(state, dict) else None
-        return None
-    state = session.get(_session_key(chat_id))
-    return state if isinstance(state, dict) else None
+                state = None
+            if isinstance(state, dict):
+                session[_session_key(chat_id)] = state
+                return state
+        return (session_state if isinstance(session_state, dict)
+                else None)
+    return session_state if isinstance(session_state, dict) else None
 
 
 def _save_state(session, user_id, chat_id, state):
+    # Shadow every saved state in the same chat-scoped session key;
+    # this never shares one chat's test with another chat.
+    session[_session_key(chat_id)] = state
     if user_id and chat_id:
         conn = _connect()
         try:
@@ -856,11 +865,10 @@ def _save_state(session, user_id, chat_id, state):
             conn.commit()
         finally:
             conn.close()
-        return
-    session[_session_key(chat_id)] = state
 
 
 def clear_state(session, user_id, chat_id):
+    session.pop(_session_key(chat_id), None)
     if user_id and chat_id:
         conn = _connect()
         try:
@@ -870,8 +878,6 @@ def clear_state(session, user_id, chat_id):
             conn.commit()
         finally:
             conn.close()
-        return
-    session.pop(_session_key(chat_id), None)
 
 
 # ------------------------------------------------------------------ #
@@ -1064,12 +1070,26 @@ def _start(session, user_id, chat_id, req, text, lang,
     cls = req["class_num"]
     if cls is None:
         cls = student_class
-    if not isinstance(cls, int) or not (0 <= cls <= 12):
+    # Signup uses class_num=0 to represent an unspecified class.
+    # It is not a school grade with a topic bank; use the documented
+    # default class instead of starting an empty test and losing state.
+    if not isinstance(cls, int) or not (1 <= cls <= 12):
         cls = 10
     flavour = flavour_for(text, lang=lang,
                           lang_request=lang_request)
     rng = random.Random()
     items, note = _generate(req, cls, rng)
+    # A mixed test for a supported class should not disappear just
+    # because a topic-specific candidate batch was empty. Retry with
+    # the deterministic, verified mixed practice generator; never
+    # manufacture an unverified question.
+    if not items and not req.get("topic_query"):
+        retry_class = cls if cls in practice_gen.CLASSES else 10
+        items = _practice_items(
+            retry_class, None, req["count"], random.Random(0))
+        if items:
+            cls = retry_class
+            note = None
     ln = _LINES[flavour]
     if not items:
         clear_state(session, user_id, chat_id)
@@ -1119,6 +1139,8 @@ def _solve_payload(session, state, solve_fn, lang,
         except Exception:
             solved = None
         if isinstance(solved, dict) and solved.get("answer") \
+                and not solved.get("fallback") \
+                and not solved.get("fallback_kind") \
                 and not solve_failed(item["question"], solved):
             card = solved
     if card is None:

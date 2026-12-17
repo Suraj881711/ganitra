@@ -52,9 +52,9 @@ SW = (ROOT / "static" / "sw.js").read_text(encoding="utf-8")
 
 import guided  # noqa: E402
 
-SIGNUP = {"name": "W163 Tester", "class": "10", "board": "CBSE",
+SIGNUP = {"name": "W163 Tester", "username": "w163.tester", "email": "w163.tester@example.test", "class": "10", "board": "CBSE",
           "goal": "Doctor", "hobby": "Cricket",
-          "favourite": "Pizza", "password": "w163-test-pass"}
+          "favourite": "Pizza", "password": "w163-test-pass", "confirm": "w163-test-pass"}
 
 Q_EQ = "3x + 7 = 22"
 # The solver's own steps for Q_EQ (Wave 149 school form):
@@ -73,7 +73,7 @@ def env(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     r = c.post("/signup", data=SIGNUP)
-    assert r.status_code in (200, 302)
+    assert r.status_code == 302
     return c, db
 
 
@@ -465,7 +465,13 @@ def test_plain_question_byte_identical_path(env):
 def test_guided_is_per_chat(env):
     client, db = env
     chat_a = _new_chat(client)
+    # Empty chats are deliberately reused. Persist a user turn
+    # before asking for a second independent chat ID.
+    saved = client.put(f"/api/chats/{chat_a}", json={
+        "messages": [{"role": "user", "text": "existing thread"}]})
+    assert saved.status_code == 200
     chat_b = _new_chat(client)
+    assert chat_a != chat_b
     _start_eq(client, chat_a)
     assert _state(db, chat_a) is not None
     assert _state(db, chat_b) is None
@@ -493,6 +499,6 @@ def test_menu_row_in_panel_js():
 
 
 def test_pins_bumped():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW

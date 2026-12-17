@@ -779,7 +779,7 @@ def _check_simple_interest(question, claim):
     if m:
         principal = Fraction(m.group(1))
     rate = None
-    m = re.search(r"(\d+(?:\.\d+)?)\s*%\s*(?:per\s+annum|salana|"
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|percent|per\s+cent)\s*(?:per\s+annum|salana|"
                   r"वार्षिक|per\s+year)?", t, re.I)
     if m:
         rate = Fraction(m.group(1))
