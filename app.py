@@ -1536,6 +1536,9 @@ def create_app():
         return redirect(url_for("group_view", group_id=group["id"]))
 
     def _group_page(user, group, error=None, notice=None):
+        # Single choke point: non-members must never reach posts/invite below.
+        if not study_groups.is_member(group["id"], user["id"]):
+            return _groups_page(user, error=error or _t()["group_err_not_member"])
         members = study_groups.list_members(group["id"])
         viewer_is_admin = group["admin_id"] == user["id"]
         if not viewer_is_admin:

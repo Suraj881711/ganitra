@@ -1,0 +1,40 @@
+name: Group authorization regression
+
+on:
+  push:
+    branches:
+      - fix/group-page-nonmember-guard
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: group-auth-regression-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  group-auth-and-full-suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Run Group Study authorization regressions
+        env:
+          MPLCONFIGDIR: /tmp/mplconfig
+        run: python -m pytest -q test/test_group_page_authorization.py
+      - name: Run complete repository test suite
+        env:
+          MPLCONFIGDIR: /tmp/mplconfig
+        run: python -m pytest -q
