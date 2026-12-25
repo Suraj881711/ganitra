@@ -76,6 +76,8 @@ streamGenerateContent SSE endpoint. It changes nothing
 about WHAT is answered, only WHEN the pieces arrive.
 """
 import json
+
+import ai_provider_policy as _provider_policy
 import os
 import re
 import urllib.error
@@ -497,6 +499,8 @@ def try_gemini_answer(question, lang=None, detail=False,
     GENERAL prompt (any topic, no NOT_MATHS rule) for the
     group name-call route; the default False is again
     byte-identical to before."""
+    if not _provider_policy.EXTERNAL_AI_ENABLED:
+        return None
     question = str(question or "").strip()
     if not question:
         return None
@@ -636,6 +640,8 @@ def stream_gemini_answer(question, lang=None):
     - "unavailable" no key / no question.
 
     Never raises."""
+    if not _provider_policy.EXTERNAL_AI_ENABLED:
+        return ("unavailable", None)
     question = str(question or "").strip()
     if not question:
         return ("unavailable", None)
