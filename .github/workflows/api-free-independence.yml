@@ -1,0 +1,38 @@
+name: API-free independence regression
+
+on:
+  push:
+    branches:
+      - feature/api-free-independence-20261225
+  pull_request:
+    branches:
+      - feature/ganitra-unified-ai-experience-20261215
+      - feature/deep-question-understanding-20261215
+  workflow_dispatch:
+
+jobs:
+  api-free:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MPLCONFIGDIR: /tmp/mplconfig
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install project dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Assert provider-free behaviour
+        run: |
+          unset GANITRA_GEMINI_API_KEY
+          unset GANITRA_GROQ_API_KEY
+          unset GANITRA_OPENROUTER_API_KEY
+          python -m pytest -q test/test_api_free_independence.py
+      - name: Run complete regression suite without AI provider credentials
+        run: |
+          unset GANITRA_GEMINI_API_KEY
+          unset GANITRA_GROQ_API_KEY
+          unset GANITRA_OPENROUTER_API_KEY
+          python -m pytest -q
