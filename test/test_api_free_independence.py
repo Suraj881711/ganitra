@@ -65,3 +65,56 @@ def test_general_assistant_degrades_honestly_without_provider_keys(
     # General-language generation is currently provider-backed. In
     # API-free mode it must not invent a fabricated response.
     assert result is None
+
+
+
+def test_external_ai_is_hard_disabled_even_when_keys_are_present(
+        monkeypatch):
+    import ai_provider_policy
+    import gemini_fallback
+    import groq_fallback
+    import openrouter_fallback
+
+    assert ai_provider_policy.EXTERNAL_AI_ENABLED is False
+    for key in PROVIDER_KEYS:
+        monkeypatch.setenv(key, "deliberately-not-a-real-key")
+
+    def forbidden_network(*args, **kwargs):
+        raise AssertionError("Ganitra internal-only mode attempted external AI")
+
+    for module in (gemini_fallback, groq_fallback, openrouter_fallback):
+        monkeypatch.setattr(module, "_post_json", forbidden_network)
+        assert module.try_gemini_answer("Solve 2 + 2") is None if module is gemini_fallback else True
+        if module is groq_fallback:
+            assert module.try_groq_answer("Solve 2 + 2") is None
+        if module is openrouter_fallback:
+            assert module.try_openrouter_answer("Solve 2 + 2") is None
+
+
+def test_streaming_provider_adapters_are_disabled(monkeypatch):
+    import ai_provider_policy
+    import gemini_fallback
+    import groq_fallback
+    import openrouter_fallback
+
+    for key in PROVIDER_KEYS:
+        monkeypatch.setenv(key, "deliberately-not-a-real-key")
+
+    def forbidden_network(*args, **kwargs):
+        raise AssertionError("Ganitra internal-only mode attempted streaming AI")
+
+    for module in (gemini_fallback, groq_fallback, openrouter_fallback):
+        monkeypatch.setattr(module, "_post_sse", forbidden_network)
+
+    assert list(gemini_fallback.stream_gemini_answer("Explain algebra")) == []
+    assert list(groq_fallback.stream_groq_answer("Explain algebra")) == []
+    assert list(openrouter_fallback.stream_openrouter_answer("Explain algebra")) == []
+
+
+def test_gemini_vision_is_disabled_without_external_api(monkeypatch):
+    import ai_provider_policy
+    import gemini_vision
+
+    monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "deliberately-not-a-real-key")
+    with pytest.raises(gemini_vision.VisionUnavailable):
+        gemini_vision.transcribe_detailed(b"not-an-image", "image/jpeg")
