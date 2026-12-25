@@ -235,16 +235,9 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
             <button type="submit" class="gs-mini">Jawab bhejo</button>
           </form>
         {% endif %}
-        {% if p.kind == 'ganitra' and not group.closed_at %}
-          {# Wave 225: Ganitra ke apne jawab par follow-up —
-             "samjhao", "phir se karo" — usi ko addressed
-             mana jata hai (23 Nov spec nuance). #}
-          <form method="post" action="/groups/{{ group.id }}/post">
-            <input type="hidden" name="reply_to" value="{{ p.id }}">
-            <input type="text" name="text" placeholder="Ganitra se pucho — samjhao, phir se karo…">
-            <button type="submit" class="gs-mini">Pucho</button>
-          </form>
-        {% endif %}
+        {# Ganitra answers use the same Reply control as every
+           other message. No special Ask Ganitra/Pucho box:
+           the backend recognises replies and follow-ups itself. #}
         {% if p.author_id is not none and p.author_id != user_id %}
           <form method="post" action="/groups/{{ group.id }}/report">
             <input type="hidden" name="post_id" value="{{ p.id }}">
@@ -269,7 +262,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
         <button type="button" id="gs-reply-cancel" aria-label="Cancel reply">×</button>
       </div>
       <label>Message likho
-        <input type="text" name="text" id="gs-msg" maxlength="1000" placeholder="Message likho… (reply karne ke liye kisi message par Reply dabao)" required>
+        <input type="text" name="text" id="gs-msg" maxlength="1000" placeholder="Message likho…" required>
       </label>
       <button type="button" class="gs-mini" id="gs-emoji-btn">😀 Emoji</button>
       <button type="button" id="mkb-btn-gs-msg" class="composer-btn icon-btn" title="Maths keyboard" style="border-radius:999px;padding:6px 12px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:0;font-weight:700">∑ Maths</button>
