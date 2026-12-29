@@ -3768,6 +3768,51 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
         if (adviceEl) wrap.appendChild(adviceEl);
         if (methodsPanel) wrap.appendChild(methodsPanel);
 
+        /* Manually save this exact question + solved answer to the
+           student's account, independently of quiz mistake tracking. */
+        var saveAnswer = String(result.answer || data.answer || "").trim();
+        var saveSteps = Array.isArray(result.steps)
+          ? result.steps.map(function (step) { return String(step); }).join("\n")
+          : "";
+        var savePayload = [saveAnswer, saveSteps].filter(Boolean).join("\n\n");
+        if (question && savePayload) {
+          var saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "answer-save-btn";
+          saveBtn.textContent = "Save question";
+          saveBtn.style.cssText =
+            "margin:8px 0 0;padding:7px 13px;border:1px solid #0f766e;" +
+            "border-radius:999px;background:transparent;color:#0f766e;" +
+            "font-size:13px;font-weight:600;cursor:pointer;";
+          saveBtn.addEventListener("click", function () {
+            if (saveBtn.disabled) return;
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Saving…";
+            fetch("/api/saved-questions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                question: question,
+                answer: savePayload,
+                topic: String(result.type || result.op || "")
+              })
+            }).then(function (response) {
+              return response.json().then(function (body) {
+                if (!response.ok || !body || !body.ok) {
+                  throw new Error("save failed");
+                }
+                saveBtn.textContent = "Saved ✓";
+                saveBtn.style.color = "#15803d";
+                saveBtn.style.borderColor = "#15803d";
+              });
+            }).catch(function () {
+              saveBtn.disabled = false;
+              saveBtn.textContent = "Save failed — retry";
+            });
+          });
+          wrap.appendChild(saveBtn);
+        }
+
         log.appendChild(wrap);
         /* Wave 118: for the student's own live turn the
            aligner owns the landing (it waits for the typeset
