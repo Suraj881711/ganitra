@@ -692,8 +692,11 @@ def create_app():
         # the moment an account session exists.
         security.rotate_csrf_token()
         session["user_id"] = user["id"]
-        session["user_name"] = user["name"]
-        session["saathi_name"] = user["name"]
+        display_name = (user["display_name"]
+                        if "display_name" in user.keys()
+                        and user["display_name"] else user["name"])
+        session["user_name"] = display_name
+        session["saathi_name"] = display_name
         session["saathi_class"] = user["class_num"]
         session["saathi_skipped"] = False
         session["board"] = user["board"]
@@ -757,7 +760,11 @@ def create_app():
                 ) if _account else strings["acct_student_line"]
         except (KeyError, IndexError, ValueError):
             pass
-        saathi_name = _clean_saathi_name(session.get("saathi_name", ""))
+        saathi_name = _clean_saathi_name(
+            (_account["display_name"] if _account
+             and "display_name" in _account.keys()
+             and _account["display_name"] else
+             session.get("saathi_name", "")))
         saathi_class = _clean_saathi_class(session.get("saathi_class"))
         return {
             "lang": lang,
@@ -784,7 +791,11 @@ def create_app():
             # from the account now). Templates use this to hide the
             # card/edit affordances; the session fallbacks stay for
             # anonymous/other-page visits.
-            "user_name": session.get("user_name", ""),
+            "user_name": (
+                (_account["display_name"] if _account
+                 and "display_name" in _account.keys()
+                 and _account["display_name"] else _account["name"])
+                if _account else session.get("user_name", "")),
             # Wave 12: menu profile block + My Account links.
             "user_board_text": user_board_text,
             # Wave 305 (V2 menu profile card): class/board/medium/
@@ -1231,10 +1242,8 @@ def create_app():
         if photo_error:
             return _account_page(user, photo_error)
         remove_photo = request.form.get("remove_photo") == "1"
-        if name != user["name"]:
-            if accounts.rename_user(user["id"], name) == "exists":
-                return _account_page(
-                    user, strings["auth_err_name_taken"])
+        if accounts.update_display_name(user["id"], name) is not True:
+            return _account_page(user, strings["acct_err_required"])
         dob = request.form.get("dob", "").strip()
         medium = request.form.get("medium", "").strip().title()
         if medium not in ("", "Hindi", "English"):
