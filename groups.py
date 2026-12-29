@@ -507,6 +507,47 @@ def rename_group(group_id, actor_id, name):
         conn.close()
 
 
+def delete_group(group_id, actor_id, owner=False):
+    """Permanently delete a group and its dependent content.
+
+    Only the current admin (or the site owner) may delete it. All
+    dependent tables are cleaned explicitly because this SQLite schema
+    intentionally does not rely on foreign-key cascades.
+    """
+    conn = _connect()
+    try:
+        _ensure_extra(conn)
+        group = _group_row(conn, group_id)
+        if group is None:
+            return False, "Group nahi mila."
+        if not owner and group["admin_id"] != actor_id:
+            return False, "Sirf group admin hi group delete kar sakta hai."
+        conn.execute("BEGIN")
+        conn.execute(
+            "DELETE FROM group_reactions WHERE post_id IN "
+            "(SELECT id FROM group_posts WHERE group_id = ?)",
+            (group_id,))
+        conn.execute(
+            "DELETE FROM group_reports WHERE group_id = ?", (group_id,))
+        conn.execute(
+            "DELETE FROM group_poll_votes WHERE poll_id IN "
+            "(SELECT id FROM group_polls WHERE group_id = ?)",
+            (group_id,))
+        for table in ("group_pins", "group_polls", "group_tasks",
+                      "group_presence", "group_pending_phones",
+                      "group_members", "group_posts"):
+            conn.execute("DELETE FROM " + table + " WHERE group_id = ?",
+                         (group_id,))
+        conn.execute("DELETE FROM study_groups WHERE id = ?", (group_id,))
+        conn.commit()
+        return True, None
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def is_member(group_id, user_id):
     conn = _connect()
     try:
