@@ -208,6 +208,10 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
             onsubmit="return confirm('Pakka group band karna hai?');">
         <button type="submit" class="gs-mini">Group band karo</button>
       </form>
+      <form method="post" action="/groups/{{ group.id }}/delete"
+            onsubmit="return confirm('Group aur uske saare messages, polls aur tasks permanently delete ho jayenge. Kya aap sure hain?');">
+        <button type="submit" class="gs-mini">Group permanently delete karo</button>
+      </form>
     {% endif %}
   </details>
   <p style="font-size:.85em;opacity:.8">🟢 {{ online or 1 }} online · {{ members|length }} members</p>
