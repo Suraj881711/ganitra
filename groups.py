@@ -487,7 +487,7 @@ def close_group(group_id, actor_id, owner=False):
 
 def rename_group(group_id, actor_id, name):
     """Rename an open group; only its current admin may do so."""
-    clean_name = re.sub(r"\\s+", " ", str(name or "")).strip()[:MAX_NAME_CHARS]
+    clean_name = re.sub(r"\s+", " ", str(name or "")).strip()[:MAX_NAME_CHARS]
     if not clean_name:
         return False, "Group ka naam likho."
     conn = _connect()
