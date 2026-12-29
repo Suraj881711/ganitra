@@ -52,6 +52,7 @@ import weak_practice
 import full_paper
 import progress as progress_mod
 import chats
+import saved_questions
 import thoughts
 import security
 
@@ -1205,14 +1206,42 @@ def create_app():
                 "source": e.get("source", "")})
         return entries
 
+    @app.post("/api/saved-questions")
+    def api_saved_question_add():
+        uid = session.get("user_id")
+        if not uid:
+            return jsonify({"ok": False, "error": "login-required"}), 401
+        data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "bad-request"}), 400
+        question = data.get("question", "")
+        answer = data.get("answer", "")
+        topic = data.get("topic", "")
+        if not saved_questions.save_question(uid, question, answer, topic):
+            return jsonify({"ok": False, "error": "missing-question-or-answer"}), 400
+        return jsonify({"ok": True})
+
+    @app.delete("/api/saved-questions/<int:saved_id>")
+    def api_saved_question_delete(saved_id):
+        uid = session.get("user_id")
+        if not uid:
+            return jsonify({"ok": False, "error": "login-required"}), 401
+        if not saved_questions.delete_saved_question(uid, saved_id):
+            return jsonify({"ok": False, "error": "not-found"}), 404
+        return jsonify({"ok": True})
+
     @app.get("/saved")
     def saved_page():
-        # Saved Questions: practice ke liye save hue sawal
-        # (Mistake Notebook wale hi entries, lekin page apna —
-        # heading/intro/empty/clear sab Saved ke hisaab se).
+        entries = _notebook_entries()
+        for saved in saved_questions.list_saved_questions(
+                session.get("user_id")):
+            entries.insert(0, {
+                "question": saved["question"],
+                "expected": saved["answer"],
+                "source": saved["topic"] or "Saved from chat",
+                "saved_id": saved["id"]})
         return render_template("mistakes.html",
-                               entries=_notebook_entries(),
-                               saved_view=True)
+                               entries=entries, saved_view=True)
 
     @app.get("/account")
     def account_page():
