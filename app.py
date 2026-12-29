@@ -999,10 +999,16 @@ def create_app():
         session.pop("forgot_user", None)
         return redirect("/?mode=login")
 
+    @app.get("/login")
+    def login_page():
+        # Keep the canonical login UI at /?mode=login; direct bookmarks
+        # to /login must not fail with 405.
+        return redirect(url_for("index", mode="login"))
+
     @app.post("/login")
     def login():
         strings = _t()
-        name = request.form.get("name", "")
+        name = request.form.get("name", request.form.get("username", "")).strip()
         password = request.form.get("password", "")
         key = accounts.normalise_name_key(name)
         # Wave 232 (security): per-IP throttle first — a sprayer
@@ -1013,7 +1019,7 @@ def create_app():
         if _failed_logins(key) >= _LOGIN_ATTEMPT_LIMIT:
             return _signin("login", strings["auth_err_lockout"],
                            {"name": name})
-        user = accounts.get_user(name)
+        user = accounts.get_user_by_login(name)
         if user is None or not accounts.verify_password(user, password):
             # One friendly error for both cases — never a hint
             # about which part (name vs password) was wrong.
@@ -1025,6 +1031,10 @@ def create_app():
             return _signin("login", strings["auth_err_login"],
                            {"name": name})
         _clear_failed_logins(key)
+        # When the student used email, also clear the username-keyed
+        # counter so a previous failed attempt cannot keep the account
+        # locked after a successful sign-in through its other identifier.
+        _clear_failed_logins(accounts.normalise_name_key(user["name"]))
         _set_account_session(user)
         return redirect(url_for("index"))
 
@@ -1041,7 +1051,7 @@ def create_app():
                     "saathi_class"):
             session.pop(key, None)
         session["saathi_skipped"] = False
-        return redirect(url_for("index"))
+        return redirect(url_for("index", mode="login"))
 
     # --------------------------------------------------- wave 12 account
     # My Account (Wave 12): everything about the account can be
