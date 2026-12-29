@@ -198,7 +198,14 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
         </label>
         <button type="submit" class="acct-mini-btn">Add karo</button>
       </form>
-      <form method="post" action="/groups/{{ group.id }}/close">
+      <form method="post" action="/groups/{{ group.id }}/rename" class="acct-list">
+        <label>Group name badlo
+          <input type="text" name="name" maxlength="60" value="{{ group.name }}" required>
+        </label>
+        <button type="submit" class="acct-mini-btn">Save group name</button>
+      </form>
+      <form method="post" action="/groups/{{ group.id }}/close"
+            onsubmit="return confirm('Pakka group band karna hai?');">
         <button type="submit" class="gs-mini">Group band karo</button>
       </form>
     {% endif %}
