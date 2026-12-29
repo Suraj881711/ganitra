@@ -491,7 +491,7 @@ def get_user_by_id(user_id):
 
 def update_display_name(user_id, display_name):
     """Update the student's display name without changing login username."""
-    value = re.sub(r"\\s+", " ", str(display_name or "")).strip()[:30]
+    value = re.sub(r"\s+", " ", str(display_name or "")).strip()[:30]
     if not value:
         return False
     conn = _connect()
