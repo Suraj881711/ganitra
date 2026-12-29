@@ -106,6 +106,20 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 .gs-sbtn.main{background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;border:0}
 .gs-copymsg{margin:10px 0 0;color:#a5f3fc;font-size:13.5px}
 </style>
+<style>
+/* Group chat layout regression guard: keep the page in normal document
+   flow, let the feed own its scroll area, and keep the composer visible
+   at the bottom on short mobile and desktop viewports. */
+.acct-wrap:has(.gs-layout){width:100%;max-width:none;min-height:calc(100dvh - 96px);box-sizing:border-box;overflow:visible}
+.gs-layout{display:grid;grid-template-columns:minmax(180px,220px) minmax(0,1fr) minmax(190px,240px);gap:14px;align-items:start;min-width:0}
+.gs-layout>main{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - 120px);overflow:visible}
+.gs-feed{flex:1 1 auto;min-height:220px;max-height:calc(100dvh - 390px);overflow-y:auto;overscroll-behavior:contain}
+.gs-composer{position:sticky!important;bottom:0;z-index:40;margin-top:auto;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#101436!important;border:1px solid #39316e!important;box-shadow:0 -8px 24px rgba(0,0,0,.2)!important}
+.gs-composer label,.gs-composer input{display:block;width:100%;box-sizing:border-box}
+.gs-layout .gs-tools{min-width:0}
+@media(max-width:999px){.gs-layout{display:block}.gs-layout>.gs-sidebar,.gs-layout>.gs-tools{display:none}.gs-layout>main{min-height:calc(100dvh - 90px)}.gs-feed{max-height:none;min-height:35dvh}.gs-composer{position:sticky!important;bottom:0}}
+@media(max-width:560px){.acct-wrap:has(.gs-layout){padding:10px 8px}.gs-composer{border-radius:14px!important}}
+</style>
 {% endblock %}
 {% block header %}
   <header class="chat-header" style="position:relative;justify-content:flex-end;background:transparent!important;box-shadow:none!important;border:0!important">
@@ -166,9 +180,9 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
     <summary>Members ({{ members|length }})</summary>
     <ul>
       {% for m in members %}
-        <li>{{ m.name }}{% if m.id == group.admin_id %} (admin){% endif %}
+        <li>{{ m.name }}{% if m.pending %} (invite pending){% elif m.id == group.admin_id %} (admin){% endif %}
           {% if is_admin and m.phone %} — {{ m.phone }}{% endif %}
-          {% if is_admin and m.id != group.admin_id and not group.closed_at %}
+          {% if is_admin and not m.pending and m.id != group.admin_id and not group.closed_at %}
             <form method="post" action="/groups/{{ group.id }}/remove">
               <input type="hidden" name="user_id" value="{{ m.id }}">
               <button type="submit" class="gs-mini">Hatao</button>
@@ -351,13 +365,14 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 </script>
       <button type="submit" class="acct-mini-btn">Bhejo</button>
     </form>
-    <form method="post" action="/groups/{{ group.id }}/leave">
+    <form method="post" action="/groups/{{ group.id }}/leave"
+          onsubmit="return confirm('Pakka group chhodna hai?');">
       <button type="submit" class="gs-mini">Group chhodo (Leave)</button>
     </form>
   {% endif %}
 </main><aside class="gs-tools"><h3>✨ AI Study Companion</h3><p>🟢 Online</p>
- <div style="background:#efe9ff;color:#22114d;border-radius:14px;padding:14px"><b>💡 Quick Hint</b><p>Maths sawal bhejo, Ganitra hint aur step-by-step solution dega.</p><button type="button" onclick="document.getElementById('gs-msg').focus()">See Detailed Solution →</button></div>
- <h4>📚 Popular Resources</h4><p>📄 Maths Formula Sheet</p><p>📄 Important PYQs</p><p>▶ Tricks & Shortcuts</p></aside></div></div>
+ <div style="background:#efe9ff;color:#22114d;border-radius:14px;padding:14px"><b>💡 Quick Hint</b><p>Maths sawal bhejo, Ganitra hint aur step-by-step solution dega.</p><button type="button" onclick="var e=document.getElementById('gs-msg');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.focus();}">See Detailed Solution →</button></div>
+ <h4>📚 Popular Resources</h4><p><a href="/board">📄 Formula & chapters</a></p><p><a href="/papers">📄 Previous year papers</a></p><p><a href="/practice">▶ Practice & shortcuts</a></p></aside></div></div>
 
 <script>
 (function(){
