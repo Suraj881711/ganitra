@@ -485,6 +485,28 @@ def close_group(group_id, actor_id, owner=False):
         conn.close()
 
 
+def rename_group(group_id, actor_id, name):
+    """Rename an open group; only its current admin may do so."""
+    clean_name = re.sub(r"\\s+", " ", str(name or "")).strip()[:MAX_NAME_CHARS]
+    if not clean_name:
+        return False, "Group ka naam likho."
+    conn = _connect()
+    try:
+        group = _group_row(conn, group_id)
+        if group is None:
+            return False, "Group nahi mila."
+        if group["closed_at"]:
+            return False, "Ye group band ho chuka hai."
+        if group["admin_id"] != actor_id:
+            return False, "Sirf group admin naam badal sakta hai."
+        conn.execute("UPDATE study_groups SET name = ? WHERE id = ?",
+                     (clean_name, group_id))
+        conn.commit()
+        return True, None
+    finally:
+        conn.close()
+
+
 def is_member(group_id, user_id):
     conn = _connect()
     try:
