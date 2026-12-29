@@ -1007,10 +1007,15 @@ def create_app():
         session.pop("forgot_user", None)
         return redirect("/?mode=login")
 
+    @app.get("/login")
+    def login_page():
+        """Legacy/direct login URL should open the sign-in screen, not 405."""
+        return redirect("/?mode=login")
+
     @app.post("/login")
     def login():
         strings = _t()
-        name = request.form.get("name", "")
+        name = request.form.get("name", "").strip()
         password = request.form.get("password", "")
         key = accounts.normalise_name_key(name)
         # Wave 232 (security): per-IP throttle first — a sprayer
@@ -1021,7 +1026,7 @@ def create_app():
         if _failed_logins(key) >= _LOGIN_ATTEMPT_LIMIT:
             return _signin("login", strings["auth_err_lockout"],
                            {"name": name})
-        user = accounts.get_user(name)
+        user = accounts.get_user_by_login(name)
         if user is None or not accounts.verify_password(user, password):
             # One friendly error for both cases — never a hint
             # about which part (name vs password) was wrong.
@@ -1049,7 +1054,7 @@ def create_app():
                     "saathi_class"):
             session.pop(key, None)
         session["saathi_skipped"] = False
-        return redirect(url_for("index"))
+        return redirect("/?mode=login")
 
     # --------------------------------------------------- wave 12 account
     # My Account (Wave 12): everything about the account can be
@@ -1229,10 +1234,8 @@ def create_app():
         if photo_error:
             return _account_page(user, photo_error)
         remove_photo = request.form.get("remove_photo") == "1"
-        if name != user["name"]:
-            if accounts.rename_user(user["id"], name) == "exists":
-                return _account_page(
-                    user, strings["auth_err_name_taken"])
+        if not accounts.update_display_name(user["id"], name):
+            return _account_page(user, strings["acct_err_required"])
         dob = request.form.get("dob", "").strip()
         medium = request.form.get("medium", "").strip().title()
         if medium not in ("", "Hindi", "English"):
