@@ -489,6 +489,21 @@ def get_user_by_id(user_id):
         conn.close()
 
 
+def update_display_name(user_id, display_name):
+    """Update the student's display name without changing login username."""
+    value = re.sub(r"\\s+", " ", str(display_name or "")).strip()[:30]
+    if not value:
+        return False
+    conn = _connect()
+    try:
+        conn.execute("UPDATE users SET display_name = ? WHERE id = ?",
+                     (value, user_id))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
 def rename_user(user_id, new_name):
     """Change an account's login/display name.
 
