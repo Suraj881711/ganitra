@@ -139,6 +139,11 @@ def _connect():
     conn = sqlite3.connect(accounts.db_path())
     conn.row_factory = sqlite3.Row
     conn.executescript(_SCHEMA)
+    # Pending invitations are first-class group members for display and
+    # capacity counts, even before the invited student creates an account.
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS group_pending_phones "
+        "(group_id INTEGER, phone TEXT, added_by INTEGER)")
     # Merge migration: purane Personal/Ganitra dono type ke
     # group ab ek hi type ke hai — jo bhi purana type pada ho,
     # use ek canonical type me badal do.
@@ -503,12 +508,22 @@ def list_members(group_id):
     conn = _connect()
     try:
         rows = conn.execute(
-            "SELECT u.id, u.name, u.class_text, p.phone "
+            "SELECT u.id, u.name, u.class_text, p.phone, 0 AS pending "
             "FROM group_members m JOIN users u ON u.id = m.user_id "
             "LEFT JOIN user_phones p ON p.user_id = u.id "
             "WHERE m.group_id = ? ORDER BY m.joined_at, u.id",
             (group_id,)).fetchall()
-        return [dict(r) for r in rows]
+        members = [dict(r) for r in rows]
+        pending = conn.execute(
+            "SELECT pp.phone FROM group_pending_phones pp "
+            "LEFT JOIN user_phones up ON up.phone = pp.phone "
+            "WHERE pp.group_id = ? AND up.user_id IS NULL "
+            "ORDER BY pp.rowid", (group_id,)).fetchall()
+        members.extend({
+            "id": None, "name": "Pending invite",
+            "class_text": "", "phone": row["phone"], "pending": 1
+        } for row in pending)
+        return members
     finally:
         conn.close()
 
@@ -517,8 +532,13 @@ def list_groups_for(user_id):
     conn = _connect()
     try:
         rows = conn.execute(
-            "SELECT g.*, (SELECT COUNT(*) FROM group_members m "
-            "WHERE m.group_id = g.id) AS member_count "
+            "SELECT g.*, "
+            "((SELECT COUNT(*) FROM group_members m "
+            "  WHERE m.group_id = g.id) + "
+            " (SELECT COUNT(*) FROM group_pending_phones pp "
+            "  LEFT JOIN user_phones up ON up.phone = pp.phone "
+            "  WHERE pp.group_id = g.id AND up.user_id IS NULL)) "
+            "AS member_count "
             "FROM study_groups g JOIN group_members mine "
             "ON mine.group_id = g.id AND mine.user_id = ? "
             "ORDER BY g.created_at DESC", (user_id,)).fetchall()
