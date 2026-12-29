@@ -1575,6 +1575,19 @@ def create_app():
                 user, error=_t()["group_err_not_member"])
         return _group_page(user, group)
 
+    @app.post("/groups/join")
+    def group_join_code():
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        code = request.form.get("code", "").strip()
+        if not code:
+            return _groups_page(user, error="Invite code likho.")
+        group, error = study_groups.join_by_invite(user["id"], code)
+        if group is None:
+            return _groups_page(user, error=error or "Ye invite code galat hai.")
+        return redirect(url_for("group_view", group_id=group["id"]))
+
     @app.get("/groups/join/<code>")
     def group_join_invite(code):
         user = _account_user()
@@ -1674,6 +1687,20 @@ def create_app():
             user, group, error=error,
             notice=_t()["group_notice_member_removed"]
             if ok else None)
+
+    @app.post("/groups/<int:group_id>/rename")
+    def group_rename(group_id):
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        ok, error = study_groups.rename_group(
+            group_id, user["id"], request.form.get("name", ""))
+        group = study_groups.get_group(group_id)
+        if group is None:
+            return redirect(url_for("groups_view"))
+        return _group_page(
+            user, group, error=error,
+            notice="Group ka naam update ho gaya." if ok else None)
 
     @app.post("/groups/<int:group_id>/leave")
     def group_leave(group_id):
