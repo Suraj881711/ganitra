@@ -149,6 +149,21 @@ html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden}
       </div>
     {% endif %}
 
+    <section class="lc-section" aria-labelledby="gs-join-heading">
+      <h3 id="gs-join-heading">Invite code se join karo</h3>
+      <form method="post" action="/groups/join" class="lc-grid">
+        <div class="lc-field wide">
+          <label for="gs-invite-code">Group invite code</label>
+          <input id="gs-invite-code" type="text" name="code"
+                 placeholder="Invite code paste karo" autocomplete="off"
+                 autocapitalize="off" spellcheck="false" required>
+        </div>
+        <div class="lc-field wide">
+          <button type="submit" class="lc-addbtn">Join group</button>
+        </div>
+      </form>
+    </section>
+
     <form method="post" action="/groups/create" id="gs-create">
       <div class="lc-section">
         <h3>Admin Details</h3>
