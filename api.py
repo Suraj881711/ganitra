@@ -716,8 +716,14 @@ def api_solve():
                 session["last_result"] = _fast_result
             except Exception:
                 pass
+        _fast_display = _w178_shown(
+            question, _fast_result, _fast_chat_key,
+            lang_request=(_lang_request[0] if _lang_request else None),
+            lang=lang)
+        if _fast_display is None:
+            _fast_display = _fast_result
         return jsonify({
-            "ok": True, "result": annotate_result(dict(_fast_result)),
+            "ok": True, "result": annotate_result(dict(_fast_display)),
             "intro": None, "explanation": explanation_for(_fast_result, lang),
             "advice": advice_for(_fast_result, lang), "methods": [],
             "teach": teach_for(_fast_result, lang),
@@ -2126,6 +2132,11 @@ def api_solve_stream():
             "w122": {"chips": [], "step_label": "Step"},
             **_lang_fields(lang, strings, False),
         }
+        _fast_display = _w178_shown(
+            question, _fast_result, _fast_chat_key,
+            lang_request=None, lang=lang)
+        if _fast_display is not None:
+            _fast_payload["result"] = annotate_result(dict(_fast_display))
         _frame = "data: " + json.dumps(
             {"type": "final", "payload": _fast_payload},
             ensure_ascii=False, separators=(",", ":")) + "\n\n"
