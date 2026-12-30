@@ -88,7 +88,7 @@ _NOT_SOLVED_KINDS = {
     "practice_req",
 }
 _NOT_SOLVED_OPS = {"error", "explain_step", "check_steps",
-                   "not_found"}
+                   "not_found", "local_knowledge"}
 
 STEP_LABELS = {"en": "Step", "roman": "Step", "dev": "चरण"}
 
