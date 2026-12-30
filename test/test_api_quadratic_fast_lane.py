@@ -56,9 +56,7 @@ def test_application_startup_does_not_import_sympy_or_router(tmp_path):
 
 def test_streaming_chat_endpoint_answers_quadratic_before_solver(
         monkeypatch):
-    import os
-
-    os.environ["GANITRA_AI_STREAM"] = "1"
+    monkeypatch.setenv("GANITRA_AI_STREAM", "1")
     def forbidden(*args, **kwargs):
         raise AssertionError("streaming quadratic entered the heavy pipeline")
 
