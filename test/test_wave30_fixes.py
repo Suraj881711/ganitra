@@ -217,7 +217,7 @@ def test_battery_category_exact(question, want):
 # property this section exists for is unchanged and stronger:
 # no similar example is dressed up as the student's answer.
 
-def test_genuinely_unparseable_still_gets_labelled_fallback():
+def test_money_remaining_word_problem_is_solved_locally():
     res = _solve_friendly(
         "ek ladke ke paas 50 rupaye hai usne 3 chocolate 10 "
         "rupaye ki kharidi kitne bache")
