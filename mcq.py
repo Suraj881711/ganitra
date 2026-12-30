@@ -1490,7 +1490,7 @@ def _stem_result(stem, options):
             str(stem or ""), re.IGNORECASE):
         capital_options = [
             label for label, option in options
-            if _clean(option) in ("delhi", "new delhi")]
+            if _clean(option).casefold() in ("delhi", "new delhi")]
         if len(capital_options) == 1:
             capital = {
                 "type": "Ganitra Local", "op": "local_knowledge",
