@@ -2143,19 +2143,31 @@ body.chat-page .bubble img,body.chat-page .bubble svg{max-width:100%!important}
                 copyBtn.title = CHAT.copyBtn;
               }, 1500);
             }
-            if (navigator.clipboard &&
-                navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(text).then(done, done);
-            } else {
+            function legacyCopy() {
               var ta = document.createElement("textarea");
               ta.value = text;
+              ta.setAttribute("readonly", "");
               ta.style.position = "fixed";
+              ta.style.left = "-9999px";
               ta.style.opacity = "0";
               document.body.appendChild(ta);
               ta.select();
-              try { document.execCommand("copy"); } catch (e) {}
+              var copied = false;
+              try { copied = document.execCommand("copy") === true; }
+              catch (e) { copied = false; }
               ta.remove();
-              done();
+              if (copied) {
+                done();
+              } else {
+                copyBtn.setAttribute("aria-label", CHAT.copyBtn);
+                copyBtn.title = CHAT.copyBtn;
+              }
+            }
+            if (navigator.clipboard &&
+                navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, legacyCopy);
+            } else {
+              legacyCopy();
             }
           });
           actions.appendChild(copyBtn);
