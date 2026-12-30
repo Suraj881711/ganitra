@@ -605,3 +605,28 @@ def test_group_page_renders_accessible_fixed_composer_on_mobile_and_desktop(
     assert 'class="acct-list gs-composer"' in html
     assert "position:fixed!important" in html
     assert "group-study-page" in html
+
+
+def test_group_layout_reserves_desktop_sidebar_and_prevents_mobile_overflow(
+        trio, group_ab):
+    _owner, member_a, _member_b = trio
+    gid, _owner_id, _a_id, _b_id = group_ab
+    response = member_a.get(f"/groups/{gid}")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "body.group-study-page main" in html
+    assert "margin-left:var(--left-sidebar-w,232px)" in html
+    assert "body.group-study-page .gs-layout{display:block!important" in html
+    assert "overflow-wrap:anywhere" in html
+    assert "body.group-study-page .gs-composer{max-width:calc(100vw - 24px)" in html
+
+
+def test_group_ui_labels_are_localized_in_english_and_hindi():
+    from i18n import get_strings
+    en = get_strings("en")
+    hi = get_strings("hi")
+    assert en["group_ui_chat"] == "Chat"
+    assert hi["group_ui_chat"] == "चैट"
+    assert en["group_ui_members"] == "Members"
+    assert hi["group_ui_members"] == "सदस्य"
+    assert en["group_ui_invite_title"] != hi["group_ui_invite_title"]
