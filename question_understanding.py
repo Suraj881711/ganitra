@@ -203,7 +203,7 @@ def analyze_question(text, *, source="text", ocr_confidence=None,
     quantities = [q.strip() for q in _QUANTITY.findall(clean) if q.strip()]
     # Preserve the bare fractional value as well as its unit-bearing quantity.
     # Older callers/tests consume the fraction token independently.
-    for fraction in re.findall(r"(?<![\\w])\\d+\\s*/\\s*\\d+(?![\\w])", clean):
+    for fraction in re.findall(r"\d+/\d+", clean):
         if fraction not in quantities:
             quantities.append(fraction)
     result = QuestionAnalysis(
