@@ -22,6 +22,6 @@ def test_chat_endpoint_answers_strict_quadratic_before_solver(monkeypatch):
         assert response.status_code == 200
         payload = response.get_json()
         assert payload["ok"] is True
-        assert payload["result"]["answer"] == "x = 2 or x = 3"
+        assert payload["result"]["answer"] == "x = 2, x = 3"
         assert payload["result"]["verified"] is True
         assert payload["result"]["steps"]
