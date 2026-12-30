@@ -76,7 +76,18 @@ def answer_local(question, lang=None, include_general=False):
     _live_sport = bool(re.search(r"\b(?:cricket|ipl|odi|t20)\b", low))
     _live_score_intent = bool(re.search(r"\b(?:score|runs?|wickets?|result|who won)\b", low))
     _generic_match_winner = bool(re.search(r"\bwho\s+won\s+(?:the\s+)?match\b", low))
-    if include_general and ((_live_sport and _live_score_intent) or _generic_match_winner):
+    # A time-anchored "what happened in yesterday's/kal ke match?"
+    # is also a live-result request even when the student does not say
+    # "score" or "result". Keep this narrow so ordinary cricket
+    # counting word problems remain eligible for the maths solver.
+    _recent_match_recap = bool(
+        re.search(r"\b(?:kal|yesterday|today|aaj)\b", low)
+        and re.search(
+            r"\b(?:match|game)\s+(?:me|mein)\s+"
+            r"(?:kya\s+hua|kaun\s+jeeta)\b", low))
+    if include_general and (
+            (_live_sport and (_live_score_intent or _recent_match_recap))
+            or _generic_match_winner):
         if has_devanagari:
             return _unavailable("मेरे पास अभी लाइव क्रिकेट स्कोर या मैच अपडेट की पहुँच नहीं है, इसलिए मैं अनुमान से जवाब नहीं दूँगा।")
         if hindi:
