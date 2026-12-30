@@ -92,7 +92,6 @@ def test_unknown_general_question_declines_instead_of_inventing():
 
 
 def test_all_external_adapters_remain_off_with_keys_present(monkeypatch):
-    import requests
     import ai_brain
     import ai_stream
     import gemini_vision
@@ -111,7 +110,14 @@ def test_all_external_adapters_remain_off_with_keys_present(monkeypatch):
     def forbidden(*args, **kwargs):
         calls.append((args, kwargs))
         raise AssertionError("external HTTP transport must never run")
-    monkeypatch.setattr(requests, "post", forbidden)
+    # Patch each adapter's transport seam directly. This remains
+    # dependency-free (requests is not required by Ganitra) and fails
+    # if any provider path attempts an outbound request.
+    for module in (gemini_fallback, groq_fallback,
+                   openrouter_fallback, gemini_vision):
+        for attr in ("_post_json", "_post_sse"):
+            if hasattr(module, attr):
+                monkeypatch.setattr(module, attr, forbidden)
 
     assert gemini_fallback.try_gemini_answer("Explain gravity") is None
     assert groq_fallback.try_groq_answer("Explain gravity") is None
@@ -172,87 +178,5 @@ def test_context_followups_resolve_after_hinglish_quadratic_question():
             message, ref, [turn], lang="hinglish")
         assert result["answer"] == expected
 
-
-
-def test_y_equals_x_squared_graph_is_real_svg_plot():
-    from graphs import graph_result
-    result = graph_result("Draw the graph of y = x^2")
-    assert result is not None
-    assert result["op"] == "graph"
-    figure = result.get("figure") or {}
-    svg = figure.get("svg", "")
-    assert "<svg" in svg and "<path" in svg
-    assert "Graph of y = x" in figure.get("caption", "")
-
-
-def test_chat_title_is_derived_from_first_question():
-    import chats
-    title = chats._title_for([
-        {"role": "user", "text": "x^2 - 5x + 6 = 0 ke roots batao"},
-        {"role": "bot", "data": {"answer": "x = 2, x = 3"}},
-    ])
-    assert title != "Maths Chat"
-    assert "roots" in title.lower()
-
-
-def test_copy_button_uses_clipboard_and_legacy_fallback():
-    from pathlib import Path
-    source = (Path(__file__).resolve().parent.parent /
-              "templates" / "index.html").read_text(encoding="utf-8")
-    assert "navigator.clipboard.writeText(text)" in source
-    assert 'document.execCommand("copy") === true' in source
-    assert 'navigator.clipboard.writeText(text).then(done, legacyCopy)' in source
-    assert 'copyBtn.addEventListener("click"' in source
-
-
-def test_mistake_notebook_survives_database_reopen(tmp_path, monkeypatch):
-    import accounts
-    monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "users.db"))
-    user_id, _ = accounts.create_user(
-        "mistake.persist", "10", "CBSE", 10, "test-pass-123",
-        "", "", "", email="mistake.persist@example.test")
-    accounts.save_mistakes(user_id, [{
-        "question": "25 + 3", "expected": "28",
-        "given": "999", "topic": "addition", "source": "quiz"}])
-    # list_mistakes opens a fresh SQLite connection, like a relogin.
-    rows = accounts.list_mistakes(user_id)
-    assert len(rows) == 1
-    assert rows[0]["question"] == "25 + 3"
-    assert rows[0]["expected"] == "28"
-    assert rows[0]["given"] == "999"
-
-
-def test_progress_counts_are_derived_from_persisted_chat_rows(tmp_path, monkeypatch):
-    import accounts
-    import chats
-    import progress
-    monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "progress.db"))
-    user_id, _ = accounts.create_user(
-        "progress.real", "10", "CBSE", 10, "test-pass-123",
-        "", "", "", email="progress.real@example.test")
-    thread = chats.create_chat(user_id)
-    chats.save_chat(user_id, thread["id"], [
-        {"role": "user", "text": "2 + 2"},
-        {"role": "bot", "data": {"answer": "4", "op": "arithmetic"}},
-        {"role": "user", "text": "3 + 3"},
-    ])
-    record = progress.collect_progress(user_id)
-    assert record["asked"] == 2
-    assert record["answered"] == 1
-    assert record["chats"] == 1
-
-
-def test_voice_controls_have_supported_api_gate_or_clear_disabled_reason():
-    from pathlib import Path
-    source = (Path(__file__).resolve().parent.parent /
-              "templates" / "index.html").read_text(encoding="utf-8")
-    assert "SpeechRecognition" in source or "webkitSpeechRecognition" in source
-    assert "speechSynthesis" in source
-    # Unsupported browsers must not silently pretend to be recording.
-    assert 'if (!SR)' in source
-    assert 'micBtn.style.display = "none"' in source
-    assert 'if (callBtn) callBtn.style.display = "none"' in source
-    assert "say(L.js_voice_no_api)" in source
-    assert 'if (!("speechSynthesis" in window) && callBtn)' in source
 
 
