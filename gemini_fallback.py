@@ -502,8 +502,7 @@ def try_gemini_answer(question, lang=None, detail=False,
     GENERAL prompt (any topic, no NOT_MATHS rule) for the
     group name-call route; the default False is again
     byte-identical to before."""
-    if (not _provider_policy.EXTERNAL_AI_ENABLED
-            and _post_json is _DEFAULT_POST_JSON):
+    if not _provider_policy.EXTERNAL_AI_ENABLED:
         return None
     question = str(question or "").strip()
     if not question:
@@ -647,8 +646,7 @@ def stream_gemini_answer(question, lang=None):
     - "unavailable" no key / no question.
 
     Never raises."""
-    if (not _provider_policy.EXTERNAL_AI_ENABLED
-            and _post_sse is _DEFAULT_POST_SSE):
+    if not _provider_policy.EXTERNAL_AI_ENABLED:
         return ("unavailable", None)
     question = str(question or "").strip()
     if not question:
