@@ -313,15 +313,17 @@ def test_f_nonlinear_system_still_solves():
 # G. Nonmaths: the PM abbreviation
 # ------------------------------------------------------------------
 
-def test_g_pm_gets_maths_only_line():
+def test_g_pm_is_answered_from_offline_facts():
     out = _solve_friendly("who is the PM of India")
-    assert out["fallback_kind"] == "nonmaths"
+    assert out["fallback_kind"] == "local_intelligence"
+    assert "Narendra Modi" in out["answer"]
 
 
-def test_g_cricket_still_nonmaths():
+def test_g_cricket_result_is_honestly_unavailable_offline():
     out = _solve_friendly("kal ke cricket match me "
                           "kya hua")
-    assert out["fallback_kind"] == "nonmaths"
+    assert out["fallback_kind"] == "live_data_unavailable"
+    assert "live cricket" in out["answer"].lower()
 
 
 def test_g_time_pm_stays_maths():
