@@ -78,7 +78,7 @@ def answer_local(question, lang=None, include_general=False):
     if (any(w in low for w in ("train", "speed", "chaal", "गति"))
             and any(w in low for w in ("hour", "hours", "ghante", "घंटे"))
             and len(ns) == 2
-            and not re.search(r"[+*()]|\\bthen\\b|\\bphir\\b", low)):
+            and not re.search(r"[+*()]|\bthen\b|\bphir\b", low)):
         speed, hours = ns[0], ns[1]
         distance = speed * hours
         unit = "km"
@@ -94,7 +94,7 @@ def answer_local(question, lang=None, include_general=False):
             and any(w in low for w in ("rup", "₹", "rs", "price", "keemat"))
             and len(ns) >= 2):
         # "Ek kilo costs 40; 2.5 kilo?" uses a number word.
-        if len(ns) == 2 and re.search(r"\\b(?:ek|one)\\s+(?:kilo|kg)", low):
+        if len(ns) == 2 and re.search(r"\b(?:ek|one)\s+(?:kilo|kg)", low):
             rate, qty = ns[0], ns[1]
         elif len(ns) >= 3 and ns[0] > 0:
             rate, qty = ns[1] / ns[0], ns[2]
