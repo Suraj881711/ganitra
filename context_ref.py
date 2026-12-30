@@ -96,10 +96,11 @@ _REF_LAST = {
 }
 # Positionals pointing BEFORE the latest turn.
 _REF_PREV = {
-    "pichla", "pichle", "pichhla", "pehle", "previous", "earlier",
+    "pichla", "pichle", "pichhla", "pichhle", "pehle", "previous", "earlier",
     "पिछला", "पिछले", "पहले",
 }
 _PREV_PHRASES = ("pehle wala", "pehle wale", "usse pehle",
+                 "pichhle wala", "pichhle wale",
                  "पहले वाला", "पहले वाले")
 # Possessive markers that turn a topic NAME into a reference to
 # a previous TURN ("HCF wale ka ..." vs the fresh "HCF samjhao").

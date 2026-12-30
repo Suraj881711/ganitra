@@ -273,8 +273,9 @@ def test_ai_backstop_still_serves_unsettled_series(monkeypatch):
             "fallback_kind": "gemini", "ai_generated": True}
     _patch_ai(monkeypatch, good)
     out = fallback_answer(_UNSETTLED)
-    assert str(out.get("answer")) == "9"
-    assert out.get("fallback_kind") == "gemini"
+    # One AI leg cannot verify an unsettled series value.
+    assert str(out.get("answer")) != "9"
+    assert out.get("fallback_kind") == "unverified"
 
 
 def test_malformed_candidate_never_served_on_series(monkeypatch):

@@ -61,10 +61,10 @@ def client(tmp_path, monkeypatch):
 def test_stage_markup_served_on_empty_chat(client):
     # The chat page renders for a signed-in student.
     r = client.post("/signup", data={
-        "name": "W23 Scenes Tester", "class": "8", "board": "CBSE",
+        "name": "W23 Scenes Tester", "username": "w23.scenes.tester", "email": "w23.scenes.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w23-scenes-pass"})
-    assert r.status_code in (200, 302)
+        "password": "w23-scenes-pass", "confirm": "w23-scenes-pass"})
+    assert r.status_code == 302
     r = client.get("/")
     assert r.status_code == 200
     body = r.get_data(as_text=True)

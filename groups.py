@@ -535,8 +535,14 @@ def list_posts(group_id, limit=MAX_POSTS_KEPT):
     conn = _connect()
     try:
         rows = conn.execute(
-            "SELECT p.*, u.name AS author_name FROM group_posts p "
+            "SELECT p.*, u.name AS author_name, "
+            "rp.body AS reply_preview_body, "
+            "COALESCE(ru.name, 'Ganitra') AS reply_preview_author "
+            "FROM group_posts p "
             "LEFT JOIN users u ON u.id = p.author_id "
+            "LEFT JOIN group_posts rp ON rp.id = p.reply_to "
+            "AND rp.group_id = p.group_id "
+            "LEFT JOIN users ru ON ru.id = rp.author_id "
             "WHERE p.group_id = ? ORDER BY p.id DESC LIMIT ?",
             (group_id, limit)).fetchall()
         posts = [dict(r) for r in reversed(rows)]
@@ -733,6 +739,47 @@ def _named_answer(text):
     return None
 
 
+_CONTEXTUAL_REPLY_RE = re.compile(
+    r"\b(?:why|how|what|which|explain|meaning|means|"
+    r"correct|true|right|wrong|agree|disagree|"
+    r"kyu|kyun|kaise|kya|iska|iski|iske|matlab|"
+    r"samjhao|samjha[o]?|sahi|galat|batao|reason)\b|"
+    r"क्या|क्यों|कैसे|मतलब|समझाओ|सही|गलत|कारण",
+    re.I)
+
+
+def _contextual_reply_prompt(target, reply_text):
+    """Pair a member's reply with the exact post they replied to.
+    Bound both excerpts so a long group post cannot inflate the prompt."""
+    quoted = _truncate_words(_strip_markup(
+        (target or {}).get("body", "")), 500)
+    author = _truncate_words(_strip_markup(
+        (target or {}).get("author_name", "group member")), 60)
+    reply = _truncate_words(reply_text, 500)
+    return (
+        "You are replying inside a student group conversation. "
+        "Understand the quoted post and the member's reply together. "
+        "Answer the follow-up in context, not as an unrelated new ask. "
+        "If the intended reference is still unclear, ask one short "
+        "clarification. Be kind, concise, and use the member's language.\n\n"
+        f"Message by {author}: {quoted}\n"
+        f"Member's reply: {reply}"
+    )
+
+
+def _contextual_reply_requested(text):
+    """Only clear question/explanation language triggers a contextual
+    answer. A bare reaction with a trailing question mark ("Nice?")
+    is not enough; one-word follow-ups like "Why?" remain valid."""
+    value = str(text or "").strip()
+    if not value:
+        return False
+    if _CONTEXTUAL_REPLY_RE.search(value):
+        return True
+    words = re.findall(r"\w+", value, flags=re.UNICODE)
+    return len(words) >= 2 and ("?" in value or "？" in value)
+
+
 def _named_body(result):
     """The named answer's post body: the full steps+answer
     format when the legs gave real working, the bare answer
@@ -871,12 +918,25 @@ def post_message(group_id, author_id, text, reply_to=None):
         target = None
         if reply_to:
             target = conn.execute(
-                "SELECT * FROM group_posts WHERE id = ? AND "
-                "group_id = ?", (reply_to, group_id)).fetchone()
+                "SELECT p.*, u.name AS author_name FROM group_posts p "
+                "LEFT JOIN users u ON u.id = p.author_id "
+                "WHERE p.id = ? AND p.group_id = ?",
+                (reply_to, group_id)).fetchone()
             if target is not None:
                 target = dict(target)
-        kind = "peer_answer" if (target and target["kind"]
-                                 == "question") else "chat"
+        # A reply to a question is normally a peer answer, but an explicit
+        # Ganitra mention changes the recipient: do not swallow it in the
+        # peer-answer judging path. The AI reply will remain threaded to this
+        # exact member post, while ordinary peer answers keep their old flow.
+        _contextual_target = bool(
+            target is not None
+            and target.get("author_id") is not None
+            and target.get("kind") in ("chat", "question")
+            and _contextual_reply_requested(text))
+        kind = ("peer_answer" if (target and target["kind"] == "question"
+                                  and not _NAME_RE.search(text)
+                                  and not _contextual_target)
+                else "chat")
         post_id = _insert_post(conn, group_id, author_id, kind,
                                text, reply_to if target else None)
         conn.commit()
@@ -892,6 +952,30 @@ def post_message(group_id, author_id, text, reply_to=None):
         if note:
             ganitra_posts.append(note)
         return post, ganitra_posts, None
+
+    # Context-aware prediction: when a member explicitly replies to
+    # another member's ordinary message with a question/explanation ask,
+    # give the AI the exact quoted post plus the reply. No trigger for
+    # ordinary chat, reactions, or replies without a clear question cue.
+    if (target is not None
+            and target.get("author_id") is not None
+            and target.get("kind") in ("chat", "question")
+            and _contextual_reply_requested(text)):
+        contextual = _named_answer(
+            _contextual_reply_prompt(target, text))
+        if contextual is not None:
+            conn = _connect()
+            try:
+                pid = _insert_post(
+                    conn, group_id, None, "ganitra",
+                    _named_body(contextual), reply_to=post["id"])
+                conn.commit()
+                ganitra_posts.append(dict(conn.execute(
+                    "SELECT * FROM group_posts WHERE id = ?",
+                    (pid,)).fetchone()))
+            finally:
+                conn.close()
+            return post, ganitra_posts, None
 
     # Wave 225 (Suraj's 23 Nov 2026 spec nuance): a follow-up
     # to Ganitra's OWN last answer counts as addressed to

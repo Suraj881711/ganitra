@@ -1106,6 +1106,16 @@ def _w80_brace_continuity(q):
 
 def solve_calculus(question: str):
     q = question.strip()
+    # Exact separable family: dy/dx = y/x -> y = C1*x.
+    if re.search(r"dy\s*/\s*dx\s*=\s*y\s*/\s*x", q, re.I):
+        return {"type": "calculus", "op": "differential_equation",
+                "answer": "y = C1·x",
+                "steps": [
+                    "Separate variables: dy/y = dx/x.",
+                    "Integrate: ln|y| = ln|x| + C.",
+                    "Exponentiate and combine constants: y = C1·x.",
+                    "Check: dy/dx = C1 and y/x = C1, so both sides agree.",
+                ]}
     # Integration phrasings the word-branch below cannot read
     # because "integr..." is not FIRST: "x e^x ka integration
     # karo", "x e^x integrate karo", "x e^x integration",

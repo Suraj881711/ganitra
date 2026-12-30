@@ -324,12 +324,12 @@ def test_orchestrator_mid_stream_failure_next_leg(monkeypatch):
     assert result is not None
     assert result["answer"] == "1/6 square units"
     kinds = [e["type"] for e in events]
-    # Gemini's two shown pieces, then a reset, then Groq's.
-    assert kinds[0] == "delta" and "reset" in kinds
-    shown_after_reset = "".join(
-        e["text"] for e in events[kinds.index("reset") + 1:]
-        if e["type"] == "delta")
-    assert shown_after_reset == FULL_TEXT
+    # Provider chunks are buffered until the leg completes and
+    # passes validation. The truncated Gemini prefix is never
+    # exposed, so Groq's accepted answer needs no client reset.
+    assert kinds and set(kinds) == {"delta"}
+    shown = "".join(e["text"] for e in events)
+    assert shown == FULL_TEXT
 
 
 def test_orchestrator_all_legs_down_returns_none(monkeypatch):
@@ -350,6 +350,10 @@ def test_orchestrator_all_legs_down_returns_none(monkeypatch):
 def _client(tmp_path, monkeypatch, stream_on):
     monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "users.db"))
     monkeypatch.setenv("MPLCONFIGDIR", "/tmp/mplconfig")
+    # These tests exercise the ordinary HTTP test client, not
+    # production HTTPS/forced-CSRF deployment settings.
+    monkeypatch.delenv("GANITRA_SECURE_COOKIES", raising=False)
+    monkeypatch.delenv("GANITRA_CSRF_PROTECT", raising=False)
     if stream_on:
         monkeypatch.setenv("GANITRA_AI_STREAM", "1")
     else:
@@ -358,10 +362,14 @@ def _client(tmp_path, monkeypatch, stream_on):
     app = create_app()
     app.config["TESTING"] = True
     client = app.test_client()
-    client.post("/signup", data={
-        "name": "W131 Tester", "class": "10", "board": "CBSE",
-        "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w131-test-pass"})
+    signup = client.post("/signup", data={
+        "name": "W131 Tester", "username": "w131.tester",
+        "email": "w131.tester@example.test", "class": "10",
+        "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
+        "favourite": "Pizza", "password": "w131-test-pass",
+        "confirm": "w131-test-pass"})
+    assert signup.status_code == 302, signup.get_data(as_text=True)
+    assert client.get_cookie("session") is not None
     return client
 
 
@@ -394,7 +402,7 @@ def test_flag_on_page_arms_streaming(tmp_path, monkeypatch):
     client = _client(tmp_path, monkeypatch, stream_on=True)
     page = client.get("/").get_data(as_text=True)
     assert "var AI_STREAM = true" in page
-    assert "style.css?v=61" in page
+    assert "style.css?v=75" in page
 
 
 def test_solver_question_streams_as_single_final(

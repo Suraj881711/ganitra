@@ -11,10 +11,10 @@ Storage is a small SQLite database via the stdlib ``sqlite3``
 module. The path comes from the GANITRA_DB_PATH environment
 variable, defaulting to ``ganitra_users.db`` beside this file.
 
-IMPORTANT deployment honesty: Render's free filesystem is
-EPHEMERAL — the database file vanishes on redeploy/restart, so
-accounts are effectively per-deployment until a hosted database
-is added (see README "Notes & honest limits").
+Deployment note: SQLite data is stored in one file. On a persistent
+host such as PythonAnywhere, keep GANITRA_DB_PATH pointed at a
+writable persistent location and back up that file before deployments
+or path changes. The database must not be placed in a temporary directory.
 
 Security: passwords and favourite answers are NEVER stored in
 plain text. Each secret is hashed with hashlib.pbkdf2_hmac
@@ -131,6 +131,8 @@ CREATE TABLE IF NOT EXISTS user_mistakes (
 _INDEXES = (
     "CREATE INDEX IF NOT EXISTS idx_users_name_key"
     " ON users(name_key)",
+    "CREATE INDEX IF NOT EXISTS idx_users_email_norm"
+    " ON users(lower(trim(email)))",
     "CREATE INDEX IF NOT EXISTS idx_user_photos_user"
     " ON user_photos(user_id)",
     "CREATE INDEX IF NOT EXISTS idx_user_mistakes_user"
@@ -154,7 +156,7 @@ def _connect():
     # Wave 305 (V2 menu): profile card fields — date of birth
     # and medium (Hindi/English). Added lazily so old DB files
     # gain them automatically; NULL until the student fills them.
-    for _col in ("dob", "medium"):
+    for _col in ("display_name", "email", "dob", "medium"):
         try:
             conn.execute(f"ALTER TABLE users ADD COLUMN {_col} TEXT")
         except Exception:
@@ -163,6 +165,26 @@ def _connect():
     conn.execute(_MISTAKES_SCHEMA)
     for statement in _INDEXES:
         conn.execute(statement)
+    # Username uniqueness is already enforced by users.name_key UNIQUE.
+    # Guard email addresses case-insensitively without making startup
+    # fail if an old database contains duplicate legacy email values.
+    conn.execute("""
+        CREATE TRIGGER IF NOT EXISTS users_email_unique_insert
+        BEFORE INSERT ON users
+        WHEN NEW.email IS NOT NULL AND trim(NEW.email) <> ''
+         AND EXISTS (SELECT 1 FROM users
+                     WHERE lower(trim(email)) = lower(trim(NEW.email)))
+        BEGIN SELECT RAISE(ABORT, 'duplicate email'); END
+    """)
+    conn.execute("""
+        CREATE TRIGGER IF NOT EXISTS users_email_unique_update
+        BEFORE UPDATE OF email ON users
+        WHEN NEW.email IS NOT NULL AND trim(NEW.email) <> ''
+         AND EXISTS (SELECT 1 FROM users
+                     WHERE id <> NEW.id
+                       AND lower(trim(email)) = lower(trim(NEW.email)))
+        BEGIN SELECT RAISE(ABORT, 'duplicate email'); END
+    """)
     return conn
 
 
@@ -239,7 +261,7 @@ def _check_secret(secret, stored):
 
 # ------------------------------------------------------------------ CRUD
 def get_user(name):
-    """Fetch one account row (sqlite3.Row) by name, or None."""
+    """Fetch one account row (sqlite3.Row) by username, or None."""
     key = normalise_name_key(name)
     if not key:
         return None
@@ -247,6 +269,30 @@ def get_user(name):
     try:
         return conn.execute(
             "SELECT * FROM users WHERE name_key = ?", (key,)).fetchone()
+    finally:
+        conn.close()
+
+
+def get_user_by_login(login_id):
+    """Resolve username first, then a unique email address.
+
+    Display names are not login identifiers because they are not unique.
+    Legacy duplicate emails are rejected as ambiguous rather than selecting
+    an arbitrary account.
+    """
+    value = str(login_id or "").strip()
+    if not value:
+        return None
+    user = get_user(value)
+    if user is not None:
+        return user
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT * FROM users WHERE lower(trim(COALESCE(email, ''))) = ? "
+            "AND trim(COALESCE(email, '')) <> '' ORDER BY id LIMIT 2",
+            (value.lower(),)).fetchall()
+        return rows[0] if len(rows) == 1 else None
     finally:
         conn.close()
 
@@ -267,24 +313,32 @@ def create_user(name, class_text, board_text, class_num,
                 conn.execute(f"ALTER TABLE users ADD COLUMN {col} TEXT")
             except Exception:
                 pass
+        email_value = (str(email).strip().lower() if email else None)
         if conn.execute("SELECT 1 FROM users WHERE name_key = ?",
                         (key,)).fetchone():
             return None, "exists"
-        cur = conn.execute(
-            "INSERT INTO users (name_key, name, class_text, board_text,"
-            " class_num, board, pw_hash, goal_hash, hobby_hash,"
-            " fav_hash, created_at, display_name, email)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (key, re.sub(r"\s+", " ", str(name)).strip(),
-             str(class_text).strip(), str(board_text).strip(),
-             class_num, board_slug_for(board_text),
-             _hash_secret(password),
-             _hash_secret(normalise_answer(goal)),
-             _hash_secret(normalise_answer(hobby)),
-             _hash_secret(normalise_answer(favourite)),
-             int(time.time()),
-             (str(display_name).strip() if display_name else None),
-             (str(email).strip().lower() if email else None)))
+        if email_value and conn.execute(
+                "SELECT 1 FROM users WHERE lower(trim(email)) = ? LIMIT 1",
+                (email_value,)).fetchone():
+            return None, "exists"
+        try:
+            cur = conn.execute(
+                "INSERT INTO users (name_key, name, class_text, board_text,"
+                " class_num, board, pw_hash, goal_hash, hobby_hash,"
+                " fav_hash, created_at, display_name, email)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (key, re.sub(r"\s+", " ", str(name)).strip(),
+                 str(class_text).strip(), str(board_text).strip(),
+                 class_num, board_slug_for(board_text),
+                 _hash_secret(password),
+                 _hash_secret(normalise_answer(goal)),
+                 _hash_secret(normalise_answer(hobby)),
+                 _hash_secret(normalise_answer(favourite)),
+                 int(time.time()),
+                 (str(display_name).strip() if display_name else None),
+                 email_value))
+        except sqlite3.IntegrityError:
+            return None, "exists"
         conn.commit()
         return cur.lastrowid, None
     finally:
@@ -420,6 +474,21 @@ def get_user_by_id(user_id):
     try:
         return conn.execute("SELECT * FROM users WHERE id = ?",
                             (user_id,)).fetchone()
+    finally:
+        conn.close()
+
+
+def update_display_name(user_id, display_name):
+    """Update profile display name without changing login username."""
+    value = re.sub(r"\s+", " ", str(display_name or "")).strip()[:30]
+    if not value:
+        return False
+    conn = _connect()
+    try:
+        conn.execute("UPDATE users SET display_name = ? WHERE id = ?",
+                     (value, user_id))
+        conn.commit()
+        return True
     finally:
         conn.close()
 

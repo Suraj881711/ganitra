@@ -95,12 +95,13 @@ def test_circle_css_is_the_approved_white_circle():
     assert "rgba(10, 122, 100" in rule  # soft teal ring
     assert "box-shadow:" in rule
     assert "overflow: hidden" in rule
-    # Wave 197 (Suraj, 20 Nov): name/motion removed on his
-    # order — the gentle bob no longer rides the circle;
-    # the circle is completely still.
-    assert "animation: mascot-bob" not in rule
+    # The circle stays fixed; only the wave-pose image gently
+    # bobs (Wave 217), with a reduced-motion override.
     assert "animation" not in rule
-    assert "@keyframes mascot-bob" not in CSS
+    wave = _rule(".mascot-pose-wave")
+    assert "animation: mascot-bob" in wave
+    assert "@keyframes mascot-bob" in CSS
+    assert "@media (prefers-reduced-motion: reduce)" in CSS
 
 
 def test_crossfade_cycle_css():
@@ -137,13 +138,12 @@ def test_pop_overlay_markup_and_js():
     assert ".mascot-pop.show" in CSS
 
 
-def test_welcome_kiss_on_open():
-    # The kiss greets a signed-in student on the home, once,
-    # briefly — and only while the home is still showing.
-    assert 'showMascotPop("kiss", 2200)' in INDEX
-    assert 'document.getElementById("mascot-home")' in INDEX
-    assert 'document.getElementById("chat-empty")' in INDEX
-    assert "classList.contains(" in INDEX  # the chat-active guard
+def test_home_does_not_trigger_an_unrequested_welcome_pop():
+    # The overlay remains available for in-chat celebration;
+    # opening the home is deliberately quiet (no surprise kiss).
+    assert 'showMascotPop("kiss", 2200)' not in INDEX
+    assert 'id="mascot-home"' in INDEX
+    assert 'id="chat-empty"' in INDEX
 
 
 def test_laugh_on_correct_chat_test_answer():
@@ -203,9 +203,9 @@ def test_reduced_motion_rests_on_wave():
 # --- Pins and precache -----------------------------------------------------
 
 def test_pins_and_precache():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW
     for pose in POSES:
         assert '"/static/robot-%s.webp"' % pose in SW
 
@@ -220,9 +220,9 @@ def test_signed_in_home_renders_mascot(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     client = app.test_client()
     client.post("/signup", data={
-        "name": "W181 Tester", "class": "8", "board": "CBSE",
+        "name": "W181 Tester", "username": "w181.tester", "email": "w181.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w181-test-pass"})
+        "password": "w181-test-pass", "confirm": "w181-test-pass"})
     page = client.get("/").get_data(as_text=True)
     assert 'class="mascot-circle"' in page
     assert "robot-wave.webp" in page

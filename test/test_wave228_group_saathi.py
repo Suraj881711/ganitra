@@ -69,10 +69,13 @@ def app(tmp_path, monkeypatch):
 
 def _signup(app, name):
     client = app.test_client()
+    username = name.lower().replace(" ", ".")
     r = client.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
+        "name": name, "username": username,
+        "email": username + "@example.test",
+        "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "test-pass-228"})
+        "password": "test-pass-228", "confirm": "test-pass-228"})
     assert r.status_code == 302, (name, r.status_code)
     return client
 
@@ -195,6 +198,65 @@ def test_name_called_capital_english_answered_via_legs(
     assert post["kind"] == "chat"
     # Prose is served once, not restated as an "Answer:".
     assert ganitra[0]["body"].count("New Delhi") == 1
+
+
+def test_reply_to_member_message_gets_contextual_ai_answer(
+        app, group_ab, monkeypatch):
+    gid, _owner, a_id, b_id = group_ab
+    seen = {}
+
+    def contextual(prompt):
+        seen["prompt"] = prompt
+        return {"answer": "Us message ke context mein syllabus poochha gaya hai.",
+                "steps": []}
+
+    monkeypatch.setattr(study_groups, "_named_answer", contextual)
+    source, replies, err = study_groups.post_message(
+        gid, a_id, "Kal exam hai, syllabus ka revision karna hai.")
+    assert err is None and replies == []
+
+    _reply, ganitra, err = study_groups.post_message(
+        gid, b_id, "Iska syllabus kya hai?",
+        reply_to=source["id"])
+    assert err is None
+    assert len(ganitra) == 1
+    assert "Kal exam hai" in seen["prompt"]
+    assert "Iska syllabus kya hai?" in seen["prompt"]
+    assert ganitra[0]["reply_to"] is not None
+
+
+def test_group_feed_includes_the_exact_replied_to_message(
+        app, group_ab):
+    gid, _owner, a_id, b_id = group_ab
+    source, _notes, err = study_groups.post_message(
+        gid, a_id, "Kal cricket khelenge.")
+    assert err is None
+    reply, _notes, err = study_groups.post_message(
+        gid, b_id, "Haan, main aaunga.", reply_to=source["id"])
+    assert err is None
+    latest = study_groups.list_posts(gid)[-1]
+    assert latest["id"] == reply["id"]
+    assert latest["reply_to"] == source["id"]
+    assert latest["reply_preview_body"] == "Kal cricket khelenge."
+    assert latest["reply_preview_author"]
+
+
+def test_reply_to_member_message_without_question_stays_silent(
+        app, group_ab, monkeypatch):
+    gid, _owner, a_id, b_id = group_ab
+    monkeypatch.setattr(
+        study_groups, "_named_answer",
+        lambda prompt: (_ for _ in ()).throw(
+            AssertionError("ordinary chat must not invoke AI")))
+    source, _notes, err = study_groups.post_message(
+        gid, a_id, "Kal cricket khelenge.")
+    assert err is None
+    _reply, ganitra, err = study_groups.post_message(
+        gid, b_id, "Haan bilkul!", reply_to=source["id"])
+    assert err is None and ganitra == []
+    _reply, ganitra, err = study_groups.post_message(
+        gid, b_id, "Nice?", reply_to=source["id"])
+    assert err is None and ganitra == []
 
 
 def test_name_called_rajdhani_answered(app, group_ab, capital_leg):
@@ -477,10 +539,11 @@ def client228(tmp_path, monkeypatch):
     application.config["TESTING"] = True
     c = application.test_client()
     r = c.post("/signup", data={
-        "name": "Wave228 Check", "class": "10",
+        "name": "Wave228 Check", "username": "wave228_check",
+        "email": "wave228_check@example.test", "class": "10",
         "board": "CBSE", "goal": "Doctor",
         "hobby": "Cricket", "favourite": "Pizza",
-        "password": "wave228pass"})
+        "password": "wave228pass", "confirm": "wave228pass"})
     assert r.status_code == 302, r.status_code
     return c
 
@@ -493,3 +556,40 @@ def _route_solve(client, question):
         "question": question, "chat_id": chat_id})
     assert r.status_code == 200, r.status_code
     return r.get_json()
+
+
+
+def test_contextual_reply_to_question_is_not_misclassified_as_peer_answer(
+        app, group_ab, monkeypatch):
+    # A normal maths question is a question-post, so replies normally enter
+    # peer-answer judging. A Ganitra mention changes the recipient and must
+    # invoke the AI path while keeping the answer attached to this reply.
+    gid, _owner, a_id, b_id = group_ab
+
+    def solve(text):
+        if "12 + 8" in text:
+            return {"answer": "20", "steps": ["12 + 8 = 20"],
+                    "fallback_kind": "evaluate"}
+        return {"answer": "Ganitra only solves Maths questions.",
+                "steps": [], "fallback_kind": "nonmaths", "plain": True}
+
+    monkeypatch.setattr(study_groups, "_solve", solve)
+    question, first_answer, err = study_groups.post_message(
+        gid, a_id, "What is 12 + 8?")
+    assert err is None
+    assert question["kind"] == "question"
+    assert len(first_answer) == 1
+
+    monkeypatch.setattr(study_groups, "_named_answer", lambda text: {
+        "answer": "Photosynthesis is how plants convert light into "
+                  "chemical energy.",
+        "steps": [], "fallback_kind": "gemini",
+        "ai_generated": True})
+    post, ganitra, err = study_groups.post_message(
+        gid, b_id, "Please explain photosynthesis",
+        reply_to=question["id"])
+    assert err is None
+    assert post["kind"] == "chat"
+    assert len(ganitra) == 1
+    assert ganitra[0]["reply_to"] == post["id"]
+    assert "chemical energy" in ganitra[0]["body"]

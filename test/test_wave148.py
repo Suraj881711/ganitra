@@ -111,10 +111,10 @@ def test_complex_solver_declines_word_harvests(question):
 
 @pytest.mark.parametrize("question,answer", [
     ("modulus of 3 + 4i", "5"),
-    ("(2 + 3i) + (4 - 5i)", "6 - 2·I"),
-    ("Express 1/i in the form a + ib", "-I"),
+    ("(2 + 3i) + (4 - 5i)", "6 - 2·i"),
+    ("Express 1/i in the form a + ib", "-i"),
     ("Multiply (1 + i) by (1 - i)", "2"),
-    ("Find the conjugate of 3 - 2i.", "3 + 2·I"),
+    ("Find the conjugate of 3 - 2i.", "3 + 2·i"),
 ])
 def test_complex_solver_legit_questions_unchanged(question,
                                                   answer):

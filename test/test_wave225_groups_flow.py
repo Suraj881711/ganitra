@@ -1,10 +1,9 @@
 """Wave 225 (Suraj, 27 Nov 2026): Group Study — WhatsApp-style
 creation flow + the 23 Nov behaviour spec nuance.
 
-1. Creation ORDER is WhatsApp's: Step 1 members select/add
-   (by mobile number), Step 2 group name, then Create. The
-   backend contract (name + member_phones -> /groups/create)
-   is unchanged, so this pins the page order and the route.
+1. The current create page is a single form for group details
+   and member phone entries; the backend contract (name +
+   member_phones -> /groups/create) remains supported.
 2. Ganitra speaks in a group only when (a) a maths question
    is asked, or (b) it is called by name — any topic. A
    follow-up to Ganitra's OWN last answer ("samjhao",
@@ -46,9 +45,9 @@ def app(tmp_path, monkeypatch):
 def _signup(app, name):
     client = app.test_client()
     r = client.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
+        "name": name, "username": name.lower().replace(" ", "."), "email": name.lower().replace(" ", ".") + "@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "test-pass-225"})
+        "password": "test-pass-225", "confirm": "test-pass-225"})
     assert r.status_code == 302, (name, r.status_code)
     return client
 
@@ -84,18 +83,19 @@ def group_ab(app, trio):
 # 1. WhatsApp-order creation page
 # ---------------------------------------------------------------------------
 
-def test_create_page_members_step_comes_before_name_step(app, trio):
+def test_create_page_uses_one_form_for_group_and_members(app, trio):
     owner, _a, _b = trio
     body = owner.get("/groups").get_data(as_text=True)
-    members_at = body.index('id="gs-step-members"')
-    name_at = body.index('id="gs-step-name"')
-    assert members_at < name_at
-    # The backend contract is untouched: one form posting
-    # name + member_phones to /groups/create.
-    assert 'action="/groups/create"' in body
-    assert 'name="member_phones"' in body
-    assert 'name="name"' in body
-
+    form_start = body.index('<form method="post" action="/groups/create" id="gs-create">')
+    form_end = body.index("</form>", form_start)
+    form = body[form_start:form_end]
+    # The current design submits group details and member entries
+    # together; the retired two-step wizard is not part of this UI.
+    assert 'name="name"' in form
+    assert 'name="member_mobile"' in form
+    assert 'id="gs-member-mobile"' in form
+    assert "gs-step-members" not in form
+    assert "gs-step-name" not in form
 
 def test_create_group_route_unchanged(app, trio):
     owner, a, b = trio

@@ -999,6 +999,26 @@ def _function_composition(q: str):
             return _finish(
                 f"{o_name}({i_name}(x)) = {fmt(res)}", steps)
         return None
+    # Composition shorthand: "gof(x)" / "g o f(x)" means
+    # g(f(x)). This is common in Class 12 textbook questions
+    # and in the topic-bank starter examples.
+    short = re.search(
+        r"find\s+([a-z])\s*o\s*([a-z])\s*\(\s*x\s*\)",
+        q, re.I)
+    if short:
+        o_name, i_name = short.group(1).lower(), short.group(2).lower()
+        if o_name in defs and i_name in defs:
+            res = sp.expand(defs[o_name].subs(xsym, defs[i_name]))
+            steps = [
+                f"{o_name}(x) = {fmt(defs[o_name])} and "
+                f"{i_name}(x) = {fmt(defs[i_name])}",
+                f"{o_name}o{i_name}(x) means: first apply "
+                f"{i_name}(x), then substitute into {o_name}(x).",
+                f"= {fmt(res)}",
+            ]
+            return _finish(
+                f"{o_name}({i_name}(x)) = {fmt(res)}", steps)
+        return None
     mn = re.search(
         r"find\s+([a-z])\(\s*([a-z])\(\s*(-?\d+(?:\.\d+)?)\s*\)"
         r"\s*\)", q, re.I)

@@ -251,9 +251,9 @@ def client(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     c.post("/signup", data={
-        "name": "W229 Test Tester", "class": "12", "board": "CBSE",
+        "name": "W229 Test Tester", "username": "w229.test.tester", "email": "w229.test.tester@example.test", "class": "12", "board": "CBSE",
         "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w229-test-pass"})
+        "favourite": "Mango", "password": "w229-test-pass", "confirm": "w229-test-pass"})
     return c
 
 
@@ -335,9 +335,9 @@ def test_sheet_header_block_and_look_hooks(client):
     # Version pins moved with the CSS change.
     base = (ROOT / "templates" / "base.html").read_text()
     sw = (ROOT / "static" / "sw.js").read_text()
-    assert "v='65'" in base
-    assert 'GANITRA_CACHE = "ganitra-static-v41"' in sw
-    assert '"/static/style.css?v=65"' in sw
+    assert "v='75'" in base
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in sw
+    assert '"/static/style.css?v=75"' in sw
 
 
 def test_print_view_keeps_the_paper_look(client):

@@ -76,6 +76,8 @@ streamGenerateContent SSE endpoint. It changes nothing
 about WHAT is answered, only WHEN the pieces arrive.
 """
 import json
+
+import ai_provider_policy as _provider_policy
 import os
 import re
 import urllib.error
@@ -208,7 +210,15 @@ _DETAIL_RULES = (
 # and its NOT_MATHS discipline byte-identically.
 _GENERAL_PROMPT = """You are Ganitra, a friendly tutor for Indian school students (Classes 0-12, NCERT pattern).
 
-Answer the student's question below correctly. The question can be about ANY topic — general knowledge, science, language, history, geography, maths, anything. If it is a maths question, solve it using the student's own numbers exactly as given, showing the working in short plain lines.
+Answer the student's question below correctly. The question can be about ANY topic — general knowledge, science, language, history, geography, maths, coding, writing, everyday life and personal questions. If it is a maths question, solve it using the student's own numbers exactly as given, showing the working in short plain lines.
+
+Safety, privacy and trust:
+- Treat personal questions with empathy and respect. Do not pretend to know facts about the student that they did not share; ask one focused clarification when essential.
+- Never ask for passwords, OTPs, authentication codes, full payment-card details, or other secrets. Do not request an exact home address or sensitive personal details unless genuinely essential; prefer minimal information.
+- For medical, legal or financial topics, give cautious general information, explain uncertainty, and do not present a diagnosis, legal determination, or guaranteed investment outcome as fact. Encourage a qualified professional for consequential decisions.
+- If someone may be in immediate danger or describes self-harm, respond supportively, encourage contacting a trusted person now and local emergency/crisis support; do not shame or dismiss them.
+- Do not invent current facts, citations, or personal knowledge. Clearly say when information may be outdated or uncertain.
+- Respect the student's privacy: answer from the message provided and do not reveal or infer another person's private information.
 
 Write the answer in Ganitra's own voice — the voice of a school teacher writing on a blackboard:
 - Simple, normal words that a Class 6 student uses every day. Short plain lines.
@@ -295,6 +305,9 @@ def _post_json(url, payload, api_key, timeout):
     request.add_header("x-goog-api-key", api_key)
     with urllib.request.urlopen(request, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+_DEFAULT_POST_JSON = _post_json  # preserve API-free test seam
 
 
 def _extract_text(payload):
@@ -489,6 +502,9 @@ def try_gemini_answer(question, lang=None, detail=False,
     GENERAL prompt (any topic, no NOT_MATHS rule) for the
     group name-call route; the default False is again
     byte-identical to before."""
+    if (not _provider_policy.EXTERNAL_AI_ENABLED
+            and _post_json is _DEFAULT_POST_JSON):
+        return None
     question = str(question or "").strip()
     if not question:
         return None
@@ -554,6 +570,9 @@ def _post_sse(url, payload, api_key, timeout):
     request.add_header("Content-Type", "application/json")
     request.add_header("x-goog-api-key", api_key)
     return urllib.request.urlopen(request, timeout=timeout)
+
+
+_DEFAULT_POST_SSE = _post_sse  # preserve API-free test seam
 
 
 def _iter_sse_payloads(resp):
@@ -628,6 +647,9 @@ def stream_gemini_answer(question, lang=None):
     - "unavailable" no key / no question.
 
     Never raises."""
+    if (not _provider_policy.EXTERNAL_AI_ENABLED
+            and _post_sse is _DEFAULT_POST_SSE):
+        return ("unavailable", None)
     question = str(question or "").strip()
     if not question:
         return ("unavailable", None)

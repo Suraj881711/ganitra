@@ -266,7 +266,7 @@ def test_root_area_square_devanagari():
 def test_root_area_square_english():
     _native("Riya bought a chocolate bar shaped like a "
             "perfect square. The total area is 196 cm². "
-            "How long is each side of the bar?", "14")
+            "How long is each side of the bar?", "14 cm")
 
 
 def test_root_volume_cube():

@@ -133,11 +133,10 @@ in the web UI, through a JSON API, or on the command line.
   immediately; **Log out** sits in the chat ☰ menu. After 8
   failed login attempts for a name in one session, that name
   is locked out with a friendly "try later" message.
-  **Honest limits:** (1) Render's free filesystem is
-  **ephemeral** — the SQLite file (path from
-  `GANITRA_DB_PATH`, default `ganitra_users.db` beside the
-  app) is wiped on redeploy/restart, so **accounts are
-  per-deployment until a hosted database is added**;
+  **Deployment note:** the account/chat SQLite file is selected by
+  `GANITRA_DB_PATH` (default `ganitra_users.db` beside the app).
+  On PythonAnywhere, keep it in a writable persistent home-directory
+  location and back it up before deployments or path changes.
   (2) names are the login key, so a second student with the
   **exact same name** cannot register under it — sign-up
   shows a friendly error asking him to add something to the
@@ -384,7 +383,7 @@ in the web UI, through a JSON API, or on the command line.
 | Word problems | `increase by 15% of 240` · `60 km/h for 2 hours` · `sum is 10 and product is 21` · `simple interest on 1000 at 5% for 2 years` |
 | Graphs | `plot x^2 - 3x + 2` · `graph sin(x)` · `plot x^2 and x+1` (two functions) · `integrate x^2 from 0 to 1 and show the graph` (shaded area) |
 
-## How to run
+## PythonAnywhere deployment\n\nSee [the PythonAnywhere WSGI, environment, virtualenv, reload, and 502 recovery runbook](docs/PYTHONANYWHERE_DEPLOYMENT.md).\n\n## How to run
 
 ```bash
 pip install -r requirements.txt
@@ -720,3 +719,32 @@ the primary answer:
   its primary answer, a gibberish fuzz check (no fabricated
   answers from the new types), and the i18n completeness of
   the new keys in all 6 languages.
+
+
+## Deep Question Understanding (DQI-1)
+
+DQI-1 adds a conservative, pre-solver question-analysis API at
+`POST /api/question-understanding`. It returns a structured reading:
+surface-normalised text (without changing digits or operators), a
+language hint, detected task intent, strong-boundary subquestion
+splitting, numeric tokens, explicitly stated conditions, and ambiguity
+signals. Callers may identify the source as `text`, `hinglish`,
+`image`, `handwriting`, or `pdf`, and may pass an OCR confidence
+score when the OCR engine actually provides one.
+
+The module never solves the question, invents missing values, or silently
+repairs uncertain mathematics. Unknown intent alone is not treated as
+ambiguity. A low OCR confidence or an incomplete mathematical relation
+is surfaced as a clarification signal for the calling UI.
+
+Example request:
+
+```json
+{"question":"Find x where x > 0","source":"handwriting","ocr_confidence":91}
+```
+
+This is the first foundation layer, not a claim that all handwritten
+maths, diagrams, or arbitrary PDF layouts are already understood. The
+vision/OCR readers and solver remain separate; the next implementation
+stage is to consume this structured result in the chat and attachment
+flows and add diagram-aware question parsing.

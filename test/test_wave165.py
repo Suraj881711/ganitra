@@ -43,10 +43,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SIGNUP = {"name": "W165 Tester", "class": "10",
+SIGNUP = {"name": "W165 Tester", "username": "w165.tester", "email": "w165.tester@example.test", "class": "10",
           "board": "CBSE", "goal": "Doctor",
           "hobby": "Cricket", "favourite": "Pizza",
-          "password": "w165-test-pass"}
+          "password": "w165-test-pass", "confirm": "w165-test-pass"}
 
 
 @pytest.fixture()
@@ -59,7 +59,7 @@ def env(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     r = c.post("/signup", data=SIGNUP)
-    assert r.status_code in (200, 302)
+    assert r.status_code == 302
     return c, db
 
 
@@ -317,7 +317,13 @@ def test_no_loop_without_solved_answer(env):
 def test_loop_state_is_per_chat(env):
     client, db = env
     chat_a = _new_chat(client)
+    # Empty chats are deliberately reused. Persist a user turn
+    # before asking for a second independent chat ID.
+    saved = client.put(f"/api/chats/{chat_a}", json={
+        "messages": [{"role": "user", "text": "existing thread"}]})
+    assert saved.status_code == 200
     chat_b = _new_chat(client)
+    assert chat_a != chat_b
     _solve(client, "Find the HCF of 12 and 18", chat_a)
     _solve(client, "one more like this", chat_a)
     item = _state(db, chat_a)["item"]

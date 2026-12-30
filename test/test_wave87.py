@@ -20,7 +20,7 @@ import weak_practice as wp
 
 
 def _mistake(topic, source="quiz", n=1):
-    return [{"question": f"q{i}", "expected": "1", "given": "2",
+    return [{"question": f"{topic} q{i}", "expected": "1", "given": "2",
              "topic": topic, "source": source} for i in range(n)]
 
 
@@ -184,7 +184,7 @@ def test_weak_topics_empty_state(client):
 
 def test_weak_topics_ranking_and_entry_point(client):
     _seed_mistakes(client, _mistake("algebra", n=3)
-                   + _mistake("arithmetic", n=1))
+                   + _mistake("arithmetic", n=2))
     body = client.get("/weak-topics").get_data(as_text=True)
     assert "My Weak Topics" in body
     assert body.index("Algebra") < body.index("Arithmetic")

@@ -17,8 +17,11 @@ topic's method + worked example (fallback_kind stays
 topic_slug). Everything else falls through unchanged.
 
 The questions below are REAL asks sampled from the Wave 71
-battery (ganitra-wave71-results.jsonl, verdict CONCEPT rows)
-across English, Hindi and Hinglish — plus the hijack guards:
+battery (ganitra-wave71-results.jsonl, verdict CONCEPT rows).
+Later Wave 374/383 introduced a dedicated formula_req route,
+which intentionally pre-empts formula/named-formula asks before
+the topics concept-card route. The regression therefore checks
+the appropriate verified local owner for each ask, plus guards:
 concrete problems that must still solve numerically and must
 never be captured by the concept layer, including ones
 carrying the words "formula" and "difference" with numbers.
@@ -161,13 +164,26 @@ CONCEPT_ASKS = [
 
 
 @pytest.mark.parametrize("question,slug", CONCEPT_ASKS)
-def test_concept_asks_answered_from_topics(question, slug):
+def test_concept_asks_answered_by_the_current_verified_owner(
+        question, slug):
     res = _solve_friendly(question)
+    # Wave 374/383's local formula registry deliberately owns
+    # formula-list and named-formula asks before topic cards.
+    import formula_req
+    if formula_req.parse_formula_request(question) is not None:
+        assert res.get("op") == "formula_req", res
+        assert res.get("fallback_kind") == "formula_req", res
+        assert res.get("answer"), res
+        steps = res.get("steps") or []
+        assert steps, res
+        assert any(("=" in s or "lim(" in s or "√" in s
+                    or "π" in s or "∫" in s) for s in steps), steps
+        assert res.get("ai_generated") is not True
+        return
+
     assert res.get("source") == "topics", res.get("answer")
     assert res.get("topic_slug") == slug, res.get("topic_slug")
     assert res.get("fallback_kind") == "concept"
-    # The card carries the topic's own content: its name in
-    # the answer line and its worked example in the steps.
     from topics_data import TOPICS_BY_CLASS
     topic = next(t for ts in TOPICS_BY_CLASS.values()
                  for t in ts if t["slug"] == slug)

@@ -129,6 +129,10 @@ def test_english_consecutive_even():
                 "sum is 86", 42)
 
 
+def test_english_consecutive_odd_pair():
+    assert _has("find two consecutive odd numbers whose sum is 48", 23)
+
+
 # --- Regression guards ------------------------------------------
 def test_probability_union_and_complement_untouched():
     assert _has("52 patto me se ek patta nikala to raja ya "

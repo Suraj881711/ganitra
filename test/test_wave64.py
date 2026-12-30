@@ -42,9 +42,9 @@ def client(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     c.post("/signup", data={
-        "name": "W64 Test Tester", "class": "12", "board": "CBSE",
+        "name": "W64 Test Tester", "username": "w64.test.tester", "email": "w64.test.tester@example.test", "class": "12", "board": "CBSE",
         "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w64-test-pass"})
+        "favourite": "Mango", "password": "w64-test-pass", "confirm": "w64-test-pass"})
     return c
 
 
@@ -186,7 +186,7 @@ def test_pins_bumped_for_wave64():
     base = (ROOT / "templates" / "base.html").read_text()
     sw = (ROOT / "static" / "sw.js").read_text()
     css = (ROOT / "static" / "style.css").read_text()
-    assert "v='61'" in base
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in sw
+    assert "v='75'" in base
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in sw
     assert ".paper-medium" in css
     assert "Noto Serif Devanagari" in css

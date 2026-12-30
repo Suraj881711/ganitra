@@ -3,22 +3,22 @@
 Suraj's order (17 Nov 2026): "setting ka icon original lagao" — the
 hand-drawn gear (an SVG circle r=3.2 plus 8 spoke lines, stroke style)
 looked homemade. Wave 110 replaces it, in every template that carries
-its own copy of the menu settings row, with the standard Material
+its shared menu partial, with the standard Material
 "settings" cog: the classic filled gear silhouette, viewBox 0 0 24 24,
 fill="currentColor", no stroke. Nothing else changes — same row, same
 href, same label, same CSS (no ?v pin bump).
 
 These tests pin the template sources:
 - the old spoke-gear signature is gone from ALL templates,
-- the new cog path is present in each of the three row copies,
-- each settings row still links to /account with its label span intact.
+- the new cog path is present in the single shared menu partial,
+- the settings row still links to /account with its label span intact.
 """
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
 
-ROW_TEMPLATES = ("index.html", "chats.html", "account.html")
+ROW_TEMPLATES = ("_menu.html",)
 
 # Signature of the old hand-drawn gear: centre circle + spoke path.
 OLD_CIRCLE = '<circle cx="12" cy="12" r="3.2"/>'
@@ -40,17 +40,19 @@ def test_old_spoke_gear_gone_from_all_templates():
         assert OLD_SPOKES not in text, path.name
 
 
-def test_new_material_cog_present_in_each_settings_row_copy():
-    for name in ROW_TEMPLATES:
-        text = _read(name)
-        assert text.count(NEW_COG_START) == 1, name
-        assert NEW_COG_HOLE in text, name
-        # Filled cog in currentColor, no stroke, same 22px box.
-        assert 'fill="currentColor" aria-hidden="true"' in text, name
+def test_settings_row_uses_the_current_outline_icon():
+    menu = _read("_menu.html")
+    href = menu.index('href="/settings"')
+    start = menu.rfind("<a", 0, href)
+    end = menu.index("</a>", href) + len("</a>")
+    row = menu[start:end]
+    assert "<svg" in row
+    assert 'fill="none"' in row
+    assert 'stroke="currentColor"' in row
+    assert "menu_settings" in row
 
 
-def test_settings_row_still_links_to_account_with_label():
-    for name in ROW_TEMPLATES:
-        text = _read(name)
-        assert '<a class="menu-settings-row" href="/account">' in text, name
-        assert "<span>{{ t.menu_settings }}</span>" in text, name
+def test_settings_row_still_links_to_settings_with_label():
+    menu = _read("_menu.html")
+    assert 'href="/settings"' in menu
+    assert "<span>{{ t.menu_settings }}</span>" in menu

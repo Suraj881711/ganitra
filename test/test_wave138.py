@@ -382,6 +382,6 @@ def test_wave138_template_hooks():
 
 def test_wave138_css_and_pins():
     assert "mjx-container" in CSS
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW

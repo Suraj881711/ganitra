@@ -64,9 +64,9 @@ def page(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     client = app.test_client()
     client.post("/signup", data={
-        "name": "W118 Comfort Tester", "class": "10", "board": "CBSE",
+        "name": "W118 Comfort Tester", "username": "w118.comfort.tester", "email": "w118.comfort.tester@example.test", "class": "10", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w118-comfort-pass"})
+        "password": "w118-comfort-pass", "confirm": "w118-comfort-pass"})
     return client.get("/").get_data(as_text=True)
 
 
@@ -117,7 +117,7 @@ def test_settle_window_watches_growth_and_yields_to_student():
 
 
 def test_aligner_waits_for_typeset_but_never_hangs():
-    assert "w118Typeset = window.MathJax.typesetPromise([div])" in INDEX
+    assert "w118Typeset = typesetInsertedMath(div)" in INDEX
     assert "if (w118Live) alignLiveAnswer(wrap, w118Typeset);" in INDEX
     # the 600ms cap: a stuck typeset can never hold the landing
     assert "window.setTimeout(start, 600);" in ALIGNER
@@ -150,14 +150,14 @@ def test_composer_halo_reaches_44px():
 # --- Pins -------------------------------------------------------------
 
 def test_pins_bumped_to_v42_v19():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW
 
 
 # --- The served page carries the wave -------------------------------
 
 def test_served_page_has_aligner_and_new_pins(page):
     assert "alignLiveAnswer" in page
-    assert "style.css?v=61" in page
+    assert "style.css?v=75" in page
     assert "interactive-widget=resizes-content" in page

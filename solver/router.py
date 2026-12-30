@@ -1579,7 +1579,9 @@ def normalize_hinglish(question: str) -> str:
                 and not re.search(
                 r"(?:average|ausat|mean)\s+(?:of\s+)?\d+\s+"
                 r"(?:numbers|sankhya)", ql):
-            return f"mean of {re.sub(r'\s*,?\s*(?:aur|and)\s*', ', ', _mlist.group(1))}"
+            _mean_values = re.sub(
+                r"\s*,?\s*(?:aur|and)\s*", ", ", _mlist.group(1))
+            return f"mean of {_mean_values}"
     m = re.search(_N + r"\s+match\s+me\s+kul\s+" + _N +
                   r"\s+run", ql)
     if m and "average" in ql:
@@ -3109,6 +3111,12 @@ def route_intent(question: str) -> str:
             q):
         return "linear_algebra"
 
+    # Two-activity set-counting stories, including Hinglish.
+    if re.search(r"\b(?:cricket|football|hockey|tea|coffee)\b", q) and \
+            re.search(r"\b(?:both|dono)\b", q) and \
+            re.search(r"\b(?:how many|kitne|kitna|kitni)\b", q):
+        return "sets"
+
     # Sets
     if "{" in q and re.search(r"\b(union|intersection|difference|"
                               r"subset)\b|only\s+in", q):
@@ -3316,10 +3324,21 @@ def route_intent(question: str) -> str:
             q):
         return "applied"
 
-    # Word problems
+    # Word problems. Include narrative schemas whose operands
+    # are not written as bare operators: sum/difference pairs,
+    # consecutive integers, missing mean values, congruent-triangle
+    # perimeter, equal-price gain/loss, and train crossing time.
     if re.search(
             r"(increase by|decrease by|sum is|product is|"
-            r"simple interest)", q) or re.search(
+            r"simple interest|sum of (?:two )?numbers? is|"
+            r"sum of (?:the )?digits of|"
+            r"product of (?:two )?consecutive integers? is|"
+            r"mean of \d+ numbers? is|"
+            r"(?:cramer'?s?\s+rule|(?:three|3)\s+plans?).*?(?:invest|annual income)|"
+            r"(?:one|1)\s+plate\s+of\s+.*?\s+costs?|"
+            r"two articles at .*? each|"
+            r"sides of (?:one|1|the first) triangle are|"
+            r"trains? of lengths? .*? run at .*? km/h)", q) or re.search(
                 r"\d\s*(km/h|mph|m/s)\s+for\s+\d", q):
         return "word_problems"
 
@@ -3762,6 +3781,24 @@ def solve_question(question: str):
         put_cached(question, _sub)
         return _sub
     result = _solve_with_budget(question)
+    # Linked HCF/LCM asks may mention the operands only once:
+    # "Find HCF of A and B. Find LCM of these numbers".
+    # A sentence-level/multipart fallback must not lose the
+    # referent and leave the student with only one quantity.
+    # Re-run the strict combined number-theory schema against
+    # the original full question and prefer it when complete.
+    _linked_low = str(question or "").lower()
+    if (re.search(r"\bhcf\b", _linked_low)
+            and re.search(r"\blcm\b", _linked_low)
+            and re.search(r"\b(?:these|those|same)\s+numbers\b",
+                          _linked_low)):
+        try:
+            _linked_hcf_lcm = solve_number_theory(question)
+        except Exception:
+            _linked_hcf_lcm = None
+        if isinstance(_linked_hcf_lcm, dict) and \
+                _linked_hcf_lcm.get("op") == "hcf_lcm":
+            result = _linked_hcf_lcm
     # Unit pin (Wave 140/350, completed): several serving
     # paths bypass solve_geometry (word_problem cuboid TSA,
     # tierA169 sector area, cylinder TSA) and served bare
@@ -3779,7 +3816,8 @@ def solve_question(question: str):
     if isinstance(result, dict) and result.get("answer") \
             is not None and result.get("type") != "units":
         _unit_ans = _wave140_with_unit(
-            question, result.get("op"), result.get("answer"))
+            question, result.get("op"), result.get("answer"),
+            result.get("answer_label"))
         if _unit_ans != result.get("answer"):
             result = dict(result)
             result["answer"] = _unit_ans
@@ -4716,7 +4754,13 @@ def _solve_question_uncached(question: str):
             r"|(?:sum|product)\b[^.]{0,25}?\b(?:roots|zeroes|"
             r"zeros)\b"
             r"|\bnature\s+of\s+(?:the\s+)?roots\b"
-            r"|\ba\s*\+\s*b\s*=\s*-?\d", working, re.I):
+            r"|\ba\s*\+\s*b\s*=\s*-?\d"
+            r"|\bsum\s+of\s+(?:the\s+)?(?:two|2)\s+numbers\b.{0,60}\bdifference\b"
+            r"|\bproduct\s+of\s+(?:two|2)\s+consecutive\b"
+            r"|\b(?:two|2)\s+trains?\b"
+            r"|\bsum\s+of\s+the\s+digits\s+of\s+a\s+(?:two|2)-digit\b"
+            r"|\b(?:two|2)\s+consecutive\s+(?:even|odd)\s+(?:numbers|integers)\b"
+            r"|\bcongruent\s+triangles?\b.{0,100}\bperimeter\b", working, re.I):
         try:
             out = solve_applied(working)
         except Exception:
@@ -5283,6 +5327,36 @@ def _solve_question_uncached(question: str):
                 _bc80["interpreted_as"] = translated
             return _bc80
 
+    # Three-plan investment questions are small exact linear
+    # systems, not generic finance or percentage prompts.
+    if re.search(r"\b(?:three|3)\s+plans\b", working.lower()) and "invest" in working.lower():
+        try:
+            _three_plan = solve_applied(working)
+        except Exception:
+            _three_plan = None
+        if (_three_plan is not None
+                and _three_plan.get("op") == "three_plan_investment"):
+            if was_translated:
+                _three_plan["interpreted_as"] = translated
+            return _three_plan
+
+    # A three-given HCF/LCM problem is not a plain number-theory
+    # query: route its missing-member schema before the generic
+    # HCF/LCM intent can return only one of the two invariants.
+    if (re.search(r"\bhcf\b", working, re.I)
+            and re.search(r"\blcm\b", working, re.I)
+            and re.search(r"\bother\s+number\b|\bmissing\s+number\b",
+                          working, re.I)):
+        try:
+            _hcf_lcm_other = solve_applied(working)
+        except Exception:
+            _hcf_lcm_other = None
+        if (_hcf_lcm_other is not None
+                and _hcf_lcm_other.get("op") == "hcf_lcm_other"):
+            if was_translated:
+                _hcf_lcm_other["interpreted_as"] = translated
+            return _hcf_lcm_other
+
     intent = route_intent(working)
 
     # Wave 33: two more systematically-misrouted families get
@@ -5828,8 +5902,18 @@ def _solve_question_uncached(question: str):
         # hijacked check/angle/bisector asks, whose primary
         # results ARE "real", are repaired by rekha_upgrade
         # in fallback.py instead.)
-        if getattr(_W115_LOCAL, "depth", 0) == 0 and \
-                _w77_needs_core(original, result):
+        # The strict line-geometry schemas must run for any
+        # genuine primary failure, not only for wrapper-shaped
+        # questions handled by Wave 77. The old shared gate
+        # accidentally hid ordinary missing line questions
+        # (including a line through an intersection) from
+        # solve_rekha, so they fell through to not-found.
+        _w115_primary_failed = (
+            not isinstance(result, dict)
+            or result.get("op") in ("error", "unknown", "not_found"))
+        if getattr(_W115_LOCAL, "depth", 0) == 0 and (
+                _w77_needs_core(original, result)
+                or _w115_primary_failed):
             _W115_LOCAL.depth = 1
             try:
                 w115 = solve_rekha(original)

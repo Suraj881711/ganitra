@@ -304,9 +304,12 @@ def test_with_fallback_forwards_request_to_ai_brain(monkeypatch):
               "steps": []}
     res = fallback.with_fallback(AGES, dict(failed), lang="en",
                                  lang_request="hinglish")
-    assert res["fallback_kind"] == "gemini"
+    # Wave 226: one rejected provider candidate is not served.
+    assert res["op"] == "unverified"
+    assert res["answer"] != "42"
     assert seen["lang_request"] == "hinglish"
     res = fallback.with_fallback(AGES, dict(failed), lang="en")
+    assert res["op"] == "unverified"
     assert seen["lang_request"] is None
 
 

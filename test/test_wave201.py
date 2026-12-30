@@ -59,10 +59,10 @@ LIVE = "12th class ke kuch qustin milinge solve karane ke liye"
 NOT_FOUND = {"Answer not found.", "Answer nahi mila.",
              "उत्तर नहीं मिला।"}
 
-SIGNUP = {"name": "W201 Tester", "class": "12",
+SIGNUP = {"name": "W201 Tester", "username": "w201.tester", "email": "w201.tester@example.test", "class": "12",
           "board": "CBSE", "goal": "Doctor",
           "hobby": "Cricket", "favourite": "Pizza",
-          "password": "w201-test-pass"}
+          "password": "w201-test-pass", "confirm": "w201-test-pass"}
 
 
 @pytest.fixture(autouse=True)
@@ -85,7 +85,7 @@ def env(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     r = c.post("/signup", data=SIGNUP)
-    assert r.status_code in (200, 302)
+    assert r.status_code == 302
     return c, db
 
 

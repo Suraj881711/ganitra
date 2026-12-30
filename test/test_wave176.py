@@ -59,9 +59,9 @@ def client(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     c.post("/signup", data={
-        "name": "W176 Tester", "class": "8", "board": "CBSE",
+        "name": "W176 Tester", "username": "w176.tester", "email": "w176.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w176-pass"})
+        "password": "w176-pass", "confirm": "w176-pass"})
     return c
 
 
@@ -159,8 +159,8 @@ def test_served_page_bubble_has_no_figures(client):
 # --- delivery pins --------------------------------------------------------
 
 def test_delivery_versions_wave176():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
-    assert '"/static/style.css?v=61"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
+    assert '"/static/style.css?v=75"' in SW
     assert "v='54'" not in BASE
     assert "ganitra-static-v31" not in SW
