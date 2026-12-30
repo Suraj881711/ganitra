@@ -615,7 +615,8 @@ def test_group_layout_reserves_desktop_sidebar_and_prevents_mobile_overflow(
     assert response.status_code == 200
     html = response.get_data(as_text=True)
     assert "body.group-study-page main" in html
-    assert "margin-left:var(--left-sidebar-w,232px)" in html
+    assert "margin-left:0!important" in html
+    assert "width:calc(100% - var(--left-sidebar-w,232px))" in html
     assert "body.group-study-page .gs-layout{display:block!important" in html
     assert "overflow-wrap:anywhere" in html
     assert "body.group-study-page .gs-composer{max-width:calc(100vw - 24px)" in html
