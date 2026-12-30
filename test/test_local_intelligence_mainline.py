@@ -124,3 +124,51 @@ def test_all_external_adapters_remain_off_with_keys_present(monkeypatch):
     with pytest.raises(StopIteration):
         next(stream)
     assert calls == []
+
+
+def test_hinglish_quadratic_root_sum_context_followup():
+    from context_ref import (build_context_response, make_turn,
+                              parse_context_ref)
+    question = "x^2 - 5x + 6 = 0 ke roots batao"
+    turn = make_turn(question, {
+        "type": "quadratic", "op": "quadratic",
+        "answer": "x = 2, x = 3"})
+    ref = parse_context_ref("ab in roots ka yog batao")
+    assert ref == {"intent": "roots_sum", "topic": None,
+                   "positional": None}
+    built = build_context_response(
+        "ab in roots ka yog batao", ref, [turn], lang="hinglish")
+    assert built is not None
+    assert built[0]["answer"] == "Roots ka yog = 5"
+
+
+def test_hinglish_quadratic_root_product_context_followup():
+    from context_ref import (build_context_response, make_turn,
+                              parse_context_ref)
+    question = "x^2 - 5x + 6 = 0 ke roots batao"
+    turn = make_turn(question, {
+        "type": "quadratic", "op": "quadratic",
+        "answer": "x = 2, x = 3"})
+    ref = parse_context_ref("aur gunanphal?")
+    assert ref == {"intent": "roots_product", "topic": None,
+                   "positional": None}
+    built = build_context_response(
+        "aur gunanphal?", ref, [turn], lang="hinglish")
+    assert built is not None
+    assert built[0]["answer"] == "Roots ka gunanphal = 6"
+
+
+def test_context_followups_resolve_after_hinglish_quadratic_question():
+    from context_ref import build_context_response, make_turn, parse_context_ref
+    turn = make_turn("x^2 - 5x + 6 = 0 ke roots batao", {
+        "type": "quadratic", "op": "quadratic",
+        "answer": "x = 2, x = 3"})
+    for message, expected in (
+        ("ab in roots ka yog batao", "Roots ka yog = 5"),
+        ("aur gunanphal?", "Roots ka gunanphal = 6"),
+    ):
+        ref = parse_context_ref(message)
+        result, _advice = build_context_response(
+            message, ref, [turn], lang="hinglish")
+        assert result["answer"] == expected
+
