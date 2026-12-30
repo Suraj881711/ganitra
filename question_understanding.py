@@ -201,6 +201,11 @@ def analyze_question(text, *, source="text", ocr_confidence=None,
     reason = notes[0] if notes else None
     numbers = _NUMBER.findall(clean)
     quantities = [q.strip() for q in _QUANTITY.findall(clean) if q.strip()]
+    # Preserve the bare fractional value as well as its unit-bearing quantity.
+    # Older callers/tests consume the fraction token independently.
+    for fraction in re.findall(r"(?<![\\w])\\d+\\s*/\\s*\\d+(?![\\w])", clean):
+        if fraction not in quantities:
+            quantities.append(fraction)
     result = QuestionAnalysis(
         original_text=raw,
         normalized_text=clean,
