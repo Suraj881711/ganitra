@@ -57,3 +57,26 @@ def test_group_name_call_uses_local_knowledge_without_provider(monkeypatch):
     result = groups._named_answer("Ganitra, what is the capital of India?")
     assert result is not None
     assert "New Delhi" in result["answer"]
+
+
+def test_local_general_school_knowledge_works_without_provider(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("external provider path must stay closed")
+    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
+    result = fallback.fallback_answer("What is the capital of India?")
+    assert result["fallback_kind"] == "local_intelligence"
+    assert "New Delhi" in result["answer"]
+
+
+def test_local_general_knowledge_supports_hinglish_and_devanagari():
+    roman = answer_local("Gravity kya hoti hai?", lang="hinglish",
+                         include_general=True)
+    devanagari = answer_local("गुरुत्वाकर्षण क्या है?", lang="hi",
+                              include_general=True)
+    assert "Gravity" in roman["answer"]
+    assert "गुरुत्वाकर्षण" in devanagari["answer"]
+
+
+def test_unknown_general_question_declines_instead_of_inventing():
+    assert answer_local("Who won a local school contest yesterday?",
+                        include_general=True) is None
