@@ -3746,25 +3746,23 @@ def _zoo_leak_guard(question, result):
 def _fast_quadratic_equation(question):
     """Solve a clean single-variable quadratic before the broad topic router.
 
-    This path deliberately avoids the 600+ regex topic cascade and the
-    external-AI/long-verification fallback. It is narrowly gated to a
-    plain polynomial equation containing an explicit squared variable.
+    This narrow path avoids the large topic-regex cascade and the fallback
+    chain. It accepts only a plain, one-variable polynomial equation.
     """
     raw = str(question or "").strip()
+    equation = re.sub(r"^solve\s+", "", raw, flags=re.I)
     match = re.fullmatch(
-        r"(?:solve\\s+)?([a-z])\\s*(?:\\^|\\*\\*)\\s*2"
-        r"[^=]*=[^=]+",
-        raw, flags=re.I)
+        r"([a-z])\s*(?:\^|\*\*)\s*2[^=]*=[^=]+",
+        equation, flags=re.I)
     if not match:
         return None
-    # Keep the fast path to one-letter, one-variable polynomial input.
     variable = match.group(1).lower()
-    compact = re.sub(r"\\s+", "", raw.lower())
+    compact = re.sub(r"\s+", "", equation.lower())
     if not re.fullmatch(
-            rf"(?:solve)?[0-9{re.escape(variable)}+*/^().=-]+", compact):
+            rf"[0-9{re.escape(variable)}+*/^().=-]+", compact):
         return None
     try:
-        result = solve_algebra(raw)
+        result = solve_algebra(equation)
     except Exception:
         return None
     if not isinstance(result, dict) or result.get("op") != "equation":
@@ -3772,12 +3770,9 @@ def _fast_quadratic_equation(question):
     solutions = result.get("solutions")
     if not isinstance(solutions, list) or not solutions:
         return None
-    # The algebra solver supplies exact roots and its own factorisation /
-    # discriminant working; require both before accepting this shortcut.
     if not result.get("steps") or not result.get("answer"):
         return None
     return result
-
 
 def solve_question(question: str):
     """Cached entry point (Kami audit 2c-1): repeat questions are
