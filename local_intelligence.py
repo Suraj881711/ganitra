@@ -58,8 +58,8 @@ def answer_local(question, lang=None, include_general=False):
     # years he will be twice his son's age." Solve the two linear
     # equations exactly instead of guessing from one age token.
     if ("father" in low and "son" in low
-            and re.search(r"\\byears?\\s+ago\\b", low)
-            and re.search(r"\\byears?\\s+(?:hence|later)\\b", low)):
+            and re.search(r"\byears?\s+ago\b", low)
+            and re.search(r"\byears?\s+(?:hence|later)\b", low)):
         word_values = {
             "one": 1, "two": 2, "three": 3, "four": 4,
             "five": 5, "six": 6, "seven": 7, "eight": 8,
@@ -72,10 +72,10 @@ def answer_local(question, lang=None, include_general=False):
             if token.isdigit():
                 return int(token)
             return word_values.get(token)
-        _ago = re.search(r"\\b([a-z]+|\\d+)\\s+years?\\s+ago\\b", low)
-        _future = re.search(r"\\b([a-z]+|\\d+)\\s+years?\\s+(?:hence|later)\\b", low)
+        _ago = re.search(r"\b([a-z]+|\d+)\s+years?\s+ago\b", low)
+        _future = re.search(r"\b([a-z]+|\d+)\s+years?\s+(?:hence|later)\b", low)
         _ratios = re.findall(
-            r"\\b([a-z]+|\\d+)\\s+(?:times\\s+)?as\\s+old\\b", low)
+            r"\b([a-z]+|\d+)\s+(?:times\s+)?as\s+old\b", low)
         if _ago and _future and len(_ratios) >= 2:
             _t1, _t2 = _age_value(_ago.group(1)), _age_value(_future.group(1))
             _r1, _r2 = _age_value(_ratios[0]), _age_value(_ratios[1])
