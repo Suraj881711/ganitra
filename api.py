@@ -715,8 +715,14 @@ def api_solve():
                 session["last_result"] = _fast_result
             except Exception:
                 pass
+        _fast_display = None
+        if not _lang_request:
+            _fast_display = _w178_shown(
+                question, _fast_result, _fast_chat_key, lang=lang)
+        if _fast_display is None:
+            _fast_display = _fast_result
         return jsonify({
-            "ok": True, "result": annotate_result(dict(_fast_result)),
+            "ok": True, "result": annotate_result(dict(_fast_display)),
             "intro": None, "explanation": explanation_for(_fast_result, lang),
             "advice": advice_for(_fast_result, lang), "methods": [],
             "teach": teach_for(_fast_result, lang),
@@ -2076,9 +2082,9 @@ def api_solve_stream():
     writes (a streaming response's session cookie is fixed
     before the first chunk leaves, so those writes cannot
     happen here)."""
-    from ai_stream import sse_event, stream_ai_events, \
-        stream_enabled
-    if not stream_enabled():
+    # Check the flag locally; a strict deterministic quadratic must
+    # not import the AI streaming/provider module.
+    if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
         return jsonify({"ok": False,
                         "message": "streaming is off"}), 404
     data = _json_object()
@@ -2165,6 +2171,11 @@ def api_solve_stream():
                     dict(_stream_shown))
         return _sse_response(sse_event({
             "type": "final", "payload": _stream_payload}))
+
+    from ai_stream import sse_event, stream_ai_events, stream_enabled
+    if not stream_enabled():
+        return jsonify({"ok": False,
+                        "message": "streaming is off"}), 404
 
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —
