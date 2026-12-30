@@ -253,8 +253,7 @@ def test_openrouter_leg_detail_prompt(monkeypatch):
     assert "DETAILED answer" not in seen["content"]
 
 
-def test_chain_forwards_detail_and_keeps_old_call_shape(
-
+def test_chain_forwards_detail_and_keeps_old_call_shape(monkeypatch):
     import fallback
     seen = []
     def forbidden(*args, **kwargs):
