@@ -214,23 +214,23 @@ body.group-study-page .gs-composer label{color:#17243b!important}
    "answer this" form under each maths question, report
    buttons, and admin tools when the viewer is the admin. #}
 <div class="acct-wrap"><div class="gs-layout"><aside class="gs-sidebar"><img src="/static/logo-full-t.png" style="width:100%;background:#fff8ec;border-radius:10px">
- <a href="/">🏠 Home</a><a class="active" href="/groups">👥 My Circles</a><a href="/groups">🧭 Discover</a><a href="/groups">🔖 Saved</a>
- <h3>👥 My Learning Circles</h3>
+ <a href="/">🏠 {{ t.group_ui_home }}</a><a class="active" href="/groups">👥 {{ t.group_ui_circles }}</a><a href="/groups">🧭 {{ t.group_ui_discover }}</a><a href="/groups">🔖 {{ t.group_ui_saved }}</a>
+ <h3>👥 {{ t.group_ui_circles_heading }}</h3>
  {% for g in my_groups %}<a class="gs-card" href="/groups/{{ g.id }}"><img src="/static/logo-mark-t.png" style="width:42px;height:42px;border-radius:50%;background:#fff8ec"><span><b>{{ g.name }}</b><br>{{ g.member_count }} Members</span></a>{% endfor %}
- <a href="/groups" style="background:#9333ea;color:#fff;text-align:center">+ Create Circle</a>
+ <a href="/groups" style="background:#9333ea;color:#fff;text-align:center">{{ t.group_ui_create }}</a>
  <p><i>Better Together in Maths</i></p></aside><main>
-  <a class="back" href="/groups">← Group Study</a>
-  <div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
+  <a class="back" href="/groups">{{ t.group_ui_back }}</a>
+  <div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">{{ t.group_ui_chat }}</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">{{ t.group_ui_resources }}</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">{{ t.group_ui_polls }}</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">{{ t.group_ui_tasks }}</button></nav>
   {% if invite_code and not group.closed_at %}
   {% set invite_url = request.host_url ~ "groups/join/" ~ invite_code %}
   {% set share_text = "Mere Ganitra study group '" ~ group.name ~ "' me join karo: " ~ invite_url %}
   <div class="gs-invitebox">
-    <h3>🔗 Invite link — doston ko bhejo</h3>
-    <p>Link jisko bhejoge, woh is group me join kar sakega. Copy karo ya kisi bhi app se share kar do.</p>
+    <h3>🔗 {{ t.group_ui_invite_title }}</h3>
+    <p>{{ t.group_ui_invite_desc }}</p>
     <div class="gs-inviterow">
       <input readonly id="gs-invite-url" value="{{ invite_url }}" onclick="this.select()" aria-label="Invite link">
-      <button type="button" class="gs-sbtn main" data-copy-url="{{ invite_url }}">Copy link</button>
-      <button type="button" class="gs-sbtn" data-native-share data-share-url="{{ invite_url }}" data-share-text="{{ share_text }}">Share…</button>
+      <button type="button" class="gs-sbtn main" data-copy-url="{{ invite_url }}">{{ t.group_ui_copy }}</button>
+      <button type="button" class="gs-sbtn" data-native-share data-share-url="{{ invite_url }}" data-share-text="{{ share_text }}">{{ t.group_ui_share }}</button>
     </div>
     <div class="gs-sharebtns">
       <a class="gs-sbtn wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlencode }}">WhatsApp</a>
@@ -240,21 +240,20 @@ body.group-study-page .gs-composer label{color:#17243b!important}
       <a class="gs-sbtn" href="mailto:?subject={{ ('Ganitra group invite: ' ~ group.name)|urlencode }}&body={{ share_text|urlencode }}">Email</a>
       <a class="gs-sbtn" href="sms:?&body={{ share_text|urlencode }}">SMS</a>
     </div>
-    <p class="gs-copymsg" id="gs-copymsg" hidden>Link copy ho gaya ✓ — ab jaha chaaho paste karke bhej do.</p>
+    <p class="gs-copymsg" id="gs-copymsg" hidden>{{ t.group_ui_copy_done }}</p>
   </div>
   {% endif %}
 
   {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
   {% if notice %}<p class="acct-saved" role="status">{{ notice }}</p>{% endif %}
   {% if group.closed_at %}
-    <p class="auth-error">Ye group band ho chuka hai — naye
-       message nahi bheje ja sakte.</p>
+    <p class="auth-error">{{ t.group_ui_group_closed }}</p>
   {% endif %}
 
   {# Wave 218: members live in a band (collapsed) section —
      WhatsApp ki tarah chat page saaf rehta hai. #}
   <details>
-    <summary>Members ({{ members|length }})</summary>
+    <summary>{{ t.group_ui_members }} ({{ members|length }})</summary>
     <ul>
       {% for m in members %}
         <li>{{ m.name }}{% if m.id == group.admin_id %} (admin){% endif %}
@@ -262,7 +261,7 @@ body.group-study-page .gs-composer label{color:#17243b!important}
           {% if is_admin and m.id != group.admin_id and not group.closed_at %}
             <form method="post" action="/groups/{{ group.id }}/remove">
               <input type="hidden" name="user_id" value="{{ m.id }}">
-              <button type="submit" class="gs-mini">Hatao</button>
+              <button type="submit" class="gs-mini">{{ t.group_ui_remove }}</button>
             </form>
           {% endif %}
         </li>
@@ -270,13 +269,13 @@ body.group-study-page .gs-composer label{color:#17243b!important}
     </ul>
     {% if is_admin and not group.closed_at %}
       <form method="post" action="/groups/{{ group.id }}/add" class="acct-list">
-        <label>Number se add karo
+        <label>{{ t.group_ui_add_phone }}
           <input type="tel" name="phone" inputmode="numeric" required>
         </label>
-        <button type="submit" class="acct-mini-btn">Add karo</button>
+        <button type="submit" class="acct-mini-btn">{{ t.group_ui_add }}</button>
       </form>
       <form method="post" action="/groups/{{ group.id }}/close">
-        <button type="submit" class="gs-mini">Group band karo</button>
+        <button type="submit" class="gs-mini">{{ t.group_ui_close }}</button>
       </form>
     {% endif %}
   </details>
@@ -300,7 +299,7 @@ body.group-study-page .gs-composer label{color:#17243b!important}
         <button type="button" class="gs-reply-trigger"
           data-reply-id="{{ p.id }}"
           data-reply-author="{{ ('Ganitra' if p.author_id is none else p.author_name)|e }}"
-          data-reply-body="{{ p.body|striptags|truncate(160, True, '…')|e }}">↩ Reply</button>
+          data-reply-body="{{ p.body|striptags|truncate(160, True, '…')|e }}">↩ {{ t.group_ui_reply }}</button>
         {% if p.reply_to and p.reply_preview_body %}
         <div class="gs-reply-context">
           <span>↪ {{ p.reply_preview_author or 'Group member' }} ko reply</span>
