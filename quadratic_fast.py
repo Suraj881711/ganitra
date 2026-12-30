@@ -82,4 +82,5 @@ def solve_strict_quadratic(question):
         ]
     return {"type": "algebra", "op": "equation", "answer": answer,
             "steps": steps, "verified": True,
+            "coefficients": {"a": a, "b": b, "c": c},
             "verification": "Each exact root was substituted into the original equation."}
