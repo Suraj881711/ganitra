@@ -219,6 +219,62 @@ def test_named_gk_via_group_http_route(app, trio, group_ab, monkeypatch):
     assert seen == []
 
 
+def test_general_prompt_shape():
+    maths = gemini_fallback._build_prompt(
+        "Bharat ki rajdhani kya hai?")
+    general = gemini_fallback._build_prompt(
+        "Bharat ki rajdhani kya hai?", general=True)
+    # The maths prompt keeps its NOT_MATHS discipline
+    # byte-for-byte in spirit: the rule is still there.
+    assert "NOT_MATHS" in maths
+    # The general prompt has no such rule — any topic.
+    assert "NOT_MATHS" not in general
+    assert "ANY topic" in general
+
+
+def test_maths_chain_still_gets_no_gk_answer(monkeypatch):
+    # Without general=True the verified chain is exactly as
+    # before: the faithful provider refuses the GK question
+    # under the maths prompt and the chain returns None.
+    _faithful_gemini(monkeypatch)
+    assert fallback._verified_ai_answer(
+        "Bharat ki rajdhani kya hai?", True, None) is None
+    # And WITH general=True the same healthy provider
+    # answers through the same verification gate.
+    res = fallback._verified_ai_answer(
+        "Bharat ki rajdhani kya hai?", True, None,
+        general=True)
+    assert res is not None
+    assert "New Delhi" in str(res.get("answer"))
+
+
+def test_groq_and_openrouter_thread_general(monkeypatch):
+    # All three legs share the prompt builder; pin the
+    # threading on the other two as well.
+    _faithful_openai_style(groq_fallback,
+                           "GANITRA_GROQ_API_KEY", monkeypatch)
+    _faithful_openai_style(openrouter_fallback,
+                           "GANITRA_OPENROUTER_API_KEY",
+                           monkeypatch)
+    q = "Bharat ki rajdhani kya hai?"
+    assert groq_fallback.try_groq_answer(q) is None
+    res = groq_fallback.try_groq_answer(q, general=True)
+    assert res is not None
+    assert "New Delhi" in str(res.get("answer"))
+    assert openrouter_fallback.try_openrouter_answer(
+        q) is None
+    res = openrouter_fallback.try_openrouter_answer(
+        q, general=True)
+    assert res is not None
+    assert "New Delhi" in str(res.get("answer"))
+
+
+# ---------------------------------------------------------------------------
+# (ii) Legs genuinely have nothing -> the kind honest line,
+# never the canned "saaf likh kar bhejo" line.
+# ---------------------------------------------------------------------------
+
+
 def test_named_gk_legs_dead_honest_line(app, group_ab, dead_legs):
     gid, _owner, a_id, _b = group_ab
     _post, ganitra, err = study_groups.post_message(gid, a_id, MSG_HI)
