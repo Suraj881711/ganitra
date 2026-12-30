@@ -371,6 +371,8 @@ def test_gibberish_still_not_found():
                  "bhi") == "not_found"
 
 
-def test_nonmaths_still_nonmaths():
-    assert _kind("what is the capital of "
-                 "india") == "nonmaths"
+def test_supported_general_fact_uses_offline_knowledge():
+    from fallback import fallback_answer
+    result = fallback_answer("what is the capital of india")
+    assert result["fallback_kind"] == "local_intelligence"
+    assert "New Delhi" in result["answer"]
