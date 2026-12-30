@@ -723,9 +723,8 @@ def api_solve():
             _fast_display = _fast_result
         return jsonify({
             "ok": True, "result": annotate_result(dict(_fast_display)),
-            "intro": None, "explanation": explanation_for(_fast_result, lang),
-            "advice": advice_for(_fast_result, lang), "methods": [],
-            "teach": teach_for(_fast_result, lang),
+            "intro": None, "explanation": None,
+            "advice": None, "methods": [], "teach": None,
             "w122": {"chips": [], "step_label": "Step"},
             **_lang_fields(lang, strings, False),
         })
