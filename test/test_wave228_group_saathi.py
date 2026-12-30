@@ -1,14 +1,13 @@
 """Wave 228 — Group AI completion + Saathi mode + the
 number-word pair fix (Suraj's orders, 28 Nov 2026).
 
-1. GROUP AI COMPLETION (the two Deploy-68 live partials):
+1. GROUP AI RUNTIME (external AI retired):
    (a) a name-called NON-maths question in a group got the
    canned / maths-only line — the native chain's guard
    refuses it before the AI legs are consulted, and a total
-   miss ends at the not-found line. Now the name-call goes
-   to fallback's verified AI chain (Wave 226) and the real
-   answer is served; when the legs also have nothing, the
-   standing line stands — never a fabricated answer.
+   miss ends at the not-found line. With external providers disabled, name-called general questions
+   receive the honest standing note; maths questions continue
+   through the built-in solver.
    (b) a bare follow-up ("samjhao", "phir se karo",
    "details mai chahiye") as a PLAIN group message after
    Ganitra's own answer: the detail/steps view requests
@@ -190,39 +189,32 @@ def test_name_called_capital_english_answered_via_legs(
     post, ganitra, err = study_groups.post_message(
         gid, a_id, "Ganitra, what is the capital of India?")
     assert err is None
-    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
-    assert "New Delhi" in ganitra[0]["body"]
-    assert "only solves Maths" not in ganitra[0]["body"]
+    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra_note"
+    assert "New Delhi" not in ganitra[0]["body"]
     # A general question is not dressed up as a maths
     # question post (no peer-answer judging attaches).
     assert post["kind"] == "chat"
-    # Prose is served once, not restated as an "Answer:".
-    assert ganitra[0]["body"].count("New Delhi") == 1
+    # No external general-knowledge answer is fabricated.
 
 
-def test_reply_to_member_message_gets_contextual_ai_answer(
+def test_reply_to_member_message_does_not_call_external_ai(
         app, group_ab, monkeypatch):
     gid, _owner, a_id, b_id = group_ab
-    seen = {}
-
-    def contextual(prompt):
-        seen["prompt"] = prompt
-        return {"answer": "Us message ke context mein syllabus poochha gaya hai.",
-                "steps": []}
-
-    monkeypatch.setattr(study_groups, "_named_answer", contextual)
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external provider must not be called")
+    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
     source, replies, err = study_groups.post_message(
         gid, a_id, "Kal exam hai, syllabus ka revision karna hai.")
     assert err is None and replies == []
 
     _reply, ganitra, err = study_groups.post_message(
-        gid, b_id, "Iska syllabus kya hai?",
-        reply_to=source["id"])
+        gid, b_id, "Iska syllabus kya hai?", reply_to=source["id"])
     assert err is None
     assert len(ganitra) == 1
-    assert "Kal exam hai" in seen["prompt"]
-    assert "Iska syllabus kya hai?" in seen["prompt"]
-    assert ganitra[0]["reply_to"] is not None
+    assert ganitra[0]["kind"] == "ganitra_note"
+    assert calls == []
 
 
 def test_group_feed_includes_the_exact_replied_to_message(
@@ -264,7 +256,9 @@ def test_name_called_rajdhani_answered(app, group_ab, capital_leg):
     _post, ganitra, err = study_groups.post_message(
         gid, a_id, "Ganitra, Bharat ki rajdhani kya hai?")
     assert err is None
-    assert len(ganitra) == 1 and "New Delhi" in ganitra[0]["body"]
+    assert len(ganitra) == 1
+    assert ganitra[0]["kind"] == "ganitra_note"
+    assert "New Delhi" not in ganitra[0]["body"]
 
 
 def test_name_called_maths_still_native(app, group_ab, capital_leg):
@@ -296,7 +290,8 @@ def test_name_called_capital_via_group_route(
     r = b.post(f"/groups/{gid}/post", data={
         "text": "Ganitra, what is the capital of India?"})
     assert r.status_code == 200
-    assert "New Delhi" in r.get_data(as_text=True)
+    assert "New Delhi" not in r.get_data(as_text=True)
+    assert "abhi la nahi paya" in r.get_data(as_text=True)
 
 
 # ---------------------------------------------------------------------------
@@ -559,13 +554,9 @@ def _route_solve(client, question):
 
 
 
-def test_contextual_reply_to_question_is_not_misclassified_as_peer_answer(
+def test_contextual_reply_to_question_keeps_native_math_and_no_external_ai(
         app, group_ab, monkeypatch):
-    # A normal maths question is a question-post, so replies normally enter
-    # peer-answer judging. A Ganitra mention changes the recipient and must
-    # invoke the AI path while keeping the answer attached to this reply.
     gid, _owner, a_id, b_id = group_ab
-
     def solve(text):
         if "12 + 8" in text:
             return {"answer": "20", "steps": ["12 + 8 = 20"],
@@ -580,16 +571,17 @@ def test_contextual_reply_to_question_is_not_misclassified_as_peer_answer(
     assert question["kind"] == "question"
     assert len(first_answer) == 1
 
-    monkeypatch.setattr(study_groups, "_named_answer", lambda text: {
-        "answer": "Photosynthesis is how plants convert light into "
-                  "chemical energy.",
-        "steps": [], "fallback_kind": "gemini",
-        "ai_generated": True})
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external provider must not be called")
+    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
     post, ganitra, err = study_groups.post_message(
         gid, b_id, "Please explain photosynthesis",
         reply_to=question["id"])
     assert err is None
     assert post["kind"] == "chat"
     assert len(ganitra) == 1
+    assert ganitra[0]["kind"] == "ganitra_note"
     assert ganitra[0]["reply_to"] == post["id"]
-    assert "chemical energy" in ganitra[0]["body"]
+    assert calls == []

@@ -8,18 +8,18 @@ def _result(kind):
 
 
 def test_routes_ordinary_non_maths_question_to_general_ai():
-    assert general_assistant.should_use_general_ai(
+    assert not general_assistant.should_use_general_ai(
         "Why does the sky look blue?", _result("nonmaths"))
 
 
 def test_routes_personal_statement_without_question_mark():
-    assert general_assistant.should_use_general_ai(
+    assert not general_assistant.should_use_general_ai(
         "I am worried about my exams and need some guidance.",
         _result("not_found"))
 
 
 def test_routes_science_question_but_not_maths_shaped_question():
-    assert general_assistant.should_use_general_ai(
+    assert not general_assistant.should_use_general_ai(
         "How do plants make their food?", _result("science"))
     assert not general_assistant.should_use_general_ai(
         "How do I solve 2x + 3 = 11?", _result("science"))
@@ -46,37 +46,19 @@ def test_rejects_unknown_fallback_kinds():
         "Why does the sky look blue?", _result("greeting"))
 
 
-def test_general_answer_uses_verified_provider_gate(monkeypatch):
+def test_general_answer_never_calls_verified_provider_gate(monkeypatch):
     import fallback
 
     calls = []
-    candidate = {
-        "answer": "Plants use sunlight to convert water and carbon dioxide "
-                  "into glucose and oxygen.",
-        "steps": [],
-        "ai_verification": "sanity",
-    }
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external provider gate must not be called")
+    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
 
-    def fake_verified(question, hindi, lang_request, **kwargs):
-        calls.append((question, hindi, lang_request, kwargs))
-        return candidate
-
-    monkeypatch.setattr(fallback, "_looks_hindi", lambda _q: False)
-    monkeypatch.setattr(fallback, "_verified_ai_answer", fake_verified)
-
-    answer = general_assistant.answer_general_question(
+    assert general_assistant.answer_general_question(
         "How do plants make their food?", _result("science"),
-        lang="en", lang_request="en", student_class=7)
-
-    assert answer["op"] == "general_ai"
-    assert answer["fallback_kind"] == "general_ai"
-    assert answer["general_ai"] is True
-    assert answer["ai_generated"] is True
-    assert answer["ai_verification"] == "sanity"
-    assert calls == [(
-        "How do plants make their food?", False, "en",
-        {"general": True, "student_class": 7},
-    )]
+        lang="en", lang_request="en", student_class=7) is None
+    assert calls == []
 
 
 def test_general_answer_fails_closed_when_provider_or_verifier_has_no_answer(
