@@ -6023,6 +6023,39 @@ del _code, _key
 # ---------------------------------------------------------------------------
 
 STRINGS["en"].update({
+    "group_ui_home": "Home", "group_ui_circles": "My Circles",
+    "group_ui_discover": "Discover", "group_ui_saved": "Saved",
+    "group_ui_circles_heading": "My Learning Circles",
+    "group_ui_create": "+ Create Circle", "group_ui_back": "← Group Study",
+    "group_ui_chat": "Chat", "group_ui_resources": "Resources",
+    "group_ui_polls": "Polls", "group_ui_tasks": "Tasks",
+    "group_ui_invite_title": "Invite link — share with friends",
+    "group_ui_invite_desc": "Anyone with this link can join the group.",
+    "group_ui_copy": "Copy link", "group_ui_share": "Share…",
+    "group_ui_copy_done": "Link copied ✓",
+    "group_ui_members": "Members", "group_ui_add_phone": "Add by phone number",
+    "group_ui_add": "Add member", "group_ui_remove": "Remove",
+    "group_ui_close": "Close group", "group_ui_reply": "Reply",
+    "group_ui_online": "online", "group_ui_group_closed": "This group is closed. New messages are disabled.",
+})
+STRINGS["hi"].update({
+    "group_ui_home": "होम", "group_ui_circles": "मेरे समूह",
+    "group_ui_discover": "खोजें", "group_ui_saved": "सहेजे गए",
+    "group_ui_circles_heading": "मेरे अध्ययन समूह",
+    "group_ui_create": "+ समूह बनाएँ", "group_ui_back": "← समूह अध्ययन",
+    "group_ui_chat": "चैट", "group_ui_resources": "सामग्री",
+    "group_ui_polls": "मतदान", "group_ui_tasks": "कार्य",
+    "group_ui_invite_title": "आमंत्रण लिंक — दोस्तों को भेजें",
+    "group_ui_invite_desc": "इस लिंक से कोई भी समूह में जुड़ सकता है।",
+    "group_ui_copy": "लिंक कॉपी करें", "group_ui_share": "शेयर करें…",
+    "group_ui_copy_done": "लिंक कॉपी हो गया ✓",
+    "group_ui_members": "सदस्य", "group_ui_add_phone": "मोबाइल नंबर से जोड़ें",
+    "group_ui_add": "सदस्य जोड़ें", "group_ui_remove": "हटाएँ",
+    "group_ui_close": "समूह बंद करें", "group_ui_reply": "जवाब दें",
+    "group_ui_online": "ऑनलाइन", "group_ui_group_closed": "यह समूह बंद है। नए संदेश नहीं भेजे जा सकते।",
+})
+
+STRINGS["en"].update({
     "group_empty_hint": "Abhi koi message nahi. Pehla message "
                         "likho — Ganitra yahan chup rehta hai, "
                         "lekin maths ka sawal puchega to khud "
