@@ -276,15 +276,16 @@ def test_name_called_maths_still_native(app, group_ab, capital_leg):
     assert len(ganitra) == 1 and "Answer: 20" in ganitra[0]["body"]
 
 
-def test_name_called_gk_legs_dead_keeps_standing_line(
+def test_name_called_gk_uses_local_knowledge_when_legs_are_dead(
         app, group_ab, dead_legs):
-    # No leg has an answer -> the standing maths-only line,
-    # never a fabricated one.
+    # A supported school fact is answered by the offline knowledge
+    # layer even when every external provider leg is unavailable.
     gid, _owner, a_id, _b = group_ab
     _post, ganitra, err = study_groups.post_message(
         gid, a_id, "Ganitra, what is the capital of India?")
     assert err is None
-    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra_note"
+    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
+    assert "New Delhi" in ganitra[0]["body"]
     assert "only solves Maths" in ganitra[0]["body"]
     assert "New Delhi" not in ganitra[0]["body"]
 
