@@ -5258,6 +5258,20 @@ def _with_fallback_chain(question, result, lang=None,
             and result.get("op") == "hcf_lcm_other"
             and result.get("answer") not in (None, "")):
         return result
+    # A science classifier can produce a generic card for a supported
+    # factual question (for example, who discovered gravity). Prefer a
+    # matching curated offline fact over that card; unknown facts still
+    # continue through the normal honest fallback path.
+    if isinstance(result, dict) and result.get("op") == "science":
+        try:
+            from local_intelligence import answer_local
+            _science_fact = answer_local(
+                question, lang_request or lang, include_general=True)
+        except Exception:
+            _science_fact = None
+        if _science_fact is not None:
+            return _science_fact
+
     # Offline Ganitra intelligence: answer bounded school-level
     # word problems and curated knowledge locally, without provider APIs.
     if not _is_real(question, result):
