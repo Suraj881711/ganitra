@@ -74,5 +74,10 @@ def _mocked_legacy_provider_contracts_only(request, monkeypatch):
         except Exception:
             continue
         for attr in ("_post_json", "_post_sse"):
+            # Wave 108 explicitly supplies a fake urlopen response to
+            # exercise non-JSON parsing in the low-level helper.
+            if (Path(str(request.node.path)).name == "test_wave108.py"
+                    and attr == "_post_json"):
+                continue
             if hasattr(module, attr):
                 monkeypatch.setattr(module, attr, forbidden_network)
