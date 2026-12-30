@@ -42,7 +42,7 @@ def answer_local(question, lang=None, include_general=False):
     q = str(question or "").strip()
     low = q.lower()
     ns = _numbers(q)
-    has_devanagari = bool(re.search(r"[\\u0900-\\u097f]", q))
+    has_devanagari = bool(re.search(r"[\u0900-\u097f]", q))
     hinglish = bool(re.search(
         r"\b(?:kya|kaise|kitna|kitne|kitni|hai|tha|the|rupay|rupees|"
         r"ghante|bache|kharch|kharidi|aalu|ladke|ladkiyan|batao)\b", low))
@@ -210,9 +210,6 @@ def answer_local(question, lang=None, include_general=False):
         (r"\babacus\b|अबेकस",
          "Abacus is an ancient counting tool that uses beads sliding on rods or wires to represent numbers and perform arithmetic.",
          "Abacus ek purana counting tool hai. Isme rods par beads ko move karke addition, subtraction aur doosri calculations ki jaati hain."),
-        (r"\bfibonacci\b",
-         "The Fibonacci sequence is 0, 1, 1, 2, 3, 5, 8, …; each term after the first two is the sum of the previous two.",
-         "Fibonacci sequence: 0, 1, 1, 2, 3, 5, 8, … Har agla term pichhle do terms ka sum hota hai."),
         (r"\bcalculator\b|कैलकुलेटर",
          "The modern electronic calculator developed through contributions from many engineers and companies; there is no single inventor of all calculators. Blaise Pascal built an early mechanical calculator in the 17th century.",
          "Modern calculator ka ek hi inventor nahi hai. Blaise Pascal ne 17th century mein ek early mechanical calculator banaya tha."),
