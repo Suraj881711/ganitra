@@ -162,7 +162,8 @@ for _label, _kws, _ops in TOPIC_ALIASES:
 # reference / intent / topic words) vetoes the reference.
 _FILLER = {
     "ka", "ki", "ke", "ko", "me", "mein", "hai", "na", "zara",
-    "aur", "or", "ek", "bhi", "chahiye", "please", "plz", "bro",
+    "aur", "or", "ek", "bhi", "chahiye", "ab", "in",
+    "roots", "root", "jad", "जड़ें", "please", "plz", "bro",
     "bhai", "mujhe", "mera", "mere", "meri", "the", "a", "an",
     "of", "for", "to", "one", "more", "again", "phir", "se",
     "dobara", "bar", "baar", "karke", "krke", "aap", "tum",
@@ -174,6 +175,7 @@ _FILLER = {
 
 _INTENT_WORDS = {
     "answer", "jawab", "उत्तर", "जवाब",
+    "yog", "sum", "योग", "gunanphal", "guna-phal", "product", "गुणनफल",
     "example", "examples", "udahaaran", "udaharan", "उदाहरण",
     "tarika", "tarike", "तरीका", "तरीके", "method", "methods",
     "repeat",
@@ -286,6 +288,10 @@ def parse_context_ref(question):
     elif wordset & {"example", "examples", "उदाहरण",
                     "udahaaran", "udaharan"}:
         intent = "example"
+    elif (wordset & {"yog", "sum", "योग"}):
+        intent = "roots_sum"
+    elif (wordset & {"gunanphal", "guna-phal", "product", "गुणनफल"}):
+        intent = "roots_product"
     elif (wordset & {"answer", "jawab", "उत्तर", "जवाब"}):
         intent = "answer"
     elif (("phir se" in text or "dobara" in text
@@ -449,6 +455,10 @@ def build_context_response(question, ref, turns,
     if kind is None:
         return None
     style = style_for(question, lang)
+    # Roman-Hindi session language is explicitly reported as "hinglish".
+    # Preserve it for short follow-ups that contain no Devanagari script.
+    if style == "en" and str(lang or "").lower() in ("hi", "hinglish"):
+        style = "hinglish"
 
     if kind == "clarify":
         label_a, label_b = payload
@@ -459,6 +469,32 @@ def build_context_response(question, ref, turns,
 
     turn = payload
     intent = ref.get("intent")
+
+    if intent in ("roots_sum", "roots_product"):
+        # Root follow-ups are only valid when the referenced solved
+        # turn is a quadratic and its stored final answer contains
+        # exactly two real numeric roots. Never infer from arbitrary text.
+        if not re.search(r"(?:x\s*\^\s*2|x²|quadratic)",
+                         str(turn.get("q", "")), re.IGNORECASE):
+            return None
+        values = re.findall(r"(?:x\s*=\s*)?(-?\d+(?:\.\d+)?)",
+                            str(turn.get("a", "")))
+        if len(values) != 2:
+            return None
+        roots = [float(v) for v in values]
+        value = sum(roots) if intent == "roots_sum" else roots[0] * roots[1]
+        shown = (str(int(value)) if value.is_integer()
+                 else f"{value:g}")
+        label = ("Sum of roots" if intent == "roots_sum"
+                 else "Product of roots")
+        if style == "hinglish":
+            label = "Roots ka yog" if intent == "roots_sum" else "Roots ka gunanphal"
+        elif style == "hindi":
+            label = "मूलों का योग" if intent == "roots_sum" else "मूलों का गुणनफल"
+        result = {"type": "context", "op": intent, "steps": [],
+                  "answer": f"{label} = {shown}", "context": True,
+                  "context_question": turn.get("q", "")}
+        return result, None
 
     if intent == "answer":
         # Byte-identical re-show of the stored final answer.
