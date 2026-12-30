@@ -17,6 +17,33 @@ def test_exact_hinglish_quadratic_roots_request():
     assert result["answer"] == "x = 2, x = 3"
 
 
+def test_exact_hinglish_sum_and_difference_problem():
+    result = answer_local(
+        "do sankhyaon ka yog 20 hai aur antar 4 hai, sankhyaen batao")
+    assert result is not None
+    assert result["answer"] == "12, 8"
+    assert "x + y" in " ".join(result["steps"])
+
+
+def test_exact_hinglish_train_delay_problem():
+    result = answer_local(
+        "A train ki speed 60 km/h hai, 45 min late hai, "
+        "240 km distance ko 3 hours mein cover karne ke liye "
+        "kitni speed chahiye?")
+    assert result is not None
+    assert result["answer"] == "80 km/h"
+    assert result["verified"] is True
+
+
+def test_exact_multipart_circle_area_and_circumference():
+    result = answer_local(
+        "Circle ka radius r=7 hai. Area aur circumference batao, pi=22/7.")
+    assert result is not None
+    assert "Area = 154" in result["answer"]
+    assert "Circumference = 44" in result["answer"]
+    assert len(result["steps"]) == 2
+
+
 def test_provider_policy_is_hard_off():
     assert ai_provider_policy.EXTERNAL_AI_ENABLED is False
 
