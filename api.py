@@ -756,13 +756,10 @@ def api_solve():
             "ok": True,
             "result": annotate_result(dict(_fast_result)),
             "intro": _intro_for(_fast_result, _fast_question),
-            "explanation": (explanation_for(_fast_result, lang)
-                            or "A quadratic equation has the form ax² + bx + c = 0."),
-            "advice": (advice_for(_fast_result, lang)
-                       or "Substitute each root into the original equation to check it."),
+            "explanation": None,
+            "advice": None,
             "methods": [],
-            "teach": (teach_for(_fast_result, lang)
-                     or ["A quadratic equation has degree two and can have two real roots."]),
+            "teach": None,
             "w122": w122_payload(
                 _fast_result, lang=lang,
                 lang_request=(_fast_language_request[0]
@@ -2203,13 +2200,10 @@ def api_solve_stream():
             "ok": True,
             "result": annotate_result(dict(_stream_result)),
             "intro": _intro_for(_stream_result, _stream_fast_question),
-            "explanation": (explanation_for(_stream_result, lang)
-                            or "A quadratic equation has the form ax² + bx + c = 0."),
-            "advice": (advice_for(_stream_result, lang)
-                       or "Substitute each root into the original equation to check it."),
+            "explanation": None,
+            "advice": None,
             "methods": [],
-            "teach": (teach_for(_stream_result, lang)
-                     or ["A quadratic equation has degree two and can have two real roots."]),
+            "teach": None,
             "w122": w122_payload(
                 _stream_result, lang=lang,
                 lang_request=(_stream_language_request[0]
