@@ -249,8 +249,8 @@ def test_advice_battery(question, meta_id, flavour):
 
 @pytest.mark.parametrize("question,kind", [
     ("What is the capital of France?", "nonmaths"),
-    ("भारत की राजधानी क्या है?", "nonmaths"),
-    ("What is photosynthesis?", "nonmaths"),
+    ("भारत की राजधानी क्या है?", "local_intelligence"),
+    ("What is photosynthesis?", "local_intelligence"),
     ("Who is the president of India?", "nonmaths"),
     ("Who discovered gravity?", "science"),
     ("asdf qwer zxcv", "not_found"),
