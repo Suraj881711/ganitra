@@ -178,17 +178,16 @@ def test_science_guard_one_line_in_chat_payload_intact():
     assert "refractive index" in " ".join(res.get("steps") or [])
 
 
-def test_nonmaths_guard_is_one_line():
+def test_supported_general_fact_uses_local_knowledge_without_math_chips():
     res = fallback_answer("what is the capital of india")
-    assert res.get("fallback_kind") == "nonmaths"
-    assert res.get("plain") is True
-    assert res.get("answer") == (
-        "That's not a maths question — Ganitra only "
-        "solves Maths.")
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert "New Delhi" in res.get("answer", "")
+    assert explanation_for(res, "en") == ""
+    assert advice_for(res, "en") == ""
+    assert teach_for(res, "en") == []
     res = fallback_answer("capital of India kya hai")
-    assert res.get("answer") == (
-        "Ye sawal maths ka nahi hai — Ganitra sirf Maths "
-        "ke sawal hal karta hai।")
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert "New Delhi" in res.get("answer", "")
 
 
 # --- 3. No extras ride along with a one-line response ---------
