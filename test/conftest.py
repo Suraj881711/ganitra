@@ -33,6 +33,10 @@ def _mocked_legacy_provider_contracts_only(request, monkeypatch):
     import external_ai
     # Test-only opt-in for mocked adapter contract tests.
     monkeypatch.setattr(external_ai, "EXTERNAL_AI_ENABLED", True)
+    # Patch the gate itself as well: modules may have imported the
+    # callable before this per-test fixture is applied. This is test-only;
+    # all HTTP transports below remain hard-blocked.
+    monkeypatch.setattr(external_ai, "external_ai_enabled", lambda: True)
     # Historical tests that explicitly assert the provider-chain seam must
     # reach their mocked provider rather than being satisfied by today's
     # curated local layer. API-free local behavior is covered separately.
