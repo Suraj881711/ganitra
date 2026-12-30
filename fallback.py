@@ -311,6 +311,10 @@ def _is_real(question, result):
     """True when the solver's result may be shown as-is."""
     if not isinstance(result, dict):
         return False
+    if (result.get("op") in {"not_found", "error", "vision_unavailable"}
+            or result.get("fallback_kind") in {
+                "not_found", "unverified", "vision_unavailable"}):
+        return False
     if solve_failed(question, result):
         return False
     if _is_soft(result) or _is_junk(question, result):
@@ -5252,6 +5256,19 @@ def _with_fallback_chain(question, result, lang=None,
             and result.get("op") == "hcf_lcm_other"
             and result.get("answer") not in (None, "")):
         return result
+    # Ganitra's bounded offline intelligence: exact local word-problem
+    # parsers plus a curated school knowledge set. It runs after the
+    # native result/fact gates and before the maths-only/general guard.
+    if not _is_real(question, result):
+        try:
+            from local_intelligence import answer_local
+            _local = answer_local(
+                question, lang_request or lang, include_general=True)
+        except Exception:
+            _local = None
+        if _local is not None:
+            return _local
+
     if _is_nonmaths(question):
         return _nonmaths_result(question, hindi, req_flavour)
 
