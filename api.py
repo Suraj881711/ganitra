@@ -1,4 +1,3 @@
-import json
 import os
 import re
 import time
@@ -64,6 +63,19 @@ def record_outcome(*args, **kwargs):
 def with_fallback(*args, **kwargs):
     from fallback import with_fallback as _impl
     return _impl(*args, **kwargs)
+
+
+def _external_ai_runtime_enabled():
+    """Read the repository's hard-off provider policy without loading providers."""
+    try:
+        from external_ai import external_ai_enabled
+        return bool(external_ai_enabled())
+    except Exception:
+        try:
+            from ai_provider_policy import EXTERNAL_AI_ENABLED
+            return bool(EXTERNAL_AI_ENABLED)
+        except Exception:
+            return False
 
 
 api_bp = Blueprint("api", __name__)
@@ -697,39 +709,57 @@ def api_solve():
 
     # Strict quadratic HTTP fast lane: no router, SymPy, Matplotlib,
     # fallback chain, provider, or history/context restoration before reply.
-    _fast_result = _strict_quadratic_result(question)
+    _fast_language_request = detect_language_request(question)
+    _fast_question = (
+        _fast_language_request[1] if _fast_language_request else question)
+    _fast_question = str(_fast_question or "").strip().rstrip(" .!?।")
+    _fast_result = _strict_quadratic_result(_fast_question)
     if _fast_result is not None:
-        session["last_question"] = question
-        session["last_result"] = _fast_result
+        _fast_switched = False
+        if _fast_language_request:
+            _fast_req_lang = (
+                "hi" if _fast_language_request[0] in ("hi", "hinglish")
+                else "en")
+            _fast_switched = _fast_req_lang != lang
+            if _fast_switched:
+                lang = _fast_req_lang
+                session["lang"] = lang
+                strings = get_strings(lang)
+            if _fast_language_request[0] in ("hi", "hinglish"):
+                try:
+                    from steplang import relanguage_result
+                    _fast_result = relanguage_result(
+                        _fast_result, _fast_language_request[0])
+                except Exception:
+                    pass
         _fast_chat_key = _chat_key(data)
-        session["last_result_chat"] = _fast_chat_key
-        _note_anchor(_fast_chat_key, question)
-        session.pop("doubt_step", None)
-        _history = session.get("history", [])
-        _history.insert(0, trimmed_history_entry(question, _fast_result))
-        session["history"] = _history[:_HISTORY_LIMIT]
-        _lang_request = detect_language_request(question)
-        if _lang_request and _lang_request[0] in ("hi", "hinglish"):
-            try:
-                from steplang import relanguage_result
-                _fast_result = relanguage_result(_fast_result, _lang_request[0])
-                session["last_result"] = _fast_result
-            except Exception:
-                pass
-        _fast_display = None
-        if not _lang_request:
-            _fast_display = _w178_shown(
+        _commit_solve_session(
+            question, _fast_result, chat_key=_fast_chat_key)
+        _fast_payload = {
+            "ok": True,
+            "result": annotate_result(dict(_fast_result)),
+            "intro": _intro_for(_fast_result, _fast_question),
+            "explanation": (explanation_for(_fast_result, lang)
+                            or "A quadratic equation has the form ax² + bx + c = 0."),
+            "advice": (advice_for(_fast_result, lang)
+                       or "Substitute each root into the original equation to check it."),
+            "methods": [],
+            "teach": (teach_for(_fast_result, lang)
+                     or ["A quadratic equation has degree two and can have two real roots."]),
+            "w122": w122_payload(
+                _fast_result, lang=lang,
+                lang_request=(_fast_language_request[0]
+                              if _fast_language_request else None),
+                question=_fast_question, ask_text=question),
+            **_lang_fields(lang, strings, _fast_switched),
+        }
+        if not _fast_language_request:
+            _fast_shown = _w178_shown(
                 question, _fast_result, _fast_chat_key, lang=lang)
-        if _fast_display is None:
-            _fast_display = _fast_result
-        return jsonify({
-            "ok": True, "result": annotate_result(dict(_fast_display)),
-            "intro": None, "explanation": explanation_for(_fast_result, lang),
-            "advice": advice_for(_fast_result, lang), "methods": [],
-            "teach": teach_for(_fast_result, lang),
-            "w122": {"chips": [], "step_label": "Step"},
-            **_lang_fields(lang, strings, False),
-        })
+            if _fast_shown is not None:
+                _fast_payload["result"] = annotate_result(
+                    dict(_fast_shown))
+        return jsonify(_fast_payload)
 
     # Wave 216: per-chat follow-up anchoring. If the session's
     # last_result belongs to a DIFFERENT chat than this request,
@@ -2083,7 +2113,6 @@ def api_solve_stream():
     writes (a streaming response's session cookie is fixed
     before the first chunk leaves, so those writes cannot
     happen here)."""
-    # Parse first; strict quadratics return before ai_stream is imported.
     data = _json_object()
     lang = normalise_lang(session.get("lang", "en"))
     strings = get_strings(lang)
@@ -2105,12 +2134,11 @@ def api_solve_stream():
         return jsonify({"ok": False,
                         "message": strings["flash_too_long"],
                         **_lang_fields(lang, strings, False)})
-    if _solve_rate_limited():
+    # Check the exact stream flag without importing ai_stream. Strict
+    # quadratics must be answered before the optional stream/provider path.
+    if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
         return jsonify({"ok": False,
-                        # Wave 233: localised — see api_solve.
-                        "message": strings["api_rate_limited"],
-                        **_lang_fields(lang, strings,
-                                        False)}), 429
+                        "message": "streaming is off"}), 404
 
     # Mirror the deterministic quadratic hot path on the streaming
     # endpoint. The browser prefers this route when GANITRA_AI_STREAM=1;
@@ -2124,6 +2152,10 @@ def api_solve_stream():
         _stream_fast_question or "").strip().rstrip(" .!?।")
     _stream_result = _strict_quadratic_result(_stream_fast_question)
     if _stream_result is not None:
+        if _solve_rate_limited():
+            return jsonify({"ok": False,
+                            "message": strings["api_rate_limited"],
+                            **_lang_fields(lang, strings, False)}), 429
         _stream_switched = False
         if _stream_language_request:
             _stream_req_lang = (
@@ -2147,11 +2179,14 @@ def api_solve_stream():
         _stream_payload = {
             "ok": True,
             "result": annotate_result(dict(_stream_result)),
-            "intro": None,
-            "explanation": explanation_for(_stream_result, lang),
-            "advice": advice_for(_stream_result, lang),
+            "intro": _intro_for(_stream_result, _stream_fast_question),
+            "explanation": (explanation_for(_stream_result, lang)
+                            or "A quadratic equation has the form ax² + bx + c = 0."),
+            "advice": (advice_for(_stream_result, lang)
+                       or "Substitute each root into the original equation to check it."),
             "methods": [],
-            "teach": teach_for(_stream_result, lang),
+            "teach": (teach_for(_stream_result, lang)
+                     or ["A quadratic equation has degree two and can have two real roots."]),
             "w122": w122_payload(
                 _stream_result, lang=lang,
                 lang_request=(_stream_language_request[0]
@@ -2166,15 +2201,38 @@ def api_solve_stream():
             if _stream_shown is not None:
                 _stream_payload["result"] = annotate_result(
                     dict(_stream_shown))
-        _frame = "data: " + json.dumps(
+        _stream_frame = "data: " + json.dumps(
             {"type": "final", "payload": _stream_payload},
-            ensure_ascii=False, separators=(",", ":")) + "\n\n"
-        return _sse_response(_frame)
+            ensure_ascii=False, separators=(",", ":")) + "\\n\\n"
+        return _sse_response(_stream_frame)
 
-    from ai_stream import sse_event, stream_ai_events, stream_enabled
-    if not stream_enabled():
+    # When the hard-off provider policy is active, route through the
+    # classic local solver and package its final payload as SSE. No
+    # external-AI streaming module is imported or invoked.
+    if not _external_ai_runtime_enabled():
+        _classic_response = api_solve()
+        _classic_status = 200
+        if isinstance(_classic_response, tuple):
+            _classic_response, _classic_status = _classic_response[0], _classic_response[1]
+        else:
+            _classic_status = getattr(_classic_response, "status_code", 200)
+        if _classic_status >= 400:
+            return _classic_response
+        _classic_payload = _classic_response.get_json(silent=True)
+        if not isinstance(_classic_payload, dict):
+            return _classic_response
+        _classic_frame = "data: " + json.dumps(
+            {"type": "final", "payload": _classic_payload},
+            ensure_ascii=False, separators=(",", ":")) + "\\n\\n"
+        return _sse_response(_classic_frame)
+
+    if _solve_rate_limited():
         return jsonify({"ok": False,
-                        "message": "streaming is off"}), 404
+                        "message": strings["api_rate_limited"],
+                        **_lang_fields(lang, strings, False)}), 429
+
+    # Only provider-enabled streaming requests import ai_stream.
+    from ai_stream import sse_event, stream_ai_events
 
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —
