@@ -66,6 +66,19 @@ def with_fallback(*args, **kwargs):
     return _impl(*args, **kwargs)
 
 
+def _external_ai_runtime_enabled():
+    """Read the hard-off provider policy without loading provider adapters."""
+    try:
+        from external_ai import external_ai_enabled
+        return bool(external_ai_enabled())
+    except Exception:
+        try:
+            from ai_provider_policy import EXTERNAL_AI_ENABLED
+            return bool(EXTERNAL_AI_ENABLED)
+        except Exception:
+            return False
+
+
 api_bp = Blueprint("api", __name__)
 
 _HISTORY_LIMIT = 30
@@ -2215,6 +2228,26 @@ def api_solve_stream():
             {"type": "final", "payload": _stream_payload},
             ensure_ascii=False, separators=(",", ":")) + "\n\n"
         return _sse_response(_stream_frame)
+
+    # Hard-off provider policy: finish through the local classic solve path.
+    # Do not import ai_stream or invoke any external provider transport.
+    if not _external_ai_runtime_enabled():
+        _classic_response = api_solve()
+        _classic_status = 200
+        if isinstance(_classic_response, tuple):
+            _classic_response, _classic_status = (
+                _classic_response[0], _classic_response[1])
+        else:
+            _classic_status = getattr(_classic_response, "status_code", 200)
+        if _classic_status >= 400:
+            return _classic_response
+        _classic_payload = _classic_response.get_json(silent=True)
+        if not isinstance(_classic_payload, dict):
+            return _classic_response
+        _classic_frame = "data: " + json.dumps(
+            {"type": "final", "payload": _classic_payload},
+            ensure_ascii=False, separators=(",", ":")) + "\\n\\n"
+        return _sse_response(_classic_frame)
 
     from ai_stream import sse_event, stream_ai_events, stream_enabled
     if not stream_enabled():

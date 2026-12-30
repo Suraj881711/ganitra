@@ -113,3 +113,37 @@ def test_main_streaming_quadratic_guards_heavy_solver_and_provider(monkeypatch):
     assert result["answer"] == "x = 2, x = 3"
     assert result["verified"] is True
     assert len(result["steps"]) >= 7
+
+
+
+def test_api_free_stream_uses_classic_local_solve_without_ai_stream_import(
+        monkeypatch):
+    import builtins
+
+    from flask import jsonify
+
+    monkeypatch.setenv("GANITRA_AI_STREAM", "1")
+    monkeypatch.setattr(api, "_external_ai_runtime_enabled", lambda: False)
+    monkeypatch.setattr(
+        api, "api_solve",
+        lambda: jsonify({"ok": True, "result": {"answer": "local-only"}}))
+    original_import = builtins.__import__
+
+    def guarded_import(name, *args, **kwargs):
+        if name == "ai_stream":
+            raise AssertionError("API-free streaming imported ai_stream")
+        return original_import(name, *args, **kwargs)
+
+    app = create_app()
+    app.config.update(TESTING=True)
+    monkeypatch.setattr(builtins, "__import__", guarded_import)
+    response = app.test_client().post(
+        "/api/solve/stream", json={"question": "What is photosynthesis?"})
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/event-stream"
+    frame = response.get_data(as_text=True).strip()
+    assert frame.startswith("data: ")
+    event = __import__("json").loads(frame[len("data: "):])
+    assert event["type"] == "final"
+    assert event["payload"]["result"]["answer"] == "local-only"
