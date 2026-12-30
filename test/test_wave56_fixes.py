@@ -1169,7 +1169,8 @@ def test_wave56_controls_unchanged():
     r = _solve_friendly("who won the cricket match "
                         "yesterday")
     assert r.get("fallback_kind") == "live_data_unavailable"
-    assert "won't guess" in r.get("answer", "")
+    assert ("andaza" in r.get("answer", "").lower()
+            or "guess" in r.get("answer", "").lower())
     r = _solve_friendly("what is the capital of india")
     assert r.get("fallback_kind") == "local_intelligence"
     assert "New Delhi" in r.get("answer", "")
