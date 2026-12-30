@@ -132,8 +132,7 @@ def try_openrouter_answer(question, lang=None, detail=False,
     Deploy-71 fix) selects the shared GENERAL prompt (any
     topic, no NOT_MATHS rule) for the group name-call
     route."""
-    if (not _provider_policy.EXTERNAL_AI_ENABLED
-            and _post_json is _DEFAULT_POST_JSON):
+    if not _provider_policy.EXTERNAL_AI_ENABLED:
         return None
     question = str(question or "").strip()
     if not question:
@@ -207,8 +206,7 @@ def stream_openrouter_answer(question, lang=None):
     the same status meanings as
     gemini_fallback.stream_gemini_answer ("ok" / "miss" /
     "truncated" / "error" / "unavailable"). Never raises."""
-    if (not _provider_policy.EXTERNAL_AI_ENABLED
-            and _post_sse is _DEFAULT_POST_SSE):
+    if not _provider_policy.EXTERNAL_AI_ENABLED:
         return ("unavailable", None)
     question = str(question or "").strip()
     if not question:
