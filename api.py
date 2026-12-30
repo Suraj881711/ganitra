@@ -658,6 +658,26 @@ def api_question_understanding():
     return jsonify({"ok": True, "analysis": analysis})
 
 
+def _strict_quadratic_method(result, lang="en"):
+    """A light, exact factorisation method for the strict fast lane."""
+    coefficients = (result or {}).get("coefficients") or {}
+    roots = re.findall(r"x\\s*=\\s*([^,]+)", str(
+        (result or {}).get("answer") or ""))
+    if len(roots) != 2:
+        return []
+    a = coefficients.get("a", 1)
+    label = "गुणनखंड विधि" if lang == "hi" else "Factorisation"
+    steps = [
+        "Use the exact roots to write the linear factors.",
+        f"{a}·(x - ({roots[0]}))·(x - ({roots[1]})) = 0.",
+        f"Set each factor equal to zero: {result.get('answer')}.",
+    ]
+    return [annotate_method({
+        "id": "quadratic_factorisation", "label": label,
+        "steps": steps, "answer": result.get("answer", ""),
+    })]
+
+
 def _strict_quadratic_chat_result(question):
     from quadratic_fast import solve_strict_quadratic
     return solve_strict_quadratic(question)
@@ -738,12 +758,19 @@ def api_solve():
         _fast_payload = {
             "ok": True,
             "result": annotate_result(dict(_quadratic)),
-            "intro": None,
-            "explanation": explanation_for(_quadratic, lang),
-            "advice": advice_for(_quadratic, lang),
-            "methods": [],
-            "teach": teach_for(_quadratic, lang),
-            "w122": {"chips": [], "step_label": "Step"},
+            "intro": _intro_for(question, _fast_question),
+            "explanation": (explanation_for(_quadratic, lang)
+                            or "A quadratic equation has the form ax² + bx + c = 0."),
+            "advice": (advice_for(_quadratic, lang)
+                       or "Substitute each root into the original equation to check it."),
+            "methods": _strict_quadratic_method(_quadratic, lang),
+            "teach": (teach_for(_quadratic, lang)
+                     or ["A quadratic equation has degree two and can have two real roots."]),
+            "w122": w122_payload(
+                _quadratic, lang=lang,
+                lang_request=(_fast_language_request[0]
+                              if _fast_language_request else None),
+                question=_fast_question, ask_text=question),
             **_lang_fields(lang, strings, _fast_switched),
         }
         # Match the normal route's per-chat repeat behaviour without
@@ -2140,6 +2167,11 @@ def api_solve_stream():
                         **_lang_fields(lang, strings,
                                         False)}), 429
 
+    from ai_stream import sse_event, stream_ai_events, stream_enabled
+    if not stream_enabled():
+        return jsonify({"ok": False,
+                        "message": "streaming is off"}), 404
+
     # The browser may select /api/solve/stream whenever
     # GANITRA_AI_STREAM=1. Mirror the strict quadratic fast lane
     # here too; otherwise the streaming route falls through to the
@@ -2175,11 +2207,14 @@ def api_solve_stream():
         _stream_payload = {
             "ok": True,
             "result": annotate_result(dict(_stream_quadratic)),
-            "intro": None,
-            "explanation": explanation_for(_stream_quadratic, lang),
-            "advice": advice_for(_stream_quadratic, lang),
-            "methods": [],
-            "teach": teach_for(_stream_quadratic, lang),
+            "intro": _intro_for(question, _stream_fast_question),
+            "explanation": (explanation_for(_stream_quadratic, lang)
+                            or "A quadratic equation has the form ax² + bx + c = 0."),
+            "advice": (advice_for(_stream_quadratic, lang)
+                       or "Substitute each root into the original equation to check it."),
+            "methods": _strict_quadratic_method(_stream_quadratic, lang),
+            "teach": (teach_for(_stream_quadratic, lang)
+                     or ["A quadratic equation has degree two and can have two real roots."]),
             "w122": w122_payload(
                 _stream_quadratic, lang=lang,
                 lang_request=(_stream_lang_request[0]
@@ -2198,11 +2233,6 @@ def api_solve_stream():
             {"type": "final", "payload": _stream_payload},
             ensure_ascii=False, separators=(",", ":")) + "\n\n"
         return _sse_response(_frame)
-
-    from ai_stream import sse_event, stream_ai_events, stream_enabled
-    if not stream_enabled():
-        return jsonify({"ok": False,
-                        "message": "streaming is off"}), 404
 
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —
