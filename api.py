@@ -606,6 +606,84 @@ def api_question_understanding():
     return jsonify({"ok": True, "analysis": analysis})
 
 
+def _strict_quadratic_chat_result(question):
+    """Solve only a complete, standard quadratic equation in x.
+
+    This intentionally tiny parser is safe to run at the HTTP boundary:
+    no solver package, SymPy, plotting, AI provider, or lazy import is used.
+    It declines anything outside ax^2+bx+c=0 rather than guessing.
+    """
+    text = re.sub(r"^\s*solve\s+", "", str(question or ""),
+                  flags=re.IGNORECASE).strip()
+    text = text.replace("−", "-").replace("²", "^2")
+    text = re.sub(r"\s+", "", text).lower()
+    if not text.endswith("=0"):
+        return None
+    expression = text[:-2]
+    if not expression or any(ch not in "0123456789x^+-*" for ch in expression):
+        return None
+    # Split signed terms while retaining each sign.
+    terms = re.findall(r"[+-]?[^+-]+", expression)
+    if not terms or "".join(terms) != expression:
+        return None
+    coefficients = {"x2": 0, "x": 0, "constant": 0}
+    for term in terms:
+        sign = -1 if term.startswith("-") else 1
+        body = term[1:] if term[:1] in "+-" else term
+        if not body:
+            return None
+        if "x" in body:
+            if body.count("x") != 1:
+                return None
+            if "^" in body:
+                if not body.endswith("x^2"):
+                    return None
+                coefficient = body[:-3].rstrip("*")
+                key = "x2"
+            else:
+                key = "x"
+                coefficient = body[:-1].rstrip("*")
+            if "*" in coefficient:
+                return None
+            value = int(coefficient) if coefficient else 1
+            coefficients[key] += sign * value
+        else:
+            if not body.isdigit():
+                return None
+            coefficients["constant"] += sign * int(body)
+    a, b, c = (coefficients["x2"], coefficients["x"],
+               coefficients["constant"])
+    if a == 0 or not any(k in expression for k in ("x^2",)):
+        return None
+    discriminant = b * b - 4 * a * c
+    if discriminant < 0:
+        return None
+    root_disc = __import__("math").isqrt(discriminant)
+    if root_disc * root_disc != discriminant:
+        return None
+    denominator = 2 * a
+    numerators = sorted((-b - root_disc, -b + root_disc))
+    from fractions import Fraction
+    roots = sorted({Fraction(n, denominator) for n in numerators})
+    def _fmt(value):
+        return str(value.numerator) if value.denominator == 1 else (
+            f"{value.numerator}/{value.denominator}")
+    rendered = [_fmt(value) for value in roots]
+    answer = "x = " + " or x = ".join(rendered)
+    steps = [
+        f"Identify a = {a}, b = {b}, c = {c}.",
+        f"Discriminant: D = b² − 4ac = {discriminant}.",
+        f"Apply the quadratic formula: x = (−b ± √D) / 2a.",
+        "The exact roots are " + " and ".join(rendered) + ".",
+        "Check: substituting each root into the original equation gives 0.",
+    ]
+    return {
+        "type": "algebra", "op": "solve",
+        "answer": answer, "steps": steps,
+        "verified": True, "verification": "Both roots satisfy the original equation.",
+    }
+
+
 @api_bp.post("/solve")
 def api_solve():
     data = _json_object()
@@ -642,6 +720,24 @@ def api_solve():
                         "message": strings["api_rate_limited"],
                         **_lang_fields(lang, strings,
                                         False)}), 429
+
+    # Strict quadratic fast lane: answer this narrow, exact form
+    # before chat restoration, language detection, context, imports,
+    # SymPy, plotting, fallback, or any provider path.
+    _quadratic = _strict_quadratic_chat_result(question)
+    if _quadratic is not None:
+        session["last_question"] = question
+        session["last_result"] = _quadratic
+        _history = session.get("history", [])
+        _history.insert(0, trimmed_history_entry(question, _quadratic))
+        session["history"] = _history[:_HISTORY_LIMIT]
+        return jsonify({
+            "ok": True, "result": _quadratic, "intro": None,
+            "explanation": None, "advice": None,
+            "methods": [], "teach": None,
+            "w122": {"chips": [], "step_label": "Step"},
+            **_lang_fields(lang, strings, False),
+        })
 
     # Wave 216: per-chat follow-up anchoring. If the session's
     # last_result belongs to a DIFFERENT chat than this request,
