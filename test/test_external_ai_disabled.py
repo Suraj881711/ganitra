@@ -72,3 +72,27 @@ def test_builtin_solver_answers_without_provider_calls(monkeypatch):
     assert isinstance(result, dict)
     assert result.get("value") == pytest.approx(0.0228, abs=0.0001)
     assert result.get("steps")
+
+
+
+def test_chat_endpoint_uses_local_knowledge_without_provider_calls(
+        monkeypatch, tmp_path):
+    from app import create_app
+
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external AI provider must never be called")
+
+    for name in ("_gemini_answer", "_groq_answer", "_openrouter_answer"):
+        monkeypatch.setattr(fallback, name, forbidden)
+    app = create_app()
+    app.config.update(TESTING=True)
+    client = app.test_client()
+    response = client.post(
+        "/api/solve", json={"question": "What is the capital of India?"})
+    assert response.status_code == 200
+    result = response.get_json()["result"]
+    assert "New Delhi" in result["answer"]
+    assert result["fallback_kind"] == "local_intelligence"
+    assert calls == []
