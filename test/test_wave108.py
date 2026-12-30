@@ -319,8 +319,7 @@ def test_openrouter_used_only_after_gemini_and_groq_none(three_spies):
     assert result.get("ai_generated") is not True
     assert order == []
 
-def test_openrouter_consulted_for_consensus_when_groq_answers(
-
+def test_openrouter_consulted_for_consensus_when_groq_answers(three_spies):
     order, _state = three_spies
     result = _solve_friendly(AGES_Q)
     assert result.get("op") == "age_relation", result
@@ -329,8 +328,7 @@ def test_openrouter_consulted_for_consensus_when_groq_answers(
     assert result.get("ai_generated") is not True
     assert order == []
 
-def test_openrouter_consulted_for_consensus_when_gemini_answers(
-
+def test_openrouter_consulted_for_consensus_when_gemini_answers(three_spies):
     order, _state = three_spies
     result = _solve_friendly(AGES_Q)
     assert result.get("op") == "age_relation", result
@@ -349,8 +347,7 @@ def test_openrouter_timeout_chain_still_settles_cleanly(three_spies):
     assert result.get("ai_generated") is not True
     assert order == []
 
-def test_openrouter_key_absent_chain_unchanged(three_spies,
-
+def test_openrouter_key_absent_chain_unchanged(three_spies):
     order, _state = three_spies
     result = _solve_friendly(AGES_Q)
     assert result.get("op") == "age_relation", result
