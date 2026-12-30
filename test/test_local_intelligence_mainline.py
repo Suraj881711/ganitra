@@ -8,6 +8,15 @@ import groups
 from local_intelligence import answer_local
 
 
+def test_exact_hinglish_quadratic_roots_request():
+    from quadratic_fast import solve_strict_quadratic
+
+    result = solve_strict_quadratic(
+        "x^2 - 5x + 6 = 0 ke roots batao")
+    assert result is not None
+    assert result["answer"] == "x = 2, x = 3"
+
+
 def test_provider_policy_is_hard_off():
     assert ai_provider_policy.EXTERNAL_AI_ENABLED is False
 
