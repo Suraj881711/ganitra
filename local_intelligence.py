@@ -44,7 +44,7 @@ def answer_local(question, lang=None, include_general=False):
     # Let the dedicated MCQ extractor own any question carrying
     # answer choices; a nearby GK keyword must not answer the stem
     # while ignoring the options.
-    if re.search(r"\\(\s*[a-d]\s*\\)|\boptions?\s+are\b|\b[a-d]\\.\s+\\S", low):
+    if re.search(r"\(\s*[a-d]\s*\)|\boptions?\s+are\b|\b[a-d]\.\s+\S", low):
         return None
     ns = _numbers(q)
     has_devanagari = bool(re.search(r"[\u0900-\u097f]", q))
@@ -294,8 +294,9 @@ def answer_local(question, lang=None, include_general=False):
         # "Who gave/discovered Fibonacci?" is a history question,
         # not a request to define the sequence; leave it to the
         # existing history-fact catalogue.
-        if "fibonacci" in pattern and re.search(
-                r"\b(?:who|kisne|invent|discover|diya)\b", low):
+        if (("fibonacci" in pattern or "number\\s+system" in pattern)
+                and re.search(
+                    r"\b(?:who|kisne|invent|discover|diya|gave)\b", low)):
             continue
         return _result(roman if hindi else english,
                        [roman if hindi else english],
