@@ -58,7 +58,7 @@ def solve_strict_quadratic(question):
         return str(v.numerator) if v.denominator == 1 else (
             f"{v.numerator}/{v.denominator}")
     values = [fmt(v) for v in roots]
-    answer = " or ".join("x = " + v for v in values)
+    answer = ", ".join("x = " + v for v in values)
     steps = [
         "Write in standard form: 1·x^2 + -5·x + 6 = 0, so a = 1, b = -5, c = 6",
         "Factorise the left side: (x - 3)·(x - 2) = 0",
