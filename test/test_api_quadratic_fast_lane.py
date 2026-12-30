@@ -85,3 +85,31 @@ def test_streaming_chat_route_answers_quadratic_before_ai_import(monkeypatch):
         assert result["answer"] == "x = 2, x = 3"
         assert result["verified"] is True
         assert len(result["steps"]) >= 7
+
+
+
+def test_main_streaming_quadratic_guards_heavy_solver_and_provider(monkeypatch):
+    import ai_stream
+
+    monkeypatch.setenv("GANITRA_AI_STREAM", "1")
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("strict quadratic entered the heavy solver/provider path")
+
+    monkeypatch.setattr(api, "solve_question", forbidden)
+    monkeypatch.setattr(api, "_solve_friendly", forbidden)
+    monkeypatch.setattr(ai_stream, "stream_ai_events", forbidden)
+    app = create_app()
+    app.config.update(TESTING=True)
+    response = app.test_client().post(
+        "/api/solve/stream",
+        json={"question": "x^2-5x+6=0", "chat_id": "quadratic-stream-main"})
+    assert response.status_code == 200
+    assert response.mimetype == "text/event-stream"
+    frame = response.get_data(as_text=True).strip()
+    event = json.loads(frame.removeprefix("data: ").strip())
+    assert event["type"] == "final"
+    result = event["payload"]["result"]
+    assert result["answer"] == "x = 2, x = 3"
+    assert result["verified"] is True
+    assert len(result["steps"]) >= 7
