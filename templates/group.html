@@ -106,6 +106,47 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 .gs-sbtn.main{background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;border:0}
 .gs-copymsg{margin:10px 0 0;color:#a5f3fc;font-size:13.5px}
 </style>
+
+{# Wave 234: production group layout repair. Keep the chat readable on
+   small screens, reserve space for the composer, and use Ganitra's
+   cream/navy/teal design tokens rather than the legacy purple theme. #}
+<style>
+body.group-study-page{background:#f7f4ec!important;color:#17243b!important}
+body.group-study-page .acct-wrap{max-width:1180px;margin:0 auto 24px;padding:18px;background:#f7f4ec!important;color:#17243b!important;border:1px solid #d9e1df!important;border-radius:18px;box-shadow:0 8px 28px rgba(18,39,62,.08)!important}
+body.group-study-page .gs-layout{display:block!important;min-width:0}
+body.group-study-page .gs-sidebar,body.group-study-page .gs-tools{display:none!important}
+body.group-study-page .gs-layout>main{display:block;min-width:0;padding:0 0 150px!important;overflow:visible!important}
+body.group-study-page .gs-feed{display:flex;flex-direction:column;gap:10px;min-height:42vh;max-height:calc(100vh - 300px);overflow-y:auto;overscroll-behavior:contain;padding:14px 12px 24px;background:#fff!important;border:1px solid #d9e1df!important;border-radius:16px!important}
+body.group-study-page .gs-post{max-width:min(82%,680px);padding:11px 13px;background:#eef3f2!important;color:#17243b!important;border:1px solid #d5e1df!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(18,39,62,.08)!important}
+body.group-study-page .gs-post.mine{background:#d9eee8!important;border-color:#a9d6c9!important}
+body.group-study-page .gs-post.ganitra{background:#fff4d8!important;border-color:#ead59a!important}
+body.group-study-page .gs-meta{color:#526579}
+body.group-study-page .gs-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+body.group-study-page .gs-composer{position:fixed!important;z-index:1200;left: max(12px, calc((100vw - 880px)/2));right:max(12px, calc((100vw - 880px)/2));bottom:env(safe-area-inset-bottom,0px);display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin:0!important;padding:12px!important;background:#fff!important;border:1px solid #cbd9d5!important;border-radius:16px 16px 0 0!important;box-shadow:0 -8px 28px rgba(18,39,62,.14)!important}
+body.group-study-page .gs-composer label{flex:1 1 100%;min-width:0;margin:0}
+body.group-study-page .gs-composer input[type=text]{width:100%;min-height:46px;box-sizing:border-box;background:#fff!important;color:#17243b!important;border:1px solid #b9cbc5!important}
+body.group-study-page .gs-composer button{background:#087f78!important;color:#fff!important;border:0!important}
+body.group-study-page .gs-tabs{border-color:#d9e1df}
+body.group-study-page .gs-tabs button{background:#e7efec!important;color:#174b4a!important}
+body.group-study-page .gs-tabs button.selected{background:#087f78!important;color:#fff!important}
+body.group-study-page .gs-invitebox,body.group-study-page .gs-card{background:#fff!important;color:#17243b!important;border-color:#cbd9d5!important}
+body.group-study-page input,body.group-study-page select{background:#fff!important;color:#17243b!important;border-color:#b9cbc5!important}
+body.group-study-page button,body.group-study-page .acct-mini-btn{background:#087f78!important;color:#fff!important}
+body.group-study-page #mkb-gs-msg{left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:min(700px,100vw)!important}
+@media(max-width:700px){
+ body.group-study-page .acct-wrap{margin:0 8px 12px;padding:10px;border-radius:14px}
+ body.group-study-page .gs-post{max-width:94%}
+ body.group-study-page .gs-feed{max-height:calc(100dvh - 330px);min-height:38vh;padding:10px 8px 18px}
+ body.group-study-page .gs-composer{left:0;right:0;padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-radius:16px 16px 0 0}
+ body.group-study-page .gs-composer button{min-height:40px}
+ body.group-study-page .gs-composer input[type=text]{font-size:16px}
+}
+</style>
+<script>
+(function(){function mark(){if(document.body)document.body.classList.add('group-study-page');}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark,{once:true});else mark();})();
+</script>
+
 {% endblock %}
 {% block header %}
   <header class="chat-header" style="position:relative;justify-content:flex-end;background:transparent!important;box-shadow:none!important;border:0!important">
