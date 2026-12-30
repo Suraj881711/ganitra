@@ -37,7 +37,7 @@ def _result(answer, steps, op="local_word_problem"):
     }
 
 
-def answer_local(question, lang=None):
+def answer_local(question, lang=None, include_general=False):
     """Return a deterministic answer dict, or None when not confidently matched."""
     q = str(question or "").strip()
     low = q.lower()
@@ -215,12 +215,6 @@ def answer_local(question, lang=None):
         (r"\bfibonacci\b",
          "The Fibonacci sequence is 0, 1, 1, 2, 3, 5, 8, …; each term after the first two is the sum of the previous two.",
          "Fibonacci sequence: 0, 1, 1, 2, 3, 5, 8, … Har agla term pichhle do terms ka sum hota hai."),
-        (r"\b(?:capital\s+of\s+india|bharat\s+ki\s+rajdhani|india.?s\s+capital)\b|भारत की राजधानी",
-         "The capital of India is New Delhi.",
-         "Bharat ki rajdhani New Delhi hai."),
-        (r"\bphotosynthesis\b|प्रकाश संश्लेषण",
-         "Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide to make glucose and release oxygen.",
-         "Photosynthesis mein hare paudhe sunlight, water aur carbon dioxide se glucose banate hain aur oxygen release karte hain."),
         (r"\bcalculator\b|कैलकुलेटर",
          "The modern electronic calculator developed through contributions from many engineers and companies; there is no single inventor of all calculators. Blaise Pascal built an early mechanical calculator in the 17th century.",
          "Modern calculator ka ek hi inventor nahi hai. Blaise Pascal ne 17th century mein ek early mechanical calculator banaya tha."),
@@ -236,6 +230,20 @@ def answer_local(question, lang=None):
             return _result(roman if hindi else english,
                            [roman if hindi else english],
                            "local_knowledge")
+    if include_general:
+        general_facts = (
+            (r"\b(?:capital\s+of\s+india|bharat\s+ki\s+rajdhani|india.?s\s+capital)\b|भारत की राजधानी",
+             "The capital of India is New Delhi.",
+             "Bharat ki rajdhani New Delhi hai."),
+            (r"\bphotosynthesis\b|प्रकाश संश्लेषण",
+             "Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide to make glucose and release oxygen.",
+             "Photosynthesis mein hare paudhe sunlight, water aur carbon dioxide se glucose banate hain aur oxygen release karte hain."),
+        )
+        for pattern, english, roman in general_facts:
+            if re.search(pattern, low, re.IGNORECASE):
+                return _result(roman if hindi else english,
+                               [roman if hindi else english],
+                               "local_knowledge")
     return None
 
 
