@@ -3743,6 +3743,42 @@ def _zoo_leak_guard(question, result):
                 "not infinity."]}
 
 
+def _fast_quadratic_equation(question):
+    """Solve a clean single-variable quadratic before the broad topic router.
+
+    This path deliberately avoids the 600+ regex topic cascade and the
+    external-AI/long-verification fallback. It is narrowly gated to a
+    plain polynomial equation containing an explicit squared variable.
+    """
+    raw = str(question or "").strip()
+    match = re.fullmatch(
+        r"(?:solve\\s+)?([a-z])\\s*(?:\\^|\\*\\*)\\s*2"
+        r"[^=]*=[^=]+",
+        raw, flags=re.I)
+    if not match:
+        return None
+    # Keep the fast path to one-letter, one-variable polynomial input.
+    variable = match.group(1).lower()
+    compact = re.sub(r"\\s+", "", raw.lower())
+    if not re.fullmatch(
+            rf"(?:solve)?[0-9{re.escape(variable)}+*/^().=-]+", compact):
+        return None
+    try:
+        result = solve_algebra(raw)
+    except Exception:
+        return None
+    if not isinstance(result, dict) or result.get("op") != "equation":
+        return None
+    solutions = result.get("solutions")
+    if not isinstance(solutions, list) or not solutions:
+        return None
+    # The algebra solver supplies exact roots and its own factorisation /
+    # discriminant working; require both before accepting this shortcut.
+    if not result.get("steps") or not result.get("answer"):
+        return None
+    return result
+
+
 def solve_question(question: str):
     """Cached entry point (Kami audit 2c-1): repeat questions are
     served from the in-memory answer cache at zero CPU cost; the
@@ -3768,6 +3804,13 @@ def solve_question(question: str):
         log.warning("solve pre-guard refused %r (%s)",
                     str(question)[:80], reason)
         return _too_big_result()
+    # Fast deterministic quadratic lane: common school equations should
+    # never pay for the broad topic cascade or an AI fallback wait.
+    quadratic = _fast_quadratic_equation(question)
+    if quadratic is not None:
+        quadratic = _zoo_leak_guard(question, quadratic)
+        put_cached(question, quadratic)
+        return quadratic
     # Hinglish/English substitution first: "Agar x ki value
     # 5 ho toh 3x+2 kya hoga?" — the arithmetic simplify
     # path otherwise reads the wrapper words as variables
