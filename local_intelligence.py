@@ -420,15 +420,7 @@ def answer_local(question, lang=None, include_general=False):
              "CPU यानी केंद्रीय प्रक्रमण इकाई प्रोग्राम के निर्देशों को चलाती है और कंप्यूटर के कई कार्यों का समन्वय करती है।"),
         )
         for pattern, english, roman, devanagari in general_facts:
-            if "binary" in pattern and any(w in low for w in ("who", "kisne", "invent", "diya")):
-                continue
             if not re.search(pattern, low, re.IGNORECASE):
-                continue
-            # A discovery question is not asking for a definition.
-            if "number system" in pattern and any(w in low for w in ("who", "kisne", "invent", "diya")):
-                continue
-            if "gravity" in pattern and re.search(
-                    r"\b(?:who|kisne|discover|invent)\b", low):
                 continue
             answer = (devanagari if has_devanagari
                       else roman if hindi else english)
