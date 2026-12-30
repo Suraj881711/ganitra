@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import time
@@ -2168,8 +2169,9 @@ def api_solve_stream():
             if _stream_shown is not None:
                 _stream_payload["result"] = annotate_result(
                     dict(_stream_shown))
-        return _sse_response(sse_event({
-            "type": "final", "payload": _stream_payload}))
+        return _sse_response("data: " + json.dumps({
+            "type": "final", "payload": _stream_payload},
+            ensure_ascii=False) + "\n\n")
 
     from ai_stream import sse_event, stream_ai_events, stream_enabled
     if not stream_enabled():
