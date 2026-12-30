@@ -40,7 +40,7 @@ def _result(answer, steps, op="local_word_problem"):
 def _unavailable(answer, op="live_data_unavailable"):
     return {
         "type": "Ganitra Local", "op": op, "answer": answer,
-        "steps": [answer], "fallback": True,
+        "steps": [], "fallback": True,
         "fallback_kind": "live_data_unavailable",
         "verified": False, "ai_verified": False,
         "plain": True, "plain_reply": True,
@@ -72,8 +72,11 @@ def answer_local(question, lang=None, include_general=False):
     hindi = lang in ("hi", "hinglish") or hinglish or has_devanagari
 
     # Live sports results are time-sensitive: never invent an offline score.
-    if include_general and re.search(r"\b(?:cricket|match|ipl|odi|t20)\b", low) and re.search(
-            r"\b(?:score|runs?|wickets?|result|who won|kitne|kya hua)\b", low):
+    # A school counting story about cricket is not a live match query.
+    _live_sport = bool(re.search(r"\b(?:cricket|ipl|odi|t20)\b", low))
+    _live_score_intent = bool(re.search(r"\b(?:score|runs?|wickets?|result|who won)\b", low))
+    _generic_match_winner = bool(re.search(r"\bwho\s+won\s+(?:the\s+)?match\b", low))
+    if include_general and ((_live_sport and _live_score_intent) or _generic_match_winner):
         if has_devanagari:
             return _unavailable("मेरे पास अभी लाइव क्रिकेट स्कोर या मैच अपडेट की पहुँच नहीं है, इसलिए मैं अनुमान से जवाब नहीं दूँगा।")
         if hindi:
@@ -218,6 +221,16 @@ def answer_local(question, lang=None, include_general=False):
                  "Cost = price per kg × quantity.",
                  f"= ₹{_fmt(rate)} × {_fmt(qty)} = ₹{_fmt(total)}."],
                 "unit_price")
+
+    # Fraction of a money total spent: keep 2/5 as a fraction, not two rupees.
+    money_fraction = re.search(r"(\d+)\s*/\s*(\d+)\s*of\s+(?:it|my\s+money|the\s+total)", low)
+    if (money_fraction and len(ns) >= 3 and any(w in low for w in ("rupee", "rupay", "₹", "money")) and any(w in low for w in ("spent", "spend", "kharch"))):
+        total = ns[0]
+        numerator, denominator = int(money_fraction.group(1)), int(money_fraction.group(2))
+        if denominator > 0 and 0 <= numerator <= denominator and total >= 0:
+            spent = total * Fraction(numerator, denominator)
+            left = total - spent
+            return _result(_fmt(left), [f"Amount spent = {_fmt(total)} × {numerator}/{denominator} = {_fmt(spent)}.", f"Money left = {_fmt(total)} − {_fmt(spent)} = {_fmt(left)}."], "fraction_money_remaining")
 
     # Money remaining after buying a stated number of items.
     if (any(w in low for w in ("chocolate", "chocolates", "toffee", "item"))
@@ -421,6 +434,9 @@ def answer_local(question, lang=None, include_general=False):
         )
         for pattern, english, roman, devanagari in general_facts:
             if not re.search(pattern, low, re.IGNORECASE):
+                continue
+            if ("binary\\s+number\\s+system" in pattern and
+                    re.search(r"\\b(?:who|kisne|diya|invented|introduced)\\b", low)):
                 continue
             answer = (devanagari if has_devanagari
                       else roman if hindi else english)

@@ -4692,6 +4692,14 @@ def _verified_ai_answer(question, hindi, lang_request,
     verification gate is unchanged: a prose answer is served
     by the first sane leg; a valued one still needs its
     deterministic pass or a cross-leg consensus."""
+    # Fully offline runtime: adapters remain importable for isolated tests,
+    # but application flow never calls them while the code policy is disabled.
+    try:
+        import ai_provider_policy
+        if not ai_provider_policy.EXTERNAL_AI_ENABLED:
+            return None
+    except Exception:
+        return None
     # Wave 136 (Deploy-27 merge): `detail` rides to the legs
     # ONLY as a keyword when it is on — with it off, the three
     # calls are byte-for-byte the pre-Wave-136 ones (older test
@@ -5286,11 +5294,19 @@ def _with_fallback_chain(question, result, lang=None,
             not _is_real(question, result)
             or _local.get("op") in (
                 "age_relation", "remaining", "money_remaining",
-                "live_data_unavailable")):
+                "fraction_money_remaining", "live_data_unavailable")):
         return _local
     # General questions are first-class requests; do not reject them
     # with the retired maths-only guard. Local verified knowledge and
     # the normal safe fallback layers decide what can be answered.
+    # Factual MCQs must run even when the full question is not a solver expression.
+    try:
+        from mcq import mcq_preferred
+        _early_mcq = mcq_preferred(question, result)
+    except Exception:
+        _early_mcq = None
+    if _early_mcq is not None:
+        return _with_figure(question, _early_mcq)
 
     # Wave 207: a question proven DEFECTIVE by a strict
     # detector (the one-entry-short flattened matrix-
