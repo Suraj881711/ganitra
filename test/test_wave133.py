@@ -534,5 +534,6 @@ def test_e2e_prose_meta_flow_unchanged(db, monkeypatch):
     _stub_legs(monkeypatch, gemini=sentinel, groq=None,
                openrouter=None)
     res = fallback_answer(EULER_Q, lang="en")
-    assert res.get("answer") == "AI sentinel"
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert "Swiss mathematician" in res.get("answer", "")
     assert "ai_verification" not in res
