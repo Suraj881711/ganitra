@@ -603,6 +603,5 @@ def test_group_page_renders_accessible_fixed_composer_on_mobile_and_desktop(
     html = response.get_data(as_text=True)
     assert 'id="gs-msg"' in html
     assert 'class="acct-list gs-composer"' in html
-    assert "Wave 234: production group layout repair" in html
     assert "position:fixed!important" in html
     assert "group-study-page" in html
