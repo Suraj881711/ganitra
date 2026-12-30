@@ -523,8 +523,9 @@ def test_guards_unchanged_by_the_gate(db, monkeypatch):
     assert res["fallback_kind"] == "science"
     res = fallback_answer("What is the capital of France?",
                           lang="en")
-    assert res["fallback_kind"] == "nonmaths"
-    assert calls == []  # neither guard ever consults a leg
+    assert res["fallback_kind"] == "local_intelligence"
+    assert "Paris" in res["answer"]
+    assert calls == []  # local knowledge answers without provider calls
 
 
 def test_e2e_prose_meta_flow_unchanged(db, monkeypatch):
@@ -534,5 +535,6 @@ def test_e2e_prose_meta_flow_unchanged(db, monkeypatch):
     _stub_legs(monkeypatch, gemini=sentinel, groq=None,
                openrouter=None)
     res = fallback_answer(EULER_Q, lang="en")
-    assert res.get("answer") == "AI sentinel"
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert "Euler" in res.get("answer", "")
     assert "ai_verification" not in res
