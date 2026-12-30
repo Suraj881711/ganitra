@@ -19,9 +19,21 @@ from fallback import log_deferred_not_found, record_outcome, \
 from followups import w122_payload
 from notation import annotate_method, annotate_result
 from solver.answer_cache import get_negative, put_negative
-from solver.methods import alternate_methods
-from solver.router import solve_question
-from speedups import methods_nonblocking
+def alternate_methods(*args, **kwargs):
+    from solver.methods import alternate_methods as _impl
+    return _impl(*args, **kwargs)
+
+
+def solve_question(*args, **kwargs):
+    from solver.router import solve_question as _impl
+    return _impl(*args, **kwargs)
+
+
+def methods_nonblocking(*args, **kwargs):
+    from speedups import methods_nonblocking as _impl
+    return _impl(*args, **kwargs)
+
+
 
 api_bp = Blueprint("api", __name__)
 
@@ -606,6 +618,15 @@ def api_question_understanding():
     return jsonify({"ok": True, "analysis": analysis})
 
 
+def _strict_quadratic_result(question):
+    """Use the stdlib-only fast solver before the heavyweight router."""
+    try:
+        from quadratic_fast import solve_strict_quadratic
+        return solve_strict_quadratic(question)
+    except Exception:
+        return None
+
+
 @api_bp.post("/solve")
 def api_solve():
     data = _json_object()
@@ -642,6 +663,33 @@ def api_solve():
                         "message": strings["api_rate_limited"],
                         **_lang_fields(lang, strings,
                                         False)}), 429
+
+    # Strict quadratic HTTP fast lane: no router, SymPy, Matplotlib,
+    # fallback chain, provider, or history/context restoration before reply.
+    _fast_result = _strict_quadratic_result(question)
+    if _fast_result is not None:
+        session["last_question"] = question
+        session["last_result"] = _fast_result
+        session["last_result_chat"] = _chat_key(data)
+        _history = session.get("history", [])
+        _history.insert(0, trimmed_history_entry(question, _fast_result))
+        session["history"] = _history[:_HISTORY_LIMIT]
+        _lang_request = detect_language_request(question)
+        if _lang_request and _lang_request[0] in ("hi", "hinglish"):
+            try:
+                from steplang import relanguage_result
+                _fast_result = relanguage_result(_fast_result, _lang_request[0])
+                session["last_result"] = _fast_result
+            except Exception:
+                pass
+        return jsonify({
+            "ok": True, "result": annotate_result(dict(_fast_result)),
+            "intro": None, "explanation": explanation_for(_fast_result, lang),
+            "advice": advice_for(_fast_result, lang), "methods": [],
+            "teach": teach_for(_fast_result, lang),
+            "w122": {"chips": [], "step_label": "Step"},
+            **_lang_fields(lang, strings, False),
+        })
 
     # Wave 216: per-chat follow-up anchoring. If the session's
     # last_result belongs to a DIFFERENT chat than this request,
