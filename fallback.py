@@ -5161,16 +5161,6 @@ def _with_fallback_chain(question, result, lang=None,
     req_flavour = {"en": "en", "hi": "dev",
                    "hinglish": "roman"}.get(lang_request)
 
-    # Layer 0 / 0b run before the solver result is even looked
-    # at: the solver's letter-products for "hi" / "what is the
-    # capital of india" are not answers at all.
-    # Merge-5 (decided rule 1): a greeting is NOT "not found" —
-    # Wave 68's friendly per-flavour one line is served (kind
-    # "greeting", plain rendering). Wave 67's collapse of
-    # greetings to the not-found line is superseded here.
-    greeting = _greeting_result(question, hindi, req_flavour)
-    if greeting is not None:
-        return greeting
     # Offline factual MCQs must be resolved before any broad knowledge,
     # study-intent, or non-maths guard can short-circuit the request.
     # mcq_preferred is strict: it returns only when a curated fact or the
@@ -5183,6 +5173,17 @@ def _with_fallback_chain(question, result, lang=None,
         _front_mcq = None
     if _front_mcq is not None:
         return _with_figure(question, _front_mcq)
+
+    # Layer 0 / 0b run before the solver result is even looked
+    # at: the solver's letter-products for "hi" / "what is the
+    # capital of india" are not answers at all.
+    # Merge-5 (decided rule 1): a greeting is NOT "not found" —
+    # Wave 68's friendly per-flavour one line is served (kind
+    # "greeting", plain rendering). Wave 67's collapse of
+    # greetings to the not-found line is superseded here.
+    greeting = _greeting_result(question, hindi, req_flavour)
+    if greeting is not None:
+        return greeting
     # Wave 236 AI-first front door (ai_brain.py, built by
     # Groq + ChatGPT review): practice requests and paper
     # Q-number follow-ups go to the AI brain with context
