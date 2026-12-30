@@ -87,6 +87,22 @@ def answer_local(question, lang=None, include_general=False):
              f"= {_fmt(distance)} km."],
             "speed_distance")
 
+    # Hinglish commonly writes the leading quantity as the word "ek".
+    # In "ek kilo aalu 40 rupay hai 2.5 kilo", the numeric tokens are
+    # only [40, 2.5]; interpret the explicit "ek kilo" as one kg.
+    if (re.search(r"\b(?:ek|one|1)\s*(?:kilo|kg)\b", low)
+            and any(w in low for w in ("rup", "₹", "rs", "price", "keemat"))
+            and len(ns) == 2):
+        rate, qty = ns
+        if rate >= 0 and qty >= 0:
+            total = rate * qty
+            return _result(
+                f"₹{_fmt(total)}",
+                [f"Price per kg = ₹{_fmt(rate)} (the question gives the price for 1 kg).",
+                 "Cost = price per kg × quantity.",
+                 f"= ₹{_fmt(rate)} × {_fmt(qty)} = ₹{_fmt(total)}."],
+                "unit_price")
+
     # Unit-price shopping: total cost = price per kg × quantity.
     if (any(w in low for w in ("kilo", "kg", "किलो"))
             and any(w in low for w in ("rup", "₹", "rs", "price", "keemat"))
