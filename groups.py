@@ -721,6 +721,16 @@ def _named_answer(text):
     q = _strip_name(text)
     if not q:
         return None
+    # Name-called group questions first consult Ganitra's offline,
+    # deterministic knowledge layer. This remains useful with every
+    # external provider hard-disabled.
+    try:
+        from local_intelligence import answer_local
+        local = answer_local(q)
+        if isinstance(local, dict) and local.get("answer"):
+            return local
+    except Exception:
+        pass
     try:
         from fallback import _looks_hindi, _verified_ai_answer
         # Wave 228 (Deploy-71 fix): general=True is load-
