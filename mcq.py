@@ -1486,7 +1486,7 @@ def _stem_result(stem, options):
     # a prose answer as a symbolic expression. Still require exactly
     # one Delhi option, so duplicate/ambiguous choices are never guessed.
     if re.search(
-            r"\\bwhat\\s+is\\s+the\\s+capital\\s+of\\s+india\\b",
+            r"\bwhat\s+is\s+the\s+capital\s+of\s+india\b",
             str(stem or ""), re.IGNORECASE):
         capital_options = [
             label for label, option in options
