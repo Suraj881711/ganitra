@@ -2077,12 +2077,6 @@ def api_solve_stream():
     writes (a streaming response's session cookie is fixed
     before the first chunk leaves, so those writes cannot
     happen here)."""
-    # Check the stream flag without importing the AI stream module.
-    # Production has historically enabled this route; the strict quadratic
-    # lane must still run before any stream/provider/solver import.
-    if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
-        return jsonify({"ok": False,
-                        "message": "streaming is off"}), 404
     data = _json_object()
     lang = normalise_lang(session.get("lang", "en"))
     strings = get_strings(lang)
