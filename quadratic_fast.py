@@ -15,8 +15,8 @@ def solve_strict_quadratic(question):
     # Accept the common Roman-Hinglish wrapper without weakening the
     # equation grammar: only a trailing request phrase is removed.
     text = re.sub(
-        r"\\s+(?:(?:ke|ka)\\s+)?roots?\\s+"
-        r"(?:batao|bataiye|nikalo|find(?:\\s+karo)?)\\s*$",
+        r"\s+(?:(?:ke|ka)\s+)?roots?\s+"
+        r"(?:batao|bataiye|nikalo|find(?:\s+karo)?)\s*$",
         "", text, flags=re.IGNORECASE)
     text = text.replace("−", "-").replace("²", "^2")
     text = re.sub(r"\s+", "", text).lower()
