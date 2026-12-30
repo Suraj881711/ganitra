@@ -117,6 +117,37 @@ def answer_local(question, lang=None):
                  f"Amount left = {_fmt(total)} − {_fmt(spent)} = {_fmt(left)}."],
                 "percentage_remaining")
 
+    # Explicit fraction of the unused portion (e.g. pages remaining).
+    if ("fraction" in low and any(w in low for w in ("pages", "copy"))
+            and len(ns) >= 2 and ns[0] > 0 and 0 <= ns[1] <= ns[0]):
+        remaining = ns[0] - ns[1]
+        fraction = remaining / ns[0]
+        return _result(
+            f"{_fmt(remaining)} pages remain = {_fmt(fraction)} of the total.",
+            [f"Pages remaining = {_fmt(ns[0])} − {_fmt(ns[1])} = {_fmt(remaining)}.",
+             f"Fraction remaining = {_fmt(remaining)}/{_fmt(ns[0])} = {_fmt(fraction)}."],
+            "remaining_fraction")
+
+    if re.search(r"\b(?:number|sankhya)\s+after\b|\bke\s+baad\b", low) and len(ns) == 1:
+        answer = ns[0] + 1
+        return _result(_fmt(answer),
+                       [f"The next whole number after {_fmt(ns[0])} is {_fmt(answer)}."],
+                       "successor")
+
+    if re.search(r"\b(?:how many zeros|kitne zero|kitne shunya)\b", low) and len(ns) == 1:
+        n = ns[0]
+        if n >= 0 and n.denominator == 1:
+            zeros = len(str(n.numerator)) - len(str(n.numerator).rstrip("0")) if n else 1
+            return _result(str(zeros),
+                           [f"Write {_fmt(n)} as a whole number and count its trailing zero digits: {zeros}."],
+                           "count_zeros")
+
+    table = re.search(r"\b(\d+)\s*(?:ka|ke)\s*pahad(?:a|e|ay)\b|\btable\s+of\s+(\d+)\b", low)
+    if table:
+        base = int(table.group(1) or table.group(2))
+        lines = [f"{base} × {n} = {base*n}" for n in range(1, 11)]
+        return _result("\n".join(lines), lines, "multiplication_table")
+
     # Generic "total ... used/spent ... how much remains" subtraction.
     if (any(w in low for w in ("pages", "rupees", "rupaye", "paise", "money"))
             and any(w in low for w in ("used", "use ho", "spent", "kharch", "kha liye", "bache"))
@@ -144,7 +175,7 @@ def answer_local(question, lang=None):
     # Boys' percentage when total students and girls are given.
     if (any(w in low for w in ("class", "students", "bache", "children"))
             and any(w in low for w in ("girls", "ladki", "लड़कियां"))
-            and any(w in low for w in ("boys", "ladke", "percentage", "percent", "%"))
+            and any(w in low for w in ("boys", "ladke", "ladko", "percentage", "percent", "%"))
             and len(ns) >= 2):
         total, girls = ns[0], ns[1]
         if total > 0 and 0 <= girls <= total:
@@ -176,6 +207,15 @@ def answer_local(question, lang=None):
         (r"\bphotosynthesis\b|प्रकाश संश्लेषण",
          "Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide to make glucose and release oxygen.",
          "Photosynthesis mein hare paudhe sunlight, water aur carbon dioxide se glucose banate hain aur oxygen release karte hain."),
+        (r"\bcalculator\b|कैलकुलेटर",
+         "The modern electronic calculator developed through contributions from many engineers and companies; there is no single inventor of all calculators. Blaise Pascal built an early mechanical calculator in the 17th century.",
+         "Modern calculator ka ek hi inventor nahi hai. Blaise Pascal ne 17th century mein ek early mechanical calculator banaya tha."),
+        (r"\bvedic\s+maths\b|वैदिक गणित",
+         "Vedic Mathematics is a system of calculation popularised in the 20th century by Bharati Krishna Tirtha, based on a set of mathematical sutras.",
+         "Vedic Maths ko 20th century mein Bharati Krishna Tirtha ne popularise kiya. Ismein calculation ke liye sutras aur techniques sikhayi jaati hain."),
+        (r"\bnumber\s+system\b|संख्या पद्धति",
+         "A number system is a way to represent numbers. The decimal system uses ten digits (0–9); the binary system uses two (0 and 1).",
+         "Number system numbers ko represent karne ka tareeka hai. Decimal system mein 0–9 aur binary system mein 0 aur 1 use hote hain."),
     )
     for pattern, english, roman in facts:
         if re.search(pattern, low, re.IGNORECASE):
