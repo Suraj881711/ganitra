@@ -1480,26 +1480,13 @@ def _stem_result(stem, options):
     claim = _special_claim_result(stem, options)
     if claim is not None:
         return claim
-    # A finite, curated offline fact can settle a factual MCQ stem even
-    # when there is no arithmetic for the symbolic solver to evaluate.
-    # Only a unique exact option match is accepted; otherwise continue
-    # with the existing strict solver path.
-    try:
-        from local_intelligence import answer_local
-        local = answer_local(stem, include_general=True)
-    except Exception:
-        local = None
-    if isinstance(local, dict) and local.get("answer"):
-        matched = _matching_labels(local.get("answer", ""), options)
-        if len(matched) == 1:
-            return _shape(local, stem, options, matched[0])
     # The canonical capital fact is "New Delhi", while many school
     # papers shorten its option to "Delhi". Resolve this exact fact
-    # stem explicitly if a future wording change prevents the generic
-    # fact catalogue from matching; still require exactly one Delhi
-    # option, so duplicate/ambiguous choices are never guessed.
+    # stem before generic fact matching; the generic matcher may parse
+    # a prose answer as a symbolic expression. Still require exactly
+    # one Delhi option, so duplicate/ambiguous choices are never guessed.
     if re.search(
-            r"\bwhat\s+is\s+the\s+capital\s+of\s+india\b",
+            r"\\bwhat\\s+is\\s+the\\s+capital\\s+of\\s+india\\b",
             str(stem or ""), re.IGNORECASE):
         capital_options = [
             label for label, option in options
@@ -1513,6 +1500,18 @@ def _stem_result(stem, options):
                 "verified": True,
             }
             return _shape(capital, stem, options, capital_options[0])
+    # Other finite, curated offline facts use the general local
+    # intelligence catalogue. A matcher failure must not suppress
+    # the remaining strict MCQ solvers.
+    try:
+        from local_intelligence import answer_local
+        local = answer_local(stem, include_general=True)
+        if isinstance(local, dict) and local.get("answer"):
+            matched = _matching_labels(local.get("answer", ""), options)
+            if len(matched) == 1:
+                return _shape(local, stem, options, matched[0])
+    except Exception:
+        pass
     special = _special_value_result(stem)
     if special is not None:
         matched = _matching_labels(
