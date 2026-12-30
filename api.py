@@ -2203,7 +2203,7 @@ def api_solve_stream():
                     dict(_stream_shown))
         _stream_frame = "data: " + json.dumps(
             {"type": "final", "payload": _stream_payload},
-            ensure_ascii=False, separators=(",", ":")) + "\\n\\n"
+            ensure_ascii=False, separators=(",", ":")) + "\n\n"
         return _sse_response(_stream_frame)
 
     # When the hard-off provider policy is active, route through the
@@ -2223,7 +2223,7 @@ def api_solve_stream():
             return _classic_response
         _classic_frame = "data: " + json.dumps(
             {"type": "final", "payload": _classic_payload},
-            ensure_ascii=False, separators=(",", ":")) + "\\n\\n"
+            ensure_ascii=False, separators=(",", ":")) + "\n\n"
         return _sse_response(_classic_frame)
 
     if _solve_rate_limited():
