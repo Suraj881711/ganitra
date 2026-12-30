@@ -177,7 +177,7 @@ def test_capital_mcq_matches_official_name_case_insensitively():
 
 def test_capital_mcq_duplicate_delhi_choices_remain_ambiguous():
     result = _solve_friendly(
-        "What is the capital of India? (a) Delhi (b) New Delhi "
+        "What is the capital of India? (a) Delhi (b) Delhi "
         "(c) Jaipur (d) Kolkata")
     assert result.get("source") != "mcq"
 
