@@ -153,6 +153,9 @@ def test_general_prompt_has_personal_safety_and_privacy_rules():
 
 
 def test_streaming_chat_also_routes_nonmaths_to_general_ai(app, monkeypatch):
+    # The streaming route is intentionally disabled unless the feature flag
+    # is set; the test also stubs stream_enabled below, so set the public flag.
+    monkeypatch.setenv("GANITRA_AI_STREAM", "1")
     client = app.test_client()
     signup = client.post("/signup", data={
         "name": "Stream AI Tester", "username": "stream.ai.tester",
