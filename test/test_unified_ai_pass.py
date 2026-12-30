@@ -152,38 +152,37 @@ def test_general_prompt_has_personal_safety_and_privacy_rules():
     assert "do not reveal or infer another person's private information" in prompt
 
 
-def test_streaming_chat_also_routes_nonmaths_to_general_ai(app, monkeypatch):
+def test_streaming_chat_uses_local_classic_path_when_providers_off(
+        app, monkeypatch):
     client = app.test_client()
     signup = client.post("/signup", data={
-        "name": "Stream AI Tester", "username": "stream.ai.tester",
-        "email": "stream.ai.tester@example.test",
+        "name": "Stream Local Tester", "username": "stream.local.tester",
+        "email": "stream.local.tester@example.test",
         "class": "8", "board": "CBSE",
         "goal": "Learning", "hobby": "Reading", "favourite": "Science",
         "password": "test-pass-stream",
         "confirm": "test-pass-stream"})
     assert signup.status_code == 302
 
-    import ai_stream
-    monkeypatch.setattr(ai_stream, "stream_enabled", lambda: True)
+    monkeypatch.setenv("GANITRA_AI_STREAM", "1")
     monkeypatch.setattr(api, "_solve_friendly", lambda *a, **k: {
         "type": "Ganitra", "op": "nonmaths",
         "answer": "I mainly help with Maths.",
         "steps": [], "fallback": True,
         "fallback_kind": "nonmaths", "plain": True})
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("external general assistant must stay unused")
+
     monkeypatch.setattr(
-        general_assistant, "answer_general_question",
-        lambda question, result, **kwargs: {
-            "type": "Ganitra", "op": "general_ai",
-            "answer": "Photosynthesis uses light to make food in plants.",
-            "steps": [], "fallback": True,
-            "fallback_kind": "general_ai", "general_ai": True,
-            "ai_generated": True, "ai_verification": "verified"})
+        general_assistant, "answer_general_question", forbidden)
     response = client.post("/api/solve/stream",
                            json={"question": "Explain photosynthesis"})
     assert response.status_code == 200
+    assert response.mimetype == "text/event-stream"
     stream = response.get_data(as_text=True)
-    assert "general_ai" in stream
-    assert "Photosynthesis uses light" in stream
+    assert "I mainly help with Maths." in stream
+    assert "general_ai" not in stream
 
 
 @pytest.mark.parametrize(("mode", "expect_general"), [
