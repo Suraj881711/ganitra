@@ -1,5 +1,7 @@
 """HTTP regression: strict quadratic chat answers without importing router."""
 
+import json
+
 import api
 from app import create_app
 
