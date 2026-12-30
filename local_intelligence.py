@@ -66,6 +66,21 @@ def answer_local(question, lang=None, include_general=False):
                  f"It gives the son's age as {son} years."],
                 "age_statement")
 
+    # Two-time-point father/son age relation, solved exactly.
+    if ("years ago" in low and "times as old" in low
+            and ("hence" in low or "years later" in low) and len(ns) >= 4):
+        ago, past_ratio, later, future_ratio = ns[:4]
+        if past_ratio > future_ratio > 0:
+            son = (later * (future_ratio - 1) + ago * (past_ratio - 1)) / (past_ratio - future_ratio)
+            father = future_ratio * son + later * (future_ratio - 1)
+            if son >= 0 and father >= son:
+                return _result(
+                    f"Father is {_fmt(father)} years old; son is {_fmt(son)} years old.",
+                    [f"{_fmt(ago)} years ago: father = {_fmt(past_ratio)} × son.",
+                     f"{_fmt(later)} years hence: father = {_fmt(future_ratio)} × son.",
+                     f"Solving the two equations gives son = {_fmt(son)} years and father = {_fmt(father)} years."],
+                    "age_relation")
+
     # Square-root wording, including common student spelling variants.
     if re.search(r"square\s*root|squar\s*root|sqrt|वर्गमूल|वर्ग मूल", low) and len(ns) == 1:
         n = ns[0]
