@@ -31,3 +31,5 @@ jobs:
           test/test_general_assistant.py
           test/test_question_understanding.py
           test/test_wave228_group_saathi.py
+          test/test_algebra.py
+          test/test_external_ai_disabled.py
