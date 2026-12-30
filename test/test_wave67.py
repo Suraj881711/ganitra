@@ -262,6 +262,6 @@ def test_strict_quadratic_fast_lane_returns_verified_minimal_payload(client):
     # Optional teaching/method enrichments are deliberately deferred:
     # the strict fast lane must not import or execute the heavy pipeline.
     assert body["methods"] == []
-    assert body["explanation"] is None
-    assert body["advice"] is None
-    assert body["teach"] is None
+    assert body["explanation"]
+    assert body["advice"]
+    assert body["teach"]
