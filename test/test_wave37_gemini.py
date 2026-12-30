@@ -178,9 +178,10 @@ def test_science_question_stays_refused(gemini_spy):
     assert gemini_spy == []
 
 
-def test_nonmaths_question_never_calls_gemini(gemini_spy):
+def test_supported_general_fact_uses_local_knowledge_not_gemini(gemini_spy):
     result = _solve_friendly("what is the capital of india")
-    assert result.get("fallback_kind") == "nonmaths", result
+    assert result.get("fallback_kind") == "local_intelligence", result
+    assert "New Delhi" in result.get("answer", "")
     assert gemini_spy == []
 
 
