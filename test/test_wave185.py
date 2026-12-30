@@ -314,12 +314,20 @@ def test_battery_table_with_greeting():
     "aur detail me samjhao isko",
     "iska answer batao aur step bhi dikhao",
 ])
-def test_battery_uses_local_or_honest_fallback_without_ai(monkeypatch, question):
+def test_battery_prefers_local_intelligence_before_mocked_fallback(
+        monkeypatch, question):
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer(question)
-    assert not calls, f"external AI leg was consulted: {question}"
     assert isinstance(r.get("answer"), str) and r["answer"].strip(), question
-    assert r.get("fallback_kind") not in ("gemini", "groq", "openrouter"), question
+    if r.get("fallback_kind") == "local_intelligence":
+        assert not calls, f"known local question reached mocked provider: {question}"
+        assert r.get("verified") is True
+    else:
+        # This historical contract test uses a fake in-process leg only.
+        # Production provider-off behavior is pinned separately by
+        # test_local_intelligence_mainline.py.
+        assert calls, f"unsupported question did not reach test stub: {question}"
+        assert r.get("answer") == "AI sentinel"
 
 
 # Wave 226 SUPERSESSION (BUG-001): the nine questions below
