@@ -239,7 +239,7 @@ def answer_local(question, lang=None, include_general=False):
         # not a request to define the sequence; leave it to the
         # existing history-fact catalogue.
         if "fibonacci" in pattern and re.search(
-                r"\\b(?:who|kisne|invent|discover|diya)\\b", low):
+                r"\b(?:who|kisne|invent|discover|diya)\b", low):
             continue
         return _result(roman if hindi else english,
                        [roman if hindi else english],
