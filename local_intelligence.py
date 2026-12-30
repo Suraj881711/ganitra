@@ -231,19 +231,40 @@ def answer_local(question, lang=None, include_general=False):
                            [roman if hindi else english],
                            "local_knowledge")
     if include_general:
+        # Curated school-level facts only. Unknown topics deliberately
+        # decline instead of fabricating a fluent-looking answer.
         general_facts = (
             (r"\b(?:capital\s+of\s+india|bharat\s+ki\s+rajdhani|india.?s\s+capital)\b|भारत की राजधानी",
              "The capital of India is New Delhi.",
-             "Bharat ki rajdhani New Delhi hai."),
+             "Bharat ki rajdhani New Delhi hai.",
+             "भारत की राजधानी नई दिल्ली है।"),
             (r"\bphotosynthesis\b|प्रकाश संश्लेषण",
-             "Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide to make glucose and release oxygen.",
-             "Photosynthesis mein hare paudhe sunlight, water aur carbon dioxide se glucose banate hain aur oxygen release karte hain."),
+             "Photosynthesis is how green plants use light energy to turn water and carbon dioxide into sugars, releasing oxygen.",
+             "Photosynthesis mein hare paudhe sunlight ki energy se water aur carbon dioxide ko sugar mein badalte hain aur oxygen release karte hain.",
+             "प्रकाश संश्लेषण में हरे पौधे सूर्य के प्रकाश की ऊर्जा से पानी और कार्बन डाइऑक्साइड द्वारा शर्करा बनाते हैं और ऑक्सीजन छोड़ते हैं।"),
+            (r"\b(?:what\s+is\s+)?gravity\b|गुरुत्वाकर्षण",
+             "Gravity is the attraction between objects with mass. Near Earth, it pulls objects toward Earth's centre.",
+             "Gravity mass wali cheezon ke beech attraction hai. Earth ke paas yeh objects ko apne centre ki taraf kheenchti hai.",
+             "गुरुत्वाकर्षण द्रव्यमान वाली वस्तुओं के बीच आकर्षण बल है। पृथ्वी के पास यह वस्तुओं को अपने केंद्र की ओर खींचता है।"),
+            (r"\b(?:water\s+cycle|jal\s+chakra)\b|जल चक्र",
+             "The water cycle is the continuous movement of water through evaporation, condensation, precipitation and collection.",
+             "Water cycle mein evaporation, condensation, precipitation aur collection ke through paani lagataar circulate karta hai.",
+             "जल चक्र में वाष्पीकरण, संघनन, वर्षा और संग्रहण के माध्यम से पानी लगातार घूमता रहता है।"),
+            (r"\b(?:first\s+law\s+of\s+motion|newton.?s\s+first\s+law)\b|न्यूटन का प्रथम नियम",
+             "Newton's first law says an object stays at rest or moves at constant velocity in a straight line unless acted on by a net external force.",
+             "Newton ka first law kehta hai ki object rest mein rahega ya seedhi line mein constant velocity se chalega jab tak net external force na lage.",
+             "न्यूटन का प्रथम नियम कहता है कि कोई वस्तु विराम में रहेगी या सीधी रेखा में समान वेग से चलती रहेगी, जब तक उस पर बाहरी परिणामी बल न लगे।"),
+            (r"\b(?:cpu|central\s+processing\s+unit)\b|सीपीयू",
+             "The CPU (central processing unit) executes program instructions and coordinates many of a computer's operations.",
+             "CPU computer ka main processing part hai jo program instructions execute karta hai aur operations coordinate karta hai.",
+             "CPU यानी केंद्रीय प्रक्रमण इकाई प्रोग्राम के निर्देशों को चलाती है और कंप्यूटर के कई कार्यों का समन्वय करती है।"),
         )
-        for pattern, english, roman in general_facts:
+        for pattern, english, roman, devanagari in general_facts:
             if re.search(pattern, low, re.IGNORECASE):
-                return _result(roman if hindi else english,
-                               [roman if hindi else english],
-                               "local_knowledge")
+                answer = (devanagari if lang == "hi" and
+                          re.search(r"[\u0900-\u097f]", q)
+                          else roman if hindi else english)
+                return _result(answer, [answer], "local_knowledge")
     return None
 
 
