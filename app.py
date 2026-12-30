@@ -58,13 +58,6 @@ def solve_question(*args, **kwargs):
     return _impl(*args, **kwargs)
 
 
-
-def _weak_practice():
-    """Import the SymPy-backed weak-topic generator only on its routes."""
-    import weak_practice as _impl
-    return _impl
-
-
 # Practice and board-paper solvers import SymPy; keep them off the
 # application startup path and load them only when those pages are used.
 QUIZ_TOPICS = ("arithmetic", "algebra", "trig", "stats")
@@ -122,6 +115,7 @@ class _LazyModule:
 
 
 full_paper = _LazyModule("full_paper")
+weak_practice = _LazyModule("weak_practice")
 
 
 _HISTORY_LIMIT = 30
@@ -4349,7 +4343,7 @@ def create_app():
     # from this session's own Mistake Notebook: topics ranked by
     # mistake count, fresh questions generated per topic, and only
     # questions the solver itself answers correctly are served
-    # (_weak_practice().build_weak_set).  Data never leaves the
+    # (weak_practice.build_weak_set).  Data never leaves the
     # student's own session.
     def _weak_topic_label(topic):
         strings = _t()
