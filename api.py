@@ -1,4 +1,3 @@
-import json
 import os
 import re
 import time
@@ -716,14 +715,8 @@ def api_solve():
                 session["last_result"] = _fast_result
             except Exception:
                 pass
-        _fast_display = _w178_shown(
-            question, _fast_result, _fast_chat_key,
-            lang_request=(_lang_request[0] if _lang_request else None),
-            lang=lang)
-        if _fast_display is None:
-            _fast_display = _fast_result
         return jsonify({
-            "ok": True, "result": annotate_result(dict(_fast_display)),
+            "ok": True, "result": annotate_result(dict(_fast_result)),
             "intro": None, "explanation": explanation_for(_fast_result, lang),
             "advice": advice_for(_fast_result, lang), "methods": [],
             "teach": teach_for(_fast_result, lang),
@@ -2083,6 +2076,11 @@ def api_solve_stream():
     writes (a streaming response's session cookie is fixed
     before the first chunk leaves, so those writes cannot
     happen here)."""
+    from ai_stream import sse_event, stream_ai_events, \
+        stream_enabled
+    if not stream_enabled():
+        return jsonify({"ok": False,
+                        "message": "streaming is off"}), 404
     data = _json_object()
     lang = normalise_lang(session.get("lang", "en"))
     strings = get_strings(lang)
@@ -2111,41 +2109,62 @@ def api_solve_stream():
                         **_lang_fields(lang, strings,
                                         False)}), 429
 
-    # Same standard-library quadratic lane as /api/solve. Do this
-    # before language/context restoration and before importing ai_stream.
-    _fast_result = _strict_quadratic_result(question)
-    if _fast_result is not None:
-        _fast_chat_key = _chat_key(data)
-        session["last_question"] = question
-        session["last_result"] = _fast_result
-        session["last_result_chat"] = _fast_chat_key
-        _note_anchor(_fast_chat_key, question)
-        session.pop("doubt_step", None)
-        _history = session.get("history", [])
-        _history.insert(0, trimmed_history_entry(question, _fast_result))
-        session["history"] = _history[:_HISTORY_LIMIT]
-        _fast_payload = {
+    # Mirror the deterministic quadratic hot path on the streaming
+    # endpoint. The browser prefers this route when GANITRA_AI_STREAM=1;
+    # without this branch it still loads the full solver for the same
+    # strict quadratic that /api/solve can answer locally.
+    _stream_language_request = detect_language_request(question)
+    _stream_fast_question = (
+        _stream_language_request[1]
+        if _stream_language_request else question)
+    _stream_fast_question = str(
+        _stream_fast_question or "").strip().rstrip(" .!?।")
+    _stream_result = _strict_quadratic_result(_stream_fast_question)
+    if _stream_result is not None:
+        _stream_switched = False
+        if _stream_language_request:
+            _stream_req_lang = (
+                "hi" if _stream_language_request[0] in ("hi", "hinglish")
+                else "en")
+            _stream_switched = _stream_req_lang != lang
+            if _stream_switched:
+                lang = _stream_req_lang
+                session["lang"] = lang
+                strings = get_strings(lang)
+            if _stream_language_request[0] in ("hi", "hinglish"):
+                try:
+                    from steplang import relanguage_result
+                    _stream_result = relanguage_result(
+                        _stream_result, _stream_language_request[0])
+                except Exception:
+                    pass
+        _stream_chat_key = _chat_key(data)
+        _commit_solve_session(
+            question, _stream_result, chat_key=_stream_chat_key)
+        _stream_payload = {
             "ok": True,
-            "result": annotate_result(dict(_fast_result)),
-            "intro": None, "explanation": None, "advice": None,
-            "methods": [], "teach": None,
-            "w122": {"chips": [], "step_label": "Step"},
-            **_lang_fields(lang, strings, False),
+            "result": annotate_result(dict(_stream_result)),
+            "intro": None,
+            "explanation": explanation_for(_stream_result, lang),
+            "advice": advice_for(_stream_result, lang),
+            "methods": [],
+            "teach": teach_for(_stream_result, lang),
+            "w122": w122_payload(
+                _stream_result, lang=lang,
+                lang_request=(_stream_language_request[0]
+                              if _stream_language_request else None),
+                question=_stream_fast_question,
+                ask_text=question),
+            **_lang_fields(lang, strings, _stream_switched),
         }
-        _fast_display = _w178_shown(
-            question, _fast_result, _fast_chat_key,
-            lang_request=None, lang=lang)
-        if _fast_display is not None:
-            _fast_payload["result"] = annotate_result(dict(_fast_display))
-        _frame = "data: " + json.dumps(
-            {"type": "final", "payload": _fast_payload},
-            ensure_ascii=False, separators=(",", ":")) + "\n\n"
-        return _sse_response(_frame)
-
-    from ai_stream import sse_event, stream_ai_events, stream_enabled
-    if not stream_enabled():
-        return jsonify({"ok": False,
-                        "message": "streaming is off"}), 404
+        if not _stream_language_request:
+            _stream_shown = _w178_shown(
+                question, _stream_result, _stream_chat_key, lang=lang)
+            if _stream_shown is not None:
+                _stream_payload["result"] = annotate_result(
+                    dict(_stream_shown))
+        return _sse_response(sse_event({
+            "type": "final", "payload": _stream_payload}))
 
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —
