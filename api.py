@@ -758,7 +758,7 @@ def api_solve():
         _fast_payload = {
             "ok": True,
             "result": annotate_result(dict(_quadratic)),
-            "intro": _intro_for(question, _fast_question),
+            "intro": _intro_for(_quadratic, _fast_question),
             "explanation": (explanation_for(_quadratic, lang)
                             or "A quadratic equation has the form ax² + bx + c = 0."),
             "advice": (advice_for(_quadratic, lang)
@@ -2207,7 +2207,7 @@ def api_solve_stream():
         _stream_payload = {
             "ok": True,
             "result": annotate_result(dict(_stream_quadratic)),
-            "intro": _intro_for(question, _stream_fast_question),
+            "intro": _intro_for(_stream_quadratic, _stream_fast_question),
             "explanation": (explanation_for(_stream_quadratic, lang)
                             or "A quadratic equation has the form ax² + bx + c = 0."),
             "advice": (advice_for(_stream_quadratic, lang)
