@@ -316,7 +316,7 @@ def _is_real(question, result):
     # offline intent/knowledge layer from ever seeing them.
     if (result.get("op") in {"not_found", "error", "vision_unavailable"}
             or result.get("fallback_kind") in {
-                "not_found", "vision_unavailable"}):
+                "not_found", "unverified", "vision_unavailable"}):
         return False
     if solve_failed(question, result):
         return False
