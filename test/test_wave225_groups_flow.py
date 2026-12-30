@@ -227,9 +227,10 @@ def test_bare_samjhao_after_member_chat_is_not_claimed(app, group_ab):
 def test_added_group_member_persists_in_database_and_count_after_reopen(
         app, trio):
     owner, member_a, member_b = trio
-    gid, _failures, error = study_groups.create_group(
+    group, _failures, error = study_groups.create_group(
         _uid(owner), "Persisted Members", ["9811111111"])
-    assert error is None
+    assert error is None and group is not None
+    gid = group["id"]
     ok, error = study_groups.add_member(gid, _uid(owner), "9822222222")
     assert ok is True and error is None
 
