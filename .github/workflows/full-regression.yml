@@ -11,9 +11,10 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # Use the head branch name for both push and pull_request events
-  # so one commit cannot launch two independent full-suite queues.
-  group: ganitra-full-regression-${{ github.head_ref || github.ref_name }}
+  # Push and pull_request events for the same commit must not cancel
+  # each other before a full-suite job starts. Keep each event lane
+  # serialized independently; a newer push still replaces an older push.
+  group: ganitra-full-regression-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
