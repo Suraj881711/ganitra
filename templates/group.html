@@ -38,6 +38,53 @@ body.mkb-open{padding-bottom:var(--mkb-reserve,0px)!important}
 #mkb-gs-msg,body .mkb-open-wrap{width:min(700px,98vw)!important;max-width:98vw!important}
 @media(min-width:901px){#mkb-gs-msg,body .mkb-open-wrap{width:min(700px,calc(100vw - 284px))!important}}
 
+
+/* Final group layout guard: the shared fixed navigation occupies
+   232px on desktop; size the group workspace inside the remaining
+   viewport instead of allowing the page to slide under the sidebar. */
+@media(min-width:901px){
+  body.group-study-page main{
+    width:calc(100% - var(--left-sidebar-w,232px))!important;
+    max-width:none!important;min-width:0!important;
+    margin-left:var(--left-sidebar-w,232px)!important;
+    box-sizing:border-box!important;
+  }
+  body.group-study-page .acct-wrap{
+    width:100%!important;max-width:100%!important;
+    min-width:0!important;margin:0!important;
+    box-sizing:border-box!important;
+  }
+}
+body.group-study-page main,body.group-study-page .acct-wrap,
+body.group-study-page .gs-layout,body.group-study-page .gs-layout>main,
+body.group-study-page .gs-feed,body.group-study-page .gs-post,
+body.group-study-page .gs-invitebox,body.group-study-page .gs-inviterow{
+  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+}
+body.group-study-page .gs-layout{width:100%;overflow-x:clip}
+body.group-study-page .gs-layout>main{overflow-wrap:anywhere}
+body.group-study-page .gs-post,.gs-post .gs-body{
+  overflow-wrap:anywhere;word-break:break-word
+}
+body.group-study-page input,body.group-study-page button,
+body.group-study-page select,body.group-study-page textarea{max-width:100%;min-width:0}
+body.group-study-page .gs-inviterow{display:flex;flex-wrap:wrap;gap:8px}
+body.group-study-page .gs-inviterow input{flex:1 1 180px;width:100%}
+@media(max-width:900px){
+  body.group-study-page{padding-left:0!important}
+  body.group-study-page main{width:100%!important;max-width:100%!important;
+    margin:0!important;padding-left:12px!important;padding-right:12px!important}
+  body.group-study-page .acct-wrap{width:100%!important;max-width:100%!important;
+    margin:0!important;padding:0!important}
+  body.group-study-page .gs-layout{display:block!important;width:100%!important}
+  body.group-study-page .gs-sidebar{display:none!important}
+  body.group-study-page .gs-layout>main{width:100%!important;max-width:100%!important;
+    padding:0!important;margin:0!important}
+  body.group-study-page .gs-tabs{display:flex;flex-wrap:wrap;max-width:100%}
+  body.group-study-page .gs-tabs button{flex:1 1 auto;min-width:0}
+  body.group-study-page .gs-composer{max-width:calc(100vw - 24px)!important}
+  body.group-study-page .gs-feed{max-width:100%!important;overflow-x:clip!important}
+}
 </style>
 <style>
   .gs-feed { background: #ece5dd; padding: 12px; border-radius: 12px;
