@@ -41,6 +41,11 @@ def answer_local(question, lang=None, include_general=False):
     """Return a deterministic answer dict, or None when not confidently matched."""
     q = str(question or "").strip()
     low = q.lower()
+    # Let the dedicated MCQ extractor own any question carrying
+    # answer choices; a nearby GK keyword must not answer the stem
+    # while ignoring the options.
+    if re.search(r"\\(\\s*[a-d]\\s*\\)|\\boptions?\\s+are\\b|\\b[a-d]\\.\\s+\\S", low):
+        return None
     ns = _numbers(q)
     has_devanagari = bool(re.search(r"[\u0900-\u097f]", q))
     hinglish = bool(re.search(
