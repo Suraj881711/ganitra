@@ -148,6 +148,12 @@ def test_rescue_battery(db, no_ai, question, want, mech):
                    and "50" in str(step)
                    for step in result.get("steps", []))
         return
+    if mech == "core:money_left":
+        assert result.get("fallback_kind") == "local_intelligence", result
+        assert want in str(result.get("answer"))
+        assert result.get("verified") is True
+        assert result.get("steps")
+        return
     assert result.get("fallback_kind") == "deep_solve", \
         result.get("answer")
     assert result.get("deep_mechanism", "").startswith(mech)
