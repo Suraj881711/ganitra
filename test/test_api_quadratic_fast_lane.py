@@ -2,7 +2,6 @@
 
 import json
 
-import ai_stream
 import api
 from app import create_app
 
@@ -60,20 +59,30 @@ def test_streaming_chat_endpoint_answers_quadratic_before_solver(
     def forbidden(*args, **kwargs):
         raise AssertionError("streaming quadratic entered the heavy pipeline")
 
+    import builtins
+
     monkeypatch.setattr(api, "solve_question", forbidden)
     monkeypatch.setattr(api, "_solve_friendly", forbidden)
-    monkeypatch.setattr(ai_stream, "stream_ai_events", forbidden)
     app = create_app()
     app.config.update(TESTING=True)
-    response = app.test_client().post(
-        "/api/solve/stream",
-        json={"question": "x^2-5x+6=0", "chat_id": "quadratic-stream"})
-    assert response.status_code == 200
-    assert response.mimetype == "text/event-stream"
-    frame = response.get_data(as_text=True).strip()
-    event = json.loads(frame.removeprefix("data: ").strip())
-    assert event["type"] == "final"
-    payload = event["payload"]
-    assert payload["ok"] is True
-    assert payload["result"]["answer"] == "x = 2, x = 3"
-    assert payload["result"]["verified"] is True
+    original_import = builtins.__import__
+
+    def guarded_import(name, *args, **kwargs):
+        if name == "ai_stream":
+            raise AssertionError("quadratic fast lane imported AI streaming")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", guarded_import)
+    for question in ("Solve x^2 - 5x + 6 = 0", "x^2-5x+6=0"):
+        response = app.test_client().post(
+            "/api/solve/stream",
+            json={"question": question, "chat_id": "quadratic-stream"})
+        assert response.status_code == 200
+        assert response.mimetype == "text/event-stream"
+        frame = response.get_data(as_text=True).strip()
+        event = json.loads(frame.removeprefix("data: ").strip())
+        assert event["type"] == "final"
+        payload = event["payload"]
+        assert payload["ok"] is True
+        assert payload["result"]["answer"] == "x = 2, x = 3"
+        assert payload["result"]["verified"] is True
