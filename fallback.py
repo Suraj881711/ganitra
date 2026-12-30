@@ -5262,7 +5262,8 @@ def _with_fallback_chain(question, result, lang=None,
     if not _is_real(question, result):
         try:
             from local_intelligence import answer_local
-            _local = answer_local(question, lang_request or lang)
+            _local = answer_local(
+                question, lang_request or lang, include_general=True)
         except Exception:
             _local = None
         if _local is not None:
