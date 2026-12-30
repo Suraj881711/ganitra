@@ -702,8 +702,29 @@ def api_solve():
     # Strict quadratic fast lane: answer this narrow, exact form
     # before chat restoration, language detection, context, imports,
     # SymPy, plotting, fallback, or any provider path.
-    _quadratic = _strict_quadratic_chat_result(question)
+    _fast_language_request = detect_language_request(question)
+    _fast_question = (_fast_language_request[1]
+                      if _fast_language_request else question)
+    _fast_question = str(_fast_question or "").strip().rstrip(" .!?।")
+    _quadratic = _strict_quadratic_chat_result(_fast_question)
     if _quadratic is not None:
+        _fast_switched = False
+        if _fast_language_request:
+            _fast_lang_request = _fast_language_request[0]
+            _fast_lang = ("hi" if _fast_lang_request in ("hi", "hinglish")
+                          else "en")
+            _fast_switched = _fast_lang != lang
+            if _fast_switched:
+                lang = _fast_lang
+                session["lang"] = lang
+                strings = get_strings(lang)
+            if _fast_lang_request in ("hi", "hinglish", "en"):
+                try:
+                    from steplang import relanguage_result
+                    _quadratic = relanguage_result(
+                        _quadratic, _fast_lang_request)
+                except Exception:
+                    pass
         session["last_question"] = question
         session["last_result"] = _quadratic
         _fast_chat_key = _chat_key(data)
@@ -718,7 +739,7 @@ def api_solve():
             "explanation": None, "advice": None,
             "methods": [], "teach": None,
             "w122": {"chips": [], "step_label": "Step"},
-            **_lang_fields(lang, strings, False),
+            **_lang_fields(lang, strings, _fast_switched),
         })
 
     # Wave 216: per-chat follow-up anchoring. If the session's
