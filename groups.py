@@ -726,7 +726,7 @@ def _named_answer(text):
     # external provider hard-disabled.
     try:
         from local_intelligence import answer_local
-        local = answer_local(q)
+        local = answer_local(q, include_general=True)
         if isinstance(local, dict) and local.get("answer"):
             return local
     except Exception:
