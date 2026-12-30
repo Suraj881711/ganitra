@@ -5285,7 +5285,8 @@ def _with_fallback_chain(question, result, lang=None,
     if _local is not None and (
             not _is_real(question, result)
             or _local.get("op") in (
-                "age_relation", "remaining", "money_remaining")):
+                "age_relation", "remaining", "money_remaining",
+                "live_data_unavailable")):
         return _local
     # General questions are first-class requests; do not reject them
     # with the retired maths-only guard. Local verified knowledge and
