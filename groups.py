@@ -721,6 +721,15 @@ def _named_answer(text):
     q = _strip_name(text)
     if not q:
         return None
+    # Answer supported school facts and common word problems locally
+    # before the legacy provider adapters (which remain hard-disabled).
+    try:
+        from local_intelligence import answer_local
+        local = answer_local(q, include_general=True)
+        if local is not None:
+            return local
+    except Exception:
+        pass
     try:
         from fallback import _looks_hindi, _verified_ai_answer
         # Wave 228 (Deploy-71 fix): general=True is load-
