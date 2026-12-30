@@ -256,13 +256,24 @@ def user_by_phone(phone):
 # Groups and members
 # ---------------------------------------------------------------------------
 
+def _group_id_value(group_id):
+    """Accept either a group id or the group record returned by create_group."""
+    if isinstance(group_id, dict):
+        group_id = group_id.get("id")
+    if isinstance(group_id, str) and group_id.isdigit():
+        return int(group_id)
+    return group_id
+
+
 def _group_row(conn, group_id):
+    group_id = _group_id_value(group_id)
     return conn.execute(
         "SELECT * FROM study_groups WHERE id = ?",
         (group_id,)).fetchone()
 
 
 def _member_ids(conn, group_id):
+    group_id = _group_id_value(group_id)
     return [r["user_id"] for r in conn.execute(
         "SELECT user_id FROM group_members WHERE group_id = ? "
         "ORDER BY joined_at, user_id", (group_id,))]
@@ -371,6 +382,7 @@ def create_group(creator_id, name, member_phone_texts, group_type=None):
 
 def add_member(group_id, actor_id, phone_raw):
     """Admin-only add by mobile number. (ok, error)."""
+    group_id = _group_id_value(group_id)
     conn = _connect()
     try:
         group = _group_row(conn, group_id)
@@ -481,6 +493,7 @@ def close_group(group_id, actor_id, owner=False):
 
 
 def is_member(group_id, user_id):
+    group_id = _group_id_value(group_id)
     conn = _connect()
     try:
         return conn.execute(
@@ -500,6 +513,7 @@ def get_group(group_id):
 
 
 def list_members(group_id):
+    group_id = _group_id_value(group_id)
     conn = _connect()
     try:
         rows = conn.execute(
