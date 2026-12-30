@@ -107,7 +107,6 @@ def test_bare_hindi_word_is_not_letter_soup():
 
 
 @pytest.mark.parametrize("question", [
-    "what is the capital of india",
     "who won the match",
     "aaj ka mausam kaisa hai",
 ])
@@ -119,11 +118,10 @@ def test_nonmaths_guard_is_one_line(question):
     assert _one_line(r)
 
 
-def test_nonmaths_devanagari_gets_devanagari_line():
+def test_supported_devanagari_general_fact_uses_local_answer():
     r = _solve_friendly("भारत की राजधानी क्या है?")
-    assert r.get("fallback_kind") == "nonmaths", r
-    assert r.get("plain_reply") is True
-    assert "गणित" in r["answer"]
+    assert r.get("fallback_kind") == "local_intelligence", r
+    assert "नई दिल्ली" in r["answer"]
 
 
 def test_science_guard_plain_with_guidance():
@@ -299,3 +297,23 @@ def test_wave68_pins_and_css():
     assert ".plain-reply" in CSS
     assert ".answer-intro" in CSS
     assert ".step-verify" in CSS
+
+
+def test_recents_load_failure_shows_retry_instead_of_stuck_loading():
+    from pathlib import Path
+    source = (Path(__file__).resolve().parent.parent /
+              "templates" / "_menu.html").read_text(encoding="utf-8")
+    assert 'if (!r.ok) throw new Error("HTTP " + r.status)' in source
+    assert 'retry.textContent = "Retry"' in source
+    assert 'retry.addEventListener("click", loadRecents)' in source
+    assert 'Recents load nahi ho paaye.' in source
+    assert 'allChats = d.chats' in source
+
+
+def test_recents_success_and_failure_both_clear_loading_state():
+    from pathlib import Path
+    source = (Path(__file__).resolve().parent.parent /
+              "templates" / "_menu.html").read_text(encoding="utf-8")
+    assert 'recents.innerHTML = \'<div class="menu-recents-loading">Loading chats…</div>\'' in source
+    assert 'recents.innerHTML = "";' in source
+    assert "renderRecents();" in source
