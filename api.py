@@ -734,13 +734,23 @@ def api_solve():
         _history = session.get("history", [])
         _history.insert(0, trimmed_history_entry(question, _quadratic))
         session["history"] = _history[:_HISTORY_LIMIT]
-        return jsonify({
+        _fast_payload = {
             "ok": True, "result": _quadratic, "intro": None,
             "explanation": None, "advice": None,
             "methods": [], "teach": None,
             "w122": {"chips": [], "step_label": "Step"},
             **_lang_fields(lang, strings, _fast_switched),
-        })
+        }
+        # Match the normal route's per-chat repeat behaviour without
+        # entering the solver. Explicit language requests are a display
+        # preference, not a repeat, exactly as on the normal path.
+        if not _fast_language_request:
+            _fast_shown = _w178_shown(
+                question, _quadratic, _fast_chat_key, lang=lang)
+            if _fast_shown is not None:
+                _fast_payload["result"] = annotate_result(
+                    dict(_fast_shown))
+        return jsonify(_fast_payload)
 
     # Wave 216: per-chat follow-up anchoring. If the session's
     # last_result belongs to a DIFFERENT chat than this request,
