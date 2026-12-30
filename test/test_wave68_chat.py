@@ -297,3 +297,23 @@ def test_wave68_pins_and_css():
     assert ".plain-reply" in CSS
     assert ".answer-intro" in CSS
     assert ".step-verify" in CSS
+
+
+def test_recents_load_failure_shows_retry_instead_of_stuck_loading():
+    from pathlib import Path
+    source = (Path(__file__).resolve().parent.parent /
+              "templates" / "_menu.html").read_text(encoding="utf-8")
+    assert 'if (!r.ok) throw new Error("HTTP " + r.status)' in source
+    assert 'retry.textContent = "Retry"' in source
+    assert 'retry.addEventListener("click", loadRecents)' in source
+    assert 'Recents load nahi ho paaye.' in source
+    assert 'allChats = d.chats' in source
+
+
+def test_recents_success_and_failure_both_clear_loading_state():
+    from pathlib import Path
+    source = (Path(__file__).resolve().parent.parent /
+              "templates" / "_menu.html").read_text(encoding="utf-8")
+    assert 'recents.innerHTML = \'<div class="menu-recents-loading">Loading chats…</div>\'' in source
+    assert 'recents.innerHTML = "";' in source
+    assert "renderRecents();" in source
