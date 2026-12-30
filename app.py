@@ -38,7 +38,6 @@ import groups as study_groups
 import ocr
 import photofix
 import gemini_vision
-import weak_practice
 import progress as progress_mod
 import chats
 import thoughts
@@ -57,6 +56,13 @@ def methods_nonblocking(*args, **kwargs):
 def solve_question(*args, **kwargs):
     from solver.router import solve_question as _impl
     return _impl(*args, **kwargs)
+
+
+
+def _weak_practice():
+    """Import the SymPy-backed weak-topic generator only on its routes."""
+    import weak_practice as _impl
+    return _impl
 
 
 # Practice and board-paper solvers import SymPy; keep them off the
@@ -4343,7 +4349,7 @@ def create_app():
     # from this session's own Mistake Notebook: topics ranked by
     # mistake count, fresh questions generated per topic, and only
     # questions the solver itself answers correctly are served
-    # (weak_practice.build_weak_set).  Data never leaves the
+    # (_weak_practice().build_weak_set).  Data never leaves the
     # student's own session.
     def _weak_topic_label(topic):
         strings = _t()
