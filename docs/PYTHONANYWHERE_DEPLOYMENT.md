@@ -79,15 +79,16 @@ Core production settings:
 - `GANITRA_SECURE_COOKIES` — set to `1` for HTTPS production cookies.
 - `GANITRA_DB_PATH` — optional absolute path to the persistent SQLite DB.
   Back up the existing DB before moving or changing this path.
-- `GANITRA_GEMINI_API_KEY`, `GANITRA_GROQ_API_KEY`,
-  `GANITRA_OPENROUTER_API_KEY` — provider credentials used by their
-  respective AI fallback paths; configure only the providers intended to be
-  active.
+- External AI provider keys are not required and must not be configured:
+  Gemini, Groq, OpenRouter, OpenAI-compatible endpoints, Gemini Vision, and
+  provider-backed streaming are hard-disabled in application code. Remove
+  legacy provider-key variables from the PythonAnywhere WSGI environment;
+  setting them cannot enable provider calls.
 - `GANITRA_CSRF_PROTECT` — production CSRF-protection switch; review the
   current security module and exercise all state-changing forms before
   enabling it.
-- `GANITRA_AI_STREAM` — optional streaming feature flag; leave unset/off
-  unless its separate streaming path has been explicitly validated.
+- `GANITRA_AI_STREAM` — external AI streaming is disabled; this
+  setting is ignored by the API-free runtime.
 
 Other optional integrations/features read environment settings including
 `GANITRA_SMS_API_KEY`, `GANITRA_SMTP_USER`, `GANITRA_SMTP_PASS`,
