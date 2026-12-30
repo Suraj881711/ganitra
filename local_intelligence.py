@@ -43,6 +43,7 @@ def _unavailable(answer, op="live_data_unavailable"):
         "steps": [answer], "fallback": True,
         "fallback_kind": "live_data_unavailable",
         "verified": False, "ai_verified": False,
+        "plain": True, "plain_reply": True,
     }
 
 

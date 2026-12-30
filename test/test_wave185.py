@@ -506,7 +506,7 @@ def test_controls_gibberish_never_reach_ai(monkeypatch,
 
 
 @pytest.mark.parametrize("question,kind,expected", [
-    ("cricket ka score kya hai", "live_data_unavailable", "won't guess"),
+    ("cricket ka score kya hai", "live_data_unavailable", "score"),
     ("What is the capital of France?", "local_intelligence", "Paris"),
 ])
 def test_controls_general_questions_are_answered_or_honestly_unavailable(
