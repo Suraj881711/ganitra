@@ -405,7 +405,6 @@ def test_non_maths_photo_gets_not_found(client, fake_tesseract,
     page = client.post("/photo-solve", data={
         "question": body["text"], "source": "photo"})
     html = page.get_data(as_text=True)
-    # The Wave 68 non-maths guard line, not a solved card and
-    # not a maths answer.
-    assert "not a maths question" in html
-    assert "New Delhi" not in html
+    # The OCR-read school fact is answered by Ganitra's local
+    # knowledge, without sending the photo or text to a provider.
+    assert "New Delhi" in html
