@@ -74,10 +74,15 @@ def _mocked_legacy_provider_contracts_only(request, monkeypatch):
         except Exception:
             continue
         for attr in ("_post_json", "_post_sse"):
-            # Wave 108 explicitly supplies a fake urlopen response to
-            # exercise non-JSON parsing in the low-level helper.
+            # Wave 108 directly tests OpenRouter's JSON decoder by
+            # patching urllib.request.urlopen. Leave that one transport
+            # seam intact; its test supplies a fake response and never
+            # reaches the network. All provider call paths stay blocked.
             if (Path(str(request.node.path)).name == "test_wave108.py"
-                    and attr == "_post_json"):
+                    and module_name == "openrouter_fallback"
+                    and attr == "_post_json"
+                    and request.node.name ==
+                    "test_openrouter_post_json_rejects_non_json_body"):
                 continue
             if hasattr(module, attr):
                 monkeypatch.setattr(module, attr, forbidden_network)
