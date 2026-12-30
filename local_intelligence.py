@@ -7,6 +7,7 @@ the caller must use the normal honest clarification path.
 """
 import re
 from fractions import Fraction
+from math import isqrt
 
 
 _NUM = re.compile(r"(?<![A-Za-z])\d+(?:\.\d+)?")
@@ -63,8 +64,8 @@ def answer_local(question, lang=None):
     if re.search(r"square\s*root|squar\s*root|sqrt|वर्गमूल|वर्ग मूल", low) and len(ns) == 1:
         n = ns[0]
         if n >= 0:
-            k = int(n ** Fraction(1, 2))
-            if k * k == n:
+            k = isqrt(n.numerator) if n.denominator == 1 else -1
+            if k >= 0 and k * k == n:
                 return _result(
                     f"√{_fmt(n)} = {k}",
                     [f"Find a number whose square is {_fmt(n)}.",
@@ -209,7 +210,7 @@ def answer_local(question, lang=None):
          "Gottfried Wilhelm Leibniz was a German mathematician and philosopher who independently developed calculus. The integral symbol ∫ and much of modern calculus notation are associated with his work.",
          "Leibniz was a German mathematician and philosopher, and one of the independent founders of calculus."),
         (r"\babacus\b|अबेकस",
-         "An abacus is an ancient counting tool that uses beads sliding on rods or wires to represent numbers and perform arithmetic.",
+         "Abacus is an ancient counting tool that uses beads sliding on rods or wires to represent numbers and perform arithmetic.",
          "Abacus ek purana counting tool hai. Isme rods par beads ko move karke addition, subtraction aur doosri calculations ki jaati hain."),
         (r"\bfibonacci\b",
          "The Fibonacci sequence is 0, 1, 1, 2, 3, 5, 8, …; each term after the first two is the sum of the previous two.",
