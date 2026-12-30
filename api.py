@@ -696,33 +696,57 @@ def api_solve():
 
     # Strict quadratic HTTP fast lane: no router, SymPy, Matplotlib,
     # fallback chain, provider, or history/context restoration before reply.
-    _fast_result = _strict_quadratic_result(question)
+    _fast_language_request = detect_language_request(question)
+    _fast_question = (
+        _fast_language_request[1] if _fast_language_request else question)
+    _fast_question = str(_fast_question or "").strip().rstrip(" .!?।")
+    _fast_result = _strict_quadratic_result(_fast_question)
     if _fast_result is not None:
-        session["last_question"] = question
-        session["last_result"] = _fast_result
+        _fast_switched = False
+        if _fast_language_request:
+            _fast_req_lang = (
+                "hi" if _fast_language_request[0] in ("hi", "hinglish")
+                else "en")
+            _fast_switched = _fast_req_lang != lang
+            if _fast_switched:
+                lang = _fast_req_lang
+                session["lang"] = lang
+                strings = get_strings(lang)
+            if _fast_language_request[0] in ("hi", "hinglish"):
+                try:
+                    from steplang import relanguage_result
+                    _fast_result = relanguage_result(
+                        _fast_result, _fast_language_request[0])
+                except Exception:
+                    pass
         _fast_chat_key = _chat_key(data)
-        session["last_result_chat"] = _fast_chat_key
-        _note_anchor(_fast_chat_key, question)
-        session.pop("doubt_step", None)
-        _history = session.get("history", [])
-        _history.insert(0, trimmed_history_entry(question, _fast_result))
-        session["history"] = _history[:_HISTORY_LIMIT]
-        _lang_request = detect_language_request(question)
-        if _lang_request and _lang_request[0] in ("hi", "hinglish"):
-            try:
-                from steplang import relanguage_result
-                _fast_result = relanguage_result(_fast_result, _lang_request[0])
-                session["last_result"] = _fast_result
-            except Exception:
-                pass
-        return jsonify({
-            "ok": True, "result": annotate_result(dict(_fast_result)),
-            "intro": None, "explanation": explanation_for(_fast_result, lang),
-            "advice": advice_for(_fast_result, lang), "methods": [],
-            "teach": teach_for(_fast_result, lang),
-            "w122": {"chips": [], "step_label": "Step"},
-            **_lang_fields(lang, strings, False),
-        })
+        _commit_solve_session(
+            question, _fast_result, chat_key=_fast_chat_key)
+        _fast_payload = {
+            "ok": True,
+            "result": annotate_result(dict(_fast_result)),
+            "intro": _intro_for(_fast_result, _fast_question),
+            "explanation": (explanation_for(_fast_result, lang)
+                            or "A quadratic equation has the form ax² + bx + c = 0."),
+            "advice": (advice_for(_fast_result, lang)
+                       or "Substitute each root into the original equation to check it."),
+            "methods": [],
+            "teach": (teach_for(_fast_result, lang)
+                     or ["A quadratic equation has degree two and can have two real roots."]),
+            "w122": w122_payload(
+                _fast_result, lang=lang,
+                lang_request=(_fast_language_request[0]
+                              if _fast_language_request else None),
+                question=_fast_question, ask_text=question),
+            **_lang_fields(lang, strings, _fast_switched),
+        }
+        if not _fast_language_request:
+            _fast_shown = _w178_shown(
+                question, _fast_result, _fast_chat_key, lang=lang)
+            if _fast_shown is not None:
+                _fast_payload["result"] = annotate_result(
+                    dict(_fast_shown))
+        return jsonify(_fast_payload)
 
     # Wave 216: per-chat follow-up anchoring. If the session's
     # last_result belongs to a DIFFERENT chat than this request,
