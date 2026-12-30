@@ -310,7 +310,8 @@ def test_named_gk_legs_raise_honest_line(app, group_ab,
         gid, a_id, MSG_HI)
     assert err is None
     assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
+    # Offline knowledge answers this supported GK question before the provider fallback.
+    assert ganitra[0]["kind"] == "ganitra"
     assert "New Delhi" in ganitra[0]["body"]
     assert CANNED not in ganitra[0]["body"]
 
@@ -325,7 +326,8 @@ def test_named_english_gk_legs_dead_keeps_maths_only_line(
         gid, a_id, MSG_EN)
     assert err is None
     assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
+    # Offline knowledge is the successful answer path, not a maths-only note.
+    assert ganitra[0]["kind"] == "ganitra"
     assert "New Delhi" in ganitra[0]["body"]
     assert "only solves Maths" not in ganitra[0]["body"]
 
