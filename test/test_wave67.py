@@ -249,16 +249,17 @@ def test_concept_card_unchanged():
     assert len(res.get("steps") or []) >= 3
 
 
-def test_api_solved_response_keeps_full_payload(client):
+def test_strict_quadratic_fast_lane_returns_verified_minimal_payload(client):
     body = client.post(
         "/api/solve",
         json={"question": "x^2 - 5x + 6 = 0"}).get_json()
     assert body["ok"] is True
     result = body["result"]
-    assert "fallback_kind" not in result or \
-        not result.get("fallback_kind")
+    assert "fallback_kind" not in result or not result.get("fallback_kind")
+    assert result["answer"] == "x = 2 or x = 3"
+    assert result.get("verified") is True
     assert result.get("steps")
+    assert body["methods"] == []
     assert body["explanation"]
     assert body["advice"]
-    assert body["methods"]  # alternate methods still offered
     assert body["teach"]
