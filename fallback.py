@@ -5257,6 +5257,16 @@ def _with_fallback_chain(question, result, lang=None,
             and result.get("op") == "hcf_lcm_other"
             and result.get("answer") not in (None, "")):
         return result
+    # API-free local intelligence: exact, curated facts and bounded
+    # natural-language arithmetic patterns run before any fallback.
+    if not _is_real(question, result):
+        try:
+            from local_intelligence import answer_local
+            _local = answer_local(question, lang_request or lang)
+        except Exception:
+            _local = None
+        if _local is not None:
+            return _local
     if _is_nonmaths(question):
         return _nonmaths_result(question, hindi, req_flavour)
 
