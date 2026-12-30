@@ -46,3 +46,42 @@ def test_application_startup_does_not_import_sympy_or_router(tmp_path):
         [sys.executable, "-c", code], cwd=str(root), env=env,
         capture_output=True, text=True, timeout=20)
     assert completed.returncode == 0, completed.stdout + completed.stderr
+
+
+
+def test_streaming_chat_route_answers_quadratic_before_ai_import(monkeypatch):
+    import builtins
+    import json
+
+    monkeypatch.setenv("GANITRA_AI_STREAM", "1")
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("strict quadratic reached the solver/provider path")
+
+    monkeypatch.setattr(api, "solve_question", forbidden)
+    monkeypatch.setattr(api, "with_fallback", forbidden)
+    original_import = builtins.__import__
+
+    def guarded_import(name, *args, **kwargs):
+        if name == "ai_stream":
+            raise AssertionError("strict quadratic imported the AI stream")
+        return original_import(name, *args, **kwargs)
+
+    app = create_app()
+    app.config.update(TESTING=True)
+    client = app.test_client()
+    monkeypatch.setattr(builtins, "__import__", guarded_import)
+
+    for question in ("Solve x^2 - 5x + 6 = 0", "x^2-5x+6=0"):
+        response = client.post(
+            "/api/solve/stream", json={"question": question})
+        assert response.status_code == 200
+        assert response.mimetype == "text/event-stream"
+        frame = response.get_data(as_text=True).strip()
+        assert frame.startswith("data: ")
+        event = json.loads(frame[len("data: "):])
+        assert event["type"] == "final"
+        result = event["payload"]["result"]
+        assert result["answer"] == "x = 2, x = 3"
+        assert result["verified"] is True
+        assert len(result["steps"]) >= 7
