@@ -12,6 +12,12 @@ from math import isqrt
 def solve_strict_quadratic(question):
     text = re.sub(r"^\s*solve\s+", "", str(question or ""),
                   flags=re.IGNORECASE).strip()
+    # Accept the common Roman-Hinglish wrapper without weakening the
+    # equation grammar: only a trailing request phrase is removed.
+    text = re.sub(
+        r"\s+(?:(?:ke|ka)\s+)?roots?\s+"
+        r"(?:batao|bataiye|nikalo|find(?:\s+karo)?)\s*$",
+        "", text, flags=re.IGNORECASE)
     text = text.replace("−", "-").replace("²", "^2")
     text = re.sub(r"\s+", "", text).lower()
     if not text.endswith("=0"):
