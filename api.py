@@ -2147,8 +2147,10 @@ def api_solve_stream():
                         **_lang_fields(lang, strings,
                                         False)}), 429
 
-    from ai_stream import sse_event, stream_ai_events, stream_enabled
-    if not stream_enabled():
+    # Match ai_stream.stream_enabled without importing the stream
+    # module: a strict quadratic must not import even the optional
+    # streaming/provider layer.
+    if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
         return jsonify({"ok": False,
                         "message": "streaming is off"}), 404
 
@@ -2213,6 +2215,9 @@ def api_solve_stream():
             {"type": "final", "payload": _stream_payload},
             ensure_ascii=False, separators=(",", ":")) + "\n\n"
         return _sse_response(_frame)
+
+    # Only non-quadratic streaming requests import the stream module.
+    from ai_stream import sse_event, stream_ai_events
 
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —
