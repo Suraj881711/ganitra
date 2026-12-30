@@ -290,21 +290,16 @@ def test_malformed_candidate_irrelevant_when_native(monkeypatch):
     _native("series ka agla number batao 4, 8, 12, 16", "20")
 
 
-def test_guard_is_series_scoped_prose_untouched(monkeypatch):
-    # A value-less PROSE answer to a non-series question is
-    # the Wave 185 shape and keeps serving exactly as
-    # before — the guard must not widen beyond series asks.
-    prose = {"type": "Ganitra", "op": "gemini",
-             "answer": "Because it has only one factor",
-             "steps": ["A prime needs exactly two factors"],
-             "fallback": True, "fallback_kind": "gemini",
-             "ai_generated": True}
-    _patch_ai(monkeypatch, prose)
-    # "abacus kya hota hai" is a Wave-177 knowledge ask the
-    # curated layers miss — it genuinely reaches the legs.
+def test_abacus_knowledge_is_answered_locally_without_ai(monkeypatch):
+    calls = _patch_ai(monkeypatch, {
+        "type": "Ganitra", "op": "gemini",
+        "answer": "provider must not be used",
+        "steps": [], "fallback": True, "fallback_kind": "gemini",
+    })
     out = fallback_answer("abacus kya hota hai")
-    assert str(out.get("answer")) == \
-        "Because it has only one factor"
+    assert not calls
+    assert out.get("fallback_kind") == "local_intelligence"
+    assert "counting tool" in out.get("answer", "")
 
 
 # Wave 205 (test-loop find, 20 Nov): "ke baad kaunsa ... aata hai" phrasing
