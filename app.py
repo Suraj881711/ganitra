@@ -38,7 +38,6 @@ import groups as study_groups
 import ocr
 import photofix
 import gemini_vision
-import weak_practice
 import progress as progress_mod
 import chats
 import thoughts
@@ -101,6 +100,7 @@ class _LazyModule:
 
 
 full_paper = _LazyModule("full_paper")
+weak_practice = _LazyModule("weak_practice")
 
 
 _HISTORY_LIMIT = 30
