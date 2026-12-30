@@ -33,6 +33,30 @@ def _mocked_legacy_provider_contracts_only(request, monkeypatch):
     import external_ai
     # Test-only opt-in for mocked adapter contract tests.
     monkeypatch.setattr(external_ai, "EXTERNAL_AI_ENABLED", True)
+    # Historical tests that explicitly assert the provider-chain seam must
+    # reach their mocked provider rather than being satisfied by today's
+    # curated local layer. API-free local behavior is covered separately.
+    module_name = Path(str(request.node.path)).name
+    bypass_local = module_name in {
+        "test_wave107.py", "test_wave108.py", "test_wave111.py",
+        "test_wave117.py", "test_wave119.py", "test_wave131.py",
+        "test_wave133.py", "test_wave134.py", "test_wave136.py",
+        "test_wave158.py", "test_wave183.py", "test_wave185.py",
+        "test_wave202.py", "test_wave228_deploy71.py",
+        "test_wave351_audit.py", "test_wave37_gemini.py",
+        "test_wave41_ai_fallback.py", "test_wave67.py",
+    }
+    if (module_name == "test_wave204.py"
+            and request.node.name in {
+                "test_last_resort_single_leg",
+                "test_last_resort_majority_beats_first_leg",
+                "test_knowledge_miss_reaches_the_ai_legs",
+            }):
+        bypass_local = True
+    if bypass_local:
+        import local_intelligence
+        monkeypatch.setattr(local_intelligence, "answer_local",
+                            lambda *a, **k: None)
 
     def forbidden_network(*args, **kwargs):
         raise AssertionError("real external AI network transport is forbidden in tests")
