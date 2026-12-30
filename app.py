@@ -21,8 +21,6 @@ from i18n import (LANG_NAMES, SPEECH_LANGS, SUPPORTED_LANGS,
                   advice_for, explanation_for, get_strings,
                   normalise_lang, remark_key_for, result_is_plain,
                   result_unsolvable, solve_failed, teach_for)
-from solver.methods import alternate_methods
-from speedups import methods_nonblocking
 from solver.practice import (QUIZ_DIFFICULTIES, QUIZ_QUESTION_COUNT,
                              QUIZ_SECONDS_PER_QUESTION, QUIZ_TOPICS,
                              check_quiz_answer, generate_practice,
@@ -37,7 +35,6 @@ import topics_data
 from test_mode import (TEST_TIME_LIMIT, TOPIC_LABELS as TEST_TOPICS,
                        check_test_answer, generate_test, worked_steps)
 from solver.answer_cache import get_negative, put_negative
-from solver.router import solve_question
 from fallback import nonmaths_line_for, with_fallback
 from notation import annotate_method, annotate_result, \
     pretty_notation
@@ -54,6 +51,21 @@ import progress as progress_mod
 import chats
 import thoughts
 import security
+
+def alternate_methods(*args, **kwargs):
+    from solver.methods import alternate_methods as _impl
+    return _impl(*args, **kwargs)
+
+
+def methods_nonblocking(*args, **kwargs):
+    from speedups import methods_nonblocking as _impl
+    return _impl(*args, **kwargs)
+
+
+def solve_question(*args, **kwargs):
+    from solver.router import solve_question as _impl
+    return _impl(*args, **kwargs)
+
 
 _HISTORY_LIMIT = 30
 _MISTAKE_LIMIT = 50
