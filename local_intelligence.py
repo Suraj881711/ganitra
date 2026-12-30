@@ -314,6 +314,14 @@ def answer_local(question, lang=None, include_general=False):
     for pattern, english, roman in facts:
         if not re.search(pattern, low, re.IGNORECASE):
             continue
+        # Origin questions must reach the specific historical fact below,
+        # not be answered by a broad definition card.
+        asks_origin = bool(re.search(
+            r"\\b(?:who|kisne|invent|introduced|discover|diya|banaya)\\b",
+            low))
+        if asks_origin and ("number\\s+system" in pattern
+                            or "gravity" in pattern):
+            continue
         # "Who gave/discovered Fibonacci?" is a history question,
         # not a request to define the sequence; leave it to the
         # existing history-fact catalogue.
