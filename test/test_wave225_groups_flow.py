@@ -124,18 +124,18 @@ def test_name_called_general_question_is_answered(app, group_ab,
     assert "New Delhi" in ganitra[0]["body"]
 
 
-def test_name_called_nonmaths_gets_the_maths_only_line(app, group_ab,
-                                                       monkeypatch):
+def test_name_called_general_story_gets_a_real_answer(app, group_ab,
+                                              monkeypatch):
     gid, _owner, a_id, _b = group_ab
     monkeypatch.setattr(study_groups, "_solve", lambda text: {
-        "answer": "Ganitra only solves Maths questions.",
-        "steps": [], "fallback_kind": "nonmaths", "plain": True})
+        "answer": "Ek baccha roz mehnat karta tha aur apne sapne poore karta tha.",
+        "steps": ["Ek baccha roz padhai karta tha.", "Uski mehnat se use safalta mili."],
+        "fallback_kind": "local_intelligence"})
     _post, ganitra, err = study_groups.post_message(
         gid, a_id, "Ganitra, ek kahani sunao")
     assert err is None
-    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra_note"
-    assert "only solves Maths" in ganitra[0]["body"]
-
+    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
+    assert "mehnat" in ganitra[0]["body"]
 
 def test_unaddressed_general_chat_stays_silent(app, group_ab,
                                                monkeypatch):
