@@ -256,7 +256,7 @@ def test_strict_quadratic_fast_lane_returns_verified_minimal_payload(client):
     assert body["ok"] is True
     result = body["result"]
     assert "fallback_kind" not in result or not result.get("fallback_kind")
-    assert result["answer"] == "x = 2 or x = 3"
+    assert result["answer"] == "x = 2, x = 3"
     assert result.get("verified") is True
     assert result.get("steps")
     assert body["methods"] == []
