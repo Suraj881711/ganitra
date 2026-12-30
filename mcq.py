@@ -582,6 +582,15 @@ def _matching_labels(answer_text, options):
                 matched.append(label)
         if matched:
             return matched
+    # "Delhi" is a commonly shortened option label for the
+    # official capital name "New Delhi". Ambiguous duplicate labels
+    # still produce more than one match and are declined by the caller.
+    if re.search(r"\bnew\s+delhi\b", str(answer_text or ""),
+                 re.IGNORECASE):
+        matched = [label for label, text in options
+                   if _clean(text) == "delhi"]
+        if matched:
+            return matched
     return []
 
 

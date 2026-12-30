@@ -4270,7 +4270,7 @@ _KNOWN_WORDS = _VAGUE_WORDS | _FILLER_WORDS | {
     "roots", "power", "cube", "prime", "factor", "factors",
     "expand", "simplify", "graph", "plot", "sin", "cos", "tan",
     "log", "mean", "mode", "median", "hcf", "lcm", "gcd",
-    "theorem", "formula", "interest", "speed", "distance",
+    "theorem", "formula", "interest", "speed", "distance", "shakespeare",
     "time", "number", "numbers", "sum", "product", "difference",
 }
 
@@ -5274,15 +5274,19 @@ def _with_fallback_chain(question, result, lang=None,
 
     # Offline Ganitra intelligence: answer bounded school-level
     # word problems and curated knowledge locally, without provider APIs.
-    if not _is_real(question, result):
-        try:
-            from local_intelligence import answer_local
-            _local = answer_local(
-                question, lang_request or lang, include_general=True)
-        except Exception:
-            _local = None
-        if _local is not None:
-            return _local
+    try:
+        from local_intelligence import answer_local
+        _local = answer_local(
+            question, lang_request or lang, include_general=True)
+    except Exception:
+        _local = None
+    # Prefer a narrowly matched exact local word-problem solution over
+    # a symbolic echo (for example, "300" without story reasoning).
+    if _local is not None and (
+            not _is_real(question, result)
+            or _local.get("op") in (
+                "age_relation", "remaining", "money_remaining")):
+        return _local
     # General questions are first-class requests; do not reject them
     # with the retired maths-only guard. Local verified knowledge and
     # the normal safe fallback layers decide what can be answered.

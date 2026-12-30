@@ -210,6 +210,30 @@ body.group-study-page .gs-composer label{color:#17243b!important}
   </header>
 {% endblock %}
 {% block content %}
+<style id="group-layout-final">
+@media(min-width:901px){
+ body.group-study-page{padding-left:var(--left-sidebar-w,232px)!important;box-sizing:border-box!important}
+ body.group-study-page main{width:100%!important;max-width:none!important;min-width:0!important;margin-left:0!important;box-sizing:border-box!important}
+ body.group-study-page .acct-wrap{width:100%!important;max-width:1180px!important;margin:0 auto 24px!important;min-width:0!important}
+ body.group-study-page .gs-layout{display:grid!important;grid-template-columns:minmax(180px,232px) minmax(0,1fr)!important;gap:16px!important;width:100%!important;min-width:0!important}
+ body.group-study-page .gs-sidebar{display:block!important;min-width:0!important;max-height:calc(100vh - 24px);overflow-y:auto}
+ body.group-study-page .gs-layout>main{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+}
+@media(max-width:900px){
+ body.group-study-page{padding-left:0!important;overflow-x:hidden!important}
+ body.group-study-page main{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+ body.group-study-page .acct-wrap{width:100%!important;max-width:100%!important;margin:0!important;padding:8px!important;min-width:0!important}
+ body.group-study-page .gs-layout{display:block!important;width:100%!important;min-width:0!important;overflow-x:clip!important}
+ body.group-study-page .gs-sidebar,body.group-study-page .gs-tools{display:none!important}
+ body.group-study-page .gs-layout>main{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+ body.group-study-page .gs-tabs{display:flex!important;flex-wrap:wrap!important;max-width:100%!important}
+ body.group-study-page .gs-tabs button{flex:1 1 auto!important;min-width:0!important}
+ body.group-study-page .gs-feed{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:clip!important}
+ body.group-study-page .gs-post,body.group-study-page .gs-body{max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+ body.group-study-page .gs-composer{max-width:calc(100vw - 24px)!important;left:12px!important;right:12px!important;min-width:0!important}
+ body.group-study-page input,body.group-study-page textarea,body.group-study-page button{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+}
+</style>
 {# Wave 213: one group — simple bubbles, a post box, an
    "answer this" form under each maths question, report
    buttons, and admin tools when the viewer is the admin. #}

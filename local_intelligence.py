@@ -37,6 +37,15 @@ def _result(answer, steps, op="local_word_problem"):
     }
 
 
+def _unavailable(answer, op="live_data_unavailable"):
+    return {
+        "type": "Ganitra Local", "op": op, "answer": answer,
+        "steps": [answer], "fallback": True,
+        "fallback_kind": "live_data_unavailable",
+        "verified": False, "ai_verified": False,
+    }
+
+
 def answer_local(question, lang=None, include_general=False):
     """Return a deterministic answer dict, or None when not confidently matched."""
     q = str(question or "").strip()
@@ -61,6 +70,15 @@ def answer_local(question, lang=None, include_general=False):
         r"ghante|bache|kharch|kharidi|aalu|ladke|ladkiyan|batao)\b", low))
     hindi = lang in ("hi", "hinglish") or hinglish or has_devanagari
 
+    # Live sports results are time-sensitive: never invent an offline score.
+    if include_general and re.search(r"\b(?:cricket|match|ipl|odi|t20)\b", low) and re.search(
+            r"\b(?:score|runs?|wickets?|result|who won|kitne|kya hua)\b", low):
+        if has_devanagari:
+            return _unavailable("मेरे पास अभी लाइव क्रिकेट स्कोर या मैच अपडेट की पहुँच नहीं है, इसलिए मैं अनुमान से जवाब नहीं दूँगा।")
+        if hindi:
+            return _unavailable("Mere paas abhi live cricket score ya match update ki access nahi hai, isliye main andaza laga kar jawab nahi dunga.")
+        return _unavailable("I can't access live cricket scores or match updates offline, so I won't guess the result.")
+
     # Age statements with an explicit father/son relation.
     age_match = re.search(
         r"father\s+is\s+(\d+)\s+years?\s+old.*?son\s+is\s+(\d+)\s+years?\s+old",
@@ -76,18 +94,30 @@ def answer_local(question, lang=None, include_general=False):
 
     # Two-time-point father/son age relation, solved exactly.
     if ("years ago" in low and "times as old" in low
-            and ("hence" in low or "years later" in low) and len(ns) >= 4):
-        ago, past_ratio, later, future_ratio = ns[:4]
-        if past_ratio > future_ratio > 0:
-            son = (later * (future_ratio - 1) + ago * (past_ratio - 1)) / (past_ratio - future_ratio)
-            father = future_ratio * son + later * (future_ratio - 1)
-            if son >= 0 and father >= son:
-                return _result(
-                    f"Father is {_fmt(father)} years old; son is {_fmt(son)} years old.",
-                    [f"{_fmt(ago)} years ago: father = {_fmt(past_ratio)} × son.",
-                     f"{_fmt(later)} years hence: father = {_fmt(future_ratio)} × son.",
-                     f"Solving the two equations gives son = {_fmt(son)} years and father = {_fmt(father)} years."],
-                    "age_relation")
+            and ("hence" in low or "years later" in low)):
+        ago_match = re.search(r"(\d+)\s+years?\s+ago", low)
+        past_match = re.search(r"(\d+)\s+times?\s+as old as", low)
+        later_match = re.search(r"(\d+)\s+years?\s+(?:hence|later)", low)
+        future_tail = low[later_match.end():] if later_match else ""
+        future_match = re.search(
+            r"(twice|double|(\d+)\s+times?\s+as old)", future_tail)
+        if ago_match and past_match and later_match and future_match:
+            ago = Fraction(ago_match.group(1))
+            past_ratio = Fraction(past_match.group(1))
+            later = Fraction(later_match.group(1))
+            future_ratio = (Fraction(2) if future_match.group(1)
+                            in ("twice", "double")
+                            else Fraction(future_match.group(2)))
+            if past_ratio > future_ratio > 0:
+                son = (later * (future_ratio - 1) + ago * (past_ratio - 1)) / (past_ratio - future_ratio)
+                father = future_ratio * son + later * (future_ratio - 1)
+                if son >= 0 and father >= son:
+                    return _result(
+                        f"Father is {_fmt(father)} years old; son is {_fmt(son)} years old.",
+                        [f"{_fmt(ago)} years ago: father = {_fmt(past_ratio)} × son.",
+                         f"{_fmt(later)} years hence: father = {_fmt(future_ratio)} × son.",
+                         f"Solving the two equations gives son = {_fmt(son)} years and father = {_fmt(father)} years."],
+                        "age_relation")
 
     # Square-root wording, including common student spelling variants.
     if re.search(r"square\s*root|squar\s*root|sqrt|वर्गमूल|वर्ग मूल", low) and len(ns) == 1:
@@ -335,6 +365,14 @@ def answer_local(question, lang=None, include_general=False):
         # Curated school-level facts only. Unknown topics deliberately
         # decline instead of fabricating a fluent-looking answer.
         general_facts = (
+            (r"\b(?:who\s+is\s+(?:the\s+)?pm\s+of\s+india|india.?s\s+prime\s+minister|bharat\s+ke\s+pradhan\s+mantri)\b|प्रधानमंत्री",
+             "India's Prime Minister is Narendra Modi.",
+             "Bharat ke Pradhan Mantri Narendra Modi hain.",
+             "भारत के प्रधानमंत्री नरेंद्र मोदी हैं।"),
+            (r"\bwho\s+discovered\s+gravity\b|\bwho\s+formulated\s+the\s+law\s+of\s+gravity\b|gravity\s+kisne\s+discover",
+             "Isaac Newton formulated the law of universal gravitation; he did not discover the fact that objects fall.",
+             "Isaac Newton ne universal gravitation ka law formulate kiya tha; unhone girti hui cheezon ko pehli baar discover nahi kiya tha.",
+             "आइज़ैक न्यूटन ने सार्वत्रिक गुरुत्वाकर्षण का नियम प्रतिपादित किया था; उन्होंने वस्तुओं के गिरने की घटना पहली बार खोजी नहीं थी।"),
             (r"\b(?:capital\s+of\s+india|bharat\s+ki\s+rajdhani|india.?s\s+capital)\b|भारत की राजधानी",
              "The capital of India is New Delhi.",
              "Bharat ki rajdhani New Delhi hai.",
