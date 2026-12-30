@@ -2076,11 +2076,6 @@ def api_solve_stream():
     writes (a streaming response's session cookie is fixed
     before the first chunk leaves, so those writes cannot
     happen here)."""
-    from ai_stream import sse_event, stream_ai_events, \
-        stream_enabled
-    if not stream_enabled():
-        return jsonify({"ok": False,
-                        "message": "streaming is off"}), 404
     data = _json_object()
     lang = normalise_lang(session.get("lang", "en"))
     strings = get_strings(lang)
@@ -2108,6 +2103,12 @@ def api_solve_stream():
                         "message": strings["api_rate_limited"],
                         **_lang_fields(lang, strings,
                                         False)}), 429
+
+    # Check the exact stream flag without importing ai_stream. Strict
+    # quadratics must be answered before the optional stream/provider path.
+    if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
+        return jsonify({"ok": False,
+                        "message": "streaming is off"}), 404
 
     # Mirror the deterministic quadratic hot path on the streaming
     # endpoint. The browser prefers this route when GANITRA_AI_STREAM=1;
@@ -2163,8 +2164,13 @@ def api_solve_stream():
             if _stream_shown is not None:
                 _stream_payload["result"] = annotate_result(
                     dict(_stream_shown))
-        return _sse_response(sse_event({
-            "type": "final", "payload": _stream_payload}))
+        _stream_frame = "data: " + json.dumps(
+            {"type": "final", "payload": _stream_payload},
+            ensure_ascii=False, separators=(",", ":")) + "\\n\\n"
+        return _sse_response(_stream_frame)
+
+    # Non-quadratic requests may now import the streaming module.
+    from ai_stream import sse_event, stream_ai_events
 
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —
