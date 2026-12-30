@@ -592,3 +592,17 @@ def test_contextual_reply_to_question_is_not_misclassified_as_peer_answer(
     assert len(ganitra) == 1
     assert ganitra[0]["reply_to"] == post["id"]
     assert "chemical energy" in ganitra[0]["body"]
+
+
+def test_group_page_renders_accessible_fixed_composer_on_mobile_and_desktop(
+        trio, group_ab):
+    _owner, member_a, _member_b = trio
+    gid, _owner_id, _a_id, _b_id = group_ab
+    response = member_a.get(f"/groups/{gid}")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert 'id="gs-msg"' in html
+    assert 'class="acct-list gs-composer"' in html
+    assert "Wave 234: production group layout repair" in html
+    assert "position:fixed!important" in html
+    assert "group-study-page" in html
