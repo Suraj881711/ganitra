@@ -133,6 +133,11 @@ def answer_local(question, lang=None, include_general=False):
     # Distance = speed × time (train / vehicle story problems).
     if (any(w in low for w in ("train", "speed", "chaal", "गति"))
             and any(w in low for w in ("hour", "hours", "ghante", "घंटे"))
+            and any(w in low for w in (
+                "distance", "kitni dur", "kitna door", "kitni doori",
+                "how far", "how much distance", "कितनी दूरी"))
+            and not any(w in low for w in (
+                "how long", "kitna time", "kitne ghante", "time lagega"))
             and len(ns) == 2
             and not re.search(r"[+*()]|\bthen\b|\bphir\b", low)):
         speed, hours = ns[0], ns[1]
