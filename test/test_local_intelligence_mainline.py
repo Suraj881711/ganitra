@@ -200,7 +200,8 @@ def test_copy_button_uses_clipboard_and_legacy_fallback():
     source = (Path(__file__).resolve().parent.parent /
               "templates" / "index.html").read_text(encoding="utf-8")
     assert "navigator.clipboard.writeText(text)" in source
-    assert 'document.execCommand("copy")' in source
+    assert 'document.execCommand("copy") === true' in source
+    assert 'navigator.clipboard.writeText(text).then(done, legacyCopy)' in source
     assert 'copyBtn.addEventListener("click"' in source
 
 
