@@ -247,14 +247,6 @@ def test_advice_battery(question, meta_id, flavour):
 # 3. Guards — the old behaviour, untouched
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("question,kind", [
-    ("What is the capital of France?", "nonmaths"),
-    ("Who is the president of India?", "nonmaths"),
-    ("Who discovered gravity?", "science"),
-    ("asdf qwer zxcv", "not_found"),
-    ("History ki taiyaari kaise karu?", "not_found"),
-    ("English ki practice kaise karu?", "not_found"),
-])
 @pytest.mark.parametrize("question,answer_part", [
     ("भारत की राजधानी क्या है?", "नई दिल्ली"),
     ("What is photosynthesis?", "green plants"),
@@ -274,6 +266,14 @@ def test_curated_school_facts_use_local_intelligence_without_ai(
     assert calls == []
 
 
+@pytest.mark.parametrize("question,kind", [
+    ("What is the capital of France?", "nonmaths"),
+    ("Who is the president of India?", "nonmaths"),
+    ("Who discovered gravity?", "science"),
+    ("asdf qwer zxcv", "not_found"),
+    ("History ki taiyaari kaise karu?", "not_found"),
+    ("English ki practice kaise karu?", "not_found"),
+])
 def test_guards_unchanged(question, kind):
     r = _meta(question)
     assert r.get("fallback_kind") == kind, r
