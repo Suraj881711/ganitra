@@ -658,26 +658,6 @@ def api_question_understanding():
     return jsonify({"ok": True, "analysis": analysis})
 
 
-def _strict_quadratic_method(result, lang="en"):
-    """A light, exact factorisation method for the strict fast lane."""
-    coefficients = (result or {}).get("coefficients") or {}
-    roots = re.findall(r"x\\s*=\\s*([^,]+)", str(
-        (result or {}).get("answer") or ""))
-    if len(roots) != 2:
-        return []
-    a = coefficients.get("a", 1)
-    label = "गुणनखंड विधि" if lang == "hi" else "Factorisation"
-    steps = [
-        "Use the exact roots to write the linear factors.",
-        f"{a}·(x - ({roots[0]}))·(x - ({roots[1]})) = 0.",
-        f"Set each factor equal to zero: {result.get('answer')}.",
-    ]
-    return [annotate_method({
-        "id": "quadratic_factorisation", "label": label,
-        "steps": steps, "answer": result.get("answer", ""),
-    })]
-
-
 def _strict_quadratic_chat_result(question):
     from quadratic_fast import solve_strict_quadratic
     return solve_strict_quadratic(question)
@@ -763,7 +743,7 @@ def api_solve():
                             or "A quadratic equation has the form ax² + bx + c = 0."),
             "advice": (advice_for(_quadratic, lang)
                        or "Substitute each root into the original equation to check it."),
-            "methods": _strict_quadratic_method(_quadratic, lang),
+            "methods": [],
             "teach": (teach_for(_quadratic, lang)
                      or ["A quadratic equation has degree two and can have two real roots."]),
             "w122": w122_payload(
@@ -2212,7 +2192,7 @@ def api_solve_stream():
                             or "A quadratic equation has the form ax² + bx + c = 0."),
             "advice": (advice_for(_stream_quadratic, lang)
                        or "Substitute each root into the original equation to check it."),
-            "methods": _strict_quadratic_method(_stream_quadratic, lang),
+            "methods": [],
             "teach": (teach_for(_stream_quadratic, lang)
                      or ["A quadratic equation has degree two and can have two real roots."]),
             "w122": w122_payload(
