@@ -187,15 +187,13 @@ def test_true_gibberish_still_gibberish():
     "Leibniz ne kya diya tha",
     "What did Euler contribute?",
 ])
-def test_knowledge_miss_reaches_ai(monkeypatch, question):
-    # No curated entry exists for Euler / Leibniz — the
-    # intent must still reach the verified-AI chain.
+def test_knowledge_miss_uses_local_answer_before_ai(monkeypatch, question):
     assert meta_result(question) is None
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer(question)
-    assert calls, "AI chain was never consulted"
-    assert r.get("answer") == "AI sentinel"
-    assert r.get("fallback_kind") != "not_found"
+    assert not calls, "known offline knowledge must not reach provider"
+    assert r.get("fallback_kind") == "local_intelligence"
+    assert r.get("answer")
 
 
 @pytest.mark.parametrize("question", [
