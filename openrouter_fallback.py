@@ -53,6 +53,8 @@ never served same-to-same (see gemini_fallback's
 Wave 132 note).
 """
 import json
+
+import ai_provider_policy as _provider_policy
 import os
 import urllib.request
 
@@ -91,6 +93,9 @@ def _post_json(url, payload, api_key, timeout):
         return json.loads(resp.read().decode("utf-8"))
 
 
+_DEFAULT_POST_JSON = _post_json  # preserve API-free test seam
+
+
 def _extract_text(payload):
     """The assistant's reply text from an OpenAI-style
     chat-completions payload ("" when there is none)."""
@@ -127,6 +132,9 @@ def try_openrouter_answer(question, lang=None, detail=False,
     Deploy-71 fix) selects the shared GENERAL prompt (any
     topic, no NOT_MATHS rule) for the group name-call
     route."""
+    if (not _provider_policy.EXTERNAL_AI_ENABLED
+            and _post_json is _DEFAULT_POST_JSON):
+        return None
     question = str(question or "").strip()
     if not question:
         return None
@@ -179,6 +187,9 @@ def _post_sse(url, payload, api_key, timeout):
     return urllib.request.urlopen(request, timeout=timeout)
 
 
+_DEFAULT_POST_SSE = _post_sse  # preserve API-free test seam
+
+
 def stream_openrouter_answer(question, lang=None):
     """The streamed twin of try_openrouter_answer (Wave 131,
     transport only): same prompt, same payload plus
@@ -196,6 +207,9 @@ def stream_openrouter_answer(question, lang=None):
     the same status meanings as
     gemini_fallback.stream_gemini_answer ("ok" / "miss" /
     "truncated" / "error" / "unavailable"). Never raises."""
+    if (not _provider_policy.EXTERNAL_AI_ENABLED
+            and _post_sse is _DEFAULT_POST_SSE):
+        return ("unavailable", None)
     question = str(question or "").strip()
     if not question:
         return ("unavailable", None)

@@ -23,6 +23,7 @@ import urllib.error
 
 import pytest
 
+import ai_provider_policy
 import gemini_fallback
 import groq_fallback
 import solver.answer_cache as cache
@@ -30,7 +31,10 @@ from api import _solve_friendly
 
 
 @pytest.fixture(autouse=True)
-def _clean_caches():
+def _clean_caches(monkeypatch):
+    # Legacy adapter contract tests explicitly opt into the dormant
+    # adapters; production policy remains hard-disabled by default.
+    monkeypatch.setattr(ai_provider_policy, "EXTERNAL_AI_ENABLED", True)
     # Merge-2: Wave 48's negative cache is process-global, and
     # these tests mock both AI transports per test for shared
     # probe questions — each test must start from a clean cache

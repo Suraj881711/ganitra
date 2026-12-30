@@ -1,10 +1,8 @@
 """Deep Question Understanding (DQI) — conservative pre-solver analysis.
 
-This module does not solve questions and never repairs mathematical
-content. It builds an auditable representation of what the student
-wrote, extracts explicit constraints, detects likely multi-question
-input and identifies only high-confidence ambiguity that warrants a
-clarification. Unknown phrasing is preserved, not guessed.
+This module keeps the current DQI response while exposing the legacy
+question-understanding helpers used by existing callers and tests. It does
+not solve or repair mathematical content.
 """
 from __future__ import annotations
 
@@ -42,6 +40,13 @@ _AMBIGUOUS_MARKERS = (
      "A condition is introduced but not completed."),
     (re.compile(r"(?:=|≤|≥|<|>)\s*$"), "unfinished_relation",
      "A mathematical relation has no right-hand expression."),
+)
+_QUANTITY = re.compile(
+    r"(?<![A-Za-z0-9_])[-+]?(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?)(?:\s*(?:%|[A-Za-z°][A-Za-z0-9°^/]*)?)"
+)
+_CONTEXT_REFERENCE = re.compile(
+    r"\b(this|that|these|those|it|above|same|previous|iske|isko|uska|yeh|ye|woh)\b",
+    re.I,
 )
 
 
@@ -87,17 +92,63 @@ def _language_hint(text: str) -> str:
 
 
 def _split_questions(text: str) -> list[str]:
-    # Split only on strong boundaries. A comma is deliberately not a boundary:
-    # it commonly separates data in statistics and sequence questions.
+    # Split only on strong boundaries. A comma is deliberately not a boundary.
     parts = [p.strip(" \n\t-") for p in _QUESTION_SPLIT.split(text)]
     return [p for p in parts if p]
 
 
-def analyze_question(text, *, source="text", ocr_confidence=None) -> dict:
+def _legacy_action(text: str, intent: str) -> str:
+    """Map DQI intent to the established action vocabulary."""
+    low = text.lower()
+    if intent == "prove" or re.search(r"\b(prove|show that)\b", low):
+        return "prove_or_check"
+    if intent == "graph" or re.search(r"\b(draw|plot)\b.*\b(graph)\b|\bgraph of\b", low):
+        return "visualise"
+    if intent == "explain":
+        return "explain"
+    if intent in {"solve", "evaluate", "simplify", "differentiate", "integrate"}:
+        return "solve"
+    if re.search(r"\b(find|calculate|compute|determine|area|perimeter|mean)\b", low):
+        return "solve"
+    return "unknown"
+
+
+def _requested_outputs(text: str) -> list[str]:
+    low = text.lower()
+    outputs = []
+    if re.search(r"\b(step\s*[- ]?\s*by\s*[- ]?\s*step|show steps|with steps|steps)\b", low):
+        outputs.append("steps")
+    if re.search(r"\b(units?|unit conversion|with units)\b", low):
+        outputs.append("units")
+    if re.search(r"\b(explain|explanation|reasoning|why)\b", low):
+        outputs.append("explanation")
+    if re.search(r"\b(graph|plot)\b", low):
+        outputs.append("graph")
+    return outputs
+
+
+def _missing_rectangle_dimensions(text: str) -> bool:
+    low = text.lower()
+    if not re.search(r"\brectangle\b", low):
+        return False
+    has_length = bool(re.search(r"\b(length| लंबाई)\b", low))
+    has_breadth = bool(re.search(r"\b(breadth|width| चौड़ाई)\b", low))
+    # A named dimension must also carry a value; merely mentioning it is not enough.
+    length_value = bool(re.search(r"\b(length)\s*(?:of|=|:)?\s*[-+]?\d", low))
+    breadth_value = bool(re.search(r"\b(breadth|width)\s*(?:of|=|:)?\s*[-+]?\d", low))
+    if length_value and breadth_value:
+        return False
+    if not has_length and not has_breadth:
+        return True
+    return not (length_value and breadth_value)
+
+
+def analyze_question(text, *, source="text", ocr_confidence=None,
+                     history_available=False) -> dict:
     """Return a structured, JSON-safe reading of a student question.
 
-    source is descriptive metadata only (text/hinglish/image/pdf/handwriting).
-    OCR confidence is accepted as 0..100; it is never fabricated.
+    Legacy fields are included alongside DQI fields so existing callers remain
+    compatible. History is used only to resolve explicit contextual references.
     """
     raw = text if isinstance(text, str) else ""
     if len(raw) > MAX_INPUT_CHARS:
@@ -109,16 +160,21 @@ def analyze_question(text, *, source="text", ocr_confidence=None) -> dict:
         if re.search(pattern, low, re.I):
             intent, score = candidate, 0.94
             break
+    if intent == "unknown" and re.search(r"\b(find|calculate|compute|determine)\b", low):
+        intent, score = "solve", 0.82
+
     pieces = _split_questions(clean)
     conditions = []
     for line in re.split(r"[\n;]+", clean):
         if any(marker in line.lower() for marker in _CONDITION_MARKERS):
             conditions.append(line.strip())
+
     codes, notes = [], []
     for pattern, code, note in _AMBIGUOUS_MARKERS:
         if pattern.search(clean):
             codes.append(code)
             notes.append(note)
+
     confidence = None
     try:
         if ocr_confidence is not None:
@@ -128,10 +184,29 @@ def analyze_question(text, *, source="text", ocr_confidence=None) -> dict:
     if confidence is not None and confidence < 60:
         codes.append("low_ocr_confidence")
         notes.append("The source reading has low OCR confidence; verify it before solving.")
-    # Never ask a student to clarify merely because the intent is unknown.
+
+    missing_information = []
+    rectangle_missing = _missing_rectangle_dimensions(clean)
+    if rectangle_missing:
+        missing_information.extend(["length", "breadth"])
+        codes.append("missing_rectangle_dimensions")
+        notes.append("Rectangle area requires both length and breadth.")
+    contextual_reference = bool(_CONTEXT_REFERENCE.search(clean))
+    if contextual_reference and not history_available:
+        missing_information.append("referenced_context")
+        codes.append("missing_referenced_context")
+        notes.append("The question refers to context that is not available.")
+
     needs = bool(codes)
     reason = notes[0] if notes else None
-    return QuestionAnalysis(
+    numbers = _NUMBER.findall(clean)
+    quantities = [q.strip() for q in _QUANTITY.findall(clean) if q.strip()]
+    # Preserve the bare fractional value as well as its unit-bearing quantity.
+    # Older callers/tests consume the fraction token independently.
+    for fraction in re.findall(r"\d+/\d+", clean):
+        if fraction not in quantities:
+            quantities.append(fraction)
+    result = QuestionAnalysis(
         original_text=raw,
         normalized_text=clean,
         language_hint=_language_hint(clean),
@@ -141,7 +216,7 @@ def analyze_question(text, *, source="text", ocr_confidence=None) -> dict:
         intent_confidence=score,
         question_count=max(1, len(pieces)) if clean else 0,
         subquestions=pieces,
-        numbers=_NUMBER.findall(clean),
+        numbers=numbers,
         conditions=conditions,
         ambiguity_codes=codes,
         ambiguity_notes=notes,
@@ -150,5 +225,51 @@ def analyze_question(text, *, source="text", ocr_confidence=None) -> dict:
         safe_to_route=not needs,
     ).to_dict()
 
+    # Backward-compatible response contract consumed by older callers.
+    result.update({
+        "action": _legacy_action(clean, intent),
+        "quantities": quantities,
+        "requested_outputs": _requested_outputs(clean),
+        "missing_information": missing_information,
+    })
+    return result
 
-__all__ = ["QuestionAnalysis", "analyze_question", "MAX_INPUT_CHARS"]
+
+def clarification_question(analysis: dict) -> str:
+    """Return a concise, deterministic clarification for known missing inputs."""
+    missing = set((analysis or {}).get("missing_information") or [])
+    if {"length", "breadth"}.issubset(missing):
+        return "Please provide the rectangle's length and breadth."
+    if "referenced_context" in missing:
+        return "Please share the question or context you want me to explain."
+    reason = (analysis or {}).get("clarification_reason")
+    if reason:
+        return "Please clarify the incomplete or unclear part of the question."
+    return ""
+
+
+def _normalise_transcription(text: str) -> str:
+    if not isinstance(text, str):
+        return ""
+    value = _normalise_surface(text).lower()
+    value = re.sub(r"\s+", "", value)
+    return value
+
+
+def compare_transcriptions(first: str, second: str) -> dict:
+    """Compare two OCR/transcription readings without silently choosing one."""
+    left = _normalise_transcription(first)
+    right = _normalise_transcription(second)
+    agreement = left == right
+    return {
+        "agreement": agreement,
+        "needs_student_confirmation": not agreement,
+        "first_normalized": left,
+        "second_normalized": right,
+    }
+
+
+__all__ = [
+    "QuestionAnalysis", "analyze_question", "MAX_INPUT_CHARS",
+    "clarification_question", "compare_transcriptions",
+]

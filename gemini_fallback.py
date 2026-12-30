@@ -76,6 +76,8 @@ streamGenerateContent SSE endpoint. It changes nothing
 about WHAT is answered, only WHEN the pieces arrive.
 """
 import json
+
+import ai_provider_policy as _provider_policy
 import os
 import re
 import urllib.error
@@ -305,6 +307,9 @@ def _post_json(url, payload, api_key, timeout):
         return json.loads(resp.read().decode("utf-8"))
 
 
+_DEFAULT_POST_JSON = _post_json  # preserve API-free test seam
+
+
 def _extract_text(payload):
     parts = []
     for candidate in (payload or {}).get("candidates", []) or []:
@@ -497,6 +502,9 @@ def try_gemini_answer(question, lang=None, detail=False,
     GENERAL prompt (any topic, no NOT_MATHS rule) for the
     group name-call route; the default False is again
     byte-identical to before."""
+    if (not _provider_policy.EXTERNAL_AI_ENABLED
+            and _post_json is _DEFAULT_POST_JSON):
+        return None
     question = str(question or "").strip()
     if not question:
         return None
@@ -562,6 +570,9 @@ def _post_sse(url, payload, api_key, timeout):
     request.add_header("Content-Type", "application/json")
     request.add_header("x-goog-api-key", api_key)
     return urllib.request.urlopen(request, timeout=timeout)
+
+
+_DEFAULT_POST_SSE = _post_sse  # preserve API-free test seam
 
 
 def _iter_sse_payloads(resp):
@@ -636,6 +647,9 @@ def stream_gemini_answer(question, lang=None):
     - "unavailable" no key / no question.
 
     Never raises."""
+    if (not _provider_policy.EXTERNAL_AI_ENABLED
+            and _post_sse is _DEFAULT_POST_SSE):
+        return ("unavailable", None)
     question = str(question or "").strip()
     if not question:
         return ("unavailable", None)
