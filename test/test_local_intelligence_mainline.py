@@ -1,0 +1,90 @@
+"""Offline intelligence and provider-shutdown contract for mainline."""
+
+import pytest
+
+import ai_provider_policy
+import fallback
+import groups
+from local_intelligence import answer_local
+
+
+def test_provider_policy_is_hard_off():
+    assert ai_provider_policy.EXTERNAL_AI_ENABLED is False
+
+
+def test_local_word_problem_is_reachable_from_private_fallback():
+    result = fallback.fallback_answer(
+        "train ki speed 60 hai aur 3 ghante chali toh kitni dur gayi")
+    assert result["answer"] == "180 km"
+    assert result["fallback_kind"] == "local_intelligence"
+    assert result["steps"]
+
+
+def test_local_general_school_knowledge_is_reachable_without_provider(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("provider verification must not be called")
+    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
+    result = fallback.fallback_answer("What is the capital of India?")
+    assert result["fallback_kind"] == "local_intelligence"
+    assert "New Delhi" in result["answer"]
+
+
+def test_group_name_call_uses_offline_school_knowledge(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("group name-call must not enter provider chain")
+    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
+    result = groups._named_answer("Ganitra, what is the capital of India?")
+    assert result is not None
+    assert "New Delhi" in result["answer"]
+
+
+def test_local_knowledge_supports_english_hinglish_and_devanagari():
+    english = answer_local("What is gravity?", include_general=True)
+    roman = answer_local("Gravity kya hoti hai?", lang="hinglish",
+                         include_general=True)
+    devanagari = answer_local("गुरुत्वाकर्षण क्या है?", lang="hi",
+                              include_general=True)
+    assert "Gravity" in english["answer"]
+    assert "Gravity" in roman["answer"]
+    assert "गुरुत्वाकर्षण" in devanagari["answer"]
+
+
+def test_unknown_general_question_declines_instead_of_inventing():
+    assert answer_local(
+        "Who won a local school contest yesterday?",
+        include_general=True) is None
+
+
+def test_all_external_adapters_remain_off_with_keys_present(monkeypatch):
+    import requests
+    import ai_brain
+    import ai_stream
+    import gemini_vision
+    import gemini_fallback
+    import groq_fallback
+    import openrouter_fallback
+
+    for key in (
+        "GANITRA_GEMINI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY",
+        "GANITRA_GROQ_API_KEY", "GROQ_API_KEY",
+        "GANITRA_OPENROUTER_API_KEY", "OPENROUTER_API_KEY",
+    ):
+        monkeypatch.setenv(key, "configured-but-must-not-be-used")
+
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external HTTP transport must never run")
+    monkeypatch.setattr(requests, "post", forbidden)
+
+    assert gemini_fallback.try_gemini_answer("Explain gravity") is None
+    assert groq_fallback.try_groq_answer("Explain gravity") is None
+    assert openrouter_fallback.try_openrouter_answer("Explain gravity") is None
+    with pytest.raises(gemini_vision.VisionUnavailable):
+        gemini_vision.transcribe_detailed(b"fake image", "image/png")
+
+    assert ai_brain.brain_answer("Explain gravity") is None
+    stream = ai_stream.stream_ai_events("Explain gravity", False)
+    with pytest.raises(StopIteration):
+        next(stream)
+    assert calls == []
