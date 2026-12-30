@@ -46,6 +46,19 @@ def answer_local(question, lang=None):
         r"ghante|bache|kharch|kharidi|aalu|ladke|ladkiyan|batao)\b", low))
     hindi = lang in ("hi", "hinglish") or hinglish
 
+    # Age statements with an explicit father/son relation.
+    age_match = re.search(
+        r"father\s+is\s+(\d+)\s+years?\s+old.*?son\s+is\s+(\d+)\s+years?\s+old",
+        low)
+    if age_match:
+        father, son = int(age_match.group(1)), int(age_match.group(2))
+        if father >= son >= 0:
+            return _result(
+                f"Father is {father} years old; son is {son} years old.",
+                [f"The statement gives the father's age as {father} years.",
+                 f"It gives the son's age as {son} years."],
+                "age_statement")
+
     # Square-root wording, including common student spelling variants.
     if re.search(r"square\s*root|squar\s*root|sqrt|वर्गमूल|वर्ग मूल", low) and len(ns) == 1:
         n = ns[0]
