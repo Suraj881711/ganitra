@@ -44,7 +44,7 @@ def answer_local(question, lang=None, include_general=False):
     # Let the dedicated MCQ extractor own any question carrying
     # answer choices; a nearby GK keyword must not answer the stem
     # while ignoring the options.
-    if re.search(r"\\(\s*[a-d]\s*\\)|\boptions?\s+are\b|\b[a-d]\\.\s+\\S", low):
+    if re.search(r"\(\s*[a-d]\s*\)|\boptions?\s+are\b|\b[a-d]\.\s+\S", low):
         return None
     ns = _numbers(q)
     has_devanagari = bool(re.search(r"[\u0900-\u097f]", q))
@@ -308,6 +308,14 @@ def answer_local(question, lang=None, include_general=False):
              "The capital of India is New Delhi.",
              "Bharat ki rajdhani New Delhi hai.",
              "भारत की राजधानी नई दिल्ली है।"),
+            (r"\b(?:capital\s+of\s+france|france.?s\s+capital|france\s+ki\s+rajdhani)\b|फ्रांस की राजधानी",
+             "The capital of France is Paris.",
+             "France ki rajdhani Paris hai.",
+             "फ्रांस की राजधानी पेरिस है।"),
+            (r"\b(?:binary\s+number\s+system\s+(?:kisne\s+)?(?:diya|invented|introduced)|who\s+(?:introduced|invented)\s+the\s+binary\s+number\s+system)\b",
+             "The modern binary number system is commonly credited to Gottfried Wilhelm Leibniz, who described its arithmetic in 1703; binary numerals have older roots.",
+             "Modern binary number system ko Gottfried Wilhelm Leibniz ne 1703 mein explain kiya tha; binary numerals ka concept isse bhi purana hai.",
+             "आधुनिक द्विआधारी संख्या पद्धति को 1703 में गॉटफ्रीड विल्हेम लाइबनिज़ ने समझाया था; इसके अंकन की जड़ें इससे भी पुरानी हैं।"),
             (r"\bphotosynthesis\b|प्रकाश संश्लेषण",
              "Photosynthesis is how green plants use light energy to turn water and carbon dioxide into sugars, releasing oxygen.",
              "Photosynthesis mein hare paudhe sunlight ki energy se water aur carbon dioxide ko sugar mein badalte hain aur oxygen release karte hain.",
