@@ -252,6 +252,6 @@ def test_voice_controls_have_supported_api_gate_or_clear_disabled_reason():
     assert 'micBtn.style.display = "none"' in source
     assert 'if (callBtn) callBtn.style.display = "none"' in source
     assert "say(L.js_voice_no_api)" in source
-    assert 'if (!( "speechSynthesis" in window)' not in source
+    assert 'if (!("speechSynthesis" in window) && callBtn)' in source
 
 
