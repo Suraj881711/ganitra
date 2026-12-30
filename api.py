@@ -18,10 +18,31 @@ from fallback import log_deferred_not_found, record_outcome, \
     with_fallback
 from followups import w122_payload
 from notation import annotate_method, annotate_result
-from solver.answer_cache import get_negative, put_negative
-from solver.methods import alternate_methods
-from solver.router import solve_question
-from speedups import methods_nonblocking
+def get_negative(*args, **kwargs):
+    from solver.answer_cache import get_negative as _get
+    return _get(*args, **kwargs)
+
+
+def put_negative(*args, **kwargs):
+    from solver.answer_cache import put_negative as _put
+    return _put(*args, **kwargs)
+
+
+def alternate_methods(*args, **kwargs):
+    from solver.methods import alternate_methods as _methods
+    return _methods(*args, **kwargs)
+
+
+def solve_question(*args, **kwargs):
+    from solver.router import solve_question as _solve
+    return _solve(*args, **kwargs)
+
+
+def methods_nonblocking(*args, **kwargs):
+    from speedups import methods_nonblocking as _methods
+    return _methods(*args, **kwargs)
+
+
 
 api_bp = Blueprint("api", __name__)
 
