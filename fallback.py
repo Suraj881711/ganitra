@@ -311,6 +311,13 @@ def _is_real(question, result):
     """True when the solver's result may be shown as-is."""
     if not isinstance(result, dict):
         return False
+    # A non-empty friendly error is still a failed solve. Treating
+    # not-found/error sentinels as real answers used to prevent the
+    # offline intent/knowledge layer from ever seeing them.
+    if (result.get("op") in {"not_found", "error", "vision_unavailable"}
+            or result.get("fallback_kind") in {
+                "not_found", "unverified", "vision_unavailable"}):
+        return False
     if solve_failed(question, result):
         return False
     if _is_soft(result) or _is_junk(question, result):
