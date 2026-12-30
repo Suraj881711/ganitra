@@ -286,8 +286,6 @@ def test_name_called_gk_uses_local_knowledge_when_legs_are_dead(
     assert err is None
     assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
     assert "New Delhi" in ganitra[0]["body"]
-    assert "only solves Maths" in ganitra[0]["body"]
-    assert "New Delhi" not in ganitra[0]["body"]
 
 
 def test_name_called_capital_via_group_route(
