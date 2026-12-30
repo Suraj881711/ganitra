@@ -40,6 +40,14 @@ def _result(answer, steps, op="local_word_problem"):
 def answer_local(question, lang=None, include_general=False):
     """Return a deterministic answer dict, or None when not confidently matched."""
     q = str(question or "").strip()
+    # Apply the same Roman-Hindi / number-word normalization used by the
+    # main request pipeline so direct offline calls understand "ten years
+    # ago", "twelve times", and similar written quantities as well.
+    try:
+        from human_brain import normalize_human_text
+        q = normalize_human_text(q)
+    except Exception:
+        pass
     low = q.lower()
     # Let the dedicated MCQ extractor own any question carrying
     # answer choices; a nearby GK keyword must not answer the stem
