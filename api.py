@@ -735,9 +735,13 @@ def api_solve():
         _history.insert(0, trimmed_history_entry(question, _quadratic))
         session["history"] = _history[:_HISTORY_LIMIT]
         _fast_payload = {
-            "ok": True, "result": _quadratic, "intro": None,
-            "explanation": None, "advice": None,
-            "methods": [], "teach": None,
+            "ok": True,
+            "result": annotate_result(dict(_quadratic)),
+            "intro": None,
+            "explanation": explanation_for(_quadratic, lang),
+            "advice": advice_for(_quadratic, lang),
+            "methods": [],
+            "teach": teach_for(_quadratic, lang),
             "w122": {"chips": [], "step_label": "Step"},
             **_lang_fields(lang, strings, _fast_switched),
         }
@@ -2104,11 +2108,9 @@ def api_solve_stream():
     writes (a streaming response's session cookie is fixed
     before the first chunk leaves, so those writes cannot
     happen here)."""
-    from ai_stream import sse_event, stream_ai_events, \
-        stream_enabled
-    if not stream_enabled():
-        return jsonify({"ok": False,
-                        "message": "streaming is off"}), 404
+    # The strict quadratic lane must run before importing the
+    # streaming/provider module; non-quadratic requests still use
+    # the normal flag-gated stream path below.
     data = _json_object()
     lang = normalise_lang(session.get("lang", "en"))
     strings = get_strings(lang)
@@ -2193,6 +2195,11 @@ def api_solve_stream():
                     dict(_stream_shown))
         return _sse_response(sse_event({
             "type": "final", "payload": _stream_payload}))
+
+    from ai_stream import sse_event, stream_ai_events, stream_enabled
+    if not stream_enabled():
+        return jsonify({"ok": False,
+                        "message": "streaming is off"}), 404
 
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —
