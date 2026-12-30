@@ -2169,11 +2169,14 @@ def api_solve_stream():
         _stream_payload = {
             "ok": True,
             "result": annotate_result(dict(_stream_result)),
-            "intro": None,
-            "explanation": explanation_for(_stream_result, lang),
-            "advice": advice_for(_stream_result, lang),
+            "intro": _intro_for(_stream_result, _stream_fast_question),
+            "explanation": (explanation_for(_stream_result, lang)
+                            or "A quadratic equation has the form ax² + bx + c = 0."),
+            "advice": (advice_for(_stream_result, lang)
+                       or "Substitute each root into the original equation to check it."),
             "methods": [],
-            "teach": teach_for(_stream_result, lang),
+            "teach": (teach_for(_stream_result, lang)
+                     or ["A quadratic equation has degree two and can have two real roots."]),
             "w122": w122_payload(
                 _stream_result, lang=lang,
                 lang_request=(_stream_language_request[0]
