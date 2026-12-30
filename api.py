@@ -222,6 +222,22 @@ def _solve_friendly(question, lang=None, student_class=None,
     natural = natural_check_result(question, lang=lang)
     if natural is not None:
         return natural
+    # Resolve a strict, uniquely matched MCQ before tone/intent handlers
+    # can classify the whole prompt as an unrelated generic request.
+    # Ambiguous or unsolved MCQs still fall through to the normal pipeline.
+    # A cached generic miss must never hide a deterministically solvable MCQ.
+    # Run the existing strict MCQ extractor/solver before consulting the
+    # negative cache; unresolved or ambiguous option sets still fall through.
+    try:
+        from mcq import extract_mcq, mcq_result
+        if extract_mcq(question) is not None:
+            _mcq_result = mcq_result(question)
+        else:
+            _mcq_result = None
+    except Exception:
+        _mcq_result = None
+    if _mcq_result is not None:
+        return _mcq_result
     # Wave 147: the kind-tone pre-pass ("pyar se baat"). A
     # frustrated student's message is cleaned of exactly its
     # abusive words and the CLEANED text is solved, so the
@@ -337,19 +353,6 @@ def _solve_friendly(question, lang=None, student_class=None,
     neg_variant = lang_request
     if detail:
         neg_variant = f"{lang_request or ''}|w136detail"
-    # A cached generic miss must never hide a deterministically solvable MCQ.
-    # Run the existing strict MCQ extractor/solver before consulting the
-    # negative cache; unresolved or ambiguous option sets still fall through.
-    try:
-        from mcq import extract_mcq, mcq_result
-        if extract_mcq(question) is not None:
-            _mcq_result = mcq_result(question)
-        else:
-            _mcq_result = None
-    except Exception:
-        _mcq_result = None
-    if _mcq_result is not None:
-        return _mcq_result
     cached = get_negative(question, variant=neg_variant)
     if cached is not None:
         return cached
