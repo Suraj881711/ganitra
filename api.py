@@ -2243,7 +2243,7 @@ def api_solve_stream():
             return _classic_response
         _classic_frame = "data: " + json.dumps(
             {"type": "final", "payload": _classic_payload},
-            ensure_ascii=False, separators=(",", ":")) + "\\n\\n"
+            ensure_ascii=False, separators=(",", ":")) + "\n\n"
         return _sse_response(_classic_frame)
 
     if _solve_rate_limited():
