@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import time
@@ -2076,9 +2077,10 @@ def api_solve_stream():
     writes (a streaming response's session cookie is fixed
     before the first chunk leaves, so those writes cannot
     happen here)."""
-    from ai_stream import sse_event, stream_ai_events, \
-        stream_enabled
-    if not stream_enabled():
+    # Check the stream flag without importing the AI stream module.
+    # Production has historically enabled this route; the strict quadratic
+    # lane must still run before any stream/provider/solver import.
+    if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
         return jsonify({"ok": False,
                         "message": "streaming is off"}), 404
     data = _json_object()
@@ -2108,6 +2110,37 @@ def api_solve_stream():
                         "message": strings["api_rate_limited"],
                         **_lang_fields(lang, strings,
                                         False)}), 429
+
+    # Same standard-library quadratic lane as /api/solve. Do this
+    # before language/context restoration and before importing ai_stream.
+    _fast_result = _strict_quadratic_result(question)
+    if _fast_result is not None:
+        _fast_chat_key = _chat_key(data)
+        session["last_question"] = question
+        session["last_result"] = _fast_result
+        session["last_result_chat"] = _fast_chat_key
+        _note_anchor(_fast_chat_key, question)
+        session.pop("doubt_step", None)
+        _history = session.get("history", [])
+        _history.insert(0, trimmed_history_entry(question, _fast_result))
+        session["history"] = _history[:_HISTORY_LIMIT]
+        _fast_payload = {
+            "ok": True,
+            "result": annotate_result(dict(_fast_result)),
+            "intro": None, "explanation": None, "advice": None,
+            "methods": [], "teach": None,
+            "w122": {"chips": [], "step_label": "Step"},
+            **_lang_fields(lang, strings, False),
+        }
+        _frame = "data: " + json.dumps(
+            {"type": "final", "payload": _fast_payload},
+            ensure_ascii=False, separators=(",", ":")) + "\n\n"
+        return _sse_response(_frame)
+
+    from ai_stream import sse_event, stream_ai_events, stream_enabled
+    if not stream_enabled():
+        return jsonify({"ok": False,
+                        "message": "streaming is off"}), 404
 
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —
