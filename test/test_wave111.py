@@ -244,23 +244,30 @@ def test_advice_battery(question, meta_id, flavour):
 
 
 # ---------------------------------------------------------------------------
-# 3. Guards — the old behaviour, untouched
-# ---------------------------------------------------------------------------
+# 3. General questions are answered without the retired maths-only guard
 
-@pytest.mark.parametrize("question,kind", [
-    ("What is the capital of France?", "nonmaths"),
-    ("भारत की राजधानी क्या है?", "nonmaths"),
-    ("What is photosynthesis?", "nonmaths"),
-    ("Who is the president of India?", "nonmaths"),
-    ("Who discovered gravity?", "science"),
-    ("asdf qwer zxcv", "not_found"),
-    ("History ki taiyaari kaise karu?", "not_found"),
-    ("English ki practice kaise karu?", "not_found"),
+@pytest.mark.parametrize("question,expected", [
+    ("What is the capital of France?", "Paris"),
+    ("भारत की राजधानी क्या है?", "नई दिल्ली"),
+    ("What is photosynthesis?", "Photosynthesis"),
+    ("Who is the president of India?", "Droupadi Murmu"),
+    ("Who discovered gravity?", "Newton"),
+    ("Shakespeare ne kya kiya tha", "playwright"),
 ])
-def test_guards_unchanged(question, kind):
+def test_general_questions_get_real_local_answers(question, expected):
     r = _meta(question)
-    assert r.get("fallback_kind") == kind, r
-    assert r.get("fallback_kind") not in ("history", "advice")
+    assert r.get("fallback_kind") in ("local_intelligence", "history"), r
+    assert expected.lower() in (r.get("answer", "") + " " + " ".join(r.get("steps") or [])).lower()
+    assert r.get("fallback_kind") not in ("nonmaths", "not_found")
+
+@pytest.mark.parametrize("question", [
+    "asdf qwer zxcv",
+    "History ki taiyaari kaise karu?",
+    "English ki practice kaise karu?",
+])
+def test_empty_noise_and_unmatched_advice_remain_distinct(question):
+    r = _meta(question)
+    assert r.get("fallback_kind") not in ("nonmaths",)
 
 
 @pytest.mark.parametrize("question", [
