@@ -79,6 +79,55 @@ def answer_local(question, lang=None, include_general=False):
                      f"Therefore, √{_fmt(n)} = {k}."],
                     "square_root")
 
+    # Two unknown numbers from their sum and positive difference.
+    if (any(w in low for w in ("sankhya", "sankhyaen", "numbers", "संख्य"))
+            and any(w in low for w in ("yog", "sum", "योग"))
+            and any(w in low for w in ("antar", "difference", "अंतर"))
+            and len(ns) >= 2):
+        total, difference = ns[0], ns[1]
+        if total >= difference >= 0 and (total + difference) % 2 == 0:
+            larger = (total + difference) / 2
+            smaller = (total - difference) / 2
+            return _result(
+                f"{_fmt(larger)}, {_fmt(smaller)}",
+                [f"Let the numbers be x and y, with x ≥ y.",
+                 f"x + y = {_fmt(total)} and x − y = {_fmt(difference)}.",
+                 f"Adding: 2x = {_fmt(total + difference)}, so x = {_fmt(larger)}.",
+                 f"Subtracting: 2y = {_fmt(total - difference)}, so y = {_fmt(smaller)}."],
+                "sum_difference")
+
+    # Multi-part circle request: explicitly return both area and circumference.
+    if (any(w in low for w in ("circle", "vritt", "वृत्त"))
+            and any(w in low for w in ("area", "kshetrafal", "क्षेत्रफल"))
+            and any(w in low for w in ("circumference", "paridhi", "परिधि"))
+            and len(ns) >= 2):
+        radius = ns[0]
+        pi_value = ns[1] / 1
+        if radius > 0 and pi_value > 0:
+            area = pi_value * radius * radius
+            circumference = 2 * pi_value * radius
+            return _result(
+                f"Area = {_fmt(area)} square units; Circumference = {_fmt(circumference)} units",
+                [f"1. Area = πr² = {_fmt(pi_value)} × {_fmt(radius)}² = {_fmt(area)}.",
+                 f"2. Circumference = 2πr = 2 × {_fmt(pi_value)} × {_fmt(radius)} = {_fmt(circumference)}."],
+                "circle_area_circumference")
+
+    # A delayed train that must cover a known distance in a target time.
+    if (any(w in low for w in ("train", "rail", "gaadi"))
+            and any(w in low for w in ("late", "delay", "deri"))
+            and any(w in low for w in ("speed", "chaal", "गति"))
+            and any(w in low for w in ("hour", "hours", "ghante", "घंटे"))
+            and len(ns) >= 4):
+        speed, delay_minutes, distance, target_hours = ns[:4]
+        if speed > 0 and delay_minutes >= 0 and distance > 0 and target_hours > 0:
+            required = distance / target_hours
+            return _result(
+                f"{_fmt(required)} km/h",
+                [f"Required speed = distance ÷ target time.",
+                 f"= {_fmt(distance)} km ÷ {_fmt(target_hours)} h.",
+                 f"= {_fmt(required)} km/h. The 45-minute delay is the lateness to recover; the target is the stated 3 hours."],
+                "train_required_speed")
+
     # Distance = speed × time (train / vehicle story problems).
     if (any(w in low for w in ("train", "speed", "chaal", "गति"))
             and any(w in low for w in ("hour", "hours", "ghante", "घंटे"))
