@@ -260,6 +260,8 @@ def _group_id_value(group_id):
     """Accept either a group id or the group record returned by create_group."""
     if isinstance(group_id, dict):
         group_id = group_id.get("id")
+    elif isinstance(group_id, (tuple, list)) and group_id:
+        group_id = group_id[0]
     if isinstance(group_id, str) and group_id.isdigit():
         return int(group_id)
     return group_id
