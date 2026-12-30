@@ -249,14 +249,31 @@ def test_advice_battery(question, meta_id, flavour):
 
 @pytest.mark.parametrize("question,kind", [
     ("What is the capital of France?", "nonmaths"),
-    ("भारत की राजधानी क्या है?", "nonmaths"),
-    ("What is photosynthesis?", "nonmaths"),
     ("Who is the president of India?", "nonmaths"),
     ("Who discovered gravity?", "science"),
     ("asdf qwer zxcv", "not_found"),
     ("History ki taiyaari kaise karu?", "not_found"),
     ("English ki practice kaise karu?", "not_found"),
 ])
+@pytest.mark.parametrize("question,answer_part", [
+    ("भारत की राजधानी क्या है?", "नई दिल्ली"),
+    ("What is photosynthesis?", "green plants"),
+])
+def test_curated_school_facts_use_local_intelligence_without_ai(
+        question, answer_part, monkeypatch):
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external AI must not be called")
+    monkeypatch.setattr(fallback, "_gemini_answer", forbidden)
+    monkeypatch.setattr(fallback, "_groq_answer", forbidden)
+    monkeypatch.setattr(fallback, "_openrouter_answer", forbidden)
+    result = _meta(question)
+    assert result.get("fallback_kind") == "local_intelligence", result
+    assert answer_part.lower() in str(result.get("answer") or "").lower()
+    assert calls == []
+
+
 def test_guards_unchanged(question, kind):
     r = _meta(question)
     assert r.get("fallback_kind") == kind, r
