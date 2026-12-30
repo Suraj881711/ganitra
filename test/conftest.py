@@ -42,11 +42,11 @@ def _mocked_legacy_provider_contracts_only(request, monkeypatch):
     # curated local layer. API-free local behavior is covered separately.
     module_name = Path(str(request.node.path)).name
     bypass_local = module_name in {
-        "test_wave107.py", "test_wave108.py", "test_wave111.py",
+        "test_wave107.py", "test_wave108.py",
         "test_wave117.py", "test_wave119.py", "test_wave131.py",
         "test_wave133.py", "test_wave134.py", "test_wave136.py",
-        "test_wave158.py", "test_wave183.py", "test_wave185.py",
-        "test_wave202.py", "test_wave228_deploy71.py",
+        "test_wave158.py", "test_wave183.py",
+        "test_wave228_deploy71.py",
         "test_wave351_audit.py", "test_wave37_gemini.py",
         "test_wave41_ai_fallback.py", "test_wave67.py",
     }
