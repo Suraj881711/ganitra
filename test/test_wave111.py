@@ -352,11 +352,12 @@ _SENTINEL = {
     # him as Physics).
     "Leibniz kaun the?",
 ])
-def test_meta_miss_reaches_ai(monkeypatch, question):
+def test_meta_miss_uses_local_knowledge_without_ai(monkeypatch, question):
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer(question)
-    assert calls, "AI chain was never consulted"
-    assert r.get("answer") == "AI sentinel"
+    assert not calls, "external AI leg must stay unused"
+    assert r.get("fallback_kind") == "local_intelligence"
+    assert r.get("answer")
 
 
 @pytest.mark.parametrize("question", [
@@ -365,11 +366,13 @@ def test_meta_miss_reaches_ai(monkeypatch, question):
     # curated now; Leibniz is the standing miss example.
     "Leibniz kaun the?",
 ])
-def test_meta_miss_without_ai_still_not_found(monkeypatch,
-                                              question):
-    _patch_ai(monkeypatch, None)
+def test_meta_miss_without_ai_still_uses_local_knowledge(monkeypatch,
+                                                          question):
+    calls = _patch_ai(monkeypatch, None)
     r = fallback_answer(question)
-    assert r.get("fallback_kind") == "not_found", r
+    assert not calls
+    assert r.get("fallback_kind") == "local_intelligence", r
+    assert r.get("answer")
 
 
 @pytest.mark.parametrize("question,kind", [
