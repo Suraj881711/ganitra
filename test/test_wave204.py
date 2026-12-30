@@ -321,10 +321,10 @@ def test_knowledge_miss_reaches_the_ai_legs(
 # 4. The guards and friendly lines are untouched
 # ---------------------------------------------------------------------------
 
-def test_nonmaths_keeps_the_maths_only_line():
+def test_general_knowledge_gets_a_factual_answer_not_a_maths_only_line():
     res = fallback_answer("What is the capital of France?")
-    assert res.get("fallback_kind") == "nonmaths"
-    assert "not a maths question" in str(res.get("answer"))
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert "Paris" in str(res.get("answer"))
     assert_not_clarify(res)
     assert_no_retired(res)
 

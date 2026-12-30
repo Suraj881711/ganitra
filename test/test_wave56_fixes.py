@@ -1165,10 +1165,11 @@ def test_range_gate_property():
 # ------------------------------------------------ controls
 def test_wave56_controls_unchanged():
     from api import _solve_friendly
-    # the nonmaths guard still refuses real non-maths
+    # Live results must be reported unavailable, never fabricated.
     r = _solve_friendly("who won the cricket match "
                         "yesterday")
-    assert r.get("op") == "nonmaths"
+    assert r.get("fallback_kind") == "live_data_unavailable"
+    assert "won't guess" in r.get("answer", "")
     r = _solve_friendly("what is the capital of india")
     assert r.get("fallback_kind") == "local_intelligence"
     assert "New Delhi" in r.get("answer", "")

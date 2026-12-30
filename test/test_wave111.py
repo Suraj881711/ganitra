@@ -251,6 +251,7 @@ def test_advice_battery(question, meta_id, flavour):
     ("भारत की राजधानी क्या है?", "नई दिल्ली"),
     ("What is photosynthesis?", "Photosynthesis"),
     ("Who is the president of India?", "Droupadi Murmu"),
+    ("Who is the PM of India?", "Narendra Modi"),
     ("Who discovered gravity?", "Newton"),
     ("Shakespeare ne kya kiya tha", "playwright"),
 ])
@@ -384,8 +385,8 @@ def test_meta_miss_without_ai_still_uses_local_knowledge(monkeypatch,
 
 @pytest.mark.parametrize("question,kind", [
     ("asdf qwer zxcv", "not_found"),
-    ("What is the capital of France?", "nonmaths"),
-    ("Who discovered gravity?", "science"),
+    ("What is the capital of France?", "local_intelligence"),
+    ("Who discovered gravity?", "local_intelligence"),
 ])
 def test_ai_never_consulted_for_guards(monkeypatch, question,
                                        kind):
@@ -445,7 +446,8 @@ def test_api_solve_meta_end_to_end(client):
     assert data["result"]["meta_id"] == "practice"
 
     data = ask("What is the capital of France?")
-    assert data["result"]["fallback_kind"] == "nonmaths"
+    assert data["result"]["fallback_kind"] == "local_intelligence"
+    assert "Paris" in data["result"]["answer"]
 
     data = ask("Pythagoras theorem kya hai?")
     assert data["result"]["fallback_kind"] == "concept"

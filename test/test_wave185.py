@@ -492,7 +492,6 @@ def test_advice_still_serves_genuine_advice(question):
 @pytest.mark.parametrize("question", [
     "asdf qwer zxcv",
     "zxcv ne kya kiya tha qwer",
-    "Shakespeare ne kya kiya tha",
 ])
 def test_controls_gibberish_never_reach_ai(monkeypatch,
                                            question):
@@ -506,15 +505,26 @@ def test_controls_gibberish_never_reach_ai(monkeypatch,
     assert r.get("fallback_kind") == "not_found"
 
 
-@pytest.mark.parametrize("question", [
-    "cricket ka score kya hai",
-    "What is the capital of France?",
+@pytest.mark.parametrize("question,kind,expected", [
+    ("cricket ka score kya hai", "live_data_unavailable", "won't guess"),
+    ("What is the capital of France?", "local_intelligence", "Paris"),
 ])
-def test_controls_nonmaths(monkeypatch, question):
+def test_controls_general_questions_are_answered_or_honestly_unavailable(
+        monkeypatch, question, kind, expected):
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer(question)
     assert not calls
-    assert r.get("fallback_kind") == "nonmaths"
+    assert r.get("fallback_kind") == kind
+    assert expected.lower() in r.get("answer", "").lower()
+
+
+def test_shakespeare_is_a_factual_question_not_gibberish(monkeypatch):
+    calls = _patch_ai(monkeypatch, dict(_SENTINEL))
+    assert _is_gibberish("Shakespeare ne kya kiya tha") is False
+    r = fallback_answer("Shakespeare ne kya kiya tha")
+    assert not calls
+    assert r.get("fallback_kind") == "local_intelligence"
+    assert "playwright" in r.get("answer", "").lower()
 
 
 def test_controls_anti_hijack():

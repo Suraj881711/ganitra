@@ -175,7 +175,6 @@ def test_ai_answer_pending_and_never_served(db, monkeypatch):
 
 @pytest.mark.parametrize("question,kind", [
     ("If tu gfuf", "not_found"),
-    ("What is the capital of France?", "nonmaths"),
     ("hello", "greeting"),
     ("What is the refractive index of a medium?", "science"),
 ])
@@ -183,6 +182,13 @@ def test_unanswered_outcomes_store_nothing(db, question, kind):
     res = fallback_answer(question)
     assert res["fallback_kind"] == kind
     assert _rows() == []
+
+
+def test_supported_general_fact_is_answered_and_stored(db):
+    result = fallback_answer("What is the capital of France?")
+    assert result.get("fallback_kind") == "local_intelligence"
+    assert "Paris" in result.get("answer", "")
+    assert len(_rows()) == 1
 
 
 def test_master_bank_question_not_duplicated(db):

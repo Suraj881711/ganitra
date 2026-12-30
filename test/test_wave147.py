@@ -280,7 +280,8 @@ def test_normal_questions_untouched(signed):
     assert data["result"]["answer"] == "6"
     assert data["result"].get("fallback_kind") != "kind"
     data = solve(signed, "What is the capital of France?")
-    assert data["result"]["fallback_kind"] == "nonmaths"
+    assert data["result"].get("fallback_kind") == "local_intelligence"
+    assert "Paris" in data["result"]["answer"]
 
 
 # ---------------------------------------------------------------------------

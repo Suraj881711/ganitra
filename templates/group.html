@@ -213,7 +213,8 @@ body.group-study-page .gs-composer label{color:#17243b!important}
 <style id="group-layout-final">
 @media(min-width:901px){
  body.group-study-page{padding-left:var(--left-sidebar-w,232px)!important;box-sizing:border-box!important}
- body.group-study-page main{width:100%!important;max-width:none!important;min-width:0!important;margin-left:0!important;box-sizing:border-box!important}
+ body.group-study-page main{width:calc(100% - var(--left-sidebar-w,232px))!important;max-width:none!important;min-width:0!important;margin-left:0!important;box-sizing:border-box!important}
+ body.group-study-page main{width:100%!important}
  body.group-study-page .acct-wrap{width:100%!important;max-width:1180px!important;margin:0 auto 24px!important;min-width:0!important}
  body.group-study-page .gs-layout{display:grid!important;grid-template-columns:minmax(180px,232px) minmax(0,1fr)!important;gap:16px!important;width:100%!important;min-width:0!important}
  body.group-study-page .gs-sidebar{display:block!important;min-width:0!important;max-height:calc(100vh - 24px);overflow-y:auto}

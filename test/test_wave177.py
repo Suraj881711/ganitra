@@ -238,9 +238,10 @@ def test_non_maths_and_computations_are_not_knowledge_shaped(q):
     assert is_knowledge_shaped(q) is False, q
 
 
-def test_true_non_maths_still_gets_the_maths_only_line():
+def test_live_cricket_score_is_honestly_unavailable_offline():
     out = serve("cricket ka score kya hai")
-    assert out["fallback_kind"] == "nonmaths"
+    assert out["fallback_kind"] == "live_data_unavailable"
+    assert "won't guess" in out["answer"]
 
 
 def test_fact_layer_never_displaces_native_owners():
