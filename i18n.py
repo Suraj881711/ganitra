@@ -6038,6 +6038,23 @@ STRINGS["en"].update({
     "group_ui_close": "Close group", "group_ui_reply": "Reply",
     "group_ui_online": "online", "group_ui_group_closed": "This group is closed. New messages are disabled.",
 })
+STRINGS["bn"].update({
+    "group_ui_home": "হোম", "group_ui_circles": "আমার গ্রুপ",
+    "group_ui_discover": "খুঁজুন", "group_ui_saved": "সংরক্ষিত",
+    "group_ui_circles_heading": "আমার শেখার গ্রুপ",
+    "group_ui_create": "+ গ্রুপ তৈরি করুন", "group_ui_back": "← গ্রুপ স্টাডি",
+    "group_ui_chat": "চ্যাট", "group_ui_resources": "রিসোর্স",
+    "group_ui_polls": "পোল", "group_ui_tasks": "কাজ",
+    "group_ui_invite_title": "আমন্ত্রণ লিংক — বন্ধুদের সঙ্গে শেয়ার করুন",
+    "group_ui_invite_desc": "এই লিংক থাকলে যে কেউ গ্রুপে যোগ দিতে পারবে।",
+    "group_ui_copy": "লিংক কপি করুন", "group_ui_share": "শেয়ার করুন…",
+    "group_ui_copy_done": "লিংক কপি হয়েছে ✓",
+    "group_ui_members": "সদস্য", "group_ui_add_phone": "ফোন নম্বর দিয়ে যোগ করুন",
+    "group_ui_add": "সদস্য যোগ করুন", "group_ui_remove": "সরান",
+    "group_ui_close": "গ্রুপ বন্ধ করুন", "group_ui_reply": "উত্তর দিন",
+    "group_ui_online": "অনলাইন",
+    "group_ui_group_closed": "এই গ্রুপটি বন্ধ। নতুন বার্তা পাঠানো যাবে না।",
+})
 STRINGS["hi"].update({
     "group_ui_home": "होम", "group_ui_circles": "मेरे समूह",
     "group_ui_discover": "खोजें", "group_ui_saved": "सहेजे गए",
