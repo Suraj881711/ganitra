@@ -53,6 +53,36 @@ def answer_local(question, lang=None, include_general=False):
         r"ghante|bache|kharch|kharidi|aalu|ladke|ladkiyan|batao)\b", low))
     hindi = lang in ("hi", "hinglish") or hinglish or has_devanagari
 
+    # Two-time-point father/son age problem:
+    # F-a = r1(S-a), F+h = r2(S+h).
+    if ("father" in low and "son" in low
+            and "years ago" in low and "years hence" in low
+            and len(ns) >= 4):
+        ago, ratio_ago, hence, ratio_hence = ns[:4]
+        if (all(v.denominator == 1 for v in
+                (ago, ratio_ago, hence, ratio_hence))
+                and ratio_ago != ratio_hence):
+            son_age = (hence * (ratio_hence - 1)
+                       + ago * (ratio_ago - 1)) / (
+                           ratio_ago - ratio_hence)
+            father_age = ratio_hence * son_age + hence * (
+                ratio_hence - 1)
+            if (son_age >= 0 and father_age >= son_age
+                    and son_age.denominator == 1
+                    and father_age.denominator == 1):
+                return _result(
+                    f"Father = {_fmt(father_age)} years; "
+                    f"son = {_fmt(son_age)} years.",
+                    [f"Let present ages be F and S.",
+                     f"{_fmt(ago)} years ago: F − {_fmt(ago)} = "
+                     f"{_fmt(ratio_ago)}(S − {_fmt(ago)}).",
+                     f"{_fmt(hence)} years hence: F + {_fmt(hence)} = "
+                     f"{_fmt(ratio_hence)}(S + {_fmt(hence)}).",
+                     f"Solving gives S = {_fmt(son_age)} and "
+                     f"F = {_fmt(father_age)}.",
+                     "Substituting both ages satisfies both conditions."],
+                    "age_relation")
+
     # Age statements with an explicit father/son relation.
     age_match = re.search(
         r"father\s+is\s+(\d+)\s+years?\s+old.*?son\s+is\s+(\d+)\s+years?\s+old",
