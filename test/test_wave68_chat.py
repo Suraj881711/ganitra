@@ -107,7 +107,6 @@ def test_bare_hindi_word_is_not_letter_soup():
 
 
 @pytest.mark.parametrize("question", [
-    "what is the capital of india",
     "who won the match",
     "aaj ka mausam kaisa hai",
 ])
@@ -119,11 +118,10 @@ def test_nonmaths_guard_is_one_line(question):
     assert _one_line(r)
 
 
-def test_nonmaths_devanagari_gets_devanagari_line():
+def test_supported_devanagari_general_fact_uses_local_answer():
     r = _solve_friendly("भारत की राजधानी क्या है?")
-    assert r.get("fallback_kind") == "nonmaths", r
-    assert r.get("plain_reply") is True
-    assert "गणित" in r["answer"]
+    assert r.get("fallback_kind") == "local_intelligence", r
+    assert "नई दिल्ली" in r["answer"]
 
 
 def test_science_guard_plain_with_guidance():
