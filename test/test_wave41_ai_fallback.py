@@ -219,8 +219,7 @@ def test_groq_used_only_after_gemini_none(both_spies):
     assert result.get("verified") is True
     assert order == []
 
-def test_groq_consulted_for_consensus_when_gemini_answers(
-
+def test_groq_consulted_for_consensus_when_gemini_answers(both_spies):
     order, state = both_spies
     state["gemini"] = "ok"
     result = _solve_friendly(AGES_Q)
