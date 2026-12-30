@@ -42,10 +42,11 @@ def answer_local(question, lang=None, include_general=False):
     q = str(question or "").strip()
     low = q.lower()
     ns = _numbers(q)
+    has_devanagari = bool(re.search(r"[\\u0900-\\u097f]", q))
     hinglish = bool(re.search(
         r"\b(?:kya|kaise|kitna|kitne|kitni|hai|tha|the|rupay|rupees|"
         r"ghante|bache|kharch|kharidi|aalu|ladke|ladkiyan|batao)\b", low))
-    hindi = lang in ("hi", "hinglish") or hinglish
+    hindi = lang in ("hi", "hinglish") or hinglish or has_devanagari
 
     # Age statements with an explicit father/son relation.
     age_match = re.search(
@@ -76,7 +77,8 @@ def answer_local(question, lang=None, include_general=False):
     # Distance = speed × time (train / vehicle story problems).
     if (any(w in low for w in ("train", "speed", "chaal", "गति"))
             and any(w in low for w in ("hour", "hours", "ghante", "घंटे"))
-            and len(ns) >= 2):
+            and len(ns) == 2
+            and not re.search(r"[+*()]|\\bthen\\b|\\bphir\\b", low)):
         speed, hours = ns[0], ns[1]
         distance = speed * hours
         unit = "km"
@@ -90,16 +92,20 @@ def answer_local(question, lang=None, include_general=False):
     # Unit-price shopping: total cost = price per kg × quantity.
     if (any(w in low for w in ("kilo", "kg", "किलो"))
             and any(w in low for w in ("rup", "₹", "rs", "price", "keemat"))
-            and len(ns) >= 3):
-        # Common form: 1 kg costs 40; find cost of 2.5 kg.
-        if ns[0] > 0 and ns[1] >= 0 and ns[2] >= 0:
-            rate = ns[1] / ns[0]
-            qty = ns[2]
+            and len(ns) >= 2):
+        # "Ek kilo costs 40; 2.5 kilo?" uses a number word.
+        if len(ns) == 2 and re.search(r"\\b(?:ek|one)\\s+(?:kilo|kg)", low):
+            rate, qty = ns[0], ns[1]
+        elif len(ns) >= 3 and ns[0] > 0:
+            rate, qty = ns[1] / ns[0], ns[2]
+        else:
+            rate, qty = ns[0], ns[1]
+        if rate >= 0 and qty >= 0:
             total = rate * qty
             return _result(
                 f"₹{_fmt(total)}",
-                [f"Price per kg = ₹{_fmt(ns[1])} ÷ {_fmt(ns[0])} = ₹{_fmt(rate)}.",
-                 f"Cost = price per kg × quantity.",
+                [f"Price per kg = ₹{_fmt(rate)}.",
+                 "Cost = price per kg × quantity.",
                  f"= ₹{_fmt(rate)} × {_fmt(qty)} = ₹{_fmt(total)}."],
                 "unit_price")
 
@@ -147,14 +153,6 @@ def answer_local(question, lang=None, include_general=False):
         return _result(_fmt(answer),
                        [f"The next whole number after {_fmt(ns[0])} is {_fmt(answer)}."],
                        "successor")
-
-    if re.search(r"\b(?:how many zeros|kitne zero|kitne shunya)\b", low) and len(ns) == 1:
-        n = ns[0]
-        if n >= 0 and n.denominator == 1:
-            zeros = len(str(n.numerator)) - len(str(n.numerator).rstrip("0")) if n else 1
-            return _result(str(zeros),
-                           [f"Write {_fmt(n)} as a whole number and count its trailing zero digits: {zeros}."],
-                           "count_zeros")
 
     table = re.search(r"\b(\d+)\s*(?:ka|ke)\s*pahad(?:a|e|ay)\b|\btable\s+of\s+(\d+)\b", low)
     if table:
@@ -261,8 +259,7 @@ def answer_local(question, lang=None, include_general=False):
         )
         for pattern, english, roman, devanagari in general_facts:
             if re.search(pattern, low, re.IGNORECASE):
-                answer = (devanagari if lang == "hi" and
-                          re.search(r"[\u0900-\u097f]", q)
+                answer = (devanagari if has_devanagari
                           else roman if hindi else english)
                 return _result(answer, [answer], "local_knowledge")
     return None
