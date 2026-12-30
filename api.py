@@ -10,12 +10,7 @@ from i18n import (LANG_NAMES, SPEECH_LANGS, advice_for,
                   solve_failed, teach_for)
 from langdetect_local import detect_detail_request, \
     detect_language_confident, detect_language_request
-from context_ref import build_context_response, make_turn, \
-    parse_context_ref
-from detail import expand_detail
 from doubt import build_doubt_response, parse_followup
-from fallback import log_deferred_not_found, record_outcome, \
-    with_fallback
 from followups import w122_payload
 from notation import annotate_method, annotate_result
 def get_negative(*args, **kwargs):
@@ -42,6 +37,41 @@ def methods_nonblocking(*args, **kwargs):
     from speedups import methods_nonblocking as _methods
     return _methods(*args, **kwargs)
 
+
+
+def build_context_response(*args, **kwargs):
+    from context_ref import build_context_response as _impl
+    return _impl(*args, **kwargs)
+
+
+def make_turn(*args, **kwargs):
+    from context_ref import make_turn as _impl
+    return _impl(*args, **kwargs)
+
+
+def parse_context_ref(*args, **kwargs):
+    from context_ref import parse_context_ref as _impl
+    return _impl(*args, **kwargs)
+
+
+def expand_detail(*args, **kwargs):
+    from detail import expand_detail as _impl
+    return _impl(*args, **kwargs)
+
+
+def log_deferred_not_found(*args, **kwargs):
+    from fallback import log_deferred_not_found as _impl
+    return _impl(*args, **kwargs)
+
+
+def record_outcome(*args, **kwargs):
+    from fallback import record_outcome as _impl
+    return _impl(*args, **kwargs)
+
+
+def with_fallback(*args, **kwargs):
+    from fallback import with_fallback as _impl
+    return _impl(*args, **kwargs)
 
 
 api_bp = Blueprint("api", __name__)
