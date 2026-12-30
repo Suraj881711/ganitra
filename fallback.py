@@ -311,6 +311,12 @@ def _is_real(question, result):
     """True when the solver's result may be shown as-is."""
     if not isinstance(result, dict):
         return False
+    # A friendly error/not-found card is not a solved answer; let
+    # the bounded offline intent and knowledge layer try next.
+    if (result.get("op") in {"not_found", "error", "vision_unavailable"}
+            or result.get("fallback_kind") in {
+                "not_found", "unverified", "vision_unavailable"}):
+        return False
     if solve_failed(question, result):
         return False
     if _is_soft(result) or _is_junk(question, result):
