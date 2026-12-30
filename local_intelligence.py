@@ -53,6 +53,58 @@ def answer_local(question, lang=None, include_general=False):
         r"ghante|bache|kharch|kharidi|aalu|ladke|ladkiyan|batao)\b", low))
     hindi = lang in ("hi", "hinglish") or hinglish or has_devanagari
 
+    # Two-time-point father/son age puzzle. Example:
+    # "Ten years ago father was twelve times his son's age; in ten
+    # years he will be twice his son's age." Solve the two linear
+    # equations exactly instead of guessing from one age token.
+    if ("father" in low and "son" in low
+            and re.search(r"\\byears?\\s+ago\\b", low)
+            and re.search(r"\\byears?\\s+(?:hence|later)\\b", low)):
+        word_values = {
+            "one": 1, "two": 2, "three": 3, "four": 4,
+            "five": 5, "six": 6, "seven": 7, "eight": 8,
+            "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+            "thirteen": 13, "fourteen": 14, "fifteen": 15,
+            "twice": 2, "thrice": 3,
+        }
+        def _age_value(token):
+            token = token.strip().lower()
+            if token.isdigit():
+                return int(token)
+            return word_values.get(token)
+        _ago = re.search(r"\\b([a-z]+|\\d+)\\s+years?\\s+ago\\b", low)
+        _future = re.search(r"\\b([a-z]+|\\d+)\\s+years?\\s+(?:hence|later)\\b", low)
+        _ratios = re.findall(
+            r"\\b([a-z]+|\\d+)\\s+(?:times\\s+)?as\\s+old\\b", low)
+        if _ago and _future and len(_ratios) >= 2:
+            _t1, _t2 = _age_value(_ago.group(1)), _age_value(_future.group(1))
+            _r1, _r2 = _age_value(_ratios[0]), _age_value(_ratios[1])
+            if all(v is not None for v in (_t1, _t2, _r1, _r2)) and _r1 != _r2:
+                _son = Fraction((_r1 - 1) * _t1 + (_r2 - 1) * _t2,
+                                _r1 - _r2)
+                _father = Fraction(_r2 * _son + (_r2 - 1) * _t2)
+                if (_son.denominator == 1 and _father.denominator == 1
+                        and _son >= _t1 and _father > _son):
+                    _son_age, _father_age = int(_son), int(_father)
+                    _answer = (
+                        f"Father is {_father_age} years old and son is "
+                        f"{_son_age} years old.")
+                    _steps = [
+                        f"Let the son's present age be S and the father's be F.",
+                        f"{_t1} years ago: F - {_t1} = {_r1}(S - {_t1}).",
+                        f"{_t2} years hence: F + {_t2} = {_r2}(S + {_t2}).",
+                        f"Solving gives S = {_son_age} and F = {_father_age}.",
+                        (f"Check: {_father_age - _t1} = "
+                         f"{_r1} × {_son_age - _t1}, and "
+                         f"{_father_age + _t2} = "
+                         f"{_r2} × {_son_age + _t2}."),
+                    ]
+                    if hindi:
+                        _answer = (
+                            f"पिता की वर्तमान आयु {_father_age} वर्ष और "
+                            f"बेटे की {_son_age} वर्ष है।")
+                    return _result(_answer, _steps, "age_relation")
+
     # Age statements with an explicit father/son relation.
     age_match = re.search(
         r"father\s+is\s+(\d+)\s+years?\s+old.*?son\s+is\s+(\d+)\s+years?\s+old",
