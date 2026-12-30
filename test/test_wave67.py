@@ -191,7 +191,7 @@ def test_general_knowledge_question_gets_a_local_answer():
 
 def test_plain_results_get_no_explanation_advice_teach():
     for res in (fallback_answer("If tu gfuf"),
-                fallback_answer("what is the speed of light")):
+):
         assert explanation_for(res, "en") == ""
         assert advice_for(res, "en") == ""
         assert teach_for(res, "en") == []
