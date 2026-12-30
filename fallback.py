@@ -5171,6 +5171,18 @@ def _with_fallback_chain(question, result, lang=None,
     greeting = _greeting_result(question, hindi, req_flavour)
     if greeting is not None:
         return greeting
+    # Offline factual MCQs must be resolved before any broad knowledge,
+    # study-intent, or non-maths guard can short-circuit the request.
+    # mcq_preferred is strict: it returns only when a curated fact or the
+    # existing solver settles the stem and exactly one supplied option
+    # matches. Ambiguous/unresolved MCQs continue through the normal chain.
+    try:
+        from mcq import mcq_preferred
+        _front_mcq = mcq_preferred(question, result)
+    except Exception:
+        _front_mcq = None
+    if _front_mcq is not None:
+        return _with_figure(question, _front_mcq)
     # Wave 236 AI-first front door (ai_brain.py, built by
     # Groq + ChatGPT review): practice requests and paper
     # Q-number follow-ups go to the AI brain with context
