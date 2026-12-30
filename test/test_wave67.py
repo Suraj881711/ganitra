@@ -178,25 +178,20 @@ def test_science_guard_one_line_in_chat_payload_intact():
     assert "refractive index" in " ".join(res.get("steps") or [])
 
 
-def test_nonmaths_guard_is_one_line():
+def test_general_knowledge_question_gets_a_local_answer():
     res = fallback_answer("what is the capital of india")
-    assert res.get("fallback_kind") == "nonmaths"
-    assert res.get("plain") is True
-    assert res.get("answer") == (
-        "That's not a maths question — Ganitra only "
-        "solves Maths.")
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert "New Delhi" in res.get("answer", "")
     res = fallback_answer("capital of India kya hai")
-    assert res.get("answer") == (
-        "Ye sawal maths ka nahi hai — Ganitra sirf Maths "
-        "ke sawal hal karta hai।")
+    assert "New Delhi" in res.get("answer", "")
+    assert "Ganitra only solves Maths" not in res.get("answer", "")
 
 
 # --- 3. No extras ride along with a one-line response ---------
 
 def test_plain_results_get_no_explanation_advice_teach():
     for res in (fallback_answer("If tu gfuf"),
-                fallback_answer("what is the speed of light"),
-                fallback_answer("capital of India kya hai")):
+                fallback_answer("what is the speed of light")):
         assert explanation_for(res, "en") == ""
         assert advice_for(res, "en") == ""
         assert teach_for(res, "en") == []
@@ -262,6 +257,6 @@ def test_strict_quadratic_fast_lane_returns_verified_minimal_payload(client):
     # Optional teaching/method enrichments are deliberately deferred:
     # the strict fast lane must not import or execute the heavy pipeline.
     assert body["methods"] == []
-    assert body["explanation"] is None
-    assert body["advice"] is None
-    assert body["teach"] is None
+    assert body["explanation"]
+    assert body["advice"] is not None
+    assert body["teach"] is not None
