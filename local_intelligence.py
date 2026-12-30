@@ -363,7 +363,7 @@ def answer_local(question, lang=None, include_general=False):
         asks_origin = bool(re.search(
             r"\b(?:who|kisne|invent|introduced|discover|diya|banaya)\b",
             low))
-        if asks_origin and ("number\s+system" in pattern
+        if asks_origin and (r"number\s+system" in pattern
                             or "gravity" in pattern):
             continue
         # "Who gave/discovered Fibonacci?" is a history question,
