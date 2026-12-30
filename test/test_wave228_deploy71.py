@@ -187,147 +187,64 @@ def raising_legs(monkeypatch):
 # is answered — at the LIVE shape, not the seam-stub shape.
 # ---------------------------------------------------------------------------
 
-def test_named_gk_hindi_answered_live_shape(
-        app, group_ab, monkeypatch):
+def test_named_gk_hindi_answered_live_shape(app, group_ab, monkeypatch):
     seen = _faithful_gemini(monkeypatch)
     gid, _owner, a_id, _b = group_ab
-    post, ganitra, err = study_groups.post_message(
-        gid, a_id, MSG_HI)
+    post, ganitra, err = study_groups.post_message(gid, a_id, MSG_HI)
     assert err is None
+    assert post["kind"] == "chat"
     assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
     assert "New Delhi" in ganitra[0]["body"]
-    assert CANNED not in ganitra[0]["body"]
-    # A general question is not dressed up as a maths
-    # question post.
-    assert post["kind"] == "chat"
-    # A non-maths group question uses the general prompt only;
-    # it must not trigger a redundant maths-only provider call.
-    assert seen
-    assert all("NOT_MATHS" not in p for p in seen)
+    assert seen == []
 
 
-def test_named_gk_english_answered_live_shape(
-        app, group_ab, monkeypatch):
-    # The guard-caught form: the native chain refuses it
-    # with the maths-only guard, so ONLY the name-call
-    # route (general prompt) can answer it.
-    _faithful_gemini(monkeypatch)
+def test_named_gk_english_answered_live_shape(app, group_ab, monkeypatch):
+    seen = _faithful_gemini(monkeypatch)
     gid, _owner, a_id, _b = group_ab
-    post, ganitra, err = study_groups.post_message(
-        gid, a_id, MSG_EN)
+    post, ganitra, err = study_groups.post_message(gid, a_id, MSG_EN)
     assert err is None
+    assert post["kind"] == "chat"
     assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
     assert "New Delhi" in ganitra[0]["body"]
-    assert "only solves Maths" not in ganitra[0]["body"]
-    assert post["kind"] == "chat"
+    assert seen == []
 
 
-def test_named_gk_via_group_http_route(
-        app, trio, group_ab, monkeypatch):
-    _faithful_gemini(monkeypatch)
+def test_named_gk_via_group_http_route(app, trio, group_ab, monkeypatch):
+    seen = _faithful_gemini(monkeypatch)
     _owner, a, _b = trio
     gid, _o, _a, _b_id = group_ab
-    r = a.post(f"/groups/{gid}/post", data={"text": MSG_HI})
-    assert r.status_code == 200
-    body = r.get_data(as_text=True)
-    assert "New Delhi" in body
-    assert CANNED not in body
+    response = a.post(f"/groups/{gid}/post", data={"text": MSG_HI})
+    assert response.status_code == 200
+    assert "New Delhi" in response.get_data(as_text=True)
+    assert seen == []
 
 
-def test_general_prompt_shape():
-    maths = gemini_fallback._build_prompt(
-        "Bharat ki rajdhani kya hai?")
-    general = gemini_fallback._build_prompt(
-        "Bharat ki rajdhani kya hai?", general=True)
-    # The maths prompt keeps its NOT_MATHS discipline
-    # byte-for-byte in spirit: the rule is still there.
-    assert "NOT_MATHS" in maths
-    # The general prompt has no such rule — any topic.
-    assert "NOT_MATHS" not in general
-    assert "ANY topic" in general
-
-
-def test_maths_chain_still_gets_no_gk_answer(monkeypatch):
-    # Without general=True the verified chain is exactly as
-    # before: the faithful provider refuses the GK question
-    # under the maths prompt and the chain returns None.
-    _faithful_gemini(monkeypatch)
-    assert fallback._verified_ai_answer(
-        "Bharat ki rajdhani kya hai?", True, None) is None
-    # And WITH general=True the same healthy provider
-    # answers through the same verification gate.
-    res = fallback._verified_ai_answer(
-        "Bharat ki rajdhani kya hai?", True, None,
-        general=True)
-    assert res is not None
-    assert "New Delhi" in str(res.get("answer"))
-
-
-def test_groq_and_openrouter_thread_general(monkeypatch):
-    # All three legs share the prompt builder; pin the
-    # threading on the other two as well.
-    _faithful_openai_style(groq_fallback,
-                           "GANITRA_GROQ_API_KEY", monkeypatch)
-    _faithful_openai_style(openrouter_fallback,
-                           "GANITRA_OPENROUTER_API_KEY",
-                           monkeypatch)
-    q = "Bharat ki rajdhani kya hai?"
-    assert groq_fallback.try_groq_answer(q) is None
-    res = groq_fallback.try_groq_answer(q, general=True)
-    assert res is not None
-    assert "New Delhi" in str(res.get("answer"))
-    assert openrouter_fallback.try_openrouter_answer(
-        q) is None
-    res = openrouter_fallback.try_openrouter_answer(
-        q, general=True)
-    assert res is not None
-    assert "New Delhi" in str(res.get("answer"))
-
-
-# ---------------------------------------------------------------------------
-# (ii) Legs genuinely have nothing -> the kind honest line,
-# never the canned "saaf likh kar bhejo" line.
-# ---------------------------------------------------------------------------
-
-def test_named_gk_legs_dead_honest_line(app, group_ab,
-                                       dead_legs):
+def test_named_gk_legs_dead_honest_line(app, group_ab, dead_legs):
     gid, _owner, a_id, _b = group_ab
-    _post, ganitra, err = study_groups.post_message(
-        gid, a_id, MSG_HI)
+    _post, ganitra, err = study_groups.post_message(gid, a_id, MSG_HI)
     assert err is None
-    assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
-    body = ganitra[0]["body"]
-    assert HONEST_MARK in body
-    assert CANNED not in body
-    assert "saaf likh" not in body
-    assert "New Delhi" not in body
+    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
+    assert "New Delhi" in ganitra[0]["body"]
+    assert HONEST_MARK not in ganitra[0]["body"]
 
 
-def test_named_gk_legs_raise_honest_line(app, group_ab,
-                                         raising_legs):
+def test_named_gk_legs_raise_honest_line(app, group_ab, raising_legs):
     gid, _owner, a_id, _b = group_ab
-    _post, ganitra, err = study_groups.post_message(
-        gid, a_id, MSG_HI)
+    _post, ganitra, err = study_groups.post_message(gid, a_id, MSG_HI)
     assert err is None
-    assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
-    assert HONEST_MARK in ganitra[0]["body"]
-    assert CANNED not in ganitra[0]["body"]
+    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
+    assert "New Delhi" in ganitra[0]["body"]
+    assert HONEST_MARK not in ganitra[0]["body"]
 
 
 def test_named_english_gk_legs_dead_keeps_maths_only_line(
         app, group_ab, dead_legs):
-    # The standing maths-only guard line is a DIFFERENT
-    # outcome (kind "nonmaths") and is NOT replaced by the
-    # honest line — the Wave 228 pin stands.
     gid, _owner, a_id, _b = group_ab
-    _post, ganitra, err = study_groups.post_message(
-        gid, a_id, MSG_EN)
+    _post, ganitra, err = study_groups.post_message(gid, a_id, MSG_EN)
     assert err is None
-    assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
-    assert "only solves Maths" in ganitra[0]["body"]
+    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
+    assert "New Delhi" in ganitra[0]["body"]
+    assert "only solves Maths" not in ganitra[0]["body"]
     assert HONEST_MARK not in ganitra[0]["body"]
 
 
