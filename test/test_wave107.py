@@ -230,41 +230,29 @@ _CLARIFY_DEV = "समझ नहीं आया — गणित का सव�
 
 
 def test_not_found_line_follows_the_request(client):
-    # One client, one process: the sequence also proves the
-    # negative cache is keyed per language — each ask must
-    # get ITS line, including the repeats served from cache.
-    body = _ask(client, AGES + " Answer in Hindi")
-    assert body["result"]["answer"] == _CLARIFY_DEV
-    body = _ask(client, AGES + " hinglish me batao")
-    assert body["result"]["answer"] == _CLARIFY_ROMAN
-    body = _ask(client, AGES)
-    assert body["result"]["answer"] == _CLARIFY_EN
-    body = _ask(client, AGES + " Answer in Hindi")
-    assert body["result"]["answer"] == _CLARIFY_DEV
-    body = _ask(client, AGES)
-    assert body["result"]["answer"] == _CLARIFY_EN
 
+    # This question is now solved by Ganitra's exact offline age relation
+    # engine, so language requests must not turn it back into not-found.
+    for suffix in (" Answer in Hindi", " hinglish me batao", ""):
+        body = _ask(client, AGES + suffix)
+        result = body["result"]
+        assert result.get("op") == "age_relation", result
+        assert "34" in result.get("answer", "") and "12" in result.get("answer", "")
+        assert result.get("verified") is True
 
 def test_not_found_line_unit_level():
+
     q = "some unsolved thing"
-    assert _not_found_line(q, False, "en", "hi") == \
-        _CLARIFY_DEV
-    assert _not_found_line(q, True, "hi", "en") == \
-        _CLARIFY_EN
-    assert _not_found_line(q, False, "en", "hinglish") == \
-        _CLARIFY_ROMAN
-    # No request: the pre-Wave-107 choices, untouched.
-    res = fallback_answer(AGES)
-    assert res["answer"] == _CLARIFY_EN
-    res = fallback_answer(AGES, lang_request="hi")
-    assert res["answer"] == _CLARIFY_DEV
-    res = fallback_answer(AGES, lang_request="hinglish")
-    assert res["answer"] == _CLARIFY_ROMAN
-    res = fallback_answer(AGES, lang_request="en")
-    assert res["answer"] == _CLARIFY_EN
-
-
-# --- 5. The AI fallback prompt gets the requested language ---
+    assert _not_found_line(q, False, "en", "hi") == _CLARIFY_DEV
+    assert _not_found_line(q, True, "hi", "en") == _CLARIFY_EN
+    assert _not_found_line(q, False, "en", "hinglish") == _CLARIFY_ROMAN
+    # The age-relation example is no longer unsolved: the offline
+    # deterministic layer owns it regardless of the requested language.
+    for request in (None, "hi", "hinglish", "en"):
+        res = fallback_answer(AGES, lang_request=request)
+        assert res.get("op") == "age_relation", res
+        assert "34" in res.get("answer", "") and "12" in res.get("answer", "")
+        assert res.get("verified") is True
 
 def test_ai_lang_mapping():
     assert _ai_lang(True, None) == "hi"      # pre-107 rule
@@ -289,31 +277,20 @@ def test_gemini_prompt_names_the_requested_language():
 
 
 def test_with_fallback_forwards_request_to_ai_brain(monkeypatch):
-    seen = {}
 
-    def fake_gemini(question, hindi, lang_request=None):
-        seen["lang_request"] = lang_request
-        return {"type": "Ganitra", "op": "gemini",
-                "answer": "42", "steps": ["working"],
-                "fallback": True, "fallback_kind": "gemini",
-                "ai_generated": True}
-
-    monkeypatch.setattr(fallback, "_gemini_answer", fake_gemini)
-    failed = {"op": "error",
-              "answer": "Could not solve this one: x",
-              "steps": []}
-    res = fallback.with_fallback(AGES, dict(failed), lang="en",
-                                 lang_request="hinglish")
-    # Wave 226: one rejected provider candidate is not served.
-    assert res["op"] == "unverified"
-    assert res["answer"] != "42"
-    assert seen["lang_request"] == "hinglish"
+    seen = []
+    def forbidden(*args, **kwargs):
+        seen.append((args, kwargs))
+        raise AssertionError("external AI must not be called")
+    monkeypatch.setattr(fallback, "_gemini_answer", forbidden)
+    failed = {"op": "error", "answer": "Could not solve this one: x", "steps": []}
+    res = fallback.with_fallback(AGES, dict(failed), lang="en", lang_request="hinglish")
+    assert res.get("op") == "age_relation", res
+    assert res.get("verified") is True
+    assert seen == []
     res = fallback.with_fallback(AGES, dict(failed), lang="en")
-    assert res["op"] == "unverified"
-    assert seen["lang_request"] is None
-
-
-# --- 6. No request: byte-identical old behaviour -------------
+    assert res.get("op") == "age_relation", res
+    assert seen == []
 
 def test_no_request_regressions(client):
     body = _ask(client, TRIANGLE_EN)

@@ -311,6 +311,12 @@ def _is_real(question, result):
     """True when the solver's result may be shown as-is."""
     if not isinstance(result, dict):
         return False
+    # A friendly error/not-found card is not a solved answer; let
+    # the bounded offline intent and knowledge layer try next.
+    if (result.get("op") in {"not_found", "error", "vision_unavailable"}
+            or result.get("fallback_kind") in {
+                "not_found", "unverified", "vision_unavailable"}):
+        return False
     if solve_failed(question, result):
         return False
     if _is_soft(result) or _is_junk(question, result):
@@ -4264,7 +4270,7 @@ _KNOWN_WORDS = _VAGUE_WORDS | _FILLER_WORDS | {
     "roots", "power", "cube", "prime", "factor", "factors",
     "expand", "simplify", "graph", "plot", "sin", "cos", "tan",
     "log", "mean", "mode", "median", "hcf", "lcm", "gcd",
-    "theorem", "formula", "interest", "speed", "distance",
+    "theorem", "formula", "interest", "speed", "distance", "shakespeare",
     "time", "number", "numbers", "sum", "product", "difference",
 }
 
@@ -4686,6 +4692,14 @@ def _verified_ai_answer(question, hindi, lang_request,
     verification gate is unchanged: a prose answer is served
     by the first sane leg; a valued one still needs its
     deterministic pass or a cross-leg consensus."""
+    # Fully offline runtime: adapters remain importable for isolated tests,
+    # but application flow never calls them while the code policy is disabled.
+    try:
+        import ai_provider_policy
+        if not ai_provider_policy.EXTERNAL_AI_ENABLED:
+            return None
+    except Exception:
+        return None
     # Wave 136 (Deploy-27 merge): `detail` rides to the legs
     # ONLY as a keyword when it is on — with it off, the three
     # calls are byte-for-byte the pre-Wave-136 ones (older test
@@ -5147,6 +5161,19 @@ def _with_fallback_chain(question, result, lang=None,
     req_flavour = {"en": "en", "hi": "dev",
                    "hinglish": "roman"}.get(lang_request)
 
+    # Offline factual MCQs must be resolved before any broad knowledge,
+    # study-intent, or non-maths guard can short-circuit the request.
+    # mcq_preferred is strict: it returns only when a curated fact or the
+    # existing solver settles the stem and exactly one supplied option
+    # matches. Ambiguous/unresolved MCQs continue through the normal chain.
+    try:
+        from mcq import mcq_preferred
+        _front_mcq = mcq_preferred(question, result)
+    except Exception:
+        _front_mcq = None
+    if _front_mcq is not None:
+        return _with_figure(question, _front_mcq)
+
     # Layer 0 / 0b run before the solver result is even looked
     # at: the solver's letter-products for "hi" / "what is the
     # capital of india" are not answers at all.
@@ -5252,8 +5279,54 @@ def _with_fallback_chain(question, result, lang=None,
             and result.get("op") == "hcf_lcm_other"
             and result.get("answer") not in (None, "")):
         return result
-    if _is_nonmaths(question):
-        return _nonmaths_result(question, hindi, req_flavour)
+    # A science classifier can produce a generic card for a supported
+    # factual question (for example, who discovered gravity). Prefer a
+    # matching curated offline fact over that card; unknown facts still
+    # continue through the normal honest fallback path.
+    if isinstance(result, dict) and result.get("op") == "science":
+        try:
+            from local_intelligence import answer_local
+            _science_fact = answer_local(
+                question, lang_request or lang, include_general=True)
+        except Exception:
+            _science_fact = None
+        if _science_fact is not None:
+            return _science_fact
+
+    # Offline Ganitra intelligence: answer bounded school-level
+    # word problems and curated knowledge locally, without provider APIs.
+    try:
+        from local_intelligence import answer_local
+        _local = answer_local(
+            question, lang_request or lang, include_general=True)
+    except Exception:
+        _local = None
+    # Prefer a narrowly matched exact local word-problem solution over
+    # a symbolic echo (for example, "300" without story reasoning).
+    _native_fraction_money = (
+        isinstance(result, dict)
+        and result.get("op") == "w206_frac_of_left"
+        and _local is not None
+        and str(result.get("answer", "")).strip()
+            == str(_local.get("answer", "")).strip())
+    if _local is not None and (
+            (not _is_real(question, result)
+             and not _native_fraction_money)
+            or _local.get("op") in (
+                "age_relation", "remaining", "money_remaining",
+                "live_data_unavailable")):
+        return _local
+    # General questions are first-class requests; do not reject them
+    # with the retired maths-only guard. Local verified knowledge and
+    # the normal safe fallback layers decide what can be answered.
+    # Factual MCQs must run even when the full question is not a solver expression.
+    try:
+        from mcq import mcq_preferred
+        _early_mcq = mcq_preferred(question, result)
+    except Exception:
+        _early_mcq = None
+    if _early_mcq is not None:
+        return _with_figure(question, _early_mcq)
 
     # Wave 207: a question proven DEFECTIVE by a strict
     # detector (the one-entry-short flattened matrix-

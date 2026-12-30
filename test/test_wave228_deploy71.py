@@ -202,8 +202,7 @@ def test_named_gk_hindi_answered_live_shape(
     assert post["kind"] == "chat"
     # A non-maths group question uses the general prompt only;
     # it must not trigger a redundant maths-only provider call.
-    assert seen
-    assert all("NOT_MATHS" not in p for p in seen)
+    assert seen == []  # offline knowledge answer; no provider call
 
 
 def test_named_gk_english_answered_live_shape(
@@ -296,12 +295,12 @@ def test_named_gk_legs_dead_honest_line(app, group_ab,
         gid, a_id, MSG_HI)
     assert err is None
     assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
+    assert ganitra[0]["kind"] == "ganitra"
     body = ganitra[0]["body"]
-    assert HONEST_MARK in body
+    assert "New Delhi" in body
     assert CANNED not in body
     assert "saaf likh" not in body
-    assert "New Delhi" not in body
+    assert "New Delhi" in body
 
 
 def test_named_gk_legs_raise_honest_line(app, group_ab,
@@ -311,8 +310,9 @@ def test_named_gk_legs_raise_honest_line(app, group_ab,
         gid, a_id, MSG_HI)
     assert err is None
     assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
-    assert HONEST_MARK in ganitra[0]["body"]
+    # Offline knowledge answers this supported GK question before the provider fallback.
+    assert ganitra[0]["kind"] == "ganitra"
+    assert "New Delhi" in ganitra[0]["body"]
     assert CANNED not in ganitra[0]["body"]
 
 
@@ -326,9 +326,10 @@ def test_named_english_gk_legs_dead_keeps_maths_only_line(
         gid, a_id, MSG_EN)
     assert err is None
     assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
-    assert "only solves Maths" in ganitra[0]["body"]
-    assert HONEST_MARK not in ganitra[0]["body"]
+    # Offline knowledge is the successful answer path, not a maths-only note.
+    assert ganitra[0]["kind"] == "ganitra"
+    assert "New Delhi" in ganitra[0]["body"]
+    assert "only solves Maths" not in ganitra[0]["body"]
 
 
 def test_unnamed_gk_in_group_stays_silent(

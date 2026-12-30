@@ -167,13 +167,28 @@ def test_duplicate_options_are_not_guessed():
         "What is 10 + 10? (a) 20 (b) 20 (c) 30 (d) 40") is None
 
 
-def test_nonmaths_mcq_keeps_the_guard():
+def test_capital_mcq_matches_official_name_case_insensitively():
+    result = _solve_friendly(
+        "What is the capital of India? (a) Mumbai (b) New Delhi "
+        "(c) Jaipur (d) Kolkata")
+    assert result.get("source") == "mcq", result
+    assert result.get("answer") == "(b) New Delhi"
+
+
+def test_capital_mcq_duplicate_delhi_choices_remain_ambiguous():
+    result = _solve_friendly(
+        "What is the capital of India? (a) Delhi (b) Delhi "
+        "(c) Jaipur (d) Kolkata")
+    assert result.get("source") != "mcq"
+
+
+def test_general_knowledge_mcq_is_answered_from_options():
     result = _solve_friendly(
         "What is the capital of India? (a) Delhi (b) Mumbai "
         "(c) Jaipur (d) Kolkata")
-    assert result.get("fallback_kind") == "nonmaths"
-    assert result.get("source") != "mcq"
-
+    assert result.get("source") == "mcq", result
+    assert "Delhi" in str(result.get("answer", ""))
+    assert result.get("fallback_kind") != "nonmaths"
 
 # --- Non-MCQ questions are untouched ---------------------------
 

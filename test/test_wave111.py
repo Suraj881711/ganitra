@@ -244,23 +244,31 @@ def test_advice_battery(question, meta_id, flavour):
 
 
 # ---------------------------------------------------------------------------
-# 3. Guards — the old behaviour, untouched
-# ---------------------------------------------------------------------------
+# 3. General questions are answered without the retired maths-only guard
 
-@pytest.mark.parametrize("question,kind", [
-    ("What is the capital of France?", "nonmaths"),
-    ("भारत की राजधानी क्या है?", "nonmaths"),
-    ("What is photosynthesis?", "nonmaths"),
-    ("Who is the president of India?", "nonmaths"),
-    ("Who discovered gravity?", "science"),
-    ("asdf qwer zxcv", "not_found"),
-    ("History ki taiyaari kaise karu?", "not_found"),
-    ("English ki practice kaise karu?", "not_found"),
+@pytest.mark.parametrize("question,expected", [
+    ("What is the capital of France?", "Paris"),
+    ("भारत की राजधानी क्या है?", "नई दिल्ली"),
+    ("What is photosynthesis?", "Photosynthesis"),
+    ("Who is the president of India?", "Droupadi Murmu"),
+    ("Who is the PM of India?", "Narendra Modi"),
+    ("Who discovered gravity?", "Newton"),
+    ("Shakespeare ne kya kiya tha", "playwright"),
 ])
-def test_guards_unchanged(question, kind):
+def test_general_questions_get_real_local_answers(question, expected):
     r = _meta(question)
-    assert r.get("fallback_kind") == kind, r
-    assert r.get("fallback_kind") not in ("history", "advice")
+    assert r.get("fallback_kind") in ("local_intelligence", "history"), r
+    assert expected.lower() in (r.get("answer", "") + " " + " ".join(r.get("steps") or [])).lower()
+    assert r.get("fallback_kind") not in ("nonmaths", "not_found")
+
+@pytest.mark.parametrize("question", [
+    "asdf qwer zxcv",
+    "History ki taiyaari kaise karu?",
+    "English ki practice kaise karu?",
+])
+def test_empty_noise_and_unmatched_advice_remain_distinct(question):
+    r = _meta(question)
+    assert r.get("fallback_kind") not in ("nonmaths",)
 
 
 @pytest.mark.parametrize("question", [
@@ -352,11 +360,12 @@ _SENTINEL = {
     # him as Physics).
     "Leibniz kaun the?",
 ])
-def test_meta_miss_reaches_ai(monkeypatch, question):
+def test_meta_miss_uses_local_knowledge_without_ai(monkeypatch, question):
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer(question)
-    assert calls, "AI chain was never consulted"
-    assert r.get("answer") == "AI sentinel"
+    assert not calls, "external AI leg must stay unused"
+    assert r.get("fallback_kind") == "local_intelligence"
+    assert r.get("answer")
 
 
 @pytest.mark.parametrize("question", [
@@ -365,17 +374,19 @@ def test_meta_miss_reaches_ai(monkeypatch, question):
     # curated now; Leibniz is the standing miss example.
     "Leibniz kaun the?",
 ])
-def test_meta_miss_without_ai_still_not_found(monkeypatch,
-                                              question):
-    _patch_ai(monkeypatch, None)
+def test_meta_miss_without_ai_still_uses_local_knowledge(monkeypatch,
+                                                          question):
+    calls = _patch_ai(monkeypatch, None)
     r = fallback_answer(question)
-    assert r.get("fallback_kind") == "not_found", r
+    assert not calls
+    assert r.get("fallback_kind") == "local_intelligence", r
+    assert r.get("answer")
 
 
 @pytest.mark.parametrize("question,kind", [
     ("asdf qwer zxcv", "not_found"),
-    ("What is the capital of France?", "nonmaths"),
-    ("Who discovered gravity?", "science"),
+    ("What is the capital of France?", "local_intelligence"),
+    ("Who discovered gravity?", "local_intelligence"),
 ])
 def test_ai_never_consulted_for_guards(monkeypatch, question,
                                        kind):
@@ -435,7 +446,8 @@ def test_api_solve_meta_end_to_end(client):
     assert data["result"]["meta_id"] == "practice"
 
     data = ask("What is the capital of France?")
-    assert data["result"]["fallback_kind"] == "nonmaths"
+    assert data["result"]["fallback_kind"] == "local_intelligence"
+    assert "Paris" in data["result"]["answer"]
 
     data = ask("Pythagoras theorem kya hai?")
     assert data["result"]["fallback_kind"] == "concept"

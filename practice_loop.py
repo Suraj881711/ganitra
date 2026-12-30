@@ -627,6 +627,11 @@ def handle_message(session, user_id, chat_id, text, lang="en",
         return None
     if not is_solved_result(last_result):
         return None
+    # A factual answer is not a solved maths exercise and cannot
+    # seed a same-type practice loop.
+    if str((last_result or {}).get("op") or "") in (
+            "local_knowledge", "live_data_unavailable"):
+        return None
     origin = str(last_question or "").strip()
     if not origin:
         return None

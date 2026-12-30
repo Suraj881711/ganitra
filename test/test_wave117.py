@@ -147,35 +147,19 @@ _AI_RESULT = {
 
 
 def test_ai_answer_pending_and_never_served(db, monkeypatch):
-    monkeypatch.setattr(
-        fallback, "_gemini_answer",
-        lambda q, hindi, lang_request=None: dict(_AI_RESULT))
-    failed = {"op": "error",
-              "answer": "Could not solve this one: x",
-              "steps": []}
-    res = fallback.with_fallback(AGES_Q, dict(failed),
-                                 lang="en")
-    # Wave 226: one AI leg is not enough to claim an answer.
-    assert res["op"] == "unverified"
-    assert res["answer"] != _AI_RESULT["answer"]
-    assert _rows() == []
-    assert livebank.lookup_live_result(AGES_Q, "en") is None
-    # With the AI brain down, the repeat ask takes the
-    # ordinary no-answer path; no rejected text is persisted.
-    monkeypatch.setattr(
-        fallback, "_gemini_answer",
-        lambda q, hindi, lang_request=None: None)
-    res2 = fallback.with_fallback(AGES_Q, dict(failed),
-                                  lang="en")
-    assert res2["fallback_kind"] == "not_found"
-    assert res2.get("live_bank") is not True
 
-
-# --- 3. Outcomes that store nothing --------------------------
+    monkeypatch.setattr(fallback, "_gemini_answer",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("external AI must remain disabled")))
+    failed = {"op": "error", "answer": "Could not solve this one: x", "steps": []}
+    res = fallback.with_fallback(AGES_Q, dict(failed), lang="en")
+    assert res.get("op") == "age_relation", res
+    assert res.get("verified") is True
+    assert len(_rows()) == 1
+    served = livebank.lookup_live_result(AGES_Q, "en")
+    assert served is not None and served.get("op") == "age_relation"
 
 @pytest.mark.parametrize("question,kind", [
     ("If tu gfuf", "not_found"),
-    ("What is the capital of France?", "nonmaths"),
     ("hello", "greeting"),
     ("What is the refractive index of a medium?", "science"),
 ])
@@ -183,6 +167,13 @@ def test_unanswered_outcomes_store_nothing(db, question, kind):
     res = fallback_answer(question)
     assert res["fallback_kind"] == kind
     assert _rows() == []
+
+
+def test_supported_general_fact_is_answered_and_stored(db):
+    result = fallback_answer("What is the capital of France?")
+    assert result.get("fallback_kind") == "local_intelligence"
+    assert "Paris" in result.get("answer", "")
+    assert len(_rows()) == 1
 
 
 def test_master_bank_question_not_duplicated(db):

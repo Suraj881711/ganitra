@@ -582,11 +582,32 @@
     }
     if (search) search.addEventListener("input", renderRecents);
     function loadRecents() {
-      fetch("/api/chats").then(function (r) { return r.json(); })
-        .then(function (d) {
-          allChats = (d && d.ok && d.chats) || [];
-          renderRecents();
-        }).catch(function () { /* recents na aaye toh khaali rahe */ });
+      if (recents) {
+        recents.innerHTML = '<div class="menu-recents-loading">Loading chats…</div>';
+      }
+      fetch("/api/chats").then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (d) {
+        if (!d || d.ok !== true || !Array.isArray(d.chats)) {
+          throw new Error("Invalid chat list response");
+        }
+        allChats = d.chats;
+        renderRecents();
+      }).catch(function () {
+        if (!recents) return;
+        recents.innerHTML = "";
+        var error = document.createElement("div");
+        error.className = "menu-recents-empty";
+        error.textContent = "Recents load nahi ho paaye.";
+        var retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "menu-recents-retry";
+        retry.textContent = "Retry";
+        retry.addEventListener("click", loadRecents);
+        recents.appendChild(error);
+        recents.appendChild(retry);
+      });
     }
     loadRecents();
     /* Solve/save ke baad Recents turant taaza — page badalne

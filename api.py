@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import time
@@ -66,7 +67,7 @@ def with_fallback(*args, **kwargs):
 
 
 def _external_ai_runtime_enabled():
-    """Read the repository's hard-off provider policy without loading providers."""
+    """Read the hard-off provider policy without loading provider adapters."""
     try:
         from external_ai import external_ai_enabled
         return bool(external_ai_enabled())
@@ -234,6 +235,22 @@ def _solve_friendly(question, lang=None, student_class=None,
     natural = natural_check_result(question, lang=lang)
     if natural is not None:
         return natural
+    # Resolve a strict, uniquely matched MCQ before tone/intent handlers
+    # can classify the whole prompt as an unrelated generic request.
+    # Ambiguous or unsolved MCQs still fall through to the normal pipeline.
+    # A cached generic miss must never hide a deterministically solvable MCQ.
+    # Run the existing strict MCQ extractor/solver before consulting the
+    # negative cache; unresolved or ambiguous option sets still fall through.
+    try:
+        from mcq import extract_mcq, mcq_result
+        if extract_mcq(question) is not None:
+            _mcq_result = mcq_result(question)
+        else:
+            _mcq_result = None
+    except Exception:
+        _mcq_result = None
+    if _mcq_result is not None:
+        return _mcq_result
     # Wave 147: the kind-tone pre-pass ("pyar se baat"). A
     # frustrated student's message is cleaned of exactly its
     # abusive words and the CLEANED text is solved, so the
@@ -739,13 +756,10 @@ def api_solve():
             "ok": True,
             "result": annotate_result(dict(_fast_result)),
             "intro": _intro_for(_fast_result, _fast_question),
-            "explanation": (explanation_for(_fast_result, lang)
-                            or "A quadratic equation has the form ax² + bx + c = 0."),
-            "advice": (advice_for(_fast_result, lang)
-                       or "Substitute each root into the original equation to check it."),
+            "explanation": None,
+            "advice": None,
             "methods": [],
-            "teach": (teach_for(_fast_result, lang)
-                     or ["A quadratic equation has degree two and can have two real roots."]),
+            "teach": None,
             "w122": w122_payload(
                 _fast_result, lang=lang,
                 lang_request=(_fast_language_request[0]
@@ -2113,6 +2127,11 @@ def api_solve_stream():
     writes (a streaming response's session cookie is fixed
     before the first chunk leaves, so those writes cannot
     happen here)."""
+    # Keep the feature flag check local: strict deterministic questions
+    # must not import the AI streaming/provider module at all.
+    if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
+        return jsonify({"ok": False,
+                        "message": "streaming is off"}), 404
     data = _json_object()
     lang = normalise_lang(session.get("lang", "en"))
     strings = get_strings(lang)
@@ -2134,11 +2153,12 @@ def api_solve_stream():
         return jsonify({"ok": False,
                         "message": strings["flash_too_long"],
                         **_lang_fields(lang, strings, False)})
-    # Check the exact stream flag without importing ai_stream. Strict
-    # quadratics must be answered before the optional stream/provider path.
-    if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
+    if _solve_rate_limited():
         return jsonify({"ok": False,
-                        "message": "streaming is off"}), 404
+                        # Wave 233: localised — see api_solve.
+                        "message": strings["api_rate_limited"],
+                        **_lang_fields(lang, strings,
+                                        False)}), 429
 
     # Mirror the deterministic quadratic hot path on the streaming
     # endpoint. The browser prefers this route when GANITRA_AI_STREAM=1;
@@ -2180,13 +2200,10 @@ def api_solve_stream():
             "ok": True,
             "result": annotate_result(dict(_stream_result)),
             "intro": _intro_for(_stream_result, _stream_fast_question),
-            "explanation": (explanation_for(_stream_result, lang)
-                            or "A quadratic equation has the form ax² + bx + c = 0."),
-            "advice": (advice_for(_stream_result, lang)
-                       or "Substitute each root into the original equation to check it."),
+            "explanation": None,
+            "advice": None,
             "methods": [],
-            "teach": (teach_for(_stream_result, lang)
-                     or ["A quadratic equation has degree two and can have two real roots."]),
+            "teach": None,
             "w122": w122_payload(
                 _stream_result, lang=lang,
                 lang_request=(_stream_language_request[0]
@@ -2206,14 +2223,14 @@ def api_solve_stream():
             ensure_ascii=False, separators=(",", ":")) + "\n\n"
         return _sse_response(_stream_frame)
 
-    # When the hard-off provider policy is active, route through the
-    # classic local solver and package its final payload as SSE. No
-    # external-AI streaming module is imported or invoked.
+    # Hard-off provider policy: finish through the local classic solve path.
+    # Do not import ai_stream or invoke any external provider transport.
     if not _external_ai_runtime_enabled():
         _classic_response = api_solve()
         _classic_status = 200
         if isinstance(_classic_response, tuple):
-            _classic_response, _classic_status = _classic_response[0], _classic_response[1]
+            _classic_response, _classic_status = (
+                _classic_response[0], _classic_response[1])
         else:
             _classic_status = getattr(_classic_response, "status_code", 200)
         if _classic_status >= 400:
@@ -2226,13 +2243,10 @@ def api_solve_stream():
             ensure_ascii=False, separators=(",", ":")) + "\n\n"
         return _sse_response(_classic_frame)
 
-    if _solve_rate_limited():
+    from ai_stream import sse_event, stream_ai_events, stream_enabled
+    if not stream_enabled():
         return jsonify({"ok": False,
-                        "message": strings["api_rate_limited"],
-                        **_lang_fields(lang, strings, False)}), 429
-
-    # Only provider-enabled streaming requests import ai_stream.
-    from ai_stream import sse_event, stream_ai_events
+                        "message": "streaming is off"}), 404
 
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —

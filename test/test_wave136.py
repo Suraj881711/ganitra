@@ -253,53 +253,20 @@ def test_openrouter_leg_detail_prompt(monkeypatch):
     assert "DETAILED answer" not in seen["content"]
 
 
-def test_chain_forwards_detail_and_keeps_old_call_shape(
-        monkeypatch):
-    """Through fallback.with_fallback: detail=True reaches
-    the Gemini seam as a keyword; with detail off, the seam
-    is called EXACTLY as before the wave — the Wave-107
-    test double (question, hindi, lang_request=None) must
-    keep working unchanged."""
+def test_chain_forwards_detail_and_keeps_old_call_shape(monkeypatch):
     import fallback
-
-    seen = {}
-
-    def fake_gemini(question, hindi, lang_request=None,
-                    **kwargs):
-        seen.update(question=question, hindi=hindi,
-                    lang_request=lang_request, kwargs=kwargs)
-        return {"type": "Ganitra", "op": "gemini",
-                "answer": "The present ages are 34 and 12.", "steps": ["Father = 34", "Son = 12"],
-                "fallback": True, "fallback_kind": "gemini",
-                "ai_generated": True}
-
-    monkeypatch.setattr(fallback, "_gemini_answer",
-                        fake_gemini)
-    failed = {"op": "error",
-              "answer": "Could not solve this one: x",
-              "steps": []}
-    res = fallback.with_fallback(AGES_Q, dict(failed),
-                                 lang="en", detail=True)
-    # A single patched leg cannot satisfy the verification gate.
-    assert res["fallback_kind"] == "unverified"
-    assert seen["kwargs"] == {"detail": True}
-
-    def strict_gemini(question, hindi, lang_request=None):
-        # The pre-Wave-136 double: no detail parameter at
-        # all. Any extra argument would raise TypeError.
-        return {"type": "Ganitra", "op": "gemini",
-                "answer": "The present ages are 34 and 12.", "steps": ["Father = 34", "Son = 12"],
-                "fallback": True, "fallback_kind": "gemini",
-                "ai_generated": True}
-
-    monkeypatch.setattr(fallback, "_gemini_answer",
-                        strict_gemini)
-    res = fallback.with_fallback(AGES_Q, dict(failed),
-                                 lang="en")
-    # The legacy call signature is preserved, but a lone provider
-    # still cannot be promoted past the verification gate.
-    assert res["fallback_kind"] == "unverified"
-
+    seen = []
+    def forbidden(*args, **kwargs):
+        seen.append((args, kwargs))
+        raise AssertionError("external AI must remain disabled")
+    monkeypatch.setattr(fallback, "_gemini_answer", forbidden)
+    failed = {"op": "error", "answer": "Could not solve this one: x", "steps": []}
+    res = fallback.with_fallback(AGES_Q, dict(failed), lang="en", detail=True)
+    assert res.get("op") == "age_relation", res
+    assert res.get("verified") is True
+    res = fallback.with_fallback(AGES_Q, dict(failed), lang="en")
+    assert res.get("op") == "age_relation", res
+    assert seen == []
 
 def test_solve_friendly_keeps_old_with_fallback_shape(
         monkeypatch):
@@ -327,33 +294,20 @@ def test_solve_friendly_keeps_old_with_fallback_shape(
 
 
 def test_ai_path_end_to_end_with_detail(monkeypatch):
-    """The real user path (_solve_friendly) with only the
-    Gemini transport mocked: a detail ask on an
-    AI-territory question is answered by the detail prompt
-    variant; the same question plain gets the plain
-    prompt."""
-    seen = {}
 
-    def fake_post(url, payload, api_key, timeout):
-        seen["content"] = payload["contents"][0]["parts"][0][
-            "text"]
-        return _gemini_payload(_GEMINI_DETAIL_TEXT)
-
+    seen = []
+    def forbidden(url, payload, api_key, timeout):
+        seen.append(url)
+        raise AssertionError("external AI transport must not be called")
     monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(gemini_fallback, "_post_json",
-                        fake_post)
+    monkeypatch.setattr(gemini_fallback, "_post_json", forbidden)
     res = _solve_friendly(AGES_Q + " in detail", detail=True)
-    assert res.get("fallback_kind") == "unverified", res
-    assert "DETAILED answer" in seen["content"]
+    assert res.get("op") == "age_relation", res
+    assert res.get("verified") is True
     cache.clear_cache()
     res = _solve_friendly(AGES_Q)
-    assert res.get("fallback_kind") == "unverified", res
-    assert "DETAILED answer" not in seen["content"]
-
-
-# ---------------------------------------------------------------------------
-# 4. Solver answers: why block + one verified example
-# ---------------------------------------------------------------------------
+    assert res.get("op") == "age_relation", res
+    assert seen == []
 
 def test_solver_detail_expansion_hcf():
     plain = _solve_friendly(HCF_Q)

@@ -113,7 +113,9 @@ def test_money_words_never_fold_to_a_die():
     res = _solve_friendly(
         "ek ladke ke paas 50 rupaye hai usne 3 chocolate 10 "
         "rupaye ki kharidi kitne bache")
-    assert res.get("fallback_kind") == "not_found"
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert "20" in str(res.get("answer", ""))
+    assert res.get("verified") is True
 
 
 # --- 2. Devanagari: junk guard + real patterns -----------------

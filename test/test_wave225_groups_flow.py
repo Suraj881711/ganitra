@@ -124,18 +124,18 @@ def test_name_called_general_question_is_answered(app, group_ab,
     assert "New Delhi" in ganitra[0]["body"]
 
 
-def test_name_called_nonmaths_gets_the_maths_only_line(app, group_ab,
-                                                       monkeypatch):
+def test_name_called_general_story_gets_a_real_answer(app, group_ab,
+                                              monkeypatch):
     gid, _owner, a_id, _b = group_ab
     monkeypatch.setattr(study_groups, "_solve", lambda text: {
-        "answer": "Ganitra only solves Maths questions.",
-        "steps": [], "fallback_kind": "nonmaths", "plain": True})
+        "answer": "Ek baccha roz mehnat karta tha aur apne sapne poore karta tha.",
+        "steps": ["Ek baccha roz padhai karta tha.", "Uski mehnat se use safalta mili."],
+        "fallback_kind": "local_intelligence"})
     _post, ganitra, err = study_groups.post_message(
         gid, a_id, "Ganitra, ek kahani sunao")
     assert err is None
-    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra_note"
-    assert "only solves Maths" in ganitra[0]["body"]
-
+    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
+    assert "mehnat" in ganitra[0]["body"]
 
 def test_unaddressed_general_chat_stays_silent(app, group_ab,
                                                monkeypatch):
@@ -222,3 +222,50 @@ def test_bare_samjhao_after_member_chat_is_not_claimed(app, group_ab):
     _post, ganitra, err = study_groups.post_message(
         gid, a_id, "samjhao")
     assert err is None and ganitra == []
+
+
+def test_added_group_member_persists_in_database_and_count_after_reopen(
+        app, trio):
+    owner, member_a, member_b = trio
+    group, _failures, error = study_groups.create_group(
+        _uid(owner), "Persisted Members", ["9811111111"])
+    assert error is None and group is not None
+    gid = group["id"]
+    ok, error = study_groups.add_member(gid, _uid(owner), "9822222222")
+    assert ok is True and error is None
+
+    # Fresh module calls open fresh SQLite connections (refresh/relogin).
+    members = study_groups.list_members(gid)
+    group = next(g for g in study_groups.list_groups_for(_uid(owner))
+                 if g["id"] == gid)
+    assert {m["id"] for m in members} == {
+        _uid(owner), _uid(member_a), _uid(member_b)}
+    assert group["member_count"] == len(members) == 3
+    assert study_groups.is_member(gid, _uid(member_b)) is True
+
+
+def test_pending_phone_invite_is_not_counted_as_real_member(app, trio):
+    owner, _member_a, _member_b = trio
+    group, failures, error = study_groups.create_group(
+        _uid(owner), "Pending Invite", ["9899999999"])
+    assert error is None
+    assert group is not None
+    assert study_groups.list_members(group["id"])[0]["id"] == _uid(owner)
+    listed = next(g for g in study_groups.list_groups_for(_uid(owner))
+                  if g["id"] == group["id"])
+    assert listed["member_count"] == 1
+    import accounts
+    import sqlite3
+    conn = sqlite3.connect(accounts.db_path())
+    try:
+        actual = conn.execute(
+            "SELECT COUNT(*) FROM group_members WHERE group_id = ?",
+            (group["id"],)).fetchone()[0]
+        pending = conn.execute(
+            "SELECT COUNT(*) FROM group_pending_phones WHERE group_id = ?",
+            (group["id"],)).fetchone()[0]
+    finally:
+        conn.close()
+    assert actual == 1
+    assert pending == 1
+

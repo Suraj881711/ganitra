@@ -324,7 +324,7 @@ def test_guard_percentage_unchanged():
 def test_guard_nonmaths_unchanged():
     assert _solve_friendly("What is the capital of "
                            "France?").get("fallback_kind") \
-        == "nonmaths"
+        == "local_intelligence"
 
 
 def test_guard_slope_two_points_unchanged():

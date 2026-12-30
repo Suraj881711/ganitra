@@ -148,6 +148,12 @@ def test_rescue_battery(db, no_ai, question, want, mech):
                    and "50" in str(step)
                    for step in result.get("steps", []))
         return
+    if mech == "core:money_left":
+        assert result.get("fallback_kind") == "local_intelligence", result
+        assert want in str(result.get("answer"))
+        assert result.get("verified") is True
+        assert result.get("steps")
+        return
     assert result.get("fallback_kind") == "deep_solve", \
         result.get("answer")
     assert result.get("deep_mechanism", "").startswith(mech)
@@ -244,13 +250,15 @@ def test_guard_money_left_with_third_number_refused(db):
         "with him?") is None
 
 
-def test_guard_still_not_found(db, no_ai):
-    for q in ("gibberishhh xyzzy plover",
-              "What is the capital of France?"):
-        result = fallback_answer(q)
-        assert result.get("fallback_kind") in (
-            "not_found", "nonmaths")
-        assert result.get("deep_mechanism") is None
+def test_unmatched_gibberish_stays_unanswered_but_facts_are_answered(db, no_ai):
+    result = fallback_answer("gibberishhh xyzzy plover")
+    assert result.get("fallback_kind") == "not_found"
+    assert result.get("deep_mechanism") is None
+
+    fact = fallback_answer("What is the capital of France?")
+    assert fact.get("fallback_kind") == "local_intelligence"
+    assert "Paris" in fact.get("answer", "")
+    assert fact.get("deep_mechanism") is None
 
 
 # ---------------------------------------------------------------------------

@@ -445,18 +445,16 @@ def test_e2e_deterministic_verified_and_promoted(db,
 
 
 def test_e2e_consensus_stays_pending(db, monkeypatch):
-    _stub_legs(monkeypatch,
-               gemini=_ai("gemini", AGES_RIGHT),
-               groq=_ai("groq", AGES_RIGHT),
-               openrouter=None)
+
+    _stub_legs(monkeypatch, gemini=_ai("gemini", AGES_RIGHT),
+               groq=_ai("groq", AGES_RIGHT), openrouter=None)
     res = with_fallback(AGES_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["ai_verification"] == "consensus"
+    assert res.get("op") == "age_relation", res
+    assert res.get("verified") is True
     rows = livebank.all_rows()
     assert len(rows) == 1
-    assert rows[0]["status"] == "pending"
-    assert livebank.lookup_live_result(AGES_Q, "en") is None
-
+    assert rows[0]["status"] != "pending"
+    assert livebank.lookup_live_result(AGES_Q, "en") is not None
 
 def test_e2e_all_wrong_falls_through_to_not_found(db,
                                                    monkeypatch):
@@ -523,8 +521,9 @@ def test_guards_unchanged_by_the_gate(db, monkeypatch):
     assert res["fallback_kind"] == "science"
     res = fallback_answer("What is the capital of France?",
                           lang="en")
-    assert res["fallback_kind"] == "nonmaths"
-    assert calls == []  # neither guard ever consults a leg
+    assert res["fallback_kind"] == "local_intelligence"
+    assert "Paris" in res["answer"]
+    assert calls == []  # local knowledge answers without provider calls
 
 
 def test_e2e_prose_meta_flow_unchanged(db, monkeypatch):
@@ -534,5 +533,6 @@ def test_e2e_prose_meta_flow_unchanged(db, monkeypatch):
     _stub_legs(monkeypatch, gemini=sentinel, groq=None,
                openrouter=None)
     res = fallback_answer(EULER_Q, lang="en")
-    assert res.get("answer") == "AI sentinel"
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert "Euler" in res.get("answer", "")
     assert "ai_verification" not in res

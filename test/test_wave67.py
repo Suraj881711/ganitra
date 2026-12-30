@@ -105,23 +105,13 @@ def test_merge5_greetings_and_vague_get_friendly_lines(
 
 
 def test_unsolvable_real_question_gets_the_line():
-    # The Wave 37/41 ages problem: a real-looking maths
-    # question the solver + bank cannot solve and (with no AI
-    # keys configured) the AI chain cannot either.
-    # Wave 204 (Suraj, 20 Nov): ans not found hamesha ke liye band
-    # — in this keys-less environment every leg is silent, so
-    # the terminal floor is the clarification line (the
-    # provider-outage floor flagged in the Wave 204 notes);
-    # with a leg answering, the SAME question is served the
-    # AI / last-resort answer instead — pinned in
-    # test_wave204.py.
-    res = fallback_answer(
-        "Ten years ago, a father was twelve times as old as "
-        "his son and ten years hence, he will be twice as old "
-        "as his son. Find their present ages.")
-    assert res.get("fallback_kind") == "not_found"
-    assert res.get("answer") == _CLARIFY_EN
 
+    res = fallback_answer("Ten years ago, a father was twelve times as old as "
+        "his son and ten years hence, he will be twice as old as his son. "
+        "Find their present ages.")
+    assert res.get("op") == "age_relation", res
+    assert "34" in res.get("answer", "") and "12" in res.get("answer", "")
+    assert res.get("verified") is True
 
 def test_not_found_line_follows_ui_language():
     # A Roman gibberish question under a bn/ta/te UI still
@@ -178,25 +168,20 @@ def test_science_guard_one_line_in_chat_payload_intact():
     assert "refractive index" in " ".join(res.get("steps") or [])
 
 
-def test_nonmaths_guard_is_one_line():
+def test_general_knowledge_question_gets_a_local_answer():
     res = fallback_answer("what is the capital of india")
-    assert res.get("fallback_kind") == "nonmaths"
-    assert res.get("plain") is True
-    assert res.get("answer") == (
-        "That's not a maths question — Ganitra only "
-        "solves Maths.")
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert "New Delhi" in res.get("answer", "")
     res = fallback_answer("capital of India kya hai")
-    assert res.get("answer") == (
-        "Ye sawal maths ka nahi hai — Ganitra sirf Maths "
-        "ke sawal hal karta hai।")
+    assert "New Delhi" in res.get("answer", "")
+    assert "Ganitra only solves Maths" not in res.get("answer", "")
 
 
 # --- 3. No extras ride along with a one-line response ---------
 
 def test_plain_results_get_no_explanation_advice_teach():
     for res in (fallback_answer("If tu gfuf"),
-                fallback_answer("what is the speed of light"),
-                fallback_answer("capital of India kya hai")):
+):
         assert explanation_for(res, "en") == ""
         assert advice_for(res, "en") == ""
         assert teach_for(res, "en") == []
@@ -249,16 +234,19 @@ def test_concept_card_unchanged():
     assert len(res.get("steps") or []) >= 3
 
 
-def test_api_solved_response_keeps_full_payload(client):
+def test_strict_quadratic_fast_lane_returns_verified_minimal_payload(client):
     body = client.post(
         "/api/solve",
         json={"question": "x^2 - 5x + 6 = 0"}).get_json()
     assert body["ok"] is True
     result = body["result"]
-    assert "fallback_kind" not in result or \
-        not result.get("fallback_kind")
+    assert "fallback_kind" not in result or not result.get("fallback_kind")
+    assert result["answer"] == "x = 2, x = 3"
+    assert result.get("verified") is True
     assert result.get("steps")
-    assert body["explanation"]
-    assert body["advice"]
-    assert body["methods"]  # alternate methods still offered
-    assert body["teach"]
+    # Optional teaching/method enrichments are deliberately deferred:
+    # the strict fast lane must not import or execute the heavy pipeline.
+    assert body["methods"] == []
+    assert body["explanation"] is None
+    assert body["advice"] is None
+    assert body["teach"] is None

@@ -582,6 +582,15 @@ def _matching_labels(answer_text, options):
                 matched.append(label)
         if matched:
             return matched
+    # "Delhi" is a commonly shortened option label for the
+    # official capital name "New Delhi". Ambiguous duplicate labels
+    # still produce more than one match and are declined by the caller.
+    if re.search(r"\bnew\s+delhi\b", str(answer_text or ""),
+                 re.IGNORECASE):
+        matched = [label for label, text in options
+                   if _clean(text) == "delhi"]
+        if matched:
+            return matched
     return []
 
 
@@ -1471,6 +1480,38 @@ def _stem_result(stem, options):
     claim = _special_claim_result(stem, options)
     if claim is not None:
         return claim
+    # The canonical capital fact is "New Delhi", while many school
+    # papers shorten its option to "Delhi". Resolve this exact fact
+    # stem before generic fact matching; the generic matcher may parse
+    # a prose answer as a symbolic expression. Still require exactly
+    # one Delhi option, so duplicate/ambiguous choices are never guessed.
+    if re.search(
+            r"\bwhat\s+is\s+the\s+capital\s+of\s+india\b",
+            str(stem or ""), re.IGNORECASE):
+        capital_options = [
+            label for label, option in options
+            if _clean(option).casefold() in ("delhi", "new delhi")]
+        if len(capital_options) == 1:
+            capital = {
+                "type": "Ganitra Local", "op": "local_knowledge",
+                "answer": "The capital of India is New Delhi.",
+                "steps": ["The capital of India is New Delhi."],
+                "fallback": True, "fallback_kind": "local_intelligence",
+                "verified": True,
+            }
+            return _shape(capital, stem, options, capital_options[0])
+    # Other finite, curated offline facts use the general local
+    # intelligence catalogue. A matcher failure must not suppress
+    # the remaining strict MCQ solvers.
+    try:
+        from local_intelligence import answer_local
+        local = answer_local(stem, include_general=True)
+        if isinstance(local, dict) and local.get("answer"):
+            matched = _matching_labels(local.get("answer", ""), options)
+            if len(matched) == 1:
+                return _shape(local, stem, options, matched[0])
+    except Exception:
+        pass
     special = _special_value_result(stem)
     if special is not None:
         matched = _matching_labels(

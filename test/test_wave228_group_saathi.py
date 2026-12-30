@@ -276,17 +276,16 @@ def test_name_called_maths_still_native(app, group_ab, capital_leg):
     assert len(ganitra) == 1 and "Answer: 20" in ganitra[0]["body"]
 
 
-def test_name_called_gk_legs_dead_keeps_standing_line(
+def test_name_called_gk_uses_local_knowledge_when_legs_are_dead(
         app, group_ab, dead_legs):
-    # No leg has an answer -> the standing maths-only line,
-    # never a fabricated one.
+    # A supported school fact is answered by the offline knowledge
+    # layer even when every external provider leg is unavailable.
     gid, _owner, a_id, _b = group_ab
     _post, ganitra, err = study_groups.post_message(
         gid, a_id, "Ganitra, what is the capital of India?")
     assert err is None
-    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra_note"
-    assert "only solves Maths" in ganitra[0]["body"]
-    assert "New Delhi" not in ganitra[0]["body"]
+    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
+    assert "New Delhi" in ganitra[0]["body"]
 
 
 def test_name_called_capital_via_group_route(
@@ -593,3 +592,42 @@ def test_contextual_reply_to_question_is_not_misclassified_as_peer_answer(
     assert len(ganitra) == 1
     assert ganitra[0]["reply_to"] == post["id"]
     assert "chemical energy" in ganitra[0]["body"]
+
+
+def test_group_page_renders_accessible_fixed_composer_on_mobile_and_desktop(
+        trio, group_ab):
+    _owner, member_a, _member_b = trio
+    gid, _owner_id, _a_id, _b_id = group_ab
+    response = member_a.get(f"/groups/{gid}")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert 'id="gs-msg"' in html
+    assert 'class="acct-list gs-composer"' in html
+    assert "position:fixed!important" in html
+    assert "group-study-page" in html
+
+
+def test_group_layout_reserves_desktop_sidebar_and_prevents_mobile_overflow(
+        trio, group_ab):
+    _owner, member_a, _member_b = trio
+    gid, _owner_id, _a_id, _b_id = group_ab
+    response = member_a.get(f"/groups/{gid}")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "body.group-study-page main" in html
+    assert "margin-left:0!important" in html
+    assert "width:calc(100% - var(--left-sidebar-w,232px))" in html
+    assert "body.group-study-page .gs-layout{display:block!important" in html
+    assert "overflow-wrap:anywhere" in html
+    assert "body.group-study-page .gs-composer{max-width:calc(100vw - 24px)" in html
+
+
+def test_group_ui_labels_are_localized_in_english_and_hindi():
+    from i18n import get_strings
+    en = get_strings("en")
+    hi = get_strings("hi")
+    assert en["group_ui_chat"] == "Chat"
+    assert hi["group_ui_chat"] == "चैट"
+    assert en["group_ui_members"] == "Members"
+    assert hi["group_ui_members"] == "सदस्य"
+    assert en["group_ui_invite_title"] != hi["group_ui_invite_title"]

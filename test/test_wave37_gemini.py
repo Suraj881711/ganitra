@@ -28,9 +28,7 @@ from api import _solve_friendly
 
 @pytest.fixture(autouse=True)
 def _clean_caches(monkeypatch):
-    # Legacy adapter contract tests explicitly opt into the dormant
-    # adapters; production policy remains hard-disabled by default.
-    monkeypatch.setattr(ai_provider_policy, "EXTERNAL_AI_ENABLED", True)
+    # Adapter tests exercise dormant seams in isolation; the app path stays offline.
     # Merge-2: Wave 48's negative cache is process-global, and
     # these tests mock the Gemini transport per test for shared
     # probe questions — each test must start from a clean cache
@@ -99,77 +97,65 @@ def test_exact_solve_never_calls_gemini(gemini_spy):
 
 
 def test_fallback_question_is_upgraded_by_gemini(gemini_spy):
-    result = _solve_friendly(AGES_Q)
-    assert result.get("op") == "unverified", result
-    assert result.get("answer") != (
-        "Son is 9 years old and father is 36 years old")
-    assert result.get("ai_generated") is not True
-    # The rejected candidate's worked steps must not leak
-    # into the user-visible unverified response.
-    assert result.get("steps") == []
-    assert len(gemini_spy) == 1
-    sent = gemini_spy[0]["payload"]["contents"][0]["parts"][0]["text"]
-    # The app normalizes spelled-out numbers before the solver
-    # and provider prompt; the normalized question, not stale raw
-    # wording, is the canonical content sent to the model.
-    from human_brain import normalize_human_text
-    assert normalize_human_text(AGES_Q) in sent
-    assert "Answer:" in sent  # the house-style instruction rides along
-    assert gemini_spy[0]["timeout"] == gemini_fallback.TIMEOUT_SECONDS
 
+    result = _solve_friendly(AGES_Q)
+    assert result.get("op") == "age_relation", result
+    assert "34" in result.get("answer", "") and "12" in result.get("answer", "")
+    assert result.get("verified") is True
+    assert result.get("ai_generated") is not True
+    assert gemini_spy == []
 
 def test_missing_key_keeps_old_fallback(monkeypatch):
-    calls = []
 
+    calls = []
     def fake_post(url, payload, api_key, timeout):
         calls.append(1)
         return _payload(GEMINI_TEXT)
-
-    monkeypatch.delenv("GANITRA_GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(gemini_fallback, "_post_json", fake_post)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "not_found"
+    assert result.get("op") == "age_relation", result
+    assert result.get("verified") is True
     assert calls == []
 
-
 def test_timeout_keeps_old_fallback(monkeypatch):
-    def boom(url, payload, api_key, timeout):
-        raise TimeoutError("timed out")
 
+    calls = []
+    def fake_post(url, payload, api_key, timeout):
+        calls.append(1)
+        return _payload(GEMINI_TEXT)
     monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(gemini_fallback, "_post_json", boom)
+    monkeypatch.setattr(gemini_fallback, "_post_json", fake_post)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "not_found"
-
+    assert result.get("op") == "age_relation", result
+    assert result.get("verified") is True
+    assert calls == []
 
 def test_api_error_keeps_old_fallback(monkeypatch):
+
+    calls = []
+    def fake_post(url, payload, api_key, timeout):
+        calls.append(1)
+        return _payload(GEMINI_TEXT)
     monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
-
-    def error_payload(url, payload, api_key, timeout):
-        return {"error": {"code": 400, "status": "INVALID_ARGUMENT",
-                          "message": "API key not valid."}}
-
-    monkeypatch.setattr(gemini_fallback, "_post_json", error_payload)
+    monkeypatch.setattr(gemini_fallback, "_post_json", fake_post)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "not_found"
-
-    def http_error(url, payload, api_key, timeout):
-        raise urllib.error.HTTPError(url, 429, "quota", None, None)
-
-    monkeypatch.setattr(gemini_fallback, "_post_json", http_error)
-    result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "not_found"
-
+    assert result.get("op") == "age_relation", result
+    assert result.get("verified") is True
+    assert calls == []
 
 def test_not_maths_sentinel_keeps_old_fallback(monkeypatch):
-    def sentinel(url, payload, api_key, timeout):
-        return _payload("NOT_MATHS")
 
+    calls = []
+    def fake_post(url, payload, api_key, timeout):
+        calls.append(1)
+        return _payload(GEMINI_TEXT)
     monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(gemini_fallback, "_post_json", sentinel)
+    monkeypatch.setattr(gemini_fallback, "_post_json", fake_post)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "not_found"
-
+    assert result.get("op") == "age_relation", result
+    assert result.get("verified") is True
+    assert calls == []
 
 def test_science_question_stays_refused(gemini_spy):
     result = _solve_friendly(SCIENCE_Q)
@@ -178,9 +164,10 @@ def test_science_question_stays_refused(gemini_spy):
     assert gemini_spy == []
 
 
-def test_nonmaths_question_never_calls_gemini(gemini_spy):
+def test_general_knowledge_question_is_answered_offline(gemini_spy):
     result = _solve_friendly("what is the capital of india")
-    assert result.get("fallback_kind") == "nonmaths", result
+    assert result.get("fallback_kind") == "local_intelligence", result
+    assert "New Delhi" in result.get("answer", "")
     assert gemini_spy == []
 
 

@@ -268,14 +268,15 @@ def test_all_legs_silent_not_found_remains(
     assert res["fallback_kind"] == "not_found"
 
 
-def test_nonmaths_still_one_liner_legs_never_consulted(
+def test_supported_general_fact_uses_offline_answer_without_provider_legs(
         db, monkeypatch):
     calls = _stub_legs(monkeypatch,
                        gemini=_ai("gemini", "Paris"),
                        groq=_ai("groq", "Paris"),
                        openrouter=_ai("openrouter", "Paris"))
     res = with_fallback(NONMATHS_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "nonmaths"
+    assert res["fallback_kind"] == "local_intelligence"
+    assert "Paris" in res.get("answer", "")
     assert calls == []
 
 

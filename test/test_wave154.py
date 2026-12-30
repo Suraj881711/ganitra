@@ -386,9 +386,10 @@ def test_exam_prep_with_real_question_question_wins():
 # 4. Routing guards — scope discipline
 # ---------------------------------------------------------------------------
 
-def test_nonmaths_still_refused():
+def test_general_knowledge_is_answered_without_math_only_refusal():
     r = fallback_answer("What is the capital of France?")
-    assert _kind(r) == "nonmaths"
+    assert _kind(r) == "local_intelligence"
+    assert "Paris" in r.get("answer", "")
 
 
 def test_other_field_careers_stay_out_of_scope():

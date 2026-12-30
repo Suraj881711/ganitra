@@ -6023,6 +6023,56 @@ del _code, _key
 # ---------------------------------------------------------------------------
 
 STRINGS["en"].update({
+    "group_ui_home": "Home", "group_ui_circles": "My Circles",
+    "group_ui_discover": "Discover", "group_ui_saved": "Saved",
+    "group_ui_circles_heading": "My Learning Circles",
+    "group_ui_create": "+ Create Circle", "group_ui_back": "← Group Study",
+    "group_ui_chat": "Chat", "group_ui_resources": "Resources",
+    "group_ui_polls": "Polls", "group_ui_tasks": "Tasks",
+    "group_ui_invite_title": "Invite link — share with friends",
+    "group_ui_invite_desc": "Anyone with this link can join the group.",
+    "group_ui_copy": "Copy link", "group_ui_share": "Share…",
+    "group_ui_copy_done": "Link copied ✓",
+    "group_ui_members": "Members", "group_ui_add_phone": "Add by phone number",
+    "group_ui_add": "Add member", "group_ui_remove": "Remove",
+    "group_ui_close": "Close group", "group_ui_reply": "Reply",
+    "group_ui_online": "online", "group_ui_group_closed": "This group is closed. New messages are disabled.",
+})
+STRINGS["bn"].update({
+    "group_ui_home": "হোম", "group_ui_circles": "আমার গ্রুপ",
+    "group_ui_discover": "খুঁজুন", "group_ui_saved": "সংরক্ষিত",
+    "group_ui_circles_heading": "আমার শেখার গ্রুপ",
+    "group_ui_create": "+ গ্রুপ তৈরি করুন", "group_ui_back": "← গ্রুপ স্টাডি",
+    "group_ui_chat": "চ্যাট", "group_ui_resources": "রিসোর্স",
+    "group_ui_polls": "পোল", "group_ui_tasks": "কাজ",
+    "group_ui_invite_title": "আমন্ত্রণ লিংক — বন্ধুদের সঙ্গে শেয়ার করুন",
+    "group_ui_invite_desc": "এই লিংক থাকলে যে কেউ গ্রুপে যোগ দিতে পারবে।",
+    "group_ui_copy": "লিংক কপি করুন", "group_ui_share": "শেয়ার করুন…",
+    "group_ui_copy_done": "লিংক কপি হয়েছে ✓",
+    "group_ui_members": "সদস্য", "group_ui_add_phone": "ফোন নম্বর দিয়ে যোগ করুন",
+    "group_ui_add": "সদস্য যোগ করুন", "group_ui_remove": "সরান",
+    "group_ui_close": "গ্রুপ বন্ধ করুন", "group_ui_reply": "উত্তর দিন",
+    "group_ui_online": "অনলাইন",
+    "group_ui_group_closed": "এই গ্রুপটি বন্ধ। নতুন বার্তা পাঠানো যাবে না।",
+})
+STRINGS["hi"].update({
+    "group_ui_home": "होम", "group_ui_circles": "मेरे समूह",
+    "group_ui_discover": "खोजें", "group_ui_saved": "सहेजे गए",
+    "group_ui_circles_heading": "मेरे अध्ययन समूह",
+    "group_ui_create": "+ समूह बनाएँ", "group_ui_back": "← समूह अध्ययन",
+    "group_ui_chat": "चैट", "group_ui_resources": "सामग्री",
+    "group_ui_polls": "मतदान", "group_ui_tasks": "कार्य",
+    "group_ui_invite_title": "आमंत्रण लिंक — दोस्तों को भेजें",
+    "group_ui_invite_desc": "इस लिंक से कोई भी समूह में जुड़ सकता है।",
+    "group_ui_copy": "लिंक कॉपी करें", "group_ui_share": "शेयर करें…",
+    "group_ui_copy_done": "लिंक कॉपी हो गया ✓",
+    "group_ui_members": "सदस्य", "group_ui_add_phone": "मोबाइल नंबर से जोड़ें",
+    "group_ui_add": "सदस्य जोड़ें", "group_ui_remove": "हटाएँ",
+    "group_ui_close": "समूह बंद करें", "group_ui_reply": "जवाब दें",
+    "group_ui_online": "ऑनलाइन", "group_ui_group_closed": "यह समूह बंद है। नए संदेश नहीं भेजे जा सकते।",
+})
+
+STRINGS["en"].update({
     "group_empty_hint": "Abhi koi message nahi. Pehla message "
                         "likho — Ganitra yahan chup rehta hai, "
                         "lekin maths ka sawal puchega to khud "
@@ -6207,4 +6257,56 @@ STRINGS["te"].update({
                          "దయచేసి కొంచెం సేపు వేచి మళ్లీ "
                          "ప్రయత్నించండి.",
     "error_page_home": "Ganitra కు తిరిగి వెళ్లండి",
+})
+
+
+# Group UI translations for Marathi, Tamil and Telugu. Keep the same
+# key set as English/Hindi/Bengali so these screens never lose labels.
+STRINGS["mr"].update({
+    "group_ui_home": "मुख्यपृष्ठ", "group_ui_circles": "माझे गट",
+    "group_ui_discover": "शोधा", "group_ui_saved": "जतन केलेले",
+    "group_ui_circles_heading": "माझे अध्ययन गट",
+    "group_ui_create": "+ गट तयार करा", "group_ui_back": "← गट अभ्यास",
+    "group_ui_chat": "चॅट", "group_ui_resources": "संसाधने",
+    "group_ui_polls": "मतदान", "group_ui_tasks": "कामे",
+    "group_ui_invite_title": "आमंत्रण लिंक — मित्रांसोबत शेअर करा",
+    "group_ui_invite_desc": "ही लिंक असलेली व्यक्ती गटात सामील होऊ शकते.",
+    "group_ui_copy": "लिंक कॉपी करा", "group_ui_share": "शेअर करा…",
+    "group_ui_copy_done": "लिंक कॉपी झाली ✓", "group_ui_members": "सदस्य",
+    "group_ui_add_phone": "फोन नंबरने जोडा", "group_ui_add": "सदस्य जोडा",
+    "group_ui_remove": "काढा", "group_ui_close": "गट बंद करा",
+    "group_ui_reply": "उत्तर द्या", "group_ui_online": "ऑनलाइन",
+    "group_ui_group_closed": "हा गट बंद आहे. नवीन संदेश पाठवता येणार नाहीत.",
+})
+STRINGS["ta"].update({
+    "group_ui_home": "முகப்பு", "group_ui_circles": "எனது குழுக்கள்",
+    "group_ui_discover": "கண்டறி", "group_ui_saved": "சேமித்தவை",
+    "group_ui_circles_heading": "எனது கற்றல் குழுக்கள்",
+    "group_ui_create": "+ குழுவை உருவாக்கு", "group_ui_back": "← குழுப் படிப்பு",
+    "group_ui_chat": "அரட்டை", "group_ui_resources": "வளங்கள்",
+    "group_ui_polls": "கருத்துக்கணிப்புகள்", "group_ui_tasks": "பணிகள்",
+    "group_ui_invite_title": "அழைப்பு இணைப்பு — நண்பர்களுடன் பகிரவும்",
+    "group_ui_invite_desc": "இந்த இணைப்புள்ளவர்கள் குழுவில் சேரலாம்.",
+    "group_ui_copy": "இணைப்பை நகலெடு", "group_ui_share": "பகிர்…",
+    "group_ui_copy_done": "இணைப்பு நகலெடுக்கப்பட்டது ✓", "group_ui_members": "உறுப்பினர்கள்",
+    "group_ui_add_phone": "தொலைபேசி எண்ணால் சேர்", "group_ui_add": "உறுப்பினரைச் சேர்",
+    "group_ui_remove": "நீக்கு", "group_ui_close": "குழுவை மூடு",
+    "group_ui_reply": "பதில்", "group_ui_online": "இணையத்தில்",
+    "group_ui_group_closed": "இந்தக் குழு மூடப்பட்டுள்ளது. புதிய செய்திகளை அனுப்ப முடியாது.",
+})
+STRINGS["te"].update({
+    "group_ui_home": "హోమ్", "group_ui_circles": "నా గ్రూపులు",
+    "group_ui_discover": "కనుగొనండి", "group_ui_saved": "సేవ్ చేసినవి",
+    "group_ui_circles_heading": "నా అభ్యాస గ్రూపులు",
+    "group_ui_create": "+ గ్రూప్ సృష్టించండి", "group_ui_back": "← గ్రూప్ అధ్యయనం",
+    "group_ui_chat": "చాట్", "group_ui_resources": "వనరులు",
+    "group_ui_polls": "పోల్స్", "group_ui_tasks": "పనులు",
+    "group_ui_invite_title": "ఆహ్వాన లింక్ — స్నేహితులతో పంచుకోండి",
+    "group_ui_invite_desc": "ఈ లింక్ ఉన్నవారు గ్రూప్‌లో చేరవచ్చు.",
+    "group_ui_copy": "లింక్ కాపీ చేయండి", "group_ui_share": "షేర్ చేయండి…",
+    "group_ui_copy_done": "లింక్ కాపీ అయింది ✓", "group_ui_members": "సభ్యులు",
+    "group_ui_add_phone": "ఫోన్ నంబర్‌తో జోడించండి", "group_ui_add": "సభ్యుడిని జోడించండి",
+    "group_ui_remove": "తొలగించండి", "group_ui_close": "గ్రూప్ మూసివేయండి",
+    "group_ui_reply": "ప్రత్యుత్తరం", "group_ui_online": "ఆన్‌లైన్",
+    "group_ui_group_closed": "ఈ గ్రూప్ మూసివేయబడింది. కొత్త సందేశాలు పంపలేరు.",
 })

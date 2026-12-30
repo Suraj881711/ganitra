@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block body_class %}group-study-page{% endblock %}
 {% block head_extra %}
 <style>
 /* Single-colour page (Suraj, 11 Dec 2026): pura group page
@@ -37,6 +38,53 @@ body.mkb-open{padding-bottom:var(--mkb-reserve,0px)!important}
 #mkb-gs-msg,body .mkb-open-wrap{width:min(700px,98vw)!important;max-width:98vw!important}
 @media(min-width:901px){#mkb-gs-msg,body .mkb-open-wrap{width:min(700px,calc(100vw - 284px))!important}}
 
+
+/* Final group layout guard: the shared fixed navigation occupies
+   232px on desktop; size the group workspace inside the remaining
+   viewport instead of allowing the page to slide under the sidebar. */
+@media(min-width:901px){
+  body.group-study-page main{
+    width:calc(100% - var(--left-sidebar-w,232px))!important;
+    max-width:none!important;min-width:0!important;
+    margin-left:0!important;
+    box-sizing:border-box!important;
+  }
+  body.group-study-page .acct-wrap{
+    width:100%!important;max-width:100%!important;
+    min-width:0!important;margin:0!important;
+    box-sizing:border-box!important;
+  }
+}
+body.group-study-page main,body.group-study-page .acct-wrap,
+body.group-study-page .gs-layout,body.group-study-page .gs-layout>main,
+body.group-study-page .gs-feed,body.group-study-page .gs-post,
+body.group-study-page .gs-invitebox,body.group-study-page .gs-inviterow{
+  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+}
+body.group-study-page .gs-layout{width:100%;overflow-x:clip}
+body.group-study-page .gs-layout>main{overflow-wrap:anywhere}
+body.group-study-page .gs-post,.gs-post .gs-body{
+  overflow-wrap:anywhere;word-break:break-word
+}
+body.group-study-page input,body.group-study-page button,
+body.group-study-page select,body.group-study-page textarea{max-width:100%;min-width:0}
+body.group-study-page .gs-inviterow{display:flex;flex-wrap:wrap;gap:8px}
+body.group-study-page .gs-inviterow input{flex:1 1 180px;width:100%}
+@media(max-width:900px){
+  body.group-study-page{padding-left:0!important}
+  body.group-study-page main{width:100%!important;max-width:100%!important;
+    margin:0!important;padding-left:12px!important;padding-right:12px!important}
+  body.group-study-page .acct-wrap{width:100%!important;max-width:100%!important;
+    margin:0!important;padding:0!important}
+  body.group-study-page .gs-layout{display:block!important;width:100%!important}
+  body.group-study-page .gs-sidebar{display:none!important}
+  body.group-study-page .gs-layout>main{width:100%!important;max-width:100%!important;
+    padding:0!important;margin:0!important}
+  body.group-study-page .gs-tabs{display:flex;flex-wrap:wrap;max-width:100%}
+  body.group-study-page .gs-tabs button{flex:1 1 auto;min-width:0}
+  body.group-study-page .gs-composer{max-width:calc(100vw - 24px)!important}
+  body.group-study-page .gs-feed{max-width:100%!important;overflow-x:clip!important}
+}
 </style>
 <style>
   .gs-feed { background: #ece5dd; padding: 12px; border-radius: 12px;
@@ -106,6 +154,49 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 .gs-sbtn.main{background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#9333ea)!important;border:0}
 .gs-copymsg{margin:10px 0 0;color:#a5f3fc;font-size:13.5px}
 </style>
+
+<!-- Wave 234: production group layout repair. Keep the chat readable on
+     small screens, reserve space for the composer, and use Ganitra's
+     cream/navy/teal design tokens rather than the legacy purple theme. -->
+<style>
+body.group-study-page{background:#f7f4ec!important;color:#17243b!important}
+body.group-study-page .acct-wrap{max-width:1180px;margin:0 auto 24px;padding:18px;background:#f7f4ec!important;color:#17243b!important;border:1px solid #d9e1df!important;border-radius:18px;box-shadow:0 8px 28px rgba(18,39,62,.08)!important}
+body.group-study-page .gs-layout{display:block!important;min-width:0}
+body.group-study-page .gs-sidebar,body.group-study-page .gs-tools{display:none!important}
+body.group-study-page .gs-layout>main{display:block;min-width:0;padding:0 0 150px!important;overflow:visible!important}
+body.group-study-page .gs-feed{display:flex;flex-direction:column;gap:10px;min-height:42vh;max-height:calc(100vh - 300px);overflow-y:auto;overscroll-behavior:contain;padding:14px 12px 24px;background:#fff!important;border:1px solid #d9e1df!important;border-radius:16px!important}
+body.group-study-page .gs-post{max-width:min(82%,680px);padding:11px 13px;background:#eef3f2!important;color:#17243b!important;border:1px solid #d5e1df!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(18,39,62,.08)!important}
+body.group-study-page .gs-post.mine{background:#d9eee8!important;border-color:#a9d6c9!important}
+body.group-study-page .gs-post.ganitra{background:#fff4d8!important;border-color:#ead59a!important}
+body.group-study-page .gs-meta{color:#526579}
+body.group-study-page .gs-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+body.group-study-page .gs-composer{position:fixed!important;z-index:1200;left: max(12px, calc((100vw - 880px)/2));right:max(12px, calc((100vw - 880px)/2));bottom:env(safe-area-inset-bottom,0px);display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin:0!important;padding:12px!important;background:#fff!important;border:1px solid #cbd9d5!important;border-radius:16px 16px 0 0!important;box-shadow:0 -8px 28px rgba(18,39,62,.14)!important}
+body.group-study-page .gs-composer label{flex:1 1 100%;min-width:0;margin:0}
+body.group-study-page .gs-composer input[type=text]{width:100%;min-height:46px;box-sizing:border-box;background:#fff!important;color:#17243b!important;border:1px solid #b9cbc5!important}
+body.group-study-page .gs-composer button{background:#087f78!important;color:#fff!important;border:0!important}
+body.group-study-page .gs-tabs{border-color:#d9e1df}
+body.group-study-page .gs-tabs button{background:#e7efec!important;color:#174b4a!important}
+body.group-study-page .gs-tabs button.selected{background:#087f78!important;color:#fff!important}
+body.group-study-page .gs-invitebox,body.group-study-page .gs-card{background:#fff!important;color:#17243b!important;border-color:#cbd9d5!important}
+body.group-study-page input,body.group-study-page select{background:#fff!important;color:#17243b!important;border-color:#b9cbc5!important}
+body.group-study-page button,body.group-study-page .acct-mini-btn{background:#087f78!important;color:#fff!important}
+/* Wave 234: production group layout repair */
+body.group-study-page #mkb-gs-msg{left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:min(700px,100vw)!important}
+body.group-study-page .mkb-open-wrap{background:#fff!important;color:#17243b!important;border:1px solid #cbd9d5!important;box-shadow:0 8px 28px rgba(18,39,62,.16)!important}
+body.group-study-page #mkb-gs-msg button,body.group-study-page .mkb-open-wrap button{background:#e7efec!important;color:#174b4a!important;border:1px solid #b9cbc5!important}
+body.group-study-page #mkb-gs-msg .mkb-close{background:#087f78!important;color:#fff!important}
+body.group-study-page .gs-composer{color:#17243b!important}
+body.group-study-page .gs-composer label{color:#17243b!important}
+
+@media(max-width:700px){
+ body.group-study-page .acct-wrap{margin:0 8px 12px;padding:10px;border-radius:14px}
+ body.group-study-page .gs-post{max-width:94%}
+ body.group-study-page .gs-feed{max-height:calc(100dvh - 330px);min-height:38vh;padding:10px 8px 18px}
+ body.group-study-page .gs-composer{left:0;right:0;padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-radius:16px 16px 0 0}
+ body.group-study-page .gs-composer button{min-height:40px}
+ body.group-study-page .gs-composer input[type=text]{font-size:16px}
+}
+</style>
 {% endblock %}
 {% block header %}
   <header class="chat-header" style="position:relative;justify-content:flex-end;background:transparent!important;box-shadow:none!important;border:0!important">
@@ -119,27 +210,53 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
   </header>
 {% endblock %}
 {% block content %}
+<style id="group-layout-final-guard">body.group-study-page main{width:calc(100% - var(--left-sidebar-w,232px))!important;max-width:none!important;margin-left:0!important;box-sizing:border-box!important}body.group-study-page .gs-layout{min-width:0!important;max-width:100%!important;overflow-x:clip}@media(max-width:900px){body.group-study-page main{width:100%!important;margin:0!important;padding-left:12px!important;padding-right:12px!important}body.group-study-page .gs-layout{display:block!important}body.group-study-page .gs-sidebar{display:none!important}body.group-study-page .gs-composer{max-width:calc(100vw - 24px)!important}}</style>
+<style id="group-layout-final">
+@media(min-width:901px){
+ body.group-study-page{padding-left:var(--left-sidebar-w,232px)!important;box-sizing:border-box!important}
+ body.group-study-page main{width:calc(100% - var(--left-sidebar-w,232px))!important;max-width:none!important;min-width:0!important;margin-left:0!important;box-sizing:border-box!important}
+ body.group-study-page main{width:100%!important}
+ body.group-study-page .acct-wrap{width:100%!important;max-width:1180px!important;margin:0 auto 24px!important;min-width:0!important}
+ body.group-study-page .gs-layout{display:grid!important;grid-template-columns:minmax(180px,232px) minmax(0,1fr)!important;gap:16px!important;width:100%!important;min-width:0!important}
+ body.group-study-page .gs-sidebar{display:block!important;min-width:0!important;max-height:calc(100vh - 24px);overflow-y:auto}
+ body.group-study-page .gs-layout>main{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+}
+@media(max-width:900px){
+ body.group-study-page{padding-left:0!important;overflow-x:hidden!important}
+ body.group-study-page main{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+ body.group-study-page .acct-wrap{width:100%!important;max-width:100%!important;margin:0!important;padding:8px!important;min-width:0!important}
+ body.group-study-page .gs-layout{display:block!important;width:100%!important;min-width:0!important;overflow-x:clip!important}
+ body.group-study-page .gs-sidebar,body.group-study-page .gs-tools{display:none!important}
+ body.group-study-page .gs-layout>main{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+ body.group-study-page .gs-tabs{display:flex!important;flex-wrap:wrap!important;max-width:100%!important}
+ body.group-study-page .gs-tabs button{flex:1 1 auto!important;min-width:0!important}
+ body.group-study-page .gs-feed{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:clip!important}
+ body.group-study-page .gs-post,body.group-study-page .gs-body{max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+ body.group-study-page .gs-composer{max-width:calc(100vw - 24px)!important;left:12px!important;right:12px!important;min-width:0!important}
+ body.group-study-page input,body.group-study-page textarea,body.group-study-page button{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+}
+</style>
 {# Wave 213: one group — simple bubbles, a post box, an
    "answer this" form under each maths question, report
    buttons, and admin tools when the viewer is the admin. #}
 <div class="acct-wrap"><div class="gs-layout"><aside class="gs-sidebar"><img src="/static/logo-full-t.png" style="width:100%;background:#fff8ec;border-radius:10px">
- <a href="/">🏠 Home</a><a class="active" href="/groups">👥 My Circles</a><a href="/groups">🧭 Discover</a><a href="/groups">🔖 Saved</a>
- <h3>👥 My Learning Circles</h3>
+ <a href="/">🏠 {{ t.group_ui_home }}</a><a class="active" href="/groups">👥 {{ t.group_ui_circles }}</a><a href="/groups">🧭 {{ t.group_ui_discover }}</a><a href="/groups">🔖 {{ t.group_ui_saved }}</a>
+ <h3>👥 {{ t.group_ui_circles_heading }}</h3>
  {% for g in my_groups %}<a class="gs-card" href="/groups/{{ g.id }}"><img src="/static/logo-mark-t.png" style="width:42px;height:42px;border-radius:50%;background:#fff8ec"><span><b>{{ g.name }}</b><br>{{ g.member_count }} Members</span></a>{% endfor %}
- <a href="/groups" style="background:#9333ea;color:#fff;text-align:center">+ Create Circle</a>
+ <a href="/groups" style="background:#9333ea;color:#fff;text-align:center">{{ t.group_ui_create }}</a>
  <p><i>Better Together in Maths</i></p></aside><main>
-  <a class="back" href="/groups">← Group Study</a>
-  <div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">Chat</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">Resources</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">Polls</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">Tasks</button></nav>
+  <a class="back" href="/groups">{{ t.group_ui_back }}</a>
+  <div><img src="/static/logo-mark-t.png" alt="Ganitra" style="width:48px;height:48px;object-fit:contain;background:#fff8ec;border-radius:50%"> <h2 class="acct-heading" style="display:inline">{{ group.name }}</h2></div><nav class="gs-tabs"><button class="selected">{{ t.group_ui_chat }}</button><button type="button" onclick="document.getElementById('gs-resources').hidden=false">{{ t.group_ui_resources }}</button><button type="button" onclick="document.getElementById('gs-polls').hidden=false">{{ t.group_ui_polls }}</button><button type="button" onclick="document.getElementById('gs-tasks').hidden=false">{{ t.group_ui_tasks }}</button></nav>
   {% if invite_code and not group.closed_at %}
   {% set invite_url = request.host_url ~ "groups/join/" ~ invite_code %}
   {% set share_text = "Mere Ganitra study group '" ~ group.name ~ "' me join karo: " ~ invite_url %}
   <div class="gs-invitebox">
-    <h3>🔗 Invite link — doston ko bhejo</h3>
-    <p>Link jisko bhejoge, woh is group me join kar sakega. Copy karo ya kisi bhi app se share kar do.</p>
+    <h3>🔗 {{ t.group_ui_invite_title }}</h3>
+    <p>{{ t.group_ui_invite_desc }}</p>
     <div class="gs-inviterow">
       <input readonly id="gs-invite-url" value="{{ invite_url }}" onclick="this.select()" aria-label="Invite link">
-      <button type="button" class="gs-sbtn main" data-copy-url="{{ invite_url }}">Copy link</button>
-      <button type="button" class="gs-sbtn" data-native-share data-share-url="{{ invite_url }}" data-share-text="{{ share_text }}">Share…</button>
+      <button type="button" class="gs-sbtn main" data-copy-url="{{ invite_url }}">{{ t.group_ui_copy }}</button>
+      <button type="button" class="gs-sbtn" data-native-share data-share-url="{{ invite_url }}" data-share-text="{{ share_text }}">{{ t.group_ui_share }}</button>
     </div>
     <div class="gs-sharebtns">
       <a class="gs-sbtn wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlencode }}">WhatsApp</a>
@@ -149,21 +266,20 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       <a class="gs-sbtn" href="mailto:?subject={{ ('Ganitra group invite: ' ~ group.name)|urlencode }}&body={{ share_text|urlencode }}">Email</a>
       <a class="gs-sbtn" href="sms:?&body={{ share_text|urlencode }}">SMS</a>
     </div>
-    <p class="gs-copymsg" id="gs-copymsg" hidden>Link copy ho gaya ✓ — ab jaha chaaho paste karke bhej do.</p>
+    <p class="gs-copymsg" id="gs-copymsg" hidden>{{ t.group_ui_copy_done }}</p>
   </div>
   {% endif %}
 
   {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
   {% if notice %}<p class="acct-saved" role="status">{{ notice }}</p>{% endif %}
   {% if group.closed_at %}
-    <p class="auth-error">Ye group band ho chuka hai — naye
-       message nahi bheje ja sakte.</p>
+    <p class="auth-error">{{ t.group_ui_group_closed }}</p>
   {% endif %}
 
   {# Wave 218: members live in a band (collapsed) section —
      WhatsApp ki tarah chat page saaf rehta hai. #}
   <details>
-    <summary>Members ({{ members|length }})</summary>
+    <summary>{{ t.group_ui_members }} ({{ members|length }})</summary>
     <ul>
       {% for m in members %}
         <li>{{ m.name }}{% if m.id == group.admin_id %} (admin){% endif %}
@@ -171,7 +287,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
           {% if is_admin and m.id != group.admin_id and not group.closed_at %}
             <form method="post" action="/groups/{{ group.id }}/remove">
               <input type="hidden" name="user_id" value="{{ m.id }}">
-              <button type="submit" class="gs-mini">Hatao</button>
+              <button type="submit" class="gs-mini">{{ t.group_ui_remove }}</button>
             </form>
           {% endif %}
         </li>
@@ -179,13 +295,13 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
     </ul>
     {% if is_admin and not group.closed_at %}
       <form method="post" action="/groups/{{ group.id }}/add" class="acct-list">
-        <label>Number se add karo
+        <label>{{ t.group_ui_add_phone }}
           <input type="tel" name="phone" inputmode="numeric" required>
         </label>
-        <button type="submit" class="acct-mini-btn">Add karo</button>
+        <button type="submit" class="acct-mini-btn">{{ t.group_ui_add }}</button>
       </form>
       <form method="post" action="/groups/{{ group.id }}/close">
-        <button type="submit" class="gs-mini">Group band karo</button>
+        <button type="submit" class="gs-mini">{{ t.group_ui_close }}</button>
       </form>
     {% endif %}
   </details>
@@ -209,7 +325,7 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
         <button type="button" class="gs-reply-trigger"
           data-reply-id="{{ p.id }}"
           data-reply-author="{{ ('Ganitra' if p.author_id is none else p.author_name)|e }}"
-          data-reply-body="{{ p.body|striptags|truncate(160, True, '…')|e }}">↩ Reply</button>
+          data-reply-body="{{ p.body|striptags|truncate(160, True, '…')|e }}">↩ {{ t.group_ui_reply }}</button>
         {% if p.reply_to and p.reply_preview_body %}
         <div class="gs-reply-context">
           <span>↪ {{ p.reply_preview_author or 'Group member' }} ko reply</span>

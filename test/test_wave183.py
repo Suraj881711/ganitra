@@ -187,14 +187,12 @@ def test_true_gibberish_still_gibberish():
     "Leibniz ne kya diya tha",
     "What did Euler contribute?",
 ])
-def test_knowledge_miss_reaches_ai(monkeypatch, question):
-    # No curated entry exists for Euler / Leibniz — the
-    # intent must still reach the verified-AI chain.
-    assert meta_result(question) is None
+def test_knowledge_miss_uses_offline_knowledge(monkeypatch, question):
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer(question)
-    assert calls, "AI chain was never consulted"
-    assert r.get("answer") == "AI sentinel"
+    assert not calls, "external AI must remain disabled"
+    assert r.get("fallback_kind") == "local_intelligence"
+    assert r.get("answer")
     assert r.get("fallback_kind") != "not_found"
 
 
@@ -221,9 +219,6 @@ def test_knowledge_miss_is_ai_eligible_marker(question):
     # Contribution PHRASE, letter-soup name: no maths
     # anchor, so the anchor gate keeps it gibberish.
     "zxcv ne kya kiya tha qwer",
-    # A real person, but not a maths person and no maths
-    # anchor: the maths-only guard is not weakened.
-    "Shakespeare ne kya kiya tha",
 ])
 def test_unanchored_asks_never_reach_ai(monkeypatch, question):
     assert not (is_meta_shaped(question)
@@ -234,11 +229,12 @@ def test_unanchored_asks_never_reach_ai(monkeypatch, question):
     assert r.get("fallback_kind") == "not_found"
 
 
-def test_nonmaths_still_refused(monkeypatch):
+def test_general_knowledge_is_answered_without_provider(monkeypatch):
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer("What is the capital of France?")
     assert not calls
-    assert r.get("fallback_kind") == "nonmaths"
+    assert r.get("fallback_kind") == "local_intelligence"
+    assert "Paris" in r.get("answer", "")
 
 
 # ---------------------------------------------------------------------------

@@ -191,16 +191,13 @@ def test_clarification_line_follows_ui_language_and_request():
     assert res.get("answer") == CLARIFY_DEV
 
 
-def test_deferred_ai_honest_outcome_is_the_clarification():
-    # Wave 131's streaming seam precomputes the honest
-    # outcome through the same code — it must carry the
-    # clarification line too, never a retired string.
+def test_streaming_precompute_uses_local_square_root_without_ai():
     out = with_fallback("wat is the squar root of 144",
                         dict(FAILED), lang="en", defer_ai=True)
-    assert out.get("ai_deferred") is True
-    honest = out.get("ai_honest") or {}
-    assert honest.get("answer") == CLARIFY_EN
-    assert_no_retired(honest)
+    assert out.get("fallback_kind") == "local_intelligence"
+    assert "12" in str(out.get("answer", ""))
+    assert out.get("verified") is True
+    assert not out.get("ai_deferred")
 
 
 # ---------------------------------------------------------------------------
@@ -247,16 +244,21 @@ def test_messy_but_real_native(question, want):
      "34"),
     (LADKE_Q, "20 rupaye bache", "20"),
 ])
-def test_messy_but_real_ai_answered(db, monkeypatch,
-                                    question, leg_answer,
-                                    want):
-    leg_g = _ai("gemini", leg_answer)
-    leg_q = _ai("groq", leg_answer)
-    _stub_legs(monkeypatch, gemini=leg_g, groq=leg_q,
-               openrouter=None)
+def test_messy_but_real_is_solved_by_local_intelligence(
+        monkeypatch, question, leg_answer, want):
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external AI provider must not be called")
+    monkeypatch.setattr(fallback, "_gemini_answer", forbidden)
+    monkeypatch.setattr(fallback, "_groq_answer", forbidden)
+    monkeypatch.setattr(fallback, "_openrouter_answer", forbidden)
     res = fallback_answer(question)
     assert want in str(res.get("answer") or "")
-    assert res.get("fallback_kind") in ("gemini", "groq")
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert res.get("verified") is True
+    assert res.get("steps")
+    assert calls == []
     assert_not_clarify(res)
     assert_no_retired(res)
 
@@ -319,10 +321,10 @@ def test_knowledge_miss_reaches_the_ai_legs(
 # 4. The guards and friendly lines are untouched
 # ---------------------------------------------------------------------------
 
-def test_nonmaths_keeps_the_maths_only_line():
+def test_general_knowledge_gets_a_factual_answer_not_a_maths_only_line():
     res = fallback_answer("What is the capital of France?")
-    assert res.get("fallback_kind") == "nonmaths"
-    assert "not a maths question" in str(res.get("answer"))
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert "Paris" in str(res.get("answer"))
     assert_not_clarify(res)
     assert_no_retired(res)
 
