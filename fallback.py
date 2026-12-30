@@ -5290,8 +5290,15 @@ def _with_fallback_chain(question, result, lang=None,
         _local = None
     # Prefer a narrowly matched exact local word-problem solution over
     # a symbolic echo (for example, "300" without story reasoning).
+    _native_fraction_money = (
+        isinstance(result, dict)
+        and result.get("op") == "w206_frac_of_left"
+        and _local is not None
+        and str(result.get("answer", "")).strip()
+            == str(_local.get("answer", "")).strip())
     if _local is not None and (
-            not _is_real(question, result)
+            (not _is_real(question, result)
+             and not _native_fraction_money)
             or _local.get("op") in (
                 "age_relation", "remaining", "money_remaining",
                 "live_data_unavailable")):
