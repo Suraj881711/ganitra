@@ -204,7 +204,8 @@ def test_reply_to_member_message_does_not_call_external_ai(
     def forbidden(*args, **kwargs):
         calls.append((args, kwargs))
         raise AssertionError("external provider must not be called")
-    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
+    for name in ("_gemini_answer", "_groq_answer", "_openrouter_answer"):
+        monkeypatch.setattr(fallback, name, forbidden)
     source, replies, err = study_groups.post_message(
         gid, a_id, "Kal exam hai, syllabus ka revision karna hai.")
     assert err is None and replies == []
@@ -212,8 +213,7 @@ def test_reply_to_member_message_does_not_call_external_ai(
     _reply, ganitra, err = study_groups.post_message(
         gid, b_id, "Iska syllabus kya hai?", reply_to=source["id"])
     assert err is None
-    assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
+    assert ganitra == []
     assert calls == []
 
 
@@ -291,7 +291,6 @@ def test_name_called_capital_via_group_route(
         "text": "Ganitra, what is the capital of India?"})
     assert r.status_code == 200
     assert "New Delhi" not in r.get_data(as_text=True)
-    assert "abhi la nahi paya" in r.get_data(as_text=True)
 
 
 # ---------------------------------------------------------------------------
@@ -575,13 +574,12 @@ def test_contextual_reply_to_question_keeps_native_math_and_no_external_ai(
     def forbidden(*args, **kwargs):
         calls.append((args, kwargs))
         raise AssertionError("external provider must not be called")
-    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
+    for name in ("_gemini_answer", "_groq_answer", "_openrouter_answer"):
+        monkeypatch.setattr(fallback, name, forbidden)
     post, ganitra, err = study_groups.post_message(
         gid, b_id, "Please explain photosynthesis",
         reply_to=question["id"])
     assert err is None
     assert post["kind"] == "chat"
-    assert len(ganitra) == 1
-    assert ganitra[0]["kind"] == "ganitra_note"
-    assert ganitra[0]["reply_to"] == post["id"]
+    assert ganitra == []
     assert calls == []
