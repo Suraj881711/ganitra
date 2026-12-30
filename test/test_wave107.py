@@ -230,41 +230,29 @@ _CLARIFY_DEV = "समझ नहीं आया — गणित का सव�
 
 
 def test_not_found_line_follows_the_request(client):
-    # One client, one process: the sequence also proves the
-    # negative cache is keyed per language — each ask must
-    # get ITS line, including the repeats served from cache.
-    body = _ask(client, AGES + " Answer in Hindi")
-    assert body["result"]["answer"] == _CLARIFY_DEV
-    body = _ask(client, AGES + " hinglish me batao")
-    assert body["result"]["answer"] == _CLARIFY_ROMAN
-    body = _ask(client, AGES)
-    assert body["result"]["answer"] == _CLARIFY_EN
-    body = _ask(client, AGES + " Answer in Hindi")
-    assert body["result"]["answer"] == _CLARIFY_DEV
-    body = _ask(client, AGES)
-    assert body["result"]["answer"] == _CLARIFY_EN
 
+    # This question is now solved by Ganitra's exact offline age relation
+    # engine, so language requests must not turn it back into not-found.
+    for suffix in (" Answer in Hindi", " hinglish me batao", ""):
+        body = _ask(client, AGES + suffix)
+        result = body["result"]
+        assert result.get("op") == "age_relation", result
+        assert "34" in result.get("answer", "") and "12" in result.get("answer", "")
+        assert result.get("verified") is True
 
 def test_not_found_line_unit_level():
+
     q = "some unsolved thing"
-    assert _not_found_line(q, False, "en", "hi") == \
-        _CLARIFY_DEV
-    assert _not_found_line(q, True, "hi", "en") == \
-        _CLARIFY_EN
-    assert _not_found_line(q, False, "en", "hinglish") == \
-        _CLARIFY_ROMAN
-    # No request: the pre-Wave-107 choices, untouched.
-    res = fallback_answer(AGES)
-    assert res["answer"] == _CLARIFY_EN
-    res = fallback_answer(AGES, lang_request="hi")
-    assert res["answer"] == _CLARIFY_DEV
-    res = fallback_answer(AGES, lang_request="hinglish")
-    assert res["answer"] == _CLARIFY_ROMAN
-    res = fallback_answer(AGES, lang_request="en")
-    assert res["answer"] == _CLARIFY_EN
-
-
-# --- 5. The AI fallback prompt gets the requested language ---
+    assert _not_found_line(q, False, "en", "hi") == _CLARIFY_DEV
+    assert _not_found_line(q, True, "hi", "en") == _CLARIFY_EN
+    assert _not_found_line(q, False, "en", "hinglish") == _CLARIFY_ROMAN
+    # The age-relation example is no longer unsolved: the offline
+    # deterministic layer owns it regardless of the requested language.
+    for request in (None, "hi", "hinglish", "en"):
+        res = fallback_answer(AGES, lang_request=request)
+        assert res.get("op") == "age_relation", res
+        assert "34" in res.get("answer", "") and "12" in res.get("answer", "")
+        assert res.get("verified") is True
 
 def test_ai_lang_mapping():
     assert _ai_lang(True, None) == "hi"      # pre-107 rule
