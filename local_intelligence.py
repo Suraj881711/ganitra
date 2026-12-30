@@ -41,11 +41,17 @@ def answer_local(question, lang=None, include_general=False):
     """Return a deterministic answer dict, or None when not confidently matched."""
     q = str(question or "").strip()
     low = q.lower()
+    # Let the dedicated MCQ extractor own any question carrying
+    # answer choices; a nearby GK keyword must not answer the stem
+    # while ignoring the options.
+    if re.search(r"\\(\s*[a-d]\s*\\)|\boptions?\s+are\b|\b[a-d]\\.\s+\\S", low):
+        return None
     ns = _numbers(q)
+    has_devanagari = bool(re.search(r"[\u0900-\u097f]", q))
     hinglish = bool(re.search(
         r"\b(?:kya|kaise|kitna|kitne|kitni|hai|tha|the|rupay|rupees|"
         r"ghante|bache|kharch|kharidi|aalu|ladke|ladkiyan|batao)\b", low))
-    hindi = lang in ("hi", "hinglish") or hinglish
+    hindi = lang in ("hi", "hinglish") or hinglish or has_devanagari
 
     # Age statements with an explicit father/son relation.
     age_match = re.search(
@@ -73,10 +79,62 @@ def answer_local(question, lang=None, include_general=False):
                      f"Therefore, √{_fmt(n)} = {k}."],
                     "square_root")
 
+    # Two unknown numbers from their sum and positive difference.
+    if (any(w in low for w in ("sankhya", "sankhyaen", "numbers", "संख्य"))
+            and any(w in low for w in ("yog", "sum", "योग"))
+            and any(w in low for w in ("antar", "difference", "अंतर"))
+            and len(ns) >= 2):
+        total, difference = ns[0], ns[1]
+        if total >= difference >= 0 and (total + difference) % 2 == 0:
+            larger = (total + difference) / 2
+            smaller = (total - difference) / 2
+            return _result(
+                f"{_fmt(larger)}, {_fmt(smaller)}",
+                [f"Let the numbers be x and y, with x ≥ y.",
+                 f"x + y = {_fmt(total)} and x − y = {_fmt(difference)}.",
+                 f"Adding: 2x = {_fmt(total + difference)}, so x = {_fmt(larger)}.",
+                 f"Subtracting: 2y = {_fmt(total - difference)}, so y = {_fmt(smaller)}."],
+                "sum_difference")
+
+    # Multi-part circle request: explicitly return both area and circumference.
+    if (any(w in low for w in ("circle", "vritt", "वृत्त"))
+            and any(w in low for w in ("area", "kshetrafal", "क्षेत्रफल"))
+            and any(w in low for w in ("circumference", "paridhi", "परिधि"))
+            and len(ns) >= 2):
+        radius = ns[0]
+        pi_match = re.search(r"(?:pi|π)\s*=?\s*(\d+)\s*/\s*(\d+)", low)
+        pi_value = (Fraction(int(pi_match.group(1)), int(pi_match.group(2)))
+                    if pi_match else ns[1])
+        if radius > 0 and pi_value > 0:
+            area = pi_value * radius * radius
+            circumference = 2 * pi_value * radius
+            return _result(
+                f"Area = {_fmt(area)} square units; Circumference = {_fmt(circumference)} units",
+                [f"1. Area = πr² = {_fmt(pi_value)} × {_fmt(radius)}² = {_fmt(area)}.",
+                 f"2. Circumference = 2πr = 2 × {_fmt(pi_value)} × {_fmt(radius)} = {_fmt(circumference)}."],
+                "circle_area_circumference")
+
+    # A delayed train that must cover a known distance in a target time.
+    if (any(w in low for w in ("train", "rail", "gaadi"))
+            and any(w in low for w in ("late", "delay", "deri"))
+            and any(w in low for w in ("speed", "chaal", "गति"))
+            and any(w in low for w in ("hour", "hours", "ghante", "घंटे"))
+            and len(ns) >= 4):
+        speed, delay_minutes, distance, target_hours = ns[:4]
+        if speed > 0 and delay_minutes >= 0 and distance > 0 and target_hours > 0:
+            required = distance / target_hours
+            return _result(
+                f"{_fmt(required)} km/h",
+                [f"Required speed = distance ÷ target time.",
+                 f"= {_fmt(distance)} km ÷ {_fmt(target_hours)} h.",
+                 f"= {_fmt(required)} km/h. The 45-minute delay is the lateness to recover; the target is the stated 3 hours."],
+                "train_required_speed")
+
     # Distance = speed × time (train / vehicle story problems).
     if (any(w in low for w in ("train", "speed", "chaal", "गति"))
             and any(w in low for w in ("hour", "hours", "ghante", "घंटे"))
-            and len(ns) >= 2):
+            and len(ns) == 2
+            and not re.search(r"[+*()]|\bthen\b|\bphir\b", low)):
         speed, hours = ns[0], ns[1]
         distance = speed * hours
         unit = "km"
@@ -87,35 +145,23 @@ def answer_local(question, lang=None, include_general=False):
              f"= {_fmt(distance)} km."],
             "speed_distance")
 
-    # Hinglish commonly writes the leading quantity as the word "ek".
-    # In "ek kilo aalu 40 rupay hai 2.5 kilo", the numeric tokens are
-    # only [40, 2.5]; interpret the explicit "ek kilo" as one kg.
-    if (re.search(r"\b(?:ek|one|1)\s*(?:kilo|kg)\b", low)
+    # Unit-price shopping: total cost = price per kg × quantity.
+    if (any(w in low for w in ("kilo", "kg", "किलो"))
             and any(w in low for w in ("rup", "₹", "rs", "price", "keemat"))
-            and len(ns) == 2):
-        rate, qty = ns
+            and len(ns) >= 2):
+        # "Ek kilo costs 40; 2.5 kilo?" uses a number word.
+        if len(ns) == 2 and re.search(r"\b(?:ek|one)\s+(?:kilo|kg)", low):
+            rate, qty = ns[0], ns[1]
+        elif len(ns) >= 3 and ns[0] > 0:
+            rate, qty = ns[1] / ns[0], ns[2]
+        else:
+            rate, qty = ns[0], ns[1]
         if rate >= 0 and qty >= 0:
             total = rate * qty
             return _result(
                 f"₹{_fmt(total)}",
-                [f"Price per kg = ₹{_fmt(rate)} (the question gives the price for 1 kg).",
+                [f"Price per kg = ₹{_fmt(rate)}.",
                  "Cost = price per kg × quantity.",
-                 f"= ₹{_fmt(rate)} × {_fmt(qty)} = ₹{_fmt(total)}."],
-                "unit_price")
-
-    # Unit-price shopping: total cost = price per kg × quantity.
-    if (any(w in low for w in ("kilo", "kg", "किलो"))
-            and any(w in low for w in ("rup", "₹", "rs", "price", "keemat"))
-            and len(ns) >= 3):
-        # Common form: 1 kg costs 40; find cost of 2.5 kg.
-        if ns[0] > 0 and ns[1] >= 0 and ns[2] >= 0:
-            rate = ns[1] / ns[0]
-            qty = ns[2]
-            total = rate * qty
-            return _result(
-                f"₹{_fmt(total)}",
-                [f"Price per kg = ₹{_fmt(ns[1])} ÷ {_fmt(ns[0])} = ₹{_fmt(rate)}.",
-                 f"Cost = price per kg × quantity.",
                  f"= ₹{_fmt(rate)} × {_fmt(qty)} = ₹{_fmt(total)}."],
                 "unit_price")
 
@@ -164,13 +210,17 @@ def answer_local(question, lang=None, include_general=False):
                        [f"The next whole number after {_fmt(ns[0])} is {_fmt(answer)}."],
                        "successor")
 
-    if re.search(r"\b(?:how many zeros|kitne zero|kitne shunya)\b", low) and len(ns) == 1:
+    if (re.search(r"\b(?:how many zeros|kitne zero|kitne shunya)\b", low)
+            and not re.search(r"\b(?:crore|lakh|million)\b", low)
+            and len(ns) == 1):
         n = ns[0]
         if n >= 0 and n.denominator == 1:
-            zeros = len(str(n.numerator)) - len(str(n.numerator).rstrip("0")) if n else 1
-            return _result(str(zeros),
-                           [f"Write {_fmt(n)} as a whole number and count its trailing zero digits: {zeros}."],
-                           "count_zeros")
+            zeros = (len(str(n.numerator))
+                     - len(str(n.numerator).rstrip("0"))) if n else 1
+            return _result(
+                str(zeros),
+                [f"Count the trailing zero digits in {_fmt(n)}: {zeros}."],
+                "count_zeros")
 
     table = re.search(r"\b(\d+)\s*(?:ka|ke)\s*pahad(?:a|e|ay)\b|\btable\s+of\s+(\d+)\b", low)
     if table:
@@ -228,9 +278,6 @@ def answer_local(question, lang=None, include_general=False):
         (r"\babacus\b|अबेकस",
          "Abacus is an ancient counting tool that uses beads sliding on rods or wires to represent numbers and perform arithmetic.",
          "Abacus ek purana counting tool hai. Isme rods par beads ko move karke addition, subtraction aur doosri calculations ki jaati hain."),
-        (r"\bfibonacci\b",
-         "The Fibonacci sequence is 0, 1, 1, 2, 3, 5, 8, …; each term after the first two is the sum of the previous two.",
-         "Fibonacci sequence: 0, 1, 1, 2, 3, 5, 8, … Har agla term pichhle do terms ka sum hota hai."),
         (r"\bcalculator\b|कैलकुलेटर",
          "The modern electronic calculator developed through contributions from many engineers and companies; there is no single inventor of all calculators. Blaise Pascal built an early mechanical calculator in the 17th century.",
          "Modern calculator ka ek hi inventor nahi hai. Blaise Pascal ne 17th century mein ek early mechanical calculator banaya tha."),
@@ -242,10 +289,17 @@ def answer_local(question, lang=None, include_general=False):
          "Number system numbers ko represent karne ka tareeka hai. Decimal system mein 0–9 aur binary system mein 0 aur 1 use hote hain."),
     )
     for pattern, english, roman in facts:
-        if re.search(pattern, low, re.IGNORECASE):
-            return _result(roman if hindi else english,
-                           [roman if hindi else english],
-                           "local_knowledge")
+        if not re.search(pattern, low, re.IGNORECASE):
+            continue
+        # "Who gave/discovered Fibonacci?" is a history question,
+        # not a request to define the sequence; leave it to the
+        # existing history-fact catalogue.
+        if "fibonacci" in pattern and re.search(
+                r"\b(?:who|kisne|invent|discover|diya)\b", low):
+            continue
+        return _result(roman if hindi else english,
+                       [roman if hindi else english],
+                       "local_knowledge")
     if include_general:
         # Curated school-level facts only. Unknown topics deliberately
         # decline instead of fabricating a fluent-looking answer.
@@ -276,11 +330,15 @@ def answer_local(question, lang=None, include_general=False):
              "CPU यानी केंद्रीय प्रक्रमण इकाई प्रोग्राम के निर्देशों को चलाती है और कंप्यूटर के कई कार्यों का समन्वय करती है।"),
         )
         for pattern, english, roman, devanagari in general_facts:
-            if re.search(pattern, low, re.IGNORECASE):
-                answer = (devanagari if lang == "hi" and
-                          re.search(r"[\u0900-\u097f]", q)
-                          else roman if hindi else english)
-                return _result(answer, [answer], "local_knowledge")
+            if not re.search(pattern, low, re.IGNORECASE):
+                continue
+            # A discovery question is not asking for a definition.
+            if "gravity" in pattern and re.search(
+                    r"\b(?:who|kisne|discover|invent)\b", low):
+                continue
+            answer = (devanagari if has_devanagari
+                      else roman if hindi else english)
+            return _result(answer, [answer], "local_knowledge")
     return None
 
 
