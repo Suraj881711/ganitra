@@ -473,7 +473,7 @@ def build_context_response(question, ref, turns,
         if not re.search(r"(?:x\s*\^\s*2|x²|quadratic)",
                          str(turn.get("q", "")), re.IGNORECASE):
             return None
-        values = re.findall(r"(?:x\s*=\s*)?(-?\d+(?:\\.\d+)?)",
+        values = re.findall(r"(?:x\s*=\s*)?(-?\d+(?:\.\d+)?)",
                             str(turn.get("a", "")))
         if len(values) != 2:
             return None
