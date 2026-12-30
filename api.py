@@ -2109,6 +2109,63 @@ def api_solve_stream():
                         **_lang_fields(lang, strings,
                                         False)}), 429
 
+    # Mirror the deterministic quadratic hot path on the streaming
+    # endpoint. The browser prefers this route when GANITRA_AI_STREAM=1;
+    # without this branch it still loads the full solver for the same
+    # strict quadratic that /api/solve can answer locally.
+    _stream_language_request = detect_language_request(question)
+    _stream_fast_question = (
+        _stream_language_request[1]
+        if _stream_language_request else question)
+    _stream_fast_question = str(
+        _stream_fast_question or "").strip().rstrip(" .!?।")
+    _stream_result = _strict_quadratic_result(_stream_fast_question)
+    if _stream_result is not None:
+        _stream_switched = False
+        if _stream_language_request:
+            _stream_req_lang = (
+                "hi" if _stream_language_request[0] in ("hi", "hinglish")
+                else "en")
+            _stream_switched = _stream_req_lang != lang
+            if _stream_switched:
+                lang = _stream_req_lang
+                session["lang"] = lang
+                strings = get_strings(lang)
+            if _stream_language_request[0] in ("hi", "hinglish"):
+                try:
+                    from steplang import relanguage_result
+                    _stream_result = relanguage_result(
+                        _stream_result, _stream_language_request[0])
+                except Exception:
+                    pass
+        _stream_chat_key = _chat_key(data)
+        _commit_solve_session(
+            question, _stream_result, chat_key=_stream_chat_key)
+        _stream_payload = {
+            "ok": True,
+            "result": annotate_result(dict(_stream_result)),
+            "intro": None,
+            "explanation": explanation_for(_stream_result, lang),
+            "advice": advice_for(_stream_result, lang),
+            "methods": [],
+            "teach": teach_for(_stream_result, lang),
+            "w122": w122_payload(
+                _stream_result, lang=lang,
+                lang_request=(_stream_language_request[0]
+                              if _stream_language_request else None),
+                question=_stream_fast_question,
+                ask_text=question),
+            **_lang_fields(lang, strings, _stream_switched),
+        }
+        if not _stream_language_request:
+            _stream_shown = _w178_shown(
+                question, _stream_result, _stream_chat_key, lang=lang)
+            if _stream_shown is not None:
+                _stream_payload["result"] = annotate_result(
+                    dict(_stream_shown))
+        return _sse_response(sse_event({
+            "type": "final", "payload": _stream_payload}))
+
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —
     # see the long comment there; the same fields result.
