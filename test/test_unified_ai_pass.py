@@ -11,21 +11,21 @@ import general_assistant
 
 def test_general_router_accepts_personal_and_nonmaths_questions():
     base = {"fallback": True, "fallback_kind": "nonmaths"}
-    assert general_assistant.should_use_general_ai(
+    # External general-AI routing is retired. Non-maths questions stay
+    # on the built-in honest fallback and never enter a model API.
+    assert not general_assistant.should_use_general_ai(
         "I feel lonely and need someone to talk to", base)
-    assert general_assistant.should_use_general_ai(
+    assert not general_assistant.should_use_general_ai(
         "Explain photosynthesis in simple words", base)
-    assert general_assistant.should_use_general_ai(
+    assert not general_assistant.should_use_general_ai(
         "How do I write a Python function?", base)
-    # Two-word educational prompts are still complete requests.
-    assert general_assistant.should_use_general_ai(
+    assert not general_assistant.should_use_general_ai(
         "Explain photosynthesis", base)
-    assert general_assistant.should_use_general_ai(
+    assert not general_assistant.should_use_general_ai(
         "Define inertia", base)
-    # General-life problem solving must not be mistaken for algebra.
-    assert general_assistant.should_use_general_ai(
+    assert not general_assistant.should_use_general_ai(
         "How do I solve my friendship problem?", base)
-    assert general_assistant.should_use_general_ai(
+    assert not general_assistant.should_use_general_ai(
         "Calculate my monthly budget", base)
 
 
@@ -51,25 +51,14 @@ def test_general_router_does_not_call_model_for_greetings_or_noise(monkeypatch):
                            "fallback_kind": "not_found"})
 
 
-def test_general_answer_uses_shared_verified_general_ai_gate(monkeypatch):
-    seen = {}
-    def verified(question, hindi, lang_request, **kwargs):
-        seen.update(question=question, hindi=hindi,
-                    lang_request=lang_request, **kwargs)
-        return {"answer": "Photosynthesis converts light energy into "
-                          "chemical energy.",
-                "steps": [], "fallback_kind": "gemini",
-                "ai_verification": "verified"}
-    monkeypatch.setattr("fallback._verified_ai_answer", verified)
+def test_general_answer_never_enters_external_provider_gate(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("external AI verification must not run")
+    monkeypatch.setattr("fallback._verified_ai_answer", forbidden)
     original = {"fallback": True, "fallback_kind": "nonmaths",
                 "answer": "I mainly help with Maths."}
-    result = general_assistant.answer_general_question(
-        "Explain photosynthesis simply", original, lang="en")
-    assert result["general_ai"] is True
-    assert result["fallback_kind"] == "general_ai"
-    assert result["ai_verification"] == "verified"
-    assert seen["general"] is True
-    assert "history" not in seen and "profile" not in seen
+    assert general_assistant.answer_general_question(
+        "Explain photosynthesis simply", original, lang="en") is None
 
 
 def test_general_answer_fails_closed_when_verification_has_no_answer(
@@ -94,7 +83,7 @@ def app(tmp_path, monkeypatch):
     return flask_app
 
 
-def test_private_chat_promotes_verified_general_answer(app, monkeypatch):
+def test_private_chat_keeps_builtin_nonmaths_fallback(app, monkeypatch):
     client = app.test_client()
     signup = client.post("/signup", data={
         "name": "General AI Tester", "username": "general.ai.tester",
@@ -110,24 +99,16 @@ def test_private_chat_promotes_verified_general_answer(app, monkeypatch):
         "answer": "I mainly help with Maths.",
         "steps": [], "fallback": True,
         "fallback_kind": "nonmaths", "plain": True})
-    monkeypatch.setattr(
-        general_assistant, "answer_general_question",
-        lambda question, result, **kwargs: {
-            "type": "Ganitra", "op": "general_ai",
-            "answer": "Photosynthesis is how plants use light to make "
-                      "food from water and carbon dioxide.",
-            "steps": ["Plants absorb light using chlorophyll.",
-                      "They use that energy to make glucose."],
-            "fallback": True, "fallback_kind": "general_ai",
-            "general_ai": True, "ai_generated": True,
-            "ai_verification": "verified"})
+    def forbidden(*args, **kwargs):
+        raise AssertionError("external general AI must not be called")
+    monkeypatch.setattr(general_assistant, "answer_general_question", forbidden)
     response = client.post("/api/solve",
                            json={"question": "Explain photosynthesis"})
     assert response.status_code == 200
     body = response.get_json()
     assert body["ok"] is True
-    assert body["result"]["general_ai"] is True
-    assert "plants use light" in body["result"]["answer"]
+    assert body["result"]["fallback_kind"] == "nonmaths"
+    assert "general_ai" not in body["result"]
 
 
 def test_mobile_menu_drawer_is_keyboard_and_screen_reader_accessible():
@@ -152,7 +133,7 @@ def test_general_prompt_has_personal_safety_and_privacy_rules():
     assert "do not reveal or infer another person's private information" in prompt
 
 
-def test_streaming_chat_also_routes_nonmaths_to_general_ai(app, monkeypatch):
+def test_streaming_chat_never_opens_external_ai_stream(app, monkeypatch):
     client = app.test_client()
     signup = client.post("/signup", data={
         "name": "Stream AI Tester", "username": "stream.ai.tester",
@@ -170,47 +151,24 @@ def test_streaming_chat_also_routes_nonmaths_to_general_ai(app, monkeypatch):
         "answer": "I mainly help with Maths.",
         "steps": [], "fallback": True,
         "fallback_kind": "nonmaths", "plain": True})
-    monkeypatch.setattr(
-        general_assistant, "answer_general_question",
-        lambda question, result, **kwargs: {
-            "type": "Ganitra", "op": "general_ai",
-            "answer": "Photosynthesis uses light to make food in plants.",
-            "steps": [], "fallback": True,
-            "fallback_kind": "general_ai", "general_ai": True,
-            "ai_generated": True, "ai_verification": "verified"})
+    def forbidden(*args, **kwargs):
+        raise AssertionError("external AI stream must not be called")
+    monkeypatch.setattr(ai_stream, "stream_ai_events", forbidden)
     response = client.post("/api/solve/stream",
                            json={"question": "Explain photosynthesis"})
     assert response.status_code == 200
     stream = response.get_data(as_text=True)
-    assert "general_ai" in stream
-    assert "Photosynthesis uses light" in stream
+    assert "general_ai" not in stream
 
 
-@pytest.mark.parametrize(("mode", "expect_general"), [
-    ("solve", False),
-    ("general", True),
-])
-def test_ai_brain_only_selects_general_prompt_when_explicit(
-        monkeypatch, mode, expect_general):
+@pytest.mark.parametrize("mode", ["solve", "general", "practice"])
+def test_ai_brain_never_calls_external_provider_or_verifier(monkeypatch, mode):
     import ai_brain
     import aiverify
     import groq_fallback
 
-    calls = []
-
-    def provider(question, **kwargs):
-        calls.append(kwargs)
-        return {"answer": "A verified response", "steps": []}
-
-    def verify(question, legs, **kwargs):
-        _name, call = legs[0]
-        call()
-        return {"answer": "A verified response", "steps": []}
-
-    monkeypatch.setattr(groq_fallback, "try_groq_answer", provider)
-    monkeypatch.setattr(aiverify, "verify_chain", verify)
-    result = ai_brain.brain_answer("A question", mode=mode)
-
-    assert result["answer"] == "A verified response"
-    assert len(calls) == 1
-    assert calls[0].get("general", False) is expect_general
+    def forbidden(*args, **kwargs):
+        raise AssertionError("external AI provider/verifier must not run")
+    monkeypatch.setattr(groq_fallback, "try_groq_answer", forbidden)
+    monkeypatch.setattr(aiverify, "verify_chain", forbidden)
+    assert ai_brain.brain_answer("A question", mode=mode) is None
