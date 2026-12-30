@@ -5264,28 +5264,26 @@ def _with_fallback_chain(question, result, lang=None,
             and result.get("op") == "hcf_lcm_other"
             and result.get("answer") not in (None, "")):
         return result
-    # API-free local intelligence. Curated knowledge facts must not
-    # displace the specialist maths-meta fact catalogue (Fibonacci,
-    # crore/lakh/million, historical facts, etc.); ask that owner first.
-    # Bounded arithmetic word-problem patterns still run only after the
-    # normal solver has failed, and the explicit-expression veto always
-    # outranks a partial local parse.
+    # API-free local intelligence. Ask the specialist maths-meta
+    # catalogue first (Fibonacci, crore/lakh/million, history facts,
+    # etc.), then let the bounded local parser handle the remaining
+    # supported questions. The explicit-expression veto always outranks
+    # a partial local parse.
     if not _is_real(question, result) and not _w159_veto(question, result):
+        try:
+            from maths_meta import meta_result
+            _meta_owner = meta_result(
+                question, req_flavour or _flavour(question))
+        except Exception:
+            _meta_owner = None
+        if _meta_owner is not None:
+            return _meta_owner
         try:
             from local_intelligence import answer_local
             _local = answer_local(
                 question, lang_request or lang, include_general=True)
         except Exception:
             _local = None
-        if _local is not None and _local.get("op") == "local_knowledge":
-            try:
-                from maths_meta import meta_result
-                _meta_owner = meta_result(
-                    question, req_flavour or _flavour(question))
-            except Exception:
-                _meta_owner = None
-            if _meta_owner is not None:
-                return _meta_owner
         if _local is not None:
             return _local
     if _is_nonmaths(question):
