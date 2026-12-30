@@ -102,7 +102,7 @@ def answer_local(question, lang=None, include_general=False):
             and any(w in low for w in ("circumference", "paridhi", "परिधि"))
             and len(ns) >= 2):
         radius = ns[0]
-        pi_match = re.search(r"(?:pi|π)\\s*=?\\s*(\\d+)\\s*/\\s*(\\d+)", low)
+        pi_match = re.search(r"(?:pi|π)\s*=?\s*(\d+)\s*/\s*(\d+)", low)
         pi_value = (Fraction(int(pi_match.group(1)), int(pi_match.group(2)))
                     if pi_match else ns[1])
         if radius > 0 and pi_value > 0:
