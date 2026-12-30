@@ -1170,7 +1170,8 @@ def test_wave56_controls_unchanged():
                         "yesterday")
     assert r.get("op") == "nonmaths"
     r = _solve_friendly("what is the capital of india")
-    assert r.get("op") == "nonmaths"
+    assert r.get("fallback_kind") == "local_intelligence"
+    assert "New Delhi" in r.get("answer", "")
     # literal sets still work
     assert _op("{1,2,3} union {3,4,5}") == "union"
     # HCF and LCM together still answered together
