@@ -25,3 +25,26 @@ def test_chat_endpoint_answers_strict_quadratic_before_solver(monkeypatch):
         assert payload["result"]["answer"] == "x = 2, x = 3"
         assert payload["result"]["verified"] is True
         assert payload["result"]["steps"]
+
+
+
+def test_application_startup_does_not_import_sympy_or_router(tmp_path):
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    code = (
+        "import sys; from app import create_app; "
+        "app = create_app(); "
+        "assert 'solver.router' not in sys.modules; "
+        "assert 'sympy' not in sys.modules"
+    )
+    env = os.environ.copy()
+    env["GANITRA_DB_PATH"] = str(tmp_path / "startup.db")
+    env["MPLCONFIGDIR"] = str(tmp_path / "mpl")
+    completed = subprocess.run(
+        [sys.executable, "-c", code], cwd=str(root), env=env,
+        capture_output=True, text=True, timeout=20)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
