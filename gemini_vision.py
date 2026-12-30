@@ -255,8 +255,7 @@ def transcribe_detailed(data, mime_type):
     Clean outcomes (text / no_question / not_maths) and
     VisionQuota are never retried."""
     import ai_provider_policy as _provider_policy
-    if (not _provider_policy.EXTERNAL_AI_ENABLED
-            and _post_json is _DEFAULT_POST_JSON):
+    if not _provider_policy.EXTERNAL_AI_ENABLED:
         raise VisionUnavailable("external AI vision is disabled; use local OCR")
     import os
     api_key = (os.environ.get(_gf.ENV_KEY) or "").strip()
