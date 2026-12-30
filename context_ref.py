@@ -455,6 +455,10 @@ def build_context_response(question, ref, turns,
     if kind is None:
         return None
     style = style_for(question, lang)
+    # Roman-Hindi session language is explicitly reported as "hinglish".
+    # Preserve it for short follow-ups that contain no Devanagari script.
+    if style == "en" and str(lang or "").lower() in ("hi", "hinglish"):
+        style = "hinglish"
 
     if kind == "clarify":
         label_a, label_b = payload
