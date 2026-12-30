@@ -43,10 +43,12 @@ _PROVIDER_MOCK_MODULES = {
 def _mocked_legacy_provider_contracts_only(request, monkeypatch):
     if Path(str(request.node.path)).name not in _PROVIDER_MOCK_MODULES:
         return
-    import external_ai
-    # Test-only opt-in lets these historical tests exercise their mocked
-    # adapter seams. It does not alter the application runtime default.
-    monkeypatch.setattr(external_ai, "EXTERNAL_AI_ENABLED", True)
+    try:
+        import external_ai as policy
+    except ImportError:
+        import ai_provider_policy as policy
+    # Test-only opt-in for historical mocked adapter contracts.
+    monkeypatch.setattr(policy, "EXTERNAL_AI_ENABLED", True)
 
     def forbidden_network(*args, **kwargs):
         raise AssertionError("real external AI network transport is forbidden in tests")
