@@ -21,8 +21,6 @@ from i18n import (LANG_NAMES, SPEECH_LANGS, SUPPORTED_LANGS,
                   advice_for, explanation_for, get_strings,
                   normalise_lang, remark_key_for, result_is_plain,
                   result_unsolvable, solve_failed, teach_for)
-from solver.methods import alternate_methods
-from speedups import methods_nonblocking
 from solver.practice import (QUIZ_DIFFICULTIES, QUIZ_QUESTION_COUNT,
                              QUIZ_SECONDS_PER_QUESTION, QUIZ_TOPICS,
                              check_quiz_answer, generate_practice,
@@ -37,7 +35,6 @@ import topics_data
 from test_mode import (TEST_TIME_LIMIT, TOPIC_LABELS as TEST_TOPICS,
                        check_test_answer, generate_test, worked_steps)
 from solver.answer_cache import get_negative, put_negative
-from solver.router import solve_question
 from fallback import nonmaths_line_for, with_fallback
 from notation import annotate_method, annotate_result, \
     pretty_notation
@@ -75,6 +72,18 @@ _PASSWORD_MIN_LENGTH = 6
 # sprites and models stay in the repo, parked behind this flag;
 # flip it to True to bring the scene back.
 SCENE_ENABLED = False
+
+
+def solve_question(*args, **kwargs):
+    """Load the full maths router only when a non-fast-lane route needs it."""
+    from solver.router import solve_question as _solve
+    return _solve(*args, **kwargs)
+
+
+def methods_nonblocking(*args, **kwargs):
+    """Load optional method generation only when a page requests it."""
+    from speedups import methods_nonblocking as _methods
+    return _methods(*args, **kwargs)
 
 
 def _signin(mode="signup", error=None, form=None, fav_error=False):
