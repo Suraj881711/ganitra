@@ -162,7 +162,7 @@ for _label, _kws, _ops in TOPIC_ALIASES:
 # reference / intent / topic words) vetoes the reference.
 _FILLER = {
     "ka", "ki", "ke", "ko", "me", "mein", "hai", "na", "zara",
-    "aur", "or", "ek", "bhi", "chahiye",
+    "aur", "or", "ek", "bhi", "chahiye", "ab",
     "roots", "root", "jad", "जड़ें", "please", "plz", "bro",
     "bhai", "mujhe", "mera", "mere", "meri", "the", "a", "an",
     "of", "for", "to", "one", "more", "again", "phir", "se",
@@ -470,10 +470,10 @@ def build_context_response(question, ref, turns,
         # Root follow-ups are only valid when the referenced solved
         # turn is a quadratic and its stored final answer contains
         # exactly two real numeric roots. Never infer from arbitrary text.
-        if not re.search(r"(?:x\\s*\\^\\s*2|x²|quadratic)",
+        if not re.search(r"(?:x\s*\^\s*2|x²|quadratic)",
                          str(turn.get("q", "")), re.IGNORECASE):
             return None
-        values = re.findall(r"(?:x\\s*=\\s*)?(-?\\d+(?:\\.\\d+)?)",
+        values = re.findall(r"(?:x\s*=\s*)?(-?\d+(?:\\.\d+)?)",
                             str(turn.get("a", "")))
         if len(values) != 2:
             return None
