@@ -65,6 +65,19 @@ def with_fallback(*args, **kwargs):
     return _impl(*args, **kwargs)
 
 
+def _external_ai_runtime_enabled():
+    """Read the repository's hard-off provider policy without loading providers."""
+    try:
+        from external_ai import external_ai_enabled
+        return bool(external_ai_enabled())
+    except Exception:
+        try:
+            from ai_provider_policy import EXTERNAL_AI_ENABLED
+            return bool(EXTERNAL_AI_ENABLED)
+        except Exception:
+            return False
+
+
 api_bp = Blueprint("api", __name__)
 
 _HISTORY_LIMIT = 30
@@ -2121,13 +2134,6 @@ def api_solve_stream():
         return jsonify({"ok": False,
                         "message": strings["flash_too_long"],
                         **_lang_fields(lang, strings, False)})
-    if _solve_rate_limited():
-        return jsonify({"ok": False,
-                        # Wave 233: localised — see api_solve.
-                        "message": strings["api_rate_limited"],
-                        **_lang_fields(lang, strings,
-                                        False)}), 429
-
     # Check the exact stream flag without importing ai_stream. Strict
     # quadratics must be answered before the optional stream/provider path.
     if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
@@ -2146,6 +2152,10 @@ def api_solve_stream():
         _stream_fast_question or "").strip().rstrip(" .!?।")
     _stream_result = _strict_quadratic_result(_stream_fast_question)
     if _stream_result is not None:
+        if _solve_rate_limited():
+            return jsonify({"ok": False,
+                            "message": strings["api_rate_limited"],
+                            **_lang_fields(lang, strings, False)}), 429
         _stream_switched = False
         if _stream_language_request:
             _stream_req_lang = (
@@ -2196,7 +2206,32 @@ def api_solve_stream():
             ensure_ascii=False, separators=(",", ":")) + "\\n\\n"
         return _sse_response(_stream_frame)
 
-    # Non-quadratic requests may now import the streaming module.
+    # When the hard-off provider policy is active, route through the
+    # classic local solver and package its final payload as SSE. No
+    # external-AI streaming module is imported or invoked.
+    if not _external_ai_runtime_enabled():
+        _classic_response = api_solve()
+        _classic_status = 200
+        if isinstance(_classic_response, tuple):
+            _classic_response, _classic_status = _classic_response[0], _classic_response[1]
+        else:
+            _classic_status = getattr(_classic_response, "status_code", 200)
+        if _classic_status >= 400:
+            return _classic_response
+        _classic_payload = _classic_response.get_json(silent=True)
+        if not isinstance(_classic_payload, dict):
+            return _classic_response
+        _classic_frame = "data: " + json.dumps(
+            {"type": "final", "payload": _classic_payload},
+            ensure_ascii=False, separators=(",", ":")) + "\\n\\n"
+        return _sse_response(_classic_frame)
+
+    if _solve_rate_limited():
+        return jsonify({"ok": False,
+                        "message": strings["api_rate_limited"],
+                        **_lang_fields(lang, strings, False)}), 429
+
+    # Only provider-enabled streaming requests import ai_stream.
     from ai_stream import sse_event, stream_ai_events
 
     # Language handling identical to api_solve (Wave 9
