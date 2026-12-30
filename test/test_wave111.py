@@ -247,10 +247,27 @@ def test_advice_battery(question, meta_id, flavour):
 # 3. Guards — the old behaviour, untouched
 # ---------------------------------------------------------------------------
 
+@pytest.mark.parametrize("question,answer_part", [
+    ("भारत की राजधानी क्या है?", "नई दिल्ली"),
+    ("What is photosynthesis?", "green plants"),
+])
+def test_curated_school_facts_use_local_intelligence_without_ai(
+        question, answer_part, monkeypatch):
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external AI must not be called")
+    monkeypatch.setattr(fallback, "_gemini_answer", forbidden)
+    monkeypatch.setattr(fallback, "_groq_answer", forbidden)
+    monkeypatch.setattr(fallback, "_openrouter_answer", forbidden)
+    result = _meta(question)
+    assert result.get("fallback_kind") == "local_intelligence", result
+    assert answer_part.lower() in str(result.get("answer") or "").lower()
+    assert calls == []
+
+
 @pytest.mark.parametrize("question,kind", [
     ("What is the capital of France?", "nonmaths"),
-    ("भारत की राजधानी क्या है?", "nonmaths"),
-    ("What is photosynthesis?", "nonmaths"),
     ("Who is the president of India?", "nonmaths"),
     ("Who discovered gravity?", "science"),
     ("asdf qwer zxcv", "not_found"),
@@ -264,16 +281,25 @@ def test_guards_unchanged(question, kind):
 
 
 @pytest.mark.parametrize("question", [
-    "Pythagoras theorem kya hai?",       # statement ask
-    "What is a prime number?",           # concept ask
-    "Algebra kya hai?",                  # concept ask
-    "Trigonometry me kaun sa formula lagta hai?",  # which-ask
-    "Pythagoras theorem ka proof batao",  # proof ask
+    "Pythagoras theorem kya hai?",
+    "What is a prime number?",
+    "Algebra kya hai?",
+    "Trigonometry me kaun sa formula lagta hai?",
 ])
-def test_concept_asks_unchanged(question):
+def test_concept_asks_keep_their_concept_owner(question):
     r = _meta(question)
     assert r.get("fallback_kind") == "concept", r
     assert r.get("fallback_kind") not in ("history", "advice")
+
+
+def test_pythagoras_theorem_proof_uses_verified_proof_layer():
+    r = _meta("Pythagoras theorem ka proof batao")
+    assert r.get("fallback_kind") == "proof", r
+    assert r.get("source") == "proofs"
+    assert r.get("verified") is True
+    assert "a² + b² = c²" in r.get("answer", "")
+    assert any("AC² = AB" in step for step in r.get("steps", []))
+    assert any("BC² = AB" in step for step in r.get("steps", []))
 
 
 @pytest.mark.parametrize("question,answer_part", [
@@ -343,11 +369,12 @@ _SENTINEL = {
     # him as Physics).
     "Leibniz kaun the?",
 ])
-def test_meta_miss_reaches_ai(monkeypatch, question):
+def test_meta_miss_uses_local_knowledge_without_ai(monkeypatch, question):
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer(question)
-    assert calls, "AI chain was never consulted"
-    assert r.get("answer") == "AI sentinel"
+    assert not calls, "external AI leg must stay unused"
+    assert r.get("fallback_kind") == "local_intelligence"
+    assert r.get("answer")
 
 
 @pytest.mark.parametrize("question", [
@@ -356,11 +383,13 @@ def test_meta_miss_reaches_ai(monkeypatch, question):
     # curated now; Leibniz is the standing miss example.
     "Leibniz kaun the?",
 ])
-def test_meta_miss_without_ai_still_not_found(monkeypatch,
-                                              question):
-    _patch_ai(monkeypatch, None)
+def test_meta_miss_without_ai_still_uses_local_knowledge(monkeypatch,
+                                                          question):
+    calls = _patch_ai(monkeypatch, None)
     r = fallback_answer(question)
-    assert r.get("fallback_kind") == "not_found", r
+    assert not calls
+    assert r.get("fallback_kind") == "local_intelligence", r
+    assert r.get("answer")
 
 
 @pytest.mark.parametrize("question,kind", [

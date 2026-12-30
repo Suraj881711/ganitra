@@ -312,12 +312,12 @@ def three_spies(monkeypatch):
 def test_openrouter_used_only_after_gemini_and_groq_none(three_spies):
     order, _state = three_spies
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "openrouter", result
-    assert result.get("op") == "openrouter"
-    assert result.get("ai_generated") is True
-    assert result.get("fallback") is True
-    assert result.get("answer") == (
+    # Wave 226: OpenRouter is reached, but a single rejected
+    # candidate cannot be presented as a verified answer.
+    assert result.get("op") == "unverified", result
+    assert result.get("answer") != (
         "Son is 9 years old and father is 36 years old")
+    assert result.get("ai_generated") is not True
     # Full order: Gemini first, Groq second, OpenRouter third.
     assert order == ["gemini", "groq", "openrouter"]
 
@@ -359,8 +359,7 @@ def test_openrouter_timeout_chain_still_settles_cleanly(three_spies):
     result = _solve_friendly(AGES_Q)
     # All three brains missed: the honest Wave-18/67 outcome,
     # served exactly as before Wave 108.
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide", "not_found")
+    assert result.get("fallback_kind") == "not_found"
     assert result.get("ai_generated") is not True
     assert order == ["gemini", "groq", "openrouter"]
 
@@ -371,8 +370,7 @@ def test_openrouter_key_absent_chain_unchanged(three_spies,
     monkeypatch.delenv("GANITRA_OPENROUTER_API_KEY",
                        raising=False)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide", "not_found")
+    assert result.get("fallback_kind") == "not_found"
     # Gemini and Groq were consulted; OpenRouter's HTTP layer
     # was never touched without a key.
     assert order == ["gemini", "groq"]

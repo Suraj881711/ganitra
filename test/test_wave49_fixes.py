@@ -56,10 +56,12 @@ def page(tmp_path, monkeypatch):
     app = create_app()
     app.config["TESTING"] = True
     client = app.test_client()
+    client.environ_base["REMOTE_ADDR"] = "198.51.100.49"
     client.post("/signup", data={
-        "name": "W49 Fixes Tester", "class": "8", "board": "CBSE",
+        "name": "W49 Fixes Tester", "username": "w49.fixes.tester",
+        "email": "w49@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w49-fixes-pass"})
+        "password": "w49-fixes-pass", "confirm": "w49-fixes-pass"})
     return client.get("/").get_data(as_text=True)
 
 
@@ -153,8 +155,8 @@ def test_height_fallback_and_safe_area_sides():
 # --- 7. Delivery pins ---------------------------------------------
 
 def test_delivery_versions_wave49():
-    assert "v='61'" in BASE
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
+    assert "v='75'" in BASE
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
     # Sprites did not change, so their pins do not move.
     assert "filename='scene-eagle.webp', v='29'" in INDEX
     assert '"/static/scene-boy.webp?v=29"' in INDEX

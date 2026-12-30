@@ -75,10 +75,10 @@ def client(tmp_path, monkeypatch):
     application.config["TESTING"] = True
     c = application.test_client()
     r = c.post("/signup", data={
-        "name": "Wave231 Check", "class": "10",
+        "name": "Wave231 Check", "username": "wave231.check", "email": "wave231.check@example.test", "class": "10",
         "board": "CBSE", "goal": "Doctor",
         "hobby": "Cricket", "favourite": "Pizza",
-        "password": "wave231pass"})
+        "password": "wave231pass", "confirm": "wave231pass"})
     assert r.status_code == 302, r.status_code
     return c
 

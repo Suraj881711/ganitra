@@ -265,3 +265,62 @@ def test_chat_path_headlines():
     assert str(_solve_friendly(
         "Ek varg ki bhuja 5 cm hai, uska kshetrafal batao")
         .get("answer")) == "25 cm²"
+
+
+def test_pythagoras_verdict_never_gets_a_length_unit():
+    # A right-angle verdict is dimensionless even when the side
+    # measurements in the question carry a length unit.
+    assert _ans("Check whether a triangle with sides 6 cm, 8 cm "
+                "and 10 cm is right-angled") == \
+        "Yes, it is a right-angled triangle"
+
+def test_height_distance_labels_control_length_units():
+    # The shared height_distance solver returns both lengths and
+    # angles. Physical lengths inherit the question's unit; angles
+    # remain dimensionless.
+    assert _ans(
+        "Two poles of heights 6 m and 11 m stand on a plane ground. "
+        "If the distance between their feet is 12 m, find the "
+        "distance between their tops") == "13 m"
+    angle = _r(
+        "A pole 12 m high casts a shadow 12 m long. Find the angle "
+        "of elevation of the sun")
+    assert angle.get("op") == "height_distance"
+    assert str(angle.get("answer")) == "45"
+
+
+# --- Triangle side-ratio answers are physical lengths --------
+def test_triangle_sides_ratio_keeps_perimeter_unit():
+    q = ("The sides of a triangle are in the ratio 3:4:5 and "
+         "its perimeter is 36 cm. Find the longest side")
+    assert _ans(q) == "15 cm"
+    from api import _solve_friendly
+    assert str(_solve_friendly(q).get("answer")) == "15 cm"
+
+
+def test_non_length_ratio_answers_do_not_gain_length_units():
+    assert _ans(
+        "Divide Rs 900 among A, B and C in the ratio 2:3:4. "
+        "How much does C get?") == "Rs 400"
+
+
+
+def test_sector_area_carries_squared_length_unit():
+    assert _ans(
+        "Find the area of a sector of a circle with radius 14 cm "
+        "and angle 90 degrees") == "154 cm²"
+    assert _ans(
+        "Find the area of a sector of a circle with radius 10.5 cm "
+        "and angle 120 degrees") == "115.5 cm²"
+
+
+def test_concentric_ring_area_carries_squared_length_unit():
+    assert _ans(
+        "Find the area between two concentric circles of radii "
+        "3.5 cm and 7 cm") == "115.5 cm²"
+
+
+def test_concentric_ring_true_pi_keeps_decimal_contract_and_units():
+    assert _ans(
+        "Find the area between two concentric circles of radii "
+        "5 cm and 3 cm") == "50.2655 cm²"

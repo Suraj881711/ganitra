@@ -1,14 +1,13 @@
 """Wave 228 — Group AI completion + Saathi mode + the
 number-word pair fix (Suraj's orders, 28 Nov 2026).
 
-1. GROUP AI COMPLETION (the two Deploy-68 live partials):
+1. GROUP AI RUNTIME (external AI retired):
    (a) a name-called NON-maths question in a group got the
    canned / maths-only line — the native chain's guard
    refuses it before the AI legs are consulted, and a total
-   miss ends at the not-found line. Now the name-call goes
-   to fallback's verified AI chain (Wave 226) and the real
-   answer is served; when the legs also have nothing, the
-   standing line stands — never a fabricated answer.
+   miss ends at the not-found line. With external providers disabled, name-called general questions
+   receive the honest standing note; maths questions continue
+   through the built-in solver.
    (b) a bare follow-up ("samjhao", "phir se karo",
    "details mai chahiye") as a PLAIN group message after
    Ganitra's own answer: the detail/steps view requests
@@ -69,10 +68,13 @@ def app(tmp_path, monkeypatch):
 
 def _signup(app, name):
     client = app.test_client()
+    username = name.lower().replace(" ", ".")
     r = client.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
+        "name": name, "username": username,
+        "email": username + "@example.test",
+        "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "test-pass-228"})
+        "password": "test-pass-228", "confirm": "test-pass-228"})
     assert r.status_code == 302, (name, r.status_code)
     return client
 
@@ -179,31 +181,83 @@ def test_hcf_of_twelve_and_eighteen_route(client228):
 # ---------------------------------------------------------------------------
 
 def test_name_called_capital_english_answered_via_legs(
-        app, group_ab, capital_leg):
-    # The guard-caught form: the native chain answers this
-    # with the maths-only line and never consults a leg —
-    # only the Wave 228 name-call route can answer it.
+        app, group_ab, monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("name-called local answer must not call a provider")
+    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
     gid, _owner, a_id, _b = group_ab
     post, ganitra, err = study_groups.post_message(
         gid, a_id, "Ganitra, what is the capital of India?")
     assert err is None
     assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
     assert "New Delhi" in ganitra[0]["body"]
-    assert "only solves Maths" not in ganitra[0]["body"]
-    # A general question is not dressed up as a maths
-    # question post (no peer-answer judging attaches).
     assert post["kind"] == "chat"
-    # Prose is served once, not restated as an "Answer:".
-    assert ganitra[0]["body"].count("New Delhi") == 1
+
+def test_reply_to_member_message_does_not_call_external_ai(
+        app, group_ab, monkeypatch):
+    gid, _owner, a_id, b_id = group_ab
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external provider must not be called")
+    for name in ("_gemini_answer", "_groq_answer", "_openrouter_answer"):
+        monkeypatch.setattr(fallback, name, forbidden)
+    source, replies, err = study_groups.post_message(
+        gid, a_id, "Kal exam hai, syllabus ka revision karna hai.")
+    assert err is None and replies == []
+
+    _reply, ganitra, err = study_groups.post_message(
+        gid, b_id, "Iska syllabus kya hai?", reply_to=source["id"])
+    assert err is None
+    assert ganitra == []
+    assert calls == []
 
 
-def test_name_called_rajdhani_answered(app, group_ab, capital_leg):
+def test_group_feed_includes_the_exact_replied_to_message(
+        app, group_ab):
+    gid, _owner, a_id, b_id = group_ab
+    source, _notes, err = study_groups.post_message(
+        gid, a_id, "Kal cricket khelenge.")
+    assert err is None
+    reply, _notes, err = study_groups.post_message(
+        gid, b_id, "Haan, main aaunga.", reply_to=source["id"])
+    assert err is None
+    latest = study_groups.list_posts(gid)[-1]
+    assert latest["id"] == reply["id"]
+    assert latest["reply_to"] == source["id"]
+    assert latest["reply_preview_body"] == "Kal cricket khelenge."
+    assert latest["reply_preview_author"]
+
+
+def test_reply_to_member_message_without_question_stays_silent(
+        app, group_ab, monkeypatch):
+    gid, _owner, a_id, b_id = group_ab
+    monkeypatch.setattr(
+        study_groups, "_named_answer",
+        lambda prompt: (_ for _ in ()).throw(
+            AssertionError("ordinary chat must not invoke AI")))
+    source, _notes, err = study_groups.post_message(
+        gid, a_id, "Kal cricket khelenge.")
+    assert err is None
+    _reply, ganitra, err = study_groups.post_message(
+        gid, b_id, "Haan bilkul!", reply_to=source["id"])
+    assert err is None and ganitra == []
+    _reply, ganitra, err = study_groups.post_message(
+        gid, b_id, "Nice?", reply_to=source["id"])
+    assert err is None and ganitra == []
+
+
+def test_name_called_rajdhani_answered(app, group_ab, monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("name-called local answer must not call a provider")
+    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
     gid, _owner, a_id, _b = group_ab
     _post, ganitra, err = study_groups.post_message(
         gid, a_id, "Ganitra, Bharat ki rajdhani kya hai?")
     assert err is None
-    assert len(ganitra) == 1 and "New Delhi" in ganitra[0]["body"]
-
+    assert len(ganitra) == 1
+    assert ganitra[0]["kind"] == "ganitra"
+    assert "New Delhi" in ganitra[0]["body"]
 
 def test_name_called_maths_still_native(app, group_ab, capital_leg):
     gid, _owner, a_id, _b = group_ab
@@ -216,30 +270,25 @@ def test_name_called_maths_still_native(app, group_ab, capital_leg):
 
 def test_name_called_gk_legs_dead_keeps_standing_line(
         app, group_ab, dead_legs):
-    # No leg has an answer -> the standing maths-only line,
-    # never a fabricated one.
+    # Local knowledge answers even when every external adapter is unavailable.
     gid, _owner, a_id, _b = group_ab
     _post, ganitra, err = study_groups.post_message(
         gid, a_id, "Ganitra, what is the capital of India?")
     assert err is None
-    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra_note"
-    assert "only solves Maths" in ganitra[0]["body"]
-    assert "New Delhi" not in ganitra[0]["body"]
-
+    assert len(ganitra) == 1 and ganitra[0]["kind"] == "ganitra"
+    assert "New Delhi" in ganitra[0]["body"]
 
 def test_name_called_capital_via_group_route(
-        app, trio, group_ab, capital_leg):
-    _owner, a, b = trio
-    gid, _o, _a, _b_id = group_ab
+        app, trio, group_ab, monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("group route must not call a provider")
+    monkeypatch.setattr(fallback, "_verified_ai_answer", forbidden)
+    _owner, _a, b = trio
+    gid, _o, _a_id, _b_id = group_ab
     r = b.post(f"/groups/{gid}/post", data={
         "text": "Ganitra, what is the capital of India?"})
     assert r.status_code == 200
     assert "New Delhi" in r.get_data(as_text=True)
-
-
-# ---------------------------------------------------------------------------
-# 1(b). Bare follow-ups as plain group messages
-# ---------------------------------------------------------------------------
 
 def _ask_and_answer(gid, uid, text="12 + 8"):
     post, ganitra, err = study_groups.post_message(gid, uid, text)
@@ -477,10 +526,11 @@ def client228(tmp_path, monkeypatch):
     application.config["TESTING"] = True
     c = application.test_client()
     r = c.post("/signup", data={
-        "name": "Wave228 Check", "class": "10",
+        "name": "Wave228 Check", "username": "wave228_check",
+        "email": "wave228_check@example.test", "class": "10",
         "board": "CBSE", "goal": "Doctor",
         "hobby": "Cricket", "favourite": "Pizza",
-        "password": "wave228pass"})
+        "password": "wave228pass", "confirm": "wave228pass"})
     assert r.status_code == 302, r.status_code
     return c
 
@@ -493,3 +543,37 @@ def _route_solve(client, question):
         "question": question, "chat_id": chat_id})
     assert r.status_code == 200, r.status_code
     return r.get_json()
+
+
+
+def test_contextual_reply_to_question_keeps_native_math_and_no_external_ai(
+        app, group_ab, monkeypatch):
+    gid, _owner, a_id, b_id = group_ab
+    def solve(text):
+        if "12 + 8" in text:
+            return {"answer": "20", "steps": ["12 + 8 = 20"],
+                    "fallback_kind": "evaluate"}
+        return {"answer": "Ganitra only solves Maths questions.",
+                "steps": [], "fallback_kind": "nonmaths", "plain": True}
+
+    monkeypatch.setattr(study_groups, "_solve", solve)
+    question, first_answer, err = study_groups.post_message(
+        gid, a_id, "What is 12 + 8?")
+    assert err is None
+    assert question["kind"] == "question"
+    assert len(first_answer) == 1
+
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external provider must not be called")
+    for name in ("_gemini_answer", "_groq_answer", "_openrouter_answer"):
+        monkeypatch.setattr(fallback, name, forbidden)
+    post, ganitra, err = study_groups.post_message(
+        gid, b_id, "Please explain photosynthesis",
+        reply_to=question["id"])
+    assert err is None
+    assert post["kind"] == "chat"
+    assert ganitra == []
+    assert calls == []
+

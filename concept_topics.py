@@ -241,7 +241,7 @@ def _match_text(question):
     folded = normalize_spelling(str(question or ""))
     t = _translate(folded)
     t = re.sub(r"[()\[\]]", " ", t)
-    return re.sub(r"\s+", " ", t).strip()
+    return re.sub(r"\s+", " ", t).strip().lower()
 
 
 # ---------------------------------------------------------------------------
@@ -897,6 +897,32 @@ def topic_concept_result(question):
     mtext = _match_text(question)
     if _vetoed(question, mtext):
         return None
+    # Explicit Band-C concept phrases are stronger evidence than
+    # the generic concept gate and broad aliases. Keep the concrete-
+    # problem veto first, then match against both normalized and raw
+    # text so punctuation folding cannot erase a curated topic name.
+    raw_lower = str(question).lower()
+    _priority = (
+        ("cramer", "solving-a-system-by-cramers-rule"),
+        ("mean value theorem", "lagrange-mean-value-theorem"),
+        # normalize_human_text folds number words to digits before
+        # this layer ("one" -> "1", "three" -> "3").
+        ("at most 1 head", "probability-of-at-most-one-head"),
+        ("at most one head", "probability-of-at-most-one-head"),
+        ("collinearity of 3 points", "collinearity-of-three-points"),
+        ("collinearity of three points", "collinearity-of-three-points"),
+        # Roman-Hinglish "ghaat ke niyam" is a laws-of-exponents
+        # concept ask, even when the generic gate misses "niyam".
+        ("ghaat ke niyam", "laws-of-exponents"),
+        ("exponent ke niyam", "laws-of-exponents"),
+        ("laws of exponents", "laws-of-exponents"),
+        ("probablity", "classical-probability"),
+    )
+    for _phrase, _slug in _priority:
+        if _phrase in mtext or _phrase in raw_lower:
+            _hit = _topic(_slug)
+            if _hit is not None:
+                return _single_result(_hit)
     if not _has_gate(question, mtext):
         return None
     pair = _difference_match(mtext)

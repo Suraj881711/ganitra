@@ -37,9 +37,9 @@ def client(tmp_path, monkeypatch):
 
 def _signup(client, name="Wave220 Check"):
     r = client.post("/signup", data={
-        "name": name, "class": "8", "board": "CBSE",
+        "name": name, "username": name.lower().replace(" ", "."), "email": name.lower().replace(" ", ".") + "@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "wave220pass"})
+        "password": "wave220pass", "confirm": "wave220pass"})
     assert r.status_code == 302, r.status_code
 
 

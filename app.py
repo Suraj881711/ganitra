@@ -21,24 +21,14 @@ from i18n import (LANG_NAMES, SPEECH_LANGS, SUPPORTED_LANGS,
                   advice_for, explanation_for, get_strings,
                   normalise_lang, remark_key_for, result_is_plain,
                   result_unsolvable, solve_failed, teach_for)
-from solver.methods import alternate_methods
-from speedups import methods_nonblocking
-from solver.practice import (QUIZ_DIFFICULTIES, QUIZ_QUESTION_COUNT,
-                             QUIZ_SECONDS_PER_QUESTION, QUIZ_TOPICS,
-                             check_quiz_answer, generate_practice,
-                             generate_quiz)
 from board_data import (BOARD_NAMES, BOARDS, CLASS_NUMBERS,
                         get_chapter, get_chapters)
-from board_quiz import (CLASSIC_QUESTION_COUNT, display_answer,
-                        generate_chapter_questions)
 import papers_data
 import practice_gen
 import topics_data
 from test_mode import (TEST_TIME_LIMIT, TOPIC_LABELS as TEST_TOPICS,
                        check_test_answer, generate_test, worked_steps)
 from solver.answer_cache import get_negative, put_negative
-from solver.router import solve_question
-from fallback import nonmaths_line_for, with_fallback
 from notation import annotate_method, annotate_result, \
     pretty_notation
 from langdetect_local import detect_language_confident, \
@@ -48,12 +38,70 @@ import groups as study_groups
 import ocr
 import photofix
 import gemini_vision
-import weak_practice
-import full_paper
 import progress as progress_mod
 import chats
 import thoughts
 import security
+
+# Practice and board-paper solvers import SymPy; keep them off the
+# application startup path and load them only when those pages are used.
+QUIZ_TOPICS = ("arithmetic", "algebra", "trig", "stats")
+QUIZ_DIFFICULTIES = ("easy", "medium", "hard")
+QUIZ_QUESTION_COUNT = 5
+QUIZ_SECONDS_PER_QUESTION = 30
+CLASSIC_QUESTION_COUNT = 7
+
+
+def generate_practice(*args, **kwargs):
+    from solver.practice import generate_practice as _impl
+    return _impl(*args, **kwargs)
+
+
+def generate_quiz(*args, **kwargs):
+    from solver.practice import generate_quiz as _impl
+    return _impl(*args, **kwargs)
+
+
+def check_quiz_answer(*args, **kwargs):
+    from solver.practice import check_quiz_answer as _impl
+    return _impl(*args, **kwargs)
+
+
+def display_answer(*args, **kwargs):
+    from board_quiz import display_answer as _impl
+    return _impl(*args, **kwargs)
+
+
+def generate_chapter_questions(*args, **kwargs):
+    from board_quiz import generate_chapter_questions as _impl
+    return _impl(*args, **kwargs)
+
+
+def nonmaths_line_for(*args, **kwargs):
+    from fallback import nonmaths_line_for as _impl
+    return _impl(*args, **kwargs)
+
+
+def with_fallback(*args, **kwargs):
+    from fallback import with_fallback as _impl
+    return _impl(*args, **kwargs)
+
+
+class _LazyModule:
+    def __init__(self, module_name):
+        self._module_name = module_name
+        self._module = None
+
+    def __getattr__(self, name):
+        if self._module is None:
+            import importlib
+            self._module = importlib.import_module(self._module_name)
+        return getattr(self._module, name)
+
+
+full_paper = _LazyModule("full_paper")
+weak_practice = _LazyModule("weak_practice")
+
 
 _HISTORY_LIMIT = 30
 _MISTAKE_LIMIT = 50
@@ -75,6 +123,18 @@ _PASSWORD_MIN_LENGTH = 6
 # sprites and models stay in the repo, parked behind this flag;
 # flip it to True to bring the scene back.
 SCENE_ENABLED = False
+
+
+def solve_question(*args, **kwargs):
+    """Load the full maths router only when a non-fast-lane route needs it."""
+    from solver.router import solve_question as _solve
+    return _solve(*args, **kwargs)
+
+
+def methods_nonblocking(*args, **kwargs):
+    """Load optional method generation only when a page requests it."""
+    from speedups import methods_nonblocking as _methods
+    return _methods(*args, **kwargs)
 
 
 def _signin(mode="signup", error=None, form=None, fav_error=False):
@@ -692,8 +752,16 @@ def create_app():
         # the moment an account session exists.
         security.rotate_csrf_token()
         session["user_id"] = user["id"]
-        session["user_name"] = user["name"]
-        session["saathi_name"] = user["name"]
+        # The login key is not necessarily the student's chosen
+        # display name. Keep the friendly identity in all UI-facing
+        # session fields while account lookup remains keyed by ID.
+        display_name = (
+            user["display_name"]
+            if "display_name" in user.keys() and user["display_name"]
+            else user["name"]
+        )
+        session["user_name"] = display_name
+        session["saathi_name"] = display_name
         session["saathi_class"] = user["class_num"]
         session["saathi_skipped"] = False
         session["board"] = user["board"]
@@ -2534,7 +2602,11 @@ def create_app():
                                f"{last_report.get('total', 0)}")
         return {
             "progress": progress_mod.collect_progress(uid),
-            "account_name": user["name"] if user else "",
+            "account_name": (
+                (user["display_name"] or user["name"])
+                if user and "display_name" in user.keys()
+                else (user["name"] if user else "")
+            ),
             "class_num": user["class_num"] if user else None,
             "board_text": user["board_text"] if user else "",
             "since_text": progress_mod.format_date(
@@ -4001,6 +4073,9 @@ def create_app():
         if not isinstance(text, str):
             return None
         t = text.strip().replace("−", "-").replace(",", "")
+        # Fraction() rejects whitespace around the slash even
+        # though students commonly type "3 / 4".
+        t = re.sub(r"\s*/\s*", "/", t)
         t = re.sub(r"^(x\s*=|answer\s*:)\s*", "", t,
                    flags=re.IGNORECASE)
         if not t:

@@ -97,10 +97,11 @@ def test_no_request_english_question_has_no_explanation_block(
 
 def test_request_on_quiet_serve_still_has_no_explanation_block(
         client):
-    # An unsolved question is a quiet one-line serve: the route
-    # passes explanation=None, so even WITH a request there is
-    # no block to bring back.
-    html = _page(client, AGES + " Answer in Hindi")
+    # An unsupported/gibberish question remains a quiet one-line
+    # clarification even when a language request is attached.
+    # The father/son age problem is now intentionally solved by
+    # Ganitra's offline local-intelligence layer.
+    html = _page(client, "asdf qwer Answer in Hindi")
     assert 'class="explain"' not in html
 
 

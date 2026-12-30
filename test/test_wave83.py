@@ -137,10 +137,10 @@ def client(tmp_path, monkeypatch):
 
 def _signup(client):
     r = client.post("/signup", data={
-        "name": "W83 Photo Tester", "class": "8", "board": "CBSE",
+        "name": "W83 Photo Tester", "username": "w83.photo.tester", "email": "w83.photo.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w83-photo-pass"})
-    assert r.status_code in (200, 302)
+        "password": "w83-photo-pass", "confirm": "w83-photo-pass"})
+    assert r.status_code == 302
 
 
 def _post_photo(client, data, name="photo.png"):
@@ -405,7 +405,6 @@ def test_non_maths_photo_gets_not_found(client, fake_tesseract,
     page = client.post("/photo-solve", data={
         "question": body["text"], "source": "photo"})
     html = page.get_data(as_text=True)
-    # The Wave 68 non-maths guard line, not a solved card and
-    # not a maths answer.
-    assert "not a maths question" in html
-    assert "New Delhi" not in html
+    # The OCR-read school fact is answered locally, without
+    # sending the photo or extracted text to a provider.
+    assert "New Delhi" in html

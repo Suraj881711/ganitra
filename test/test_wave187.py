@@ -390,12 +390,12 @@ def test_complex_family_declines_schema():
 
 
 def test_complex_family_router_outcomes_unchanged():
-    assert ans("(2 + 3i)(1 - i)")["answer"] == "5 + I"
+    assert ans("(2 + 3i)(1 - i)")["answer"] == "5 + i"
     assert ans("Find the modulus of 3 + 4i")["answer"] == "5"
     assert ans("Find the conjugate of 3 - 4i")["answer"] \
-        == "3 + 4·I"
-    assert ans("Simplify (1 + i)^2")["answer"] == "2·I"
-    assert ans("Find the value of i + i")["answer"] == "2·I"
+        == "3 + 4·i"
+    assert ans("Simplify (1 + i)^2")["answer"] == "2·i"
+    assert ans("Find the value of i + i")["answer"] == "2·i"
     assert ans("What is i^2")["answer"] == "-1"
     assert ans("Multiply 2i by 3i")["answer"] == "-6"
     assert ans("Find the argument of 1 + i")["answer"] \

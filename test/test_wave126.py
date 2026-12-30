@@ -207,5 +207,5 @@ def test_engine_still_lazy_and_deferred():
 
 
 def test_wave126_static_pins():
-    assert "style.css?v=61" in SW
-    assert "ganitra-static-v38" in SW
+    assert "style.css?v=75" in SW
+    assert "ganitra-static-v49" in SW

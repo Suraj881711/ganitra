@@ -104,23 +104,19 @@ def test_merge5_greetings_and_vague_get_friendly_lines(
     assert res.get("plain_reply") is True
 
 
-def test_unsolvable_real_question_gets_the_line():
-    # The Wave 37/41 ages problem: a real-looking maths
-    # question the solver + bank cannot solve and (with no AI
-    # keys configured) the AI chain cannot either.
-    # Wave 204 (Suraj, 20 Nov): ans not found hamesha ke liye band
-    # — in this keys-less environment every leg is silent, so
-    # the terminal floor is the clarification line (the
-    # provider-outage floor flagged in the Wave 204 notes);
-    # with a leg answering, the SAME question is served the
-    # AI / last-resort answer instead — pinned in
-    # test_wave204.py.
+def test_offline_local_intelligence_solves_father_son_age_problem():
+    # This formerly unsupported problem is now handled by the
+    # deterministic API-free age-relation solver; it must not
+    # regress to a generic clarification or call a provider.
     res = fallback_answer(
         "Ten years ago, a father was twelve times as old as "
         "his son and ten years hence, he will be twice as old "
         "as his son. Find their present ages.")
-    assert res.get("fallback_kind") == "not_found"
-    assert res.get("answer") == _CLARIFY_EN
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert res.get("answer") == (
+        "Father is 34 years old and son is 12 years old.")
+    assert res.get("verified") is True
+    assert len(res.get("steps") or []) >= 4
 
 
 def test_not_found_line_follows_ui_language():
@@ -249,16 +245,17 @@ def test_concept_card_unchanged():
     assert len(res.get("steps") or []) >= 3
 
 
-def test_api_solved_response_keeps_full_payload(client):
+def test_strict_quadratic_fast_lane_returns_verified_minimal_payload(client):
     body = client.post(
         "/api/solve",
         json={"question": "x^2 - 5x + 6 = 0"}).get_json()
     assert body["ok"] is True
     result = body["result"]
-    assert "fallback_kind" not in result or \
-        not result.get("fallback_kind")
+    assert "fallback_kind" not in result or not result.get("fallback_kind")
+    assert result["answer"] == "x = 2, x = 3"
+    assert result.get("verified") is True
     assert result.get("steps")
+    assert body["methods"] == []
     assert body["explanation"]
     assert body["advice"]
-    assert body["methods"]  # alternate methods still offered
     assert body["teach"]

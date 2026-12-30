@@ -7,12 +7,12 @@ These tests pin the contract through the real user path
 (gemini_fallback._post_json) — no network, no real key:
 
 - an exact solver answer NEVER calls Gemini;
-- a question the Wave-18 layers could only meet with a
-  similar example / concept card / guide IS upgraded to a
-  Gemini answer, shaped into the house format (plain steps,
-  one plain final answer line, honesty flags set);
-- a missing key, a timeout and an API error all degrade to
-  the previous fallback behaviour, byte for byte in kind;
+- a Gemini answer that cannot be independently verified is
+  NOT served confidently (Wave 226); this deliberately wrong
+  candidate must produce the unverified response;
+- a missing key, timeout, API error, or NOT_MATHS sentinel
+  with no other answer leg available reaches the no-answer
+  clarification result;
 - a science question stays refused by the science guard and
   Gemini is never consulted for it.
 """
@@ -96,17 +96,20 @@ def test_exact_solve_never_calls_gemini(gemini_spy):
 
 def test_fallback_question_is_upgraded_by_gemini(gemini_spy):
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "gemini", result
-    assert result.get("ai_generated") is True
-    assert result.get("answer") == (
+    assert result.get("op") == "unverified", result
+    assert result.get("answer") != (
         "Son is 9 years old and father is 36 years old")
-    steps = result.get("steps") or []
-    assert len(steps) >= 3
-    assert all("Answer:" not in s for s in steps)
-    assert all(not s[:1].isdigit() or "x" in s[:3] for s in steps)
+    assert result.get("ai_generated") is not True
+    # The rejected candidate's worked steps must not leak
+    # into the user-visible unverified response.
+    assert result.get("steps") == []
     assert len(gemini_spy) == 1
     sent = gemini_spy[0]["payload"]["contents"][0]["parts"][0]["text"]
-    assert AGES_Q in sent
+    # The app normalizes spelled-out numbers before the solver
+    # and provider prompt; the normalized question, not stale raw
+    # wording, is the canonical content sent to the model.
+    from human_brain import normalize_human_text
+    assert normalize_human_text(AGES_Q) in sent
     assert "Answer:" in sent  # the house-style instruction rides along
     assert gemini_spy[0]["timeout"] == gemini_fallback.TIMEOUT_SECONDS
 
@@ -121,8 +124,7 @@ def test_missing_key_keeps_old_fallback(monkeypatch):
     monkeypatch.delenv("GANITRA_GEMINI_API_KEY", raising=False)
     monkeypatch.setattr(gemini_fallback, "_post_json", fake_post)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide")
+    assert result.get("fallback_kind") == "not_found"
     assert calls == []
 
 
@@ -133,8 +135,7 @@ def test_timeout_keeps_old_fallback(monkeypatch):
     monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(gemini_fallback, "_post_json", boom)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide")
+    assert result.get("fallback_kind") == "not_found"
 
 
 def test_api_error_keeps_old_fallback(monkeypatch):
@@ -146,16 +147,14 @@ def test_api_error_keeps_old_fallback(monkeypatch):
 
     monkeypatch.setattr(gemini_fallback, "_post_json", error_payload)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide")
+    assert result.get("fallback_kind") == "not_found"
 
     def http_error(url, payload, api_key, timeout):
         raise urllib.error.HTTPError(url, 429, "quota", None, None)
 
     monkeypatch.setattr(gemini_fallback, "_post_json", http_error)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide")
+    assert result.get("fallback_kind") == "not_found"
 
 
 def test_not_maths_sentinel_keeps_old_fallback(monkeypatch):
@@ -165,8 +164,7 @@ def test_not_maths_sentinel_keeps_old_fallback(monkeypatch):
     monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(gemini_fallback, "_post_json", sentinel)
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide")
+    assert result.get("fallback_kind") == "not_found"
 
 
 def test_science_question_stays_refused(gemini_spy):

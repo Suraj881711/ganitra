@@ -182,18 +182,18 @@ def test_offline_note_string_in_all_languages():
 # ------------------------------------------------------------------
 
 def test_sw_cache_name_bumped():
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in SW
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in SW
 
 
 def test_stylesheet_pin_bumped():
-    assert "v='61'" in BASE
+    assert "v='75'" in BASE
     assert "v='39'" not in BASE
 
 
 def test_sw_precaches_the_chat_shell():
     assert "GANITRA_SHELL" in SW
     for url in ("/",
-                "/static/style.css?v=61",
+                "/static/style.css?v=75",
                 "/static/offline.js",
                 "/static/logo-mark-t.png",
                 "/static/logo-full-t.png",
@@ -201,10 +201,12 @@ def test_sw_precaches_the_chat_shell():
                 "/static/favicon.png",
                 "/manifest.webmanifest"):
         assert '"%s"' % url in SW, url
-    # Install waits for the precache, tolerating single
-    # failures, and still activates immediately.
+    # Install fetches the pinned shell with HTTP-cache bypass,
+    # stores each successful response, and still activates.
     install = SW[SW.index('"install"'):SW.index('"activate"')]
-    assert "cache.add(url)" in install
+    assert "GANITRA_SHELL.map(function (url)" in install
+    assert 'fetch(url, { cache: "reload" })' in install
+    assert "cache.put(url, resp)" in install
     assert "skipWaiting" in install
     # The fetch rules are the Wave-25/26 ones, unchanged:
     # code network-first with revalidation, navigations

@@ -905,8 +905,9 @@ def _probability(q: str):
                     _m = re.search(_pat, ql)
                     if _m:
                         _k = _cnt(_m.group(1))
+                        _label = re.sub(r"\b1\b", "one", _m.group(0))
                         _ev = ((lambda fn, k: lambda h: fn(h, k))
-                               (_fn, _k), _m.group(0))
+                               (_fn, _k), _label)
                         break
             if _ev is None:
                 # Wave 146: the odd-one-out game events — "all
@@ -1021,9 +1022,18 @@ def _probability(q: str):
                 ]
                 return _prob_answer(_prob, steps)
 
+    # The human-text normaliser spells number words as digits
+    # before this solver runs ("two dice" -> "2 dice"). Treat
+    # both forms as a two-dice experiment so the single-die
+    # shortcut can never claim a face probability for a sum.
+    _two_dice = bool(re.search(
+        r"\b(?:two|2)\s+dice\b|\bpair\s+of\s+dice\b|"
+        r"\btwo\s+die\b", ql))
     # Two dice: sum
-    m = re.search(r"sum\s+(?:of\s+)?(\d+)\s+(?:with|on|of)?\s*two\s+dice",
-                  ql) or re.search(r"two\s+dice.*?sum\s+(?:of\s+)?(\d+)", ql)
+    m = re.search(
+        r"sum\s+(?:of\s+)?(\d+)\s+(?:with|on|of)?\s*"
+        r"(?:two|2)\s+dice", ql) or re.search(
+            r"(?:two|2)\s+dice.*?sum\s+(?:of\s+)?(\d+)", ql)
     if m:
         target = int(m.group(1))
         fav = sum(1 for a, b in _iproduct(range(1, 7), repeat=2)
@@ -1039,8 +1049,7 @@ def _probability(q: str):
     # the dice sit in different clauses, so the two patterns
     # above miss it) and "a die is thrown twice ... sum is
     # 12" (no word "two" at all). Same schema, any target.
-    if ("two dice" in ql or "pair of dice" in ql
-            or "two die" in ql or "thrown twice" in ql
+    if (_two_dice or "thrown twice" in ql
             or "rolled twice" in ql or "tossed twice" in ql):
         _m56 = re.search(
             r"sum[^.]{0,45}?\bis\s+(?:equal\s+to\s+)?(\d+)",
@@ -1076,7 +1085,7 @@ def _probability(q: str):
     # die pattern just below, which reads ANY digit in the
     # question as the wanted face ("greater than 4" answered
     # 1/6, the chance of exactly 4).
-    if ("die" in ql or "dice" in ql) and "two" not in ql:
+    if ("die" in ql or "dice" in ql) and not _two_dice:
         _faces, _label = None, None
         _mg = re.search(r"(?:greater|more)\s+than\s+(\d)", ql)
         _ml = re.search(r"less\s+than\s+(\d)", ql)
@@ -1151,7 +1160,7 @@ def _probability(q: str):
     m = re.search(r"(?:getting|rolling|of)\s+(?:a\s+)?(\d)\s+on\s+a\s+"
                   r"(?:die|dice)", ql) or re.search(
                       r"die|dice", ql) and re.search(r"\b(\d)\b", ql)
-    if m and ("die" in ql or "dice" in ql) and "two" not in ql:
+    if m and ("die" in ql or "dice" in ql) and not _two_dice:
         steps = ["A fair die has 6 equally likely faces (1-6); the "
                  "wanted face is 1 of them."]
         return _prob_answer(Fraction(1, 6), steps)
@@ -2066,7 +2075,18 @@ def solve_statistics(question: str):
     if _mm:
         _n = int(_mm.group(1))
         _mean_v = float(_mm.group(2))
-        _known = _extract_list(ql[_mm.end():])
+        # The remainder can begin with a count ("4 of the numbers")
+        # before the actual observations. Start after "are" when present,
+        # then stop at the question boundary so a requested ordinal is
+        # never mistaken for another observation.
+        _known_text = ql[_mm.end():]
+        _known_match = re.search(r"\bare\s+(.+)", _known_text)
+        if _known_match:
+            _known_text = _known_match.group(1)
+        _known_text = re.split(
+            r"[.;]|\b(?:find|calculate|determine|what)\b",
+            _known_text, maxsplit=1)[0]
+        _known = _extract_list(_known_text)
         if _n >= 2 and len(_known) == _n - 1:
             _total = _n * _mean_v
             _missing = _total - sum(_known)

@@ -30,7 +30,7 @@ pitch 1.0). Wave 230 adds, in templates/index.html only:
 3. Mascot states: body.voice-speaking (a gentle talking
    bob — the portraits are stills, no mouth layer) and
    body.voice-listening (a soft ring), in style.css with
-   reduced-motion rest. Stylesheet bumped v='65' → v='66',
+   reduced-motion rest. Stylesheet bumped v='65' → v='75',
    service-worker cache v41 → v42 (the standing rule).
 
 Browser speech APIs cannot run in this harness, so the
@@ -70,10 +70,10 @@ def client(tmp_path, monkeypatch):
 
 def _signup(client):
     r = client.post("/signup", data={
-        "name": "W230 Voice Tester", "class": "10",
+        "name": "W230 Voice Tester", "username": "w230.voice.tester", "email": "w230.voice.tester@example.test", "class": "10",
         "board": "CBSE", "goal": "Doctor", "hobby": "Cricket",
-        "favourite": "Pizza", "password": "w230-voice-pass"})
-    assert r.status_code in (200, 302)
+        "favourite": "Pizza", "password": "w230-voice-pass", "confirm": "w230-voice-pass"})
+    assert r.status_code == 302
 
 
 # ---------------------------------------------------------------------------
@@ -278,12 +278,13 @@ def test_call_controls_present():
     assert 'id="voice-call-end"' in INDEX
     assert "{{ t.voice_call_btn }}" in INDEX
     assert "{{ t.voice_call_end }}" in INDEX
-    # The phone sits inside the composer tools, next to the
-    # mic and the camera — the composer's own furniture.
-    bar = INDEX[INDEX.index('class="chat-bar-tools"'):
-                INDEX.index('id="attach-menu"')]
-    assert bar.index('id="mic-btn"') < bar.index('id="call-btn"') \
-        < bar.index('id="attach-btn"')
+    # The file picker remains the left-most composer control;
+    # the mic and call controls follow in the tools row. The
+    # attachment popup is owned by file-btn (not attach-btn).
+    composer = INDEX[INDEX.index('id="file-btn"'):
+                     INDEX.index('id="attach-menu"')]
+    assert composer.index('id="file-btn"') < composer.index('id="mic-btn"')
+    assert composer.index('id="mic-btn"') < composer.index('id="call-btn"')
 
 
 def test_call_functions_and_bridge_present():
@@ -382,9 +383,9 @@ def test_call_bar_and_button_css():
 
 
 def test_stylesheet_version_bumped():
-    assert "v='66'" in BASE
-    assert "ganitra-static-v42" in SW
-    assert "style.css?v=66" in SW
+    assert "v='75'" in BASE
+    assert "ganitra-static-v49" in SW
+    assert "style.css?v=75" in SW
 
 
 # ---------------------------------------------------------------------------

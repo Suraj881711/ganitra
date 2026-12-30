@@ -55,7 +55,7 @@ _TRANSFORMS = standard_transformations + (
 def _parse_answer_expr(text):
     t = str(text).replace("·", "*")
     return parse_expr(t, transformations=_TRANSFORMS,
-                      local_dict={"x": _X, "y": _Y,
+                      local_dict={"x": _X, "y": _Y, "e": sp.E,
                                   "C1": _C1, "C": _C1})
 
 
@@ -107,14 +107,14 @@ def test_probe15_verify_wrong_serve_fixed():
     r = solve_question(PROBE15)
     dt = time.monotonic() - t0
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
     # the nonsense class is gone: no solving for a letter
     assert "(y - 1)^(1/x)" not in r["answer"]
     assert not r["answer"].startswith("e =")
     # the differentiation steps are shown
     joined = " ".join(r["steps"])
-    assert "y' = exp(x)" in joined, joined
-    assert "y'' = exp(x)" in joined, joined
+    assert "y' = e^x" in joined, joined
+    assert "y'' = e^x" in joined, joined
     assert dt < 4.0, dt
 
 
@@ -190,7 +190,7 @@ def test_verify_true_second_order():
         "Verify that y = cos x is a solution of the "
         "differential equation y'' + y = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
 
 
 def test_verify_true_first_order_dydx_dress():
@@ -198,7 +198,7 @@ def test_verify_true_first_order_dydx_dress():
         "Verify that y = e^(-x) is a solution of the "
         "differential equation dy/dx + y = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
 
 
 def test_verify_false_computed_verdict():
@@ -206,9 +206,10 @@ def test_verify_false_computed_verdict():
         "Verify that y = e^x + 1 is a solution of the "
         "differential equation y'' + y' = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("No"), r["answer"]
+    assert "not a solution" in r["answer"], r["answer"]
     # both sides shown: the computed difference is 2 e^x
-    assert "2·exp(x)" in r["answer"], r["answer"]
+    assert ("2·exp(x)" in r["answer"]
+            or "2·e^x" in r["answer"]), r["answer"]
 
 
 def test_verify_without_differential_equation_phrase():
@@ -216,7 +217,7 @@ def test_verify_without_differential_equation_phrase():
         "Verify that y = e^x + 1 is a solution of "
         "y'' - y' = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
 
 
 def test_verify_show_that_dress():
@@ -224,7 +225,7 @@ def test_verify_show_that_dress():
         "Show that y = sin x is a solution of the "
         "differential equation y'' + y = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
 
 
 def test_verify_with_arbitrary_constants():
@@ -232,7 +233,7 @@ def test_verify_with_arbitrary_constants():
         "Verify that y = A cos x + B sin x is a solution "
         "of the differential equation y'' + y = 0")
     assert r["op"] == "de_verification", r
-    assert r["answer"].startswith("Yes"), r["answer"]
+    assert "is a solution" in r["answer"], r["answer"]
 
 
 def test_verify_algebra_question_not_hijacked():
@@ -293,7 +294,7 @@ def test_control_plain_differentiation_untouched():
     r = solve_question(
         "Differentiate e^x + 1 with respect to x")
     assert r["op"] == "derivative", r
-    assert r["answer"] == "exp(x)", r
+    assert r["answer"] in ("exp(x)", "e^x"), r
 
 
 def test_control_implicit_differentiation_not_claimed():

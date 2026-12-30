@@ -127,7 +127,7 @@ def test_227_answers_are_clean(question, want):
     ("find the area of a circle with radius 10 cm",
      "100·pi ≈ 314.1593 cm²"),
     ("find the circumference of a circle with radius 5 cm",
-     "10·pi ≈ 31.4159"),
+     "10·pi ≈ 31.4159 cm"),
     ("find the area of a circle with radius 7.5 cm",
      "56.25·pi ≈ 176.7146 cm²"),
 ])
@@ -141,7 +141,7 @@ def test_ring_with_one_plain_radius_stays_true_pi():
     ans, _steps = _ans(
         "area between two concentric circles with radii 14 cm "
         "and 10 cm")
-    assert ans == "301.593 square units"
+    assert ans == "301.593 cm²"
 
 
 # --- alternate methods survive the clean 22/7 answers ----------

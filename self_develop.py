@@ -304,6 +304,9 @@ def start_cycle_async(min_interval=3600):
     """Active caller for run_self_dev_cycle (Wave 351, audit
     P0-2: it had none). Daemon thread, throttled by a stamp
     file, proposals only — never auto-applies code."""
+    from external_ai import external_ai_enabled
+    if not external_ai_enabled():
+        return False
     try:
         import threading
         stamp = _jsonl_path(".self_dev_last")

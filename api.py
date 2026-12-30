@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import time
@@ -10,18 +11,82 @@ from i18n import (LANG_NAMES, SPEECH_LANGS, advice_for,
                   solve_failed, teach_for)
 from langdetect_local import detect_detail_request, \
     detect_language_confident, detect_language_request
-from context_ref import build_context_response, make_turn, \
-    parse_context_ref
-from detail import expand_detail
 from doubt import build_doubt_response, parse_followup
-from fallback import log_deferred_not_found, record_outcome, \
-    with_fallback
 from followups import w122_payload
 from notation import annotate_method, annotate_result
-from solver.answer_cache import get_negative, put_negative
-from solver.methods import alternate_methods
-from solver.router import solve_question
-from speedups import methods_nonblocking
+def get_negative(*args, **kwargs):
+    from solver.answer_cache import get_negative as _get
+    return _get(*args, **kwargs)
+
+
+def put_negative(*args, **kwargs):
+    from solver.answer_cache import put_negative as _put
+    return _put(*args, **kwargs)
+
+
+def alternate_methods(*args, **kwargs):
+    from solver.methods import alternate_methods as _methods
+    return _methods(*args, **kwargs)
+
+
+def solve_question(*args, **kwargs):
+    from solver.router import solve_question as _solve
+    return _solve(*args, **kwargs)
+
+
+def methods_nonblocking(*args, **kwargs):
+    from speedups import methods_nonblocking as _methods
+    return _methods(*args, **kwargs)
+
+
+
+def build_context_response(*args, **kwargs):
+    from context_ref import build_context_response as _impl
+    return _impl(*args, **kwargs)
+
+
+def make_turn(*args, **kwargs):
+    from context_ref import make_turn as _impl
+    return _impl(*args, **kwargs)
+
+
+def parse_context_ref(*args, **kwargs):
+    from context_ref import parse_context_ref as _impl
+    return _impl(*args, **kwargs)
+
+
+def expand_detail(*args, **kwargs):
+    from detail import expand_detail as _impl
+    return _impl(*args, **kwargs)
+
+
+def log_deferred_not_found(*args, **kwargs):
+    from fallback import log_deferred_not_found as _impl
+    return _impl(*args, **kwargs)
+
+
+def record_outcome(*args, **kwargs):
+    from fallback import record_outcome as _impl
+    return _impl(*args, **kwargs)
+
+
+def with_fallback(*args, **kwargs):
+    from fallback import with_fallback as _impl
+    return _impl(*args, **kwargs)
+
+
+def _external_ai_runtime_enabled():
+    """One offline policy check shared by both API generations."""
+    try:
+        from external_ai import external_ai_enabled
+        return bool(external_ai_enabled())
+    except Exception:
+        try:
+            from ai_provider_policy import EXTERNAL_AI_ENABLED
+            return bool(EXTERNAL_AI_ENABLED)
+        except Exception:
+            return False
+
 
 api_bp = Blueprint("api", __name__)
 
@@ -144,6 +209,12 @@ def _solve_friendly(question, lang=None, student_class=None,
     streaming endpoint's solves stop at the AI legs and come
     back with the chain's deferred marker instead of a
     finished answer (see api_solve_stream)."""
+    # Apply the same human/OCR normalization to every caller,
+    # including direct pipeline users such as the Live Bank and
+    # regression verifier. The HTTP route also normalizes its input;
+    # this second pass is intentionally idempotent.
+    from human_brain import normalize_human_text
+    question = normalize_human_text(question)
     # Wave 85: the step checker ("meri galti kahan hai"). A
     # message carrying the student's own working after a
     # Wave 212: the request clock starts here.  The whole
@@ -600,6 +671,11 @@ def api_question_understanding():
     return jsonify({"ok": True, "analysis": analysis})
 
 
+def _strict_quadratic_chat_result(question):
+    from quadratic_fast import solve_strict_quadratic
+    return solve_strict_quadratic(question)
+
+
 @api_bp.post("/solve")
 def api_solve():
     data = _json_object()
@@ -636,6 +712,70 @@ def api_solve():
                         "message": strings["api_rate_limited"],
                         **_lang_fields(lang, strings,
                                         False)}), 429
+
+    # Strict quadratic fast lane: answer this narrow, exact form
+    # before chat restoration, language detection, context, imports,
+    # SymPy, plotting, fallback, or any provider path.
+    _fast_language_request = detect_language_request(question)
+    _fast_question = (_fast_language_request[1]
+                      if _fast_language_request else question)
+    _fast_question = str(_fast_question or "").strip().rstrip(" .!?।")
+    _quadratic = _strict_quadratic_chat_result(_fast_question)
+    if _quadratic is not None:
+        _fast_switched = False
+        if _fast_language_request:
+            _fast_lang_request = _fast_language_request[0]
+            _fast_lang = ("hi" if _fast_lang_request in ("hi", "hinglish")
+                          else "en")
+            _fast_switched = _fast_lang != lang
+            if _fast_switched:
+                lang = _fast_lang
+                session["lang"] = lang
+                strings = get_strings(lang)
+            if _fast_lang_request in ("hi", "hinglish", "en"):
+                try:
+                    from steplang import relanguage_result
+                    _quadratic = relanguage_result(
+                        _quadratic, _fast_lang_request)
+                except Exception:
+                    pass
+        session["last_question"] = question
+        session["last_result"] = _quadratic
+        _fast_chat_key = _chat_key(data)
+        session["last_result_chat"] = _fast_chat_key
+        _note_anchor(_fast_chat_key, question)
+        session.pop("doubt_step", None)
+        _history = session.get("history", [])
+        _history.insert(0, trimmed_history_entry(question, _quadratic))
+        session["history"] = _history[:_HISTORY_LIMIT]
+        _fast_payload = {
+            "ok": True,
+            "result": annotate_result(dict(_quadratic)),
+            "intro": _intro_for(_quadratic, _fast_question),
+            "explanation": (explanation_for(_quadratic, lang)
+                            or "A quadratic equation has the form ax² + bx + c = 0."),
+            "advice": (advice_for(_quadratic, lang)
+                       or "Substitute each root into the original equation to check it."),
+            "methods": [],
+            "teach": (teach_for(_quadratic, lang)
+                     or ["A quadratic equation has degree two and can have two real roots."]),
+            "w122": w122_payload(
+                _quadratic, lang=lang,
+                lang_request=(_fast_language_request[0]
+                              if _fast_language_request else None),
+                question=_fast_question, ask_text=question),
+            **_lang_fields(lang, strings, _fast_switched),
+        }
+        # Match the normal route's per-chat repeat behaviour without
+        # entering the solver. Explicit language requests are a display
+        # preference, not a repeat, exactly as on the normal path.
+        if not _fast_language_request:
+            _fast_shown = _w178_shown(
+                question, _quadratic, _fast_chat_key, lang=lang)
+            if _fast_shown is not None:
+                _fast_payload["result"] = annotate_result(
+                    dict(_fast_shown))
+        return jsonify(_fast_payload)
 
     # Wave 216: per-chat follow-up anchoring. If the session's
     # last_result belongs to a DIFFERENT chat than this request,
@@ -1622,6 +1762,24 @@ def api_solve():
         student_class=session.get("saathi_class"),
         lang_request=lang_request, detail=detail)
 
+    # Unified AI pass: keep the specialist maths pipeline first. Only when
+    # it returns an explicit non-maths/science/clarification fallback do we
+    # ask the same configured AI providers with their GENERAL prompt and
+    # shared verification gate. The helper vetoes maths-shaped questions,
+    # so an unverified maths result is never silently replaced by general
+    # prose. It sends only this message (not chat history or profile data).
+    try:
+        import general_assistant
+        _general_result = general_assistant.answer_general_question(
+            solve_text, result, lang=lang,
+            lang_request=lang_request,
+            student_class=session.get("saathi_class"))
+        if _general_result is not None:
+            result = _general_result
+    except Exception:
+        # Provider/routing failures preserve the existing honest fallback.
+        pass
+
     # Wave 5 (additive): a chat solve on the homepage counts exactly
     # like a classic /solve — it lands in the session history and
     # becomes the "last solution" for /history, /download and the
@@ -1971,11 +2129,9 @@ def api_solve_stream():
     writes (a streaming response's session cookie is fixed
     before the first chunk leaves, so those writes cannot
     happen here)."""
-    from ai_stream import sse_event, stream_ai_events, \
-        stream_enabled
-    if not stream_enabled():
-        return jsonify({"ok": False,
-                        "message": "streaming is off"}), 404
+    # The strict quadratic lane must run before importing the
+    # streaming/provider module; non-quadratic requests still use
+    # the normal flag-gated stream path below.
     data = _json_object()
     lang = normalise_lang(session.get("lang", "en"))
     strings = get_strings(lang)
@@ -1997,12 +2153,107 @@ def api_solve_stream():
         return jsonify({"ok": False,
                         "message": strings["flash_too_long"],
                         **_lang_fields(lang, strings, False)})
+    # Match ai_stream.stream_enabled without importing the stream
+    # module: a strict quadratic must not import even the optional
+    # streaming/provider layer.
+    if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
+        return jsonify({"ok": False,
+                        "message": "streaming is off"}), 404
+
+    # The browser may select /api/solve/stream whenever
+    # GANITRA_AI_STREAM=1. Mirror the strict quadratic fast lane
+    # here too; otherwise the streaming route falls through to the
+    # heavyweight router even though /api/solve is protected.
+    _stream_lang_request = detect_language_request(question)
+    _stream_fast_question = (
+        _stream_lang_request[1] if _stream_lang_request else question)
+    _stream_fast_question = str(
+        _stream_fast_question or "").strip().rstrip(" .!?।")
+    _stream_quadratic = _strict_quadratic_chat_result(
+        _stream_fast_question)
+    if _stream_quadratic is not None:
+        if _solve_rate_limited():
+            return jsonify({"ok": False,
+                            "message": strings["api_rate_limited"],
+                            **_lang_fields(lang, strings, False)}), 429
+        _stream_switched = False
+        if _stream_lang_request:
+            _stream_req_lang = (
+                "hi" if _stream_lang_request[0] in ("hi", "hinglish")
+                else "en")
+            _stream_switched = _stream_req_lang != lang
+            if _stream_switched:
+                lang = _stream_req_lang
+                session["lang"] = lang
+                strings = get_strings(lang)
+            if _stream_lang_request[0] in ("hi", "hinglish", "en"):
+                try:
+                    from steplang import relanguage_result
+                    _stream_quadratic = relanguage_result(
+                        _stream_quadratic, _stream_lang_request[0])
+                except Exception:
+                    pass
+        _stream_chat_key = _chat_key(data)
+        _commit_solve_session(
+            question, _stream_quadratic, chat_key=_stream_chat_key)
+        _stream_payload = {
+            "ok": True,
+            "result": annotate_result(dict(_stream_quadratic)),
+            "intro": _intro_for(_stream_quadratic, _stream_fast_question),
+            "explanation": (explanation_for(_stream_quadratic, lang)
+                            or "A quadratic equation has the form ax² + bx + c = 0."),
+            "advice": (advice_for(_stream_quadratic, lang)
+                       or "Substitute each root into the original equation to check it."),
+            "methods": [],
+            "teach": (teach_for(_stream_quadratic, lang)
+                     or ["A quadratic equation has degree two and can have two real roots."]),
+            "w122": w122_payload(
+                _stream_quadratic, lang=lang,
+                lang_request=(_stream_lang_request[0]
+                              if _stream_lang_request else None),
+                question=_stream_fast_question,
+                ask_text=question),
+            **_lang_fields(lang, strings, _stream_switched),
+        }
+        if not _stream_lang_request:
+            _stream_shown = _w178_shown(
+                question, _stream_quadratic, _stream_chat_key, lang=lang)
+            if _stream_shown is not None:
+                _stream_payload["result"] = annotate_result(
+                    dict(_stream_shown))
+        _frame = "data: " + json.dumps(
+            {"type": "final", "payload": _stream_payload},
+            ensure_ascii=False, separators=(",", ":")) + "\n\n"
+        return _sse_response(_frame)
+
+    # In the API-free runtime, reuse the classic deterministic chat
+    # pipeline and wrap its final payload as SSE. This avoids importing
+    # or calling the external-AI streaming layer at all.
+    if not _external_ai_runtime_enabled():
+        _classic_response = api_solve()
+        _classic_status = 200
+        if isinstance(_classic_response, tuple):
+            _classic_response, _classic_status = _classic_response[0], _classic_response[1]
+        else:
+            _classic_status = getattr(_classic_response, "status_code", 200)
+        if _classic_status >= 400:
+            return _classic_response
+        _classic_payload = _classic_response.get_json(silent=True)
+        if not isinstance(_classic_payload, dict):
+            return _classic_response
+        _classic_frame = "data: " + json.dumps(
+            {"type": "final", "payload": _classic_payload},
+            ensure_ascii=False, separators=(",", ":")) + "\n\n"
+        return _sse_response(_classic_frame)
+
     if _solve_rate_limited():
         return jsonify({"ok": False,
-                        # Wave 233: localised — see api_solve.
                         "message": strings["api_rate_limited"],
-                        **_lang_fields(lang, strings,
-                                        False)}), 429
+                        **_lang_fields(lang, strings, False)}), 429
+
+    # Only non-quadratic streaming requests with an explicitly enabled
+    # provider policy import the stream module.
+    from ai_stream import sse_event, stream_ai_events
 
     # Language handling identical to api_solve (Wave 9
     # auto-detect + the Wave 107 explicit-request override) —
@@ -2193,6 +2444,19 @@ def api_solve_stream():
 
     if not (isinstance(result, dict)
             and result.get("ai_deferred")):
+        # Keep streaming and classic chat feature-equivalent for genuine
+        # non-maths questions. The maths solver still gets first refusal;
+        # the general path only accepts its explicit non-maths fallback.
+        try:
+            import general_assistant
+            _general_result = general_assistant.answer_general_question(
+                solve_text, result, lang=lang,
+                lang_request=lang_request,
+                student_class=student_class)
+            if _general_result is not None:
+                result = _general_result
+        except Exception:
+            pass
         # A finished outcome (solver, bank, concept, step
         # check, cached fallback...): the session writes
         # happen now, before the response starts, exactly as

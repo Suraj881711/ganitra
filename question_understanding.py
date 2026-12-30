@@ -13,7 +13,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Optional
 
 MAX_INPUT_CHARS = 8000
-_NUMBER = re.compile(r"(?<![A-Za-z])(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?)(?![A-Za-z])")
+_NUMBER = re.compile(r"(?<![A-Za-z])(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?)(?![A-Wa-w])")
 _QUESTION_SPLIT = re.compile(r"(?:\n+|(?<=[?])\s+|(?<=\d[.)])\s+(?=(?:Q(?:uestion)?\s*)?\d+[.)]))", re.I)
 _INTENT_PATTERNS = (
     ("prove", r"\b(prove|show that| सिद्ध|सिद्ध करो)\b"),

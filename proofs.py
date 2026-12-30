@@ -67,7 +67,8 @@ from proofs_data import PROOFS, PYTHAGOREAN_PROOFS
 # ---------------------------------------------------------------------------
 
 _PROOF_PHRASE = re.compile(
-    r"\bprove\b"
+    r"\bproof\b"
+    r"|\bprove\b"
     r"|\bshow\s+that\b"
     r"|\bverify\s+that\b"
     r"|सिद्ध"
@@ -545,6 +546,47 @@ def _pythag_family(lhs, rhs):
     return None
 
 
+def _pythagoras_theorem_result(question, hindi):
+    """A general similarity proof of the Pythagorean theorem."""
+    q = str(question or "").lower()
+    if not ("pythagoras" in q or "pythagorean" in q):
+        return None
+    if not re.search(r"\b(?:proof|prove|siddh|pramaan|praman)\w*\b", q):
+        return None
+    if re.search(r"\d+\s*(?:cm|mm|m)\b", q):
+        return None
+    if hindi:
+        steps = [
+            "मान लें ABC एक समकोण त्रिभुज है, जहाँ ∠C = 90°।",
+            "C से कर्ण AB पर CD लंब खींचें; D, AB पर स्थित है।",
+            "AA समानता से △ACD ∼ △ABC, इसलिए AC/AB = AD/AC और AC² = AB × AD।",
+            "इसी प्रकार △CBD ∼ △ABC, इसलिए BC/AB = DB/BC और BC² = AB × DB।",
+            "दोनों समीकरण जोड़ने पर AC² + BC² = AB(AD + DB)।",
+            "क्योंकि AD + DB = AB, इसलिए AC² + BC² = AB²। यही पाइथागोरस प्रमेय है।",
+        ]
+        answer = "पाइथागोरस प्रमेय सिद्ध हुआ: AC² + BC² = AB²।"
+    else:
+        steps = [
+            "Let ABC be a right-angled triangle with ∠C = 90°.",
+            "Draw CD perpendicular to the hypotenuse AB, meeting it at D.",
+            "By AA similarity, △ACD ∼ △ABC. Hence AC/AB = AD/AC, so AC² = AB × AD.",
+            "Similarly, △CBD ∼ △ABC. Hence BC/AB = DB/BC, so BC² = AB × DB.",
+            "Add the two equations: AC² + BC² = AB(AD + DB).",
+            "Since AD + DB = AB, AC² + BC² = AB². Therefore a² + b² = c².",
+        ]
+        answer = "Pythagoras theorem proved: a² + b² = c²."
+    return {
+        "type": "Proof",
+        "op": "pythagoras_theorem_proof",
+        "answer": answer,
+        "steps": steps,
+        "fallback": True,
+        "fallback_kind": "proof",
+        "source": "proofs",
+        "verified": True,
+    }
+
+
 def _pythagorean_result(question, hindi):
     """The textbook proof for a Pythagorean identity, or
     None. Fires only when the parsed statement IS one of the
@@ -692,6 +734,9 @@ def proof_result(question, hindi=False, lang_request=None):
                     for ch in str(question))
     try:
         result = _irrationality_result(question, hindi)
+        if result is not None:
+            return result
+        result = _pythagoras_theorem_result(question, hindi)
         if result is not None:
             return result
         result = _pythagorean_result(question, hindi)

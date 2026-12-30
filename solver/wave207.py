@@ -171,7 +171,7 @@ def solve_percent_native(question):
 
 def solve_min_sum_cubes(question):
     low = str(question or "").lower()
-    m1 = re.search(r"sum of (?:two |the two )?numbers is "
+    m1 = re.search(r"sum of (?:(?:two|2) |the (?:two|2) )?numbers is "
                    r"([\d.]+)", low)
     m2 = re.search(r"sum of (?:their|whose) cubes is minimum",
                    low)

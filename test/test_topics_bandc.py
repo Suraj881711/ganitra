@@ -213,3 +213,29 @@ def test_bandc_routing_battery(question, slug):
     assert res.get("source") == "topics", res.get("answer")
     assert res.get("topic_slug") == slug, res.get("topic_slug")
     assert res.get("fallback_kind") == "concept"
+
+
+@pytest.mark.parametrize("question,slug", [
+    ("cramer's rule kya hai", "solving-a-system-by-cramers-rule"),
+    ("mean value theorem kya hai", "lagrange-mean-value-theorem"),
+    ("at most one head ka matlab probability me",
+     "probability-of-at-most-one-head"),
+    ("what is collinearity of three points",
+     "collinearity-of-three-points"),
+])
+def test_priority_concepts_survive_gate_and_generic_aliases(
+        question, slug):
+    from concept_topics import topic_concept_result
+
+    result = topic_concept_result(question)
+    assert result is not None
+    assert result["source"] == "topics"
+    assert result["topic_slug"] == slug
+
+
+def test_priority_concepts_still_yield_to_concrete_problems():
+    from concept_topics import topic_concept_result
+
+    assert topic_concept_result(
+        "Use Cramer's rule to solve 2x + y = 5 and x - y = 1"
+    ) is None

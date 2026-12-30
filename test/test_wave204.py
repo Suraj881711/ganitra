@@ -191,16 +191,13 @@ def test_clarification_line_follows_ui_language_and_request():
     assert res.get("answer") == CLARIFY_DEV
 
 
-def test_deferred_ai_honest_outcome_is_the_clarification():
-    # Wave 131's streaming seam precomputes the honest
-    # outcome through the same code — it must carry the
-    # clarification line too, never a retired string.
+def test_streaming_precompute_uses_local_square_root_without_ai():
     out = with_fallback("wat is the squar root of 144",
                         dict(FAILED), lang="en", defer_ai=True)
-    assert out.get("ai_deferred") is True
-    honest = out.get("ai_honest") or {}
-    assert honest.get("answer") == CLARIFY_EN
-    assert_no_retired(honest)
+    assert out.get("fallback_kind") == "local_intelligence"
+    assert "12" in str(out.get("answer", ""))
+    assert out.get("verified") is True
+    assert not out.get("ai_deferred")
 
 
 # ---------------------------------------------------------------------------
@@ -247,22 +244,27 @@ def test_messy_but_real_native(question, want):
      "34"),
     (LADKE_Q, "20 rupaye bache", "20"),
 ])
-def test_messy_but_real_ai_answered(db, monkeypatch,
-                                    question, leg_answer,
-                                    want):
-    leg_g = _ai("gemini", leg_answer)
-    leg_q = _ai("groq", leg_answer)
-    _stub_legs(monkeypatch, gemini=leg_g, groq=leg_q,
-               openrouter=None)
+def test_messy_but_real_is_solved_by_local_intelligence(
+        monkeypatch, question, leg_answer, want):
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external AI provider must not be called")
+    monkeypatch.setattr(fallback, "_gemini_answer", forbidden)
+    monkeypatch.setattr(fallback, "_groq_answer", forbidden)
+    monkeypatch.setattr(fallback, "_openrouter_answer", forbidden)
     res = fallback_answer(question)
     assert want in str(res.get("answer") or "")
-    assert res.get("fallback_kind") in ("gemini", "groq")
+    assert res.get("fallback_kind") == "local_intelligence"
+    assert res.get("verified") is True
+    assert res.get("steps")
+    assert calls == []
     assert_not_clarify(res)
     assert_no_retired(res)
 
 
 # ---------------------------------------------------------------------------
-# 3. The last-resort discipline is unchanged (Wave 158), minus not-found
+# 3. The verified/majority-only last-resort discipline (Wave 226)
 # ---------------------------------------------------------------------------
 
 def test_last_resort_single_leg(db, no_salvage, monkeypatch):
@@ -271,10 +273,10 @@ def test_last_resort_single_leg(db, no_salvage, monkeypatch):
     _stub_legs(monkeypatch, gemini=leg, groq=None,
                openrouter=None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "single"
-    assert res["answer"] == "1/3 square units"
+    # A single AI leg is not independent verification.
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_verification" not in res
     assert_not_clarify(res)
     assert_no_retired(res)
 
@@ -287,10 +289,10 @@ def test_last_resort_majority_beats_first_leg(
                openrouter=_ai("openrouter",
                               "1/3 square units"))
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "groq"
-    assert res["answer"] == "1/3 square units"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "majority"
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_verification" not in res
+    assert "ai_last_resort" not in res
     assert_not_clarify(res)
     assert_no_retired(res)
 

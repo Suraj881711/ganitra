@@ -63,6 +63,16 @@
       var takenEl = document.getElementById("fp-time-taken");
       var total = {{ duration_seconds }};
       var left = {{ remaining_seconds }};
+      var submitting = false;
+
+      // The old custom back bar is gone with the shared sidebar,
+      // but an active exam must still warn before accidental
+      // navigation or tab closure. Intentional submits bypass it.
+      window.addEventListener("beforeunload", function (event) {
+        if (submitting) return;
+        event.preventDefault();
+        event.returnValue = "";
+      });
 
       function fmt(s) {
         s = Math.max(0, s);
@@ -87,10 +97,14 @@
         if (left <= 0) {
           clearInterval(tick);
           stampTaken();
+          submitting = true;
           form.submit();
         }
       }, 1000);
-      form.addEventListener("submit", stampTaken);
+      form.addEventListener("submit", function () {
+        stampTaken();
+        submitting = true;
+      });
     })();
   </script>
 {% endblock %}

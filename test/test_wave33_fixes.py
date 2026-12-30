@@ -124,6 +124,14 @@ def test_hindi_two_dice_sum():
                 "आने की प्रायिकता ज्ञात कीजिए।"
                 ).startswith("1/6")
 
+def test_two_dice_sum_after_spoken_number_normalisation():
+    result = _solve_friendly(
+        "What is the probability of getting a sum of 9 when "
+        "two dice are thrown?")
+    assert result.get("answer", "").startswith("1/9")
+    assert not result.get("fallback")
+
+
 
 def test_hindi_cards():
     assert _ans("52 पत्तों की एक गड्डी में से एक पत्ता निकाला "

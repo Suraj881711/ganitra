@@ -14,8 +14,8 @@ preference —
   (a) MAJORITY: a final value two or more legs agree on
       (aiverify's own claim agreement) beats everything,
       even when its earliest carrier is a later leg;
-  (b) SINGLE: otherwise the first leg's answer in chain
-      order (Gemini -> Groq -> OpenRouter).
+  (b) NO SINGLE-LEG OVERRIDE: without deterministic confirmation,
+      method transfer, or two-leg agreement, return unverified.
 
 ...and Ganitra's own counting always outranks both: on a
 disagreement with no majority, Wave 134's method transfer
@@ -29,7 +29,7 @@ Proven here, with every leg stubbed at the fallback seam
   serve, values and steps byte-identical to the leg's own
   shaped result (the legs re-voice via Wave 132's
   normaliser; the serve adds no disclaimer, no apology);
-- majority beats first-leg; no majority -> first leg;
+- majority beats a disagreeing first leg; no majority -> unverified;
 - method-transfer value beats every AI value on a
   disagreement;
 - the verified path is unchanged: a deterministic pass
@@ -131,62 +131,60 @@ def test_verification_fail_ai_answer_served_last_resort(
     _stub_legs(monkeypatch, gemini=leg, groq=None,
                openrouter=None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "single"
-    # Values and steps are the leg's own, byte-identical —
-    # the serve never rewrites numbers (Wave 132's
-    # invariant), and there is no disclaimer or apology.
-    assert res["answer"] == "1/3 square units"
-    assert res["steps"] == leg["steps"]
-    assert "not found" not in res["answer"].lower()
+    # Wave 226 removed confident single-leg serving: a lone
+    # rejected answer must not be presented as if verified.
+    assert res["op"] == "unverified"
+    assert res["answer"] != leg["answer"]
+    assert "ai_verification" not in res
+    assert "ai_last_resort" not in res
+    assert "pakka-verified" in res["answer"]
 
 
-def test_majority_beats_first_leg(db, no_salvage,
-                                  monkeypatch):
-    # All three values fail the deterministic check, but
-    # Groq + OpenRouter agree on 1/3 while Gemini (the
-    # first leg) says 1/4. The majority value wins and its
-    # earliest carrier — Groq, not Gemini — is served.
+def test_deterministic_failure_blocks_wrong_majority(
+        db, no_salvage, monkeypatch):
+    # All candidates fail the deterministic area check:
+    # the true area is 1/6, so agreement on 1/3 cannot
+    # outvote independent mathematical verification.
     _stub_legs(monkeypatch,
                gemini=_ai("gemini", "1/4 square units"),
                groq=_ai("groq", "1/3 square units"),
                openrouter=_ai("openrouter",
                               "1/3 square units"))
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "groq"
-    assert res["answer"] == "1/3 square units"
-    assert res["ai_verification"] == "last_resort"
-    assert res["ai_last_resort"] == "majority"
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_verification" not in res
+    assert "ai_last_resort" not in res
 
 
-def test_majority_without_first_leg(db, no_salvage,
-                                    monkeypatch):
-    # Gemini silent; the two answering legs agree — their
-    # shared value is the majority serve.
+def test_wrong_majority_without_first_leg_stays_unverified(
+        db, no_salvage, monkeypatch):
+    # Even when Gemini is silent, the Groq/OpenRouter pair's
+    # shared 1/3 is deterministically wrong and must be rejected.
     _stub_legs(monkeypatch, gemini=None,
                groq=_ai("groq", "1/3 square units"),
                openrouter=_ai("openrouter",
                               "1/3 square units"))
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "groq"
-    assert res["ai_last_resort"] == "majority"
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_last_resort" not in res
 
 
-def test_no_majority_first_leg_wins(db, no_salvage,
-                                    monkeypatch):
-    # Three legs, three different (all wrong) values, no
-    # transferable method in the vague steps: the first
-    # leg's answer is the last resort.
+def test_no_majority_returns_unverified(db, no_salvage,
+                                        monkeypatch):
+    # Three legs, three different values, and no transferable
+    # method: none is safe to serve without independent support.
     _stub_legs(monkeypatch,
                gemini=_ai("gemini", "1/4 square units"),
                groq=_ai("groq", "1/5 square units"),
                openrouter=_ai("openrouter",
                               "1/8 square units"))
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["answer"] == "1/4 square units"
-    assert res["ai_last_resort"] == "single"
+    assert res["op"] == "unverified"
+    assert res["answer"] not in (
+        "1/4 square units", "1/5 square units", "1/8 square units")
+    assert "ai_last_resort" not in res
 
 
 def test_method_transfer_value_beats_ai_values_on_disagreement(
@@ -247,12 +245,12 @@ def test_last_resort_stays_pending_never_store_served(
                gemini=_ai("gemini", "1/3 square units"),
                groq=None, openrouter=None)
     res = with_fallback(AREA_Q, dict(FAILED), lang="en")
-    assert res["ai_verification"] == "last_resort"
-    rows = livebank.all_rows()
-    assert len(rows) == 1
-    assert rows[0]["status"] == "pending"
-    # A repeat ask re-runs the chain; the store never
-    # serves the last-resort copy.
+    assert res["op"] == "unverified"
+    assert res["answer"] != "1/3 square units"
+    assert "ai_verification" not in res
+    # An unverified single-leg answer is neither served nor
+    # persisted as a pending answer.
+    assert livebank.all_rows() == []
     assert livebank.lookup_live_result(AREA_Q, "en") is None
 
 
@@ -327,8 +325,7 @@ def test_picker_majority_and_order(db):
     assert out["fallback_kind"] == "groq"
     out = fallback._last_resort_ai_answer(
         AREA_Q, [_rec("groq", "7"), _rec("gemini", "9")])
-    assert out["fallback_kind"] == "gemini"
-    assert out["ai_last_resort"] == "single"
+    assert out is None
     # The picked candidate is a copy — the bundle's own
     # dict is never marked.
     assert "ai_verification" not in bundle[0]["result"]

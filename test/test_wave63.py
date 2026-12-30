@@ -121,9 +121,9 @@ def client(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     c.post("/signup", data={
-        "name": "W63 Test Tester", "class": "10", "board": "CBSE",
+        "name": "W63 Test Tester", "username": "w63.test.tester", "email": "w63.test.tester@example.test", "class": "10", "board": "CBSE",
         "goal": "Engineer", "hobby": "Football",
-        "favourite": "Mango", "password": "w63-test-pass"})
+        "favourite": "Mango", "password": "w63-test-pass", "confirm": "w63-test-pass"})
     return c
 
 
@@ -347,8 +347,8 @@ def test_generated_print_flow_unchanged(client):
 def test_pins_bumped():
     base = (ROOT / "templates" / "base.html").read_text()
     sw = (ROOT / "static" / "sw.js").read_text()
-    assert "v='61'" in base
-    assert 'GANITRA_CACHE = "ganitra-static-v38"' in sw
+    assert "v='75'" in base
+    assert 'GANITRA_CACHE = "ganitra-static-v49"' in sw
 
 
 def test_sheet_css_present():

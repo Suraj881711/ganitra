@@ -135,7 +135,7 @@ def test_integrating_factor_not_dsolve():
         "Integrating factor of the differential Equation "
         "dy/dx + y logx = cosx is")
     assert time.monotonic() - t0 < 5
-    assert _ans(r) == "exp(x·log(x) - x)"
+    assert _ans(r) == "e^(x·log(x) - x)"
 
 
 def test_order_and_degree():
@@ -168,7 +168,7 @@ def test_integral_cosec_standard_form():
 
 def test_integral_exp_f_plus_fprime():
     r = solve_calculus("∫ e^x(1/√(1 − x²) + sin⁻¹x) dx")
-    assert _ans(r) == "exp(x)·asin(x) + C"
+    assert _ans(r) == "e^x·asin(x) + C"
 
 
 def test_integral_simple_and_definite_forms():

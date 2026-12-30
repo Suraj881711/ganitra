@@ -152,10 +152,10 @@ def test_chat_page_renders_english_offline_note_in_hindi(client):
     # Signed in, so GET / renders the real chat page (with the
     # CHAT string block) rather than the sign-in gate.
     r = client.post("/signup", data={
-        "name": "W139 Tester", "class": "8", "board": "CBSE",
+        "name": "W139 Tester", "username": "w139.tester", "email": "w139.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w139-test-pass"})
-    assert r.status_code in (200, 302)
+        "password": "w139-test-pass", "confirm": "w139-test-pass"})
+    assert r.status_code == 302
     _ask(client, TRIANGLE_HI)  # session language now Hindi
     home = client.get("/").get_data(as_text=True)
     # tojson escapes the em dash, so assert on the ASCII fragment

@@ -24,9 +24,9 @@ def client(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     c.post("/signup", data={
-        "name": "W40 Practice Tester", "class": "8", "board": "CBSE",
+        "name": "W40 Practice Tester", "username": "w40.practice.tester", "email": "w40.practice.tester@example.test", "class": "8", "board": "CBSE",
         "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
-        "password": "w40-practice-pass"})
+        "password": "w40-practice-pass", "confirm": "w40-practice-pass"})
     return c
 
 
@@ -74,7 +74,7 @@ def test_page_renders_for_signed_in_student(client):
     for n in (6, 7, 8, 9, 10):
         assert f'value="{n}"' in html
     # nav entry added next to Previous Papers in the shared menu
-    assert 'href="/practice-mode"' in html
+    assert 'href="/practice"' in html
 
 
 def test_anonymous_visitors_are_kept_out(anon_client):

@@ -206,6 +206,16 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
           {% if p.kind == 'question' %} · sawal{% endif %}
           {% if p.kind == 'peer_answer' %} · jawab{% endif %}
         </div>
+        <button type="button" class="gs-reply-trigger"
+          data-reply-id="{{ p.id }}"
+          data-reply-author="{{ ('Ganitra' if p.author_id is none else p.author_name)|e }}"
+          data-reply-body="{{ p.body|striptags|truncate(160, True, '…')|e }}">↩ Reply</button>
+        {% if p.reply_to and p.reply_preview_body %}
+        <div class="gs-reply-context">
+          <span>↪ {{ p.reply_preview_author or 'Group member' }} ko reply</span>
+          <p>{{ p.reply_preview_body|striptags|truncate(120, True, '…') }}</p>
+        </div>
+        {% endif %}
         <div class="gs-body">{{ p.body }}</div>
         {% if not group.closed_at %}
         <div class="gs-react">
@@ -253,8 +263,13 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
 
   {% if not group.closed_at %}
     <form method="post" action="/groups/{{ group.id }}/post" class="acct-list gs-composer">
+      <input type="hidden" name="reply_to" id="gs-reply-to" value="">
+      <div class="gs-reply-preview" id="gs-reply-preview" hidden>
+        <span><b id="gs-reply-author"></b><small id="gs-reply-body"></small></span>
+        <button type="button" id="gs-reply-cancel" aria-label="Cancel reply">×</button>
+      </div>
       <label>Message likho
-        <input type="text" name="text" id="gs-msg" maxlength="1000" required>
+        <input type="text" name="text" id="gs-msg" maxlength="1000" placeholder="Message likho… (reply karne ke liye kisi message par Reply dabao)" required>
       </label>
       <button type="button" class="gs-mini" id="gs-emoji-btn">😀 Emoji</button>
       <button type="button" id="mkb-btn-gs-msg" class="composer-btn icon-btn" title="Maths keyboard" style="border-radius:999px;padding:6px 12px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:0;font-weight:700">∑ Maths</button>
@@ -355,8 +370,8 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
       <button type="submit" class="gs-mini">Group chhodo (Leave)</button>
     </form>
   {% endif %}
-</main><aside class="gs-tools"><h3>✨ AI Study Companion</h3><p>🟢 Online</p>
- <div style="background:#efe9ff;color:#22114d;border-radius:14px;padding:14px"><b>💡 Quick Hint</b><p>Maths sawal bhejo, Ganitra hint aur step-by-step solution dega.</p><button type="button" onclick="document.getElementById('gs-msg').focus()">See Detailed Solution →</button></div>
+</main><aside class="gs-tools"><h3>✨ AI Study Companion</h3><p class="gs-tools-status">Group ke sawalon aur replies ko samajhne ke liye ready</p>
+ <div style="background:#efe9ff;color:#22114d;border-radius:14px;padding:14px"><b>💡 Quick Hint</b><p>Maths question par verified steps, aur kisi message par reply karke uska context samjha sakte ho.</p><button type="button" onclick="document.getElementById('gs-msg').focus()">Ganitra se pucho →</button></div>
  <h4>📚 Popular Resources</h4><p>📄 Maths Formula Sheet</p><p>📄 Important PYQs</p><p>▶ Tricks & Shortcuts</p></aside></div></div>
 
 <script>
@@ -406,4 +421,86 @@ button,.acct-mini-btn{background:linear-gradient(100deg,#6d28d9,#9333ea)!importa
   });
 })();
 </script>
+
+<style>
+/* Unified group conversation polish: clear message hierarchy,
+   compact reply actions, and a calm anchored composer. */
+.gs-feed{display:flex!important;flex-direction:column!important;gap:12px!important;
+  padding:clamp(12px,2vw,22px)!important;border-radius:20px!important;
+  min-height:48vh!important;max-height:68vh;overflow-y:auto;scroll-behavior:smooth}
+.gs-post{position:relative;max-width:min(82%,720px)!important;width:fit-content;
+  padding:13px 15px!important;margin:0!important;border-radius:18px!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.16)!important;line-height:1.55}
+.gs-post.mine{align-self:flex-end!important;border-bottom-right-radius:6px!important}
+.gs-post:not(.mine){align-self:flex-start!important;border-bottom-left-radius:6px!important}
+.gs-post.ganitra{border:1px solid rgba(167,139,250,.65)!important;
+  background:linear-gradient(145deg,#211747,#171c43)!important}
+.gs-post .gs-meta{font-size:12px!important;font-weight:750;letter-spacing:.02em;
+  color:#c9c4e8!important;margin-bottom:7px!important}
+.gs-post .gs-body{font-size:14.5px;line-height:1.65;color:#f7f6ff}
+.gs-reply-context{margin:0 0 9px;padding:7px 10px;border-left:3px solid #83cfc4;
+  border-radius:8px;background:rgba(5,14,34,.42);max-width:100%;overflow:hidden}
+.gs-reply-context span{display:block;color:#a8e2d8;font-size:10.5px;font-weight:750}
+.gs-reply-context p{margin:3px 0 0;color:#c8d5e2;font-size:11.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-reply-trigger{display:inline-flex;align-items:center;gap:5px;margin:8px 0 0;
+  padding:5px 9px!important;border:1px solid rgba(196,181,253,.24)!important;
+  border-radius:999px!important;background:rgba(255,255,255,.07)!important;
+  color:#d8ccff!important;font-size:11.5px!important;font-weight:650}
+.gs-reply-trigger:hover{background:rgba(167,139,250,.2)!important}
+.gs-composer{position:sticky!important;bottom:8px!important;z-index:20;
+  display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important;
+  padding:10px!important;border:1px solid #51418a!important;border-radius:18px!important;
+  background:rgba(12,16,48,.96)!important;backdrop-filter:blur(14px);
+  box-shadow:0 12px 34px rgba(0,0,0,.28)!important}
+.gs-composer label{flex:1;min-width:0;margin:0!important}
+.gs-composer input[type=text]{width:100%;min-width:0;box-sizing:border-box;
+  border-radius:13px!important;min-height:46px}
+.gs-composer label{font-size:0!important}
+.gs-reply-preview[hidden]{display:none!important}
+.gs-reply-preview{display:flex;align-items:center;justify-content:space-between;
+  flex:0 0 100%;gap:12px;padding:8px 11px;border-left:3px solid #a78bfa;
+  border-radius:10px;background:#201947;color:#fff}
+.gs-reply-preview span{display:flex;flex-direction:column;min-width:0;gap:2px}
+.gs-reply-preview small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:#c7c2e4;max-width:min(65vw,520px)}
+.gs-reply-preview button{background:transparent!important;color:#fff!important;
+  font-size:22px;padding:0 8px!important}
+@media(max-width:650px){
+ .gs-feed{max-height:64vh;padding:10px!important;gap:10px!important}
+ .gs-post{max-width:94%!important;padding:11px 12px!important}
+ .gs-post .gs-body{font-size:14px}
+ .gs-composer{flex-wrap:wrap!important;bottom:4px!important}
+ .gs-composer label{flex:1 1 100%}
+ .gs-composer button{flex:1}
+}
+</style>
+<script>
+(function(){
+  var composer=document.querySelector(".gs-composer");
+  if(!composer)return;
+  var target=composer.querySelector("#gs-reply-to");
+  var preview=composer.querySelector("#gs-reply-preview");
+  var author=composer.querySelector("#gs-reply-author");
+  var body=composer.querySelector("#gs-reply-body");
+  var input=composer.querySelector("#gs-msg");
+  var cancel=composer.querySelector("#gs-reply-cancel");
+  document.querySelectorAll(".gs-reply-trigger").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      target.value=btn.getAttribute("data-reply-id")||"";
+      author.textContent=btn.getAttribute("data-reply-author")||"Message";
+      body.textContent=btn.getAttribute("data-reply-body")||"";
+      preview.hidden=false;
+      composer.scrollIntoView({behavior:"smooth",block:"nearest"});
+      if(input)input.focus();
+    });
+  });
+  function clearReply(){
+    target.value="";preview.hidden=true;author.textContent="";body.textContent="";
+  }
+  if(cancel)cancel.addEventListener("click",clearReply);
+  composer.addEventListener("submit",function(){if(!input||!input.value.trim())return;});
+})();
+</script>
+
 {% endblock %}
