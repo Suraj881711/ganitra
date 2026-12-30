@@ -5269,8 +5269,9 @@ def _with_fallback_chain(question, result, lang=None,
             _local = None
         if _local is not None:
             return _local
-    if _is_nonmaths(question):
-        return _nonmaths_result(question, hindi, req_flavour)
+    # General questions are first-class requests; do not reject them
+    # with the retired maths-only guard. Local verified knowledge and
+    # the normal safe fallback layers decide what can be answered.
 
     # Wave 207: a question proven DEFECTIVE by a strict
     # detector (the one-entry-short flattened matrix-
