@@ -2082,11 +2082,7 @@ def api_solve_stream():
     writes (a streaming response's session cookie is fixed
     before the first chunk leaves, so those writes cannot
     happen here)."""
-    # Check the flag locally; a strict deterministic quadratic must
-    # not import the AI streaming/provider module.
-    if os.environ.get("GANITRA_AI_STREAM", "").strip() != "1":
-        return jsonify({"ok": False,
-                        "message": "streaming is off"}), 404
+    # Parse first; strict quadratics return before ai_stream is imported.
     data = _json_object()
     lang = normalise_lang(session.get("lang", "en"))
     strings = get_strings(lang)
