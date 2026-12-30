@@ -154,6 +154,18 @@ def answer_local(question, lang=None, include_general=False):
                        [f"The next whole number after {_fmt(ns[0])} is {_fmt(answer)}."],
                        "successor")
 
+    if (re.search(r"\b(?:how many zeros|kitne zero|kitne shunya)\b", low)
+            and not re.search(r"\b(?:crore|lakh|million)\b", low)
+            and len(ns) == 1):
+        n = ns[0]
+        if n >= 0 and n.denominator == 1:
+            zeros = (len(str(n.numerator))
+                     - len(str(n.numerator).rstrip("0"))) if n else 1
+            return _result(
+                str(zeros),
+                [f"Count the trailing zero digits in {_fmt(n)}: {zeros}."],
+                "count_zeros")
+
     table = re.search(r"\b(\d+)\s*(?:ka|ke)\s*pahad(?:a|e|ay)\b|\btable\s+of\s+(\d+)\b", low)
     if table:
         base = int(table.group(1) or table.group(2))
@@ -221,10 +233,17 @@ def answer_local(question, lang=None, include_general=False):
          "Number system numbers ko represent karne ka tareeka hai. Decimal system mein 0–9 aur binary system mein 0 aur 1 use hote hain."),
     )
     for pattern, english, roman in facts:
-        if re.search(pattern, low, re.IGNORECASE):
-            return _result(roman if hindi else english,
-                           [roman if hindi else english],
-                           "local_knowledge")
+        if not re.search(pattern, low, re.IGNORECASE):
+            continue
+        # "Who gave/discovered Fibonacci?" is a history question,
+        # not a request to define the sequence; leave it to the
+        # existing history-fact catalogue.
+        if "fibonacci" in pattern and re.search(
+                r"\\b(?:who|kisne|invent|discover|diya)\\b", low):
+            continue
+        return _result(roman if hindi else english,
+                       [roman if hindi else english],
+                       "local_knowledge")
     if include_general:
         # Curated school-level facts only. Unknown topics deliberately
         # decline instead of fabricating a fluent-looking answer.
