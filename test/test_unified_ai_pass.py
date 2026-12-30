@@ -144,8 +144,10 @@ def test_streaming_chat_never_opens_external_ai_stream(app, monkeypatch):
         "confirm": "test-pass-stream"})
     assert signup.status_code == 302
 
+    monkeypatch.setenv("GANITRA_AI_STREAM", "1")
+    import external_ai
+    monkeypatch.setattr(external_ai, "external_ai_enabled", lambda: False)
     import ai_stream
-    monkeypatch.setattr(ai_stream, "stream_enabled", lambda: True)
     monkeypatch.setattr(api, "_solve_friendly", lambda *a, **k: {
         "type": "Ganitra", "op": "nonmaths",
         "answer": "I mainly help with Maths.",
