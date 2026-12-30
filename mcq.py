@@ -1471,6 +1471,19 @@ def _stem_result(stem, options):
     claim = _special_claim_result(stem, options)
     if claim is not None:
         return claim
+    # A finite, curated offline fact can settle a factual MCQ stem even
+    # when there is no arithmetic for the symbolic solver to evaluate.
+    # Only a unique exact option match is accepted; otherwise continue
+    # with the existing strict solver path.
+    try:
+        from local_intelligence import answer_local
+        local = answer_local(stem, include_general=True)
+    except Exception:
+        local = None
+    if isinstance(local, dict) and local.get("answer"):
+        matched = _matching_labels(local.get("answer", ""), options)
+        if len(matched) == 1:
+            return _shape(local, stem, options, matched[0])
     special = _special_value_result(stem)
     if special is not None:
         matched = _matching_labels(
