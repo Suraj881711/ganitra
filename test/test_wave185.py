@@ -314,12 +314,20 @@ def test_battery_table_with_greeting():
     "aur detail me samjhao isko",
     "iska answer batao aur step bhi dikhao",
 ])
-def test_battery_ai_eligible(monkeypatch, question):
+def test_battery_prefers_local_intelligence_before_mocked_fallback(
+        monkeypatch, question):
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer(question)
-    assert calls, f"AI chain never consulted: {question}"
-    assert r.get("answer") == "AI sentinel", question
-    assert r.get("fallback_kind") != "not_found", question
+    assert isinstance(r.get("answer"), str) and r["answer"].strip(), question
+    if r.get("fallback_kind") == "local_intelligence":
+        assert not calls, f"known local question reached mocked provider: {question}"
+        assert r.get("verified") is True
+    else:
+        # This historical contract test uses a fake in-process leg only.
+        # Production provider-off behavior is pinned separately by
+        # test_local_intelligence_mainline.py.
+        assert calls, f"unsupported question did not reach test stub: {question}"
+        assert r.get("answer") == "AI sentinel"
 
 
 # Wave 226 SUPERSESSION (BUG-001): the nine questions below
@@ -351,20 +359,18 @@ def test_battery_ai_eligible(monkeypatch, question):
     "ram ke paas 3 dozen kele hai usne 9 kha liye kitne "
     "bache",
 ])
-def test_battery_ai_eligible_unverified_since_wave226(
+def test_common_word_problems_are_solved_locally_without_ai(
         monkeypatch, tmp_path, question):
-    # Isolated bank: this file has no DB fixture, and a
-    # stale verified bank row in the tree DB would serve
-    # from the store and the chain would never be
-    # consulted — the eligibility question under test.
-    monkeypatch.setenv("GANITRA_DB_PATH",
-                       str(tmp_path / "w185.db"))
+    # Isolated bank: deterministic local solving must not depend
+    # on stale cached answers or provider credentials.
+    monkeypatch.setenv("GANITRA_DB_PATH", str(tmp_path / "w185.db"))
     monkeypatch.setenv("MPLCONFIGDIR", "/tmp/mplconfig")
     calls = _patch_ai(monkeypatch, dict(_SENTINEL))
     r = fallback_answer(question)
-    assert calls, f"AI chain never consulted: {question}"
-    assert r.get("fallback_kind") == "unverified", question
-    assert r.get("answer") != "AI sentinel", question
+    assert not calls, f"external AI leg was consulted: {question}"
+    assert r.get("fallback_kind") == "local_intelligence", question
+    assert r.get("verified") is True, question
+    assert r.get("steps"), question
 
 
 # ---------------------------------------------------------------------------
@@ -547,47 +553,16 @@ def test_ai_chain_all_legs_silent_knowledge_stays_knowledge(
     assert is_knowledge_shaped(q) is True
 
 
-def test_ai_chain_prose_first_leg_served_unverified(
+def test_knowledge_question_uses_local_answer_without_provider_calls(
         monkeypatch):
-    """(a) THE WAVE 185 FINDING, pinned as the machinery
-    behaves today (parent decision item — see the module
-    docstring): for a PROSE knowledge question the chain
-    serves leg 1's sane answer immediately; legs 2 and
-    3 are never consulted, so a WRONG GK answer from
-    leg 1 is served even when leg 2 holds the right
-    one. Wave 133's consensus machinery cannot engage:
-    a prose answer carries no value claim to compare.
-    If this test starts failing because the chain grew
-    a prose cross-check, update the pin deliberately —
-    that is the fix landing."""
-    wrong = {
-        "type": "AI", "op": "gemini",
-        "answer": "Euler ne telephone ka avishkar kiya "
-                  "tha",
-        "steps": ["Euler ek aavishkarak the jinhone "
-                  "telephone banaya."],
-        "fallback": True, "fallback_kind": "gemini",
-    }
-    right = {
-        "type": "AI", "op": "groq",
-        "answer": "Euler ne graph theory ki shuruaat "
-                  "ki thi",
-        "steps": ["Euler ne Königsberg pul samasya se "
-                  "graph theory ki neev rakhi."],
-        "fallback": True, "fallback_kind": "groq",
-    }
-    groq_calls = []
-    monkeypatch.setattr(
-        fallback, "_gemini_answer",
-        lambda *a, **k: dict(wrong))
-    monkeypatch.setattr(
-        fallback, "_groq_answer",
-        lambda *a, **k: (groq_calls.append(1),
-                         dict(right))[1])
-    monkeypatch.setattr(
-        fallback, "_openrouter_answer",
-        lambda *a, **k: None)
-    r = fallback_answer("Euler ne kya kiya tha")
-    assert r.get("answer") == wrong["answer"]
-    assert not groq_calls, "leg 2 was consulted — the " \
-        "prose cross-check fix has landed; update this pin"
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("external AI provider must remain unused")
+    monkeypatch.setattr(fallback, "_gemini_answer", forbidden)
+    monkeypatch.setattr(fallback, "_groq_answer", forbidden)
+    monkeypatch.setattr(fallback, "_openrouter_answer", forbidden)
+    result = fallback_answer("Euler ne kya kiya tha")
+    assert "Swiss mathematician" in result.get("answer", "")
+    assert result.get("fallback_kind") == "local_intelligence"
+    assert calls == []
