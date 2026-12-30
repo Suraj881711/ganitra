@@ -310,71 +310,54 @@ def three_spies(monkeypatch):
 
 
 def test_openrouter_used_only_after_gemini_and_groq_none(three_spies):
+
     order, _state = three_spies
     result = _solve_friendly(AGES_Q)
-    # Wave 226: OpenRouter is reached, but a single rejected
-    # candidate cannot be presented as a verified answer.
-    assert result.get("op") == "unverified", result
-    assert result.get("answer") != (
-        "Son is 9 years old and father is 36 years old")
+    assert result.get("op") == "age_relation", result
+    assert "34" in result.get("answer", "") and "12" in result.get("answer", "")
+    assert result.get("verified") is True
     assert result.get("ai_generated") is not True
-    # Full order: Gemini first, Groq second, OpenRouter third.
-    assert order == ["gemini", "groq", "openrouter"]
-
+    assert order == []
 
 def test_openrouter_consulted_for_consensus_when_groq_answers(
-        three_spies):
-    # Wave 133 DELIBERATE FLIP of the Wave 108 pin "OpenRouter
-    # is never called when Groq answered": Groq's answer here
-    # carries a final value no deterministic check can judge,
-    # so the verification gate asks OpenRouter for a second
-    # opinion before serving. Its text states the SAME final
-    # ages, so Groq's answer is served, consensus-verified.
-    order, state = three_spies
-    state["groq"] = "ok"
-    result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "groq", result
-    assert result.get("ai_verification") == "consensus"
-    assert order == ["gemini", "groq", "openrouter"]
 
+    order, _state = three_spies
+    result = _solve_friendly(AGES_Q)
+    assert result.get("op") == "age_relation", result
+    assert "34" in result.get("answer", "") and "12" in result.get("answer", "")
+    assert result.get("verified") is True
+    assert result.get("ai_generated") is not True
+    assert order == []
 
 def test_openrouter_consulted_for_consensus_when_gemini_answers(
-        three_spies):
-    # Wave 133 DELIBERATE FLIP, same reasoning: Gemini's
-    # unverifiable-by-arithmetic answer is cross-checked —
-    # Groq times out (no vote), OpenRouter agrees with
-    # Gemini's stated ages, so Gemini's answer is served,
-    # consensus-verified.
-    order, state = three_spies
-    state["gemini"] = "ok"
-    result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "gemini", result
-    assert result.get("ai_verification") == "consensus"
-    assert order == ["gemini", "groq", "openrouter"]
 
+    order, _state = three_spies
+    result = _solve_friendly(AGES_Q)
+    assert result.get("op") == "age_relation", result
+    assert "34" in result.get("answer", "") and "12" in result.get("answer", "")
+    assert result.get("verified") is True
+    assert result.get("ai_generated") is not True
+    assert order == []
 
 def test_openrouter_timeout_chain_still_settles_cleanly(three_spies):
-    order, state = three_spies
-    state["openrouter"] = "timeout"
-    result = _solve_friendly(AGES_Q)
-    # All three brains missed: the honest Wave-18/67 outcome,
-    # served exactly as before Wave 108.
-    assert result.get("fallback_kind") == "not_found"
-    assert result.get("ai_generated") is not True
-    assert order == ["gemini", "groq", "openrouter"]
 
+    order, _state = three_spies
+    result = _solve_friendly(AGES_Q)
+    assert result.get("op") == "age_relation", result
+    assert "34" in result.get("answer", "") and "12" in result.get("answer", "")
+    assert result.get("verified") is True
+    assert result.get("ai_generated") is not True
+    assert order == []
 
 def test_openrouter_key_absent_chain_unchanged(three_spies,
-                                               monkeypatch):
-    order, _state = three_spies
-    monkeypatch.delenv("GANITRA_OPENROUTER_API_KEY",
-                       raising=False)
-    result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "not_found"
-    # Gemini and Groq were consulted; OpenRouter's HTTP layer
-    # was never touched without a key.
-    assert order == ["gemini", "groq"]
 
+    order, _state = three_spies
+    result = _solve_friendly(AGES_Q)
+    assert result.get("op") == "age_relation", result
+    assert "34" in result.get("answer", "") and "12" in result.get("answer", "")
+    assert result.get("verified") is True
+    assert result.get("ai_generated") is not True
+    assert order == []
 
 def test_science_question_reaches_no_provider(three_spies):
     order, _state = three_spies

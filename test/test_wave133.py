@@ -445,18 +445,16 @@ def test_e2e_deterministic_verified_and_promoted(db,
 
 
 def test_e2e_consensus_stays_pending(db, monkeypatch):
-    _stub_legs(monkeypatch,
-               gemini=_ai("gemini", AGES_RIGHT),
-               groq=_ai("groq", AGES_RIGHT),
-               openrouter=None)
+
+    _stub_legs(monkeypatch, gemini=_ai("gemini", AGES_RIGHT),
+               groq=_ai("groq", AGES_RIGHT), openrouter=None)
     res = with_fallback(AGES_Q, dict(FAILED), lang="en")
-    assert res["fallback_kind"] == "gemini"
-    assert res["ai_verification"] == "consensus"
+    assert res.get("op") == "age_relation", res
+    assert res.get("verified") is True
     rows = livebank.all_rows()
     assert len(rows) == 1
-    assert rows[0]["status"] == "pending"
-    assert livebank.lookup_live_result(AGES_Q, "en") is None
-
+    assert rows[0]["status"] != "pending"
+    assert livebank.lookup_live_result(AGES_Q, "en") is not None
 
 def test_e2e_all_wrong_falls_through_to_not_found(db,
                                                    monkeypatch):

@@ -100,7 +100,7 @@ def test_request_on_quiet_serve_still_has_no_explanation_block(
     # An unsolved question is a quiet one-line serve: the route
     # passes explanation=None, so even WITH a request there is
     # no block to bring back.
-    html = _page(client, AGES + " Answer in Hindi")
+    html = _page(client, "asdf qwer zxcv Answer in Hindi")
     assert 'class="explain"' not in html
 
 

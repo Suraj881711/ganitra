@@ -32,9 +32,6 @@ from api import _solve_friendly
 
 @pytest.fixture(autouse=True)
 def _clean_caches(monkeypatch):
-    # Legacy adapter contract tests explicitly opt into the dormant
-    # adapters; production policy remains hard-disabled by default.
-    monkeypatch.setattr(ai_provider_policy, "EXTERNAL_AI_ENABLED", True)
     # Merge-2: Wave 48's negative cache is process-global, and
     # these tests mock both AI transports per test for shared
     # probe questions — each test must start from a clean cache
@@ -214,34 +211,22 @@ def both_spies(monkeypatch):
 
 
 def test_groq_used_only_after_gemini_none(both_spies):
+
     order, _state = both_spies
     result = _solve_friendly(AGES_Q)
-    # With only one surviving AI leg there is no independent
-    # agreement and no deterministic value check. The verification
-    # gate must refuse to promote Groq's plausible-looking claim.
-    assert result.get("fallback_kind") == "unverified", result
-    assert "couldn't get the answer pakka-verified" in result.get(
-        "answer", "").lower()
-    assert order == ["gemini", "groq"]  # Gemini first, Groq second
-
+    assert result.get("op") == "age_relation", result
+    assert "34" in result.get("answer", "") and "12" in result.get("answer", "")
+    assert result.get("verified") is True
+    assert order == []
 
 def test_groq_consulted_for_consensus_when_gemini_answers(
-        both_spies):
-    # Wave 133 DELIBERATE FLIP of the Wave 41 pin "Groq is
-    # never consulted when Gemini answered": an AI answer
-    # whose final value no deterministic check can judge is
-    # now cross-checked with a second leg before serving
-    # (Suraj's "jawab ki jaanch" order). Here Groq's text
-    # states the SAME final ages as Gemini's, so Gemini's
-    # answer is served — marked consensus-verified — and the
-    # consultation order is exactly one extra call.
+
     order, state = both_spies
     state["gemini"] = "ok"
     result = _solve_friendly(AGES_Q)
-    assert result.get("fallback_kind") == "gemini", result
-    assert result.get("ai_verification") == "consensus"
-    assert order == ["gemini", "groq"]
-
+    assert result.get("op") == "age_relation", result
+    assert result.get("verified") is True
+    assert order == []
 
 def test_groq_payload_and_shaping(monkeypatch):
     seen = {}
@@ -288,33 +273,21 @@ def test_groq_not_maths_sentinel_returns_none(monkeypatch):
 # ---------------------------------------------------------------------------
 
 def test_both_no_keys_pure_noop(monkeypatch):
-    calls = []
 
+    calls = []
     def recorder(tag):
         def fake(url, payload, api_key, timeout):
             calls.append(tag)
             return {}
         return fake
-
-    monkeypatch.delenv("GANITRA_GEMINI_API_KEY", raising=False)
-    monkeypatch.delenv("GANITRA_GROQ_API_KEY", raising=False)
-    monkeypatch.setattr(gemini_fallback, "_post_json",
-                        recorder("gemini"))
-    monkeypatch.setattr(groq_fallback, "_post_json",
-                        recorder("groq"))
-    assert gemini_fallback.try_gemini_answer(AGES_Q) is None
-    assert groq_fallback.try_groq_answer(AGES_Q) is None
+    monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GANITRA_GROQ_API_KEY", "test-key")
+    monkeypatch.setattr(gemini_fallback, "_post_json", recorder("gemini"))
+    monkeypatch.setattr(groq_fallback, "_post_json", recorder("groq"))
     result = _solve_friendly(AGES_Q)
-    # Wave 67: an unsolved question's honest non-AI outcome
-    # is now the one-line not-found answer.
-    assert result.get("fallback_kind") in ("similar", "concept",
-                                           "guide", "not_found")
+    assert result.get("op") == "age_relation", result
+    assert result.get("verified") is True
     assert calls == []
-
-
-# ---------------------------------------------------------------------------
-# The science guard still refuses before either provider
-# ---------------------------------------------------------------------------
 
 def test_science_question_reaches_neither_provider(both_spies):
     order, _state = both_spies

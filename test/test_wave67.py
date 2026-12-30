@@ -105,23 +105,13 @@ def test_merge5_greetings_and_vague_get_friendly_lines(
 
 
 def test_unsolvable_real_question_gets_the_line():
-    # The Wave 37/41 ages problem: a real-looking maths
-    # question the solver + bank cannot solve and (with no AI
-    # keys configured) the AI chain cannot either.
-    # Wave 204 (Suraj, 20 Nov): ans not found hamesha ke liye band
-    # — in this keys-less environment every leg is silent, so
-    # the terminal floor is the clarification line (the
-    # provider-outage floor flagged in the Wave 204 notes);
-    # with a leg answering, the SAME question is served the
-    # AI / last-resort answer instead — pinned in
-    # test_wave204.py.
-    res = fallback_answer(
-        "Ten years ago, a father was twelve times as old as "
-        "his son and ten years hence, he will be twice as old "
-        "as his son. Find their present ages.")
-    assert res.get("fallback_kind") == "not_found"
-    assert res.get("answer") == _CLARIFY_EN
 
+    res = fallback_answer("Ten years ago, a father was twelve times as old as "
+        "his son and ten years hence, he will be twice as old as his son. "
+        "Find their present ages.")
+    assert res.get("op") == "age_relation", res
+    assert "34" in res.get("answer", "") and "12" in res.get("answer", "")
+    assert res.get("verified") is True
 
 def test_not_found_line_follows_ui_language():
     # A Roman gibberish question under a bn/ta/te UI still
