@@ -21,6 +21,17 @@ def test_local_train_speed_word_problem():
     assert result["steps"]
 
 
+def test_local_father_son_age_relation_is_exact_and_verified():
+    result = answer_local(
+        "Ten years ago, a father was twelve times as old as his son "
+        "and ten years hence, he will be twice as old as his son. "
+        "Find their present ages.")
+    assert result["answer"] == (
+        "Father is 34 years old and son is 12 years old.")
+    assert result["verified"] is True
+    assert "Check:" in result["steps"][-1]
+
+
 def test_local_unit_price_word_problem():
     result = answer_local("ek kilo aalu 40 rupay hai 2.5 kilo kitne ka hoga")
     assert result["answer"] == "₹100"
