@@ -676,6 +676,10 @@ def api_solve():
     if _quadratic is not None:
         session["last_question"] = question
         session["last_result"] = _quadratic
+        _fast_chat_key = _chat_key(data)
+        session["last_result_chat"] = _fast_chat_key
+        _note_anchor(_fast_chat_key, question)
+        session.pop("doubt_step", None)
         _history = session.get("history", [])
         _history.insert(0, trimmed_history_entry(question, _quadratic))
         session["history"] = _history[:_HISTORY_LIMIT]
