@@ -436,7 +436,7 @@ def answer_local(question, lang=None, include_general=False):
             if not re.search(pattern, low, re.IGNORECASE):
                 continue
             if ("binary\\s+number\\s+system" in pattern and
-                    re.search(r"\\b(?:who|kisne|diya|invented|introduced)\\b", low)):
+                    re.search(r"\b(?:who|kisne|diya|invented|introduced)\b", low)):
                 continue
             answer = (devanagari if has_devanagari
                       else roman if hindi else english)
