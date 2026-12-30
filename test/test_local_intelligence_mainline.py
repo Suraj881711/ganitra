@@ -248,9 +248,10 @@ def test_voice_controls_have_supported_api_gate_or_clear_disabled_reason():
     assert "SpeechRecognition" in source or "webkitSpeechRecognition" in source
     assert "speechSynthesis" in source
     # Unsupported browsers must not silently pretend to be recording.
-    assert ("not supported" in source.lower()
-            or "not available" in source.lower()
-            or "voiceUnsupported" in source
-            or "voiceCallSupported" in source)
+    assert 'if (!SR)' in source
+    assert 'micBtn.style.display = "none"' in source
+    assert 'if (callBtn) callBtn.style.display = "none"' in source
+    assert "say(L.js_voice_no_api)" in source
+    assert 'if (!( "speechSynthesis" in window)' not in source
 
 
