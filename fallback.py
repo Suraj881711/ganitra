@@ -4691,6 +4691,11 @@ def _verified_ai_answer(question, hindi, lang_request,
     # calls are byte-for-byte the pre-Wave-136 ones (older test
     # doubles for these seams take no detail argument). Wave
     # 228 (Deploy-71 fix): `general` rides the same way.
+    # Source-level runtime shutdown: credentials cannot re-enable providers.
+    from external_ai import external_ai_enabled
+    if not external_ai_enabled():
+        return None
+
     extra = {"detail": True} if detail else {}
     if general:
         extra["general"] = True

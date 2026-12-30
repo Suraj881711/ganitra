@@ -111,6 +111,11 @@ def stream_ai_events(question, hindi, lang_request=None):
     leg missed, failed or was rejected, in which case the
     caller serves the honest fallback exactly as the classic
     chain does. Never raises."""
+    # No external provider streams are available in API-free mode.
+    from external_ai import external_ai_enabled
+    if not external_ai_enabled():
+        return None
+
     from fallback import _ai_lang
     from gemini_fallback import STREAM_RESET, \
         stream_gemini_answer

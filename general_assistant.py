@@ -54,6 +54,9 @@ def should_use_general_ai(question, result):
     Native maths answers and maths-shaped failures are never handed to the
     general model as a substitute for the specialist solver.
     """
+    from external_ai import external_ai_enabled
+    if not external_ai_enabled():
+        return False
     if not isinstance(result, dict):
         return False
     kind = str(result.get("fallback_kind") or result.get("op") or "")
@@ -82,6 +85,9 @@ def answer_general_question(question, result, lang=None,
     A provider outage, malformed response, rejected answer, or empty answer
     returns None; the caller then keeps the original honest fallback result.
     """
+    from external_ai import external_ai_enabled
+    if not external_ai_enabled():
+        return None
     if not should_use_general_ai(question, result):
         return None
     try:

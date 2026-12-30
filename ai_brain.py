@@ -134,6 +134,12 @@ def brain_answer(
     claim): sanity + step balance still apply, and any
     stated Q/Ans pair that a deterministic check can judge
     must pass. History: last 8 turns, oldest first."""
+    # Practice, multi-question and paper-context generation used to call
+    # external provider legs. Native solver only in application runtime.
+    from external_ai import external_ai_enabled
+    if not external_ai_enabled():
+        return None
+
     try:
         prompt_parts = []
         if history:

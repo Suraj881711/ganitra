@@ -251,6 +251,11 @@ def transcribe_detailed(data, mime_type):
     transport/timeout failures were ~1 in 4 live calls.
     Clean outcomes (text / no_question / not_maths) and
     VisionQuota are never retried."""
+    # Gemini Vision is an external AI API too; never read a key or send
+    # a request while the application is in API-free mode.
+    from external_ai import external_ai_enabled
+    if not external_ai_enabled():
+        raise VisionUnavailable("external AI providers are disabled")
     import os
     api_key = (os.environ.get(_gf.ENV_KEY) or "").strip()
     if not api_key:
