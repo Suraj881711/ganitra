@@ -109,4 +109,4 @@ def test_group_name_call_is_local_only_and_declines_unknown_questions(monkeypatc
 def test_groups_module_has_no_obsolete_provider_references():
     from pathlib import Path
     source = (Path(__file__).resolve().parent.parent / "groups.py").read_text(encoding="utf-8")
-    assert re.search(r"\\b(?:Gemini|Groq|OpenRouter)\\b", source, re.I) is None
+    assert re.search(r"\b(?:Gemini|Groq|OpenRouter)\b", source, re.I) is None
