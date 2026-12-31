@@ -8,10 +8,9 @@ via the real solve pipeline — no tag, no button needed),
 (b) a peer's answer to a maths question is wrong (a polite
 correction), or (c) a member addresses Ganitra by name — on
 ANY topic: the name-called question is answered for real,
-via the verified AI legs when the native pipeline has no
-answer (Wave 228, completing Suraj's 23 Nov 2026 spec; the
-Wave 213 maths-only line survives only as the outcome when
-the legs also have nothing). A follow-up
+via Ganitra's bounded local-intelligence path when the native
+maths pipeline has no answer. Unsupported questions remain
+unanswered rather than being sent to a hosted provider. A follow-up
 to Ganitra's own last answer — "samjhao", "phir se karo",
 "details mai chahiye", or
 any reply aimed at its answer post — counts as addressed to
@@ -52,13 +51,10 @@ bodies capped, only the latest MAX_POSTS_KEPT posts are kept
 per group (older ones pruned on write).
 
 SOLVE + LEARNING: a detected maths question is answered by
-api._solve_friendly — the real pipeline (native solver, then
-the Gemini/Groq/OpenRouter legs with their verification
-discipline, answers in Ganitra's own voice). AI-leg answers
-and total misses flow into the app's existing learning
-pipeline by themselves (livebank pending rows / Wave-90
-not-found log, both inside that pipeline) — this module adds
-no second format.
+api._solve_friendly — the local maths pipeline. Name-called
+school questions use bounded local_intelligence; unknown
+questions are declined. Outcomes continue through the app's
+existing learning pipeline; this module adds no second format.
 """
 
 import re
@@ -672,9 +668,6 @@ def _answer_body(result, max_steps=6):
     return "\n".join(lines)
 
 
-_AI_KINDS = frozenset({"gemini", "groq", "openrouter"})
-
-
 def _classify(result):
     """What the solve pipeline's outcome means in a group:
     'answer' (a real answer, native or AI-leg), 'wrong_question'
@@ -713,56 +706,24 @@ def _strip_name(text):
 
 
 def _named_answer(text):
-    """Wave 228: the name-call route to the AI legs.
+    """Answer a name-called group question using local knowledge only.
 
-    Suraj's 23 Nov 2026 behaviour spec: a member who calls
-    Ganitra by name gets an answer on ANY topic. The native
-    pipeline cannot promise that — its maths-only guard
-    refuses a general question before the legs are ever
-    consulted ("Ganitra, what is the capital of India?"),
-    and a total miss ends at the not-found line even when a
-    leg could have answered (the Deploy-68 live partial:
-    the canned line for "Ganitra, Bharat ki rajdhani kya
-    hai?"). So a name-called message with no native answer
-    is put to fallback's verified AI chain directly (the
-    Wave 226 gate: a prose question is served by the first
-    sane leg; a valued one needs a deterministic pass or a
-    cross-leg consensus — never one leg's unchecked word).
-    Returns the AI result dict, or None when the legs also
-    have nothing — the caller then keeps the standing
-    one-line outcome, never a fabricated answer (Deploy-71
-    fix: when that standing outcome would be the not-found
-    clarification line, the caller posts the kind honest
-    line instead — see _named_honest_line)."""
+    A group name-call must never enter a hosted-provider fallback.
+    Supported local questions receive a bounded answer; unsupported
+    questions return None so the caller can use its honest no-answer
+    response.
+    """
     q = _strip_name(text)
     if not q:
         return None
-    # The named group-assistant path uses the same bounded offline
-    # knowledge as private chat before it considers legacy provider adapters.
     try:
         from local_intelligence import answer_local
-        local = answer_local(q, include_general=True)
-        if local is not None:
-            return local
-    except Exception:
-        pass
-    try:
-        from fallback import _looks_hindi, _verified_ai_answer
-        # Wave 228 (Deploy-71 fix): general=True is load-
-        # bearing, not decoration — the legs share ONE maths
-        # prompt that orders a NOT_MATHS reply to any
-        # non-maths question (mapped to None by the shaping),
-        # so without it a healthy leg can never answer a
-        # name-called general question; that, not quota, is
-        # what the Deploy-71 live check hit (see the packet).
-        res = _verified_ai_answer(q, _looks_hindi(q), None,
-                                  general=True)
+        result = answer_local(q, include_general=True)
     except Exception:
         return None
-    if isinstance(res, dict) and _classify(res) == "answer":
-        return res
+    if isinstance(result, dict) and _classify(result) == "answer":
+        return result
     return None
-
 
 _CONTEXTUAL_REPLY_RE = re.compile(
     r"\b(?:why|how|what|which|explain|meaning|means|"
