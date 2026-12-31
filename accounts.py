@@ -33,6 +33,7 @@ different name, e.g. "Aarav S.".
 
 import hashlib
 import hmac
+import json
 import os
 import re
 import secrets
@@ -123,6 +124,23 @@ CREATE TABLE IF NOT EXISTS user_mistakes (
 )
 """
 
+# Persist assessment outcomes independently of the browser session.
+_TEST_REPORTS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS user_test_reports (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id          INTEGER NOT NULL,
+    score            INTEGER NOT NULL,
+    total            INTEGER NOT NULL,
+    remark_key       TEXT NOT NULL DEFAULT '',
+    lost_topics_json TEXT NOT NULL DEFAULT '[]',
+    chapter          TEXT,
+    celebrate        INTEGER NOT NULL DEFAULT 0,
+    created_at       INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_user_test_reports_user
+    ON user_test_reports(user_id, id DESC);
+"""
+
 
 # Wave 14 (speed): hot-lookup indexes, created idempotently on
 # every connect so old and new database files alike gain them.
@@ -163,6 +181,7 @@ def _connect():
             pass
     conn.execute(_PHOTO_SCHEMA)
     conn.execute(_MISTAKES_SCHEMA)
+    conn.executescript(_TEST_REPORTS_SCHEMA)
     for statement in _INDEXES:
         conn.execute(statement)
     # Username uniqueness is already enforced by users.name_key UNIQUE.
@@ -855,5 +874,80 @@ def clear_mistakes(user_id):
         conn.execute("DELETE FROM user_mistakes WHERE user_id = ?",
                      (user_id,))
         conn.commit()
+    finally:
+        conn.close()
+
+
+# ------------------------------------------------- persistent assessments
+def save_test_report(user_id, report):
+    """Persist one graded test for the owning student only."""
+    if not user_id or not isinstance(report, dict):
+        return None
+    try:
+        score = max(0, int(report.get("score", 0)))
+        total = max(0, int(report.get("total", 0)))
+    except (TypeError, ValueError):
+        return None
+    if total <= 0 or score > total:
+        return None
+    lost = report.get("lost_topics") or []
+    if not isinstance(lost, list):
+        lost = []
+    lost_json = json.dumps(
+        [str(item)[:120] for item in lost[:30]],
+        ensure_ascii=False, separators=(",", ":"))
+    conn = _connect()
+    try:
+        cur = conn.execute(
+            "INSERT INTO user_test_reports "
+            "(user_id, score, total, remark_key, lost_topics_json, "
+            "chapter, celebrate, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (int(user_id), score, total,
+             str(report.get("remark_key") or "")[:80],
+             lost_json, str(report.get("chapter") or "")[:120] or None,
+             1 if report.get("celebrate") else 0, int(time.time())))
+        conn.commit()
+        return cur.lastrowid
+    finally:
+        conn.close()
+
+
+def list_test_reports(user_id, limit=20):
+    """Newest-first assessment history scoped to one account."""
+    if not user_id:
+        return []
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT score, total, remark_key, lost_topics_json, chapter, "
+            "celebrate, created_at FROM user_test_reports "
+            "WHERE user_id = ? ORDER BY id DESC LIMIT ?",
+            (int(user_id), max(1, min(int(limit), 100)))).fetchall()
+        out = []
+        for row in rows:
+            item = dict(row)
+            try:
+                item["lost_topics"] = json.loads(
+                    item.pop("lost_topics_json") or "[]")
+            except (TypeError, ValueError):
+                item["lost_topics"] = []
+            item["celebrate"] = bool(item["celebrate"])
+            out.append(item)
+        return out
+    finally:
+        conn.close()
+
+
+def count_test_stars(user_id):
+    """Number of persisted assessments at or above the 80% threshold."""
+    if not user_id:
+        return 0
+    conn = _connect()
+    try:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(celebrate), 0) "
+            "FROM user_test_reports WHERE user_id = ?",
+            (int(user_id),)).fetchone()
+        return int(row[0] or 0)
     finally:
         conn.close()

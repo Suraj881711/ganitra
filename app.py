@@ -712,16 +712,24 @@ def create_app():
             "chapter": chapter,
             "celebrate": bool(total) and score / total >= 0.8,
         }
-        # Wave 6: keep a running count of >=80% tests for the Parent
-        # Report star rule. If older session data has only the last
-        # report, treat a celebrating last report as one such test.
-        star_count = session.get("test_star_count")
-        if not isinstance(star_count, int) or star_count < 0:
-            previous = session.get("last_test_report") or {}
-            star_count = 1 if previous.get("celebrate") else 0
-        if report["celebrate"]:
-            star_count += 1
-        session["test_star_count"] = star_count
+        # Keep the browser-session copy for the result card, and also
+        # persist the report for signed-in students so Progress survives
+        # logout, cookie loss and a device change.
+        user_id = session.get("user_id")
+        if user_id:
+            try:
+                accounts.save_test_report(user_id, report)
+                session["test_star_count"] = accounts.count_test_stars(user_id)
+            except Exception:
+                app.logger.exception("Persistent test report save failed")
+        else:
+            star_count = session.get("test_star_count")
+            if not isinstance(star_count, int) or star_count < 0:
+                previous = session.get("last_test_report") or {}
+                star_count = 1 if previous.get("celebrate") else 0
+            if report["celebrate"]:
+                star_count += 1
+            session["test_star_count"] = star_count
         session["last_test_report"] = report
         return report
 
@@ -2565,8 +2573,13 @@ def create_app():
             if label and label not in seen:
                 seen.add(label)
                 topics.append(label)
-        last_report = session.get("last_test_report") or None
-        test_star_count = session.get("test_star_count")
+        test_history = accounts.list_test_reports(
+            session.get("user_id"), limit=20)
+        last_report = (test_history[0] if test_history
+                       else session.get("last_test_report") or None)
+        test_star_count = (accounts.count_test_stars(session.get("user_id"))
+                           if session.get("user_id")
+                           else session.get("test_star_count"))
         if not isinstance(test_star_count, int) or test_star_count < 0:
             test_star_count = 1 if (
                 last_report and last_report.get("celebrate")) else 0
@@ -2585,6 +2598,7 @@ def create_app():
             mistake_topics=topics,
             last_report=last_report,
             last_score_text=last_score_text,
+            test_history=test_history,
             test_star_count=test_star_count,
             total_stars=total_stars)
 
@@ -2621,7 +2635,12 @@ def create_app():
         weak = [{"label": label, "count": counts[label]}
                 for label in order]
         weak.sort(key=lambda w: -w["count"])
-        last_report = session.get("last_test_report") or None
+        test_history = accounts.list_test_reports(uid, limit=10)
+        for _report in test_history:
+            _report["created_text"] = progress_mod.format_date(
+                _report.get("created_at"))
+        last_report = (test_history[0] if test_history
+                       else session.get("last_test_report") or None)
         last_score_text = None
         if last_report:
             last_score_text = (f"{last_report.get('score', 0)} / "
@@ -2641,6 +2660,7 @@ def create_app():
             "mistakes_count": len(mistakes),
             "last_report": last_report,
             "last_score_text": last_score_text,
+            "test_history": test_history,
         }
 
     @app.get("/progress")
