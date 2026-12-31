@@ -1694,42 +1694,63 @@ def create_app():
             return _groups_page(user, error=error)
         return redirect(url_for("group_view", group_id=group["id"]))
 
+    def _group_action_context(group_id):
+        """Authenticate and authorize a member before any group action.
+
+        Join-by-invite and owner-dashboard routes have separate policies.
+        All ordinary group read/mutation routes use this guard first.
+        """
+        user = _account_user()
+        if user is None:
+            return None, None, redirect(url_for("index"))
+        group = study_groups.get_group(group_id)
+        if group is None:
+            return user, None, redirect(url_for("groups_view"))
+        if not study_groups.is_member(group_id, user["id"]):
+            return user, group, _groups_page(
+                user, error=_t()["group_err_not_member"])
+        return user, group, None
     @app.post("/groups/<int:group_id>/pin")
     def group_pin(group_id):
-        user=_account_user()
-        if user is None: return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         study_groups.pin_post(group_id,user["id"],int(request.form.get("post_id",0) or 0))
         return redirect(url_for("group_view",group_id=group_id))
     @app.post("/groups/<int:group_id>/poll")
     def group_poll(group_id):
-        user=_account_user()
-        if user is None: return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         study_groups.create_poll(group_id,user["id"],request.form.get("question",""),[request.form.get("opt1",""),request.form.get("opt2",""),request.form.get("opt3",""),request.form.get("opt4","")])
         return redirect(url_for("group_view",group_id=group_id))
     @app.post("/groups/<int:group_id>/vote")
     def group_vote(group_id):
-        user=_account_user()
-        if user is None: return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         study_groups.vote_poll(group_id,int(request.form.get("poll_id",0) or 0),user["id"],int(request.form.get("choice",0) or 0))
         return redirect(url_for("group_view",group_id=group_id))
     @app.post("/groups/<int:group_id>/task")
     def group_task(group_id):
-        user=_account_user()
-        if user is None: return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         study_groups.add_task(group_id,user["id"],request.form.get("title",""))
         return redirect(url_for("group_view",group_id=group_id))
     @app.post("/groups/<int:group_id>/task_done")
     def group_task_done(group_id):
-        user=_account_user()
-        if user is None: return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         study_groups.done_task(group_id,int(request.form.get("task_id",0) or 0),user["id"])
         return redirect(url_for("group_view",group_id=group_id))
 
     @app.post("/groups/<int:group_id>/post")
     def group_post(group_id):
-        user = _account_user()
-        if user is None:
-            return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         reply_raw = request.form.get("reply_to", "")
         reply_to = int(reply_raw) if reply_raw.isdigit() else None
         _post, _ganitra, error = study_groups.post_message(
@@ -1742,9 +1763,9 @@ def create_app():
 
     @app.post("/groups/<int:group_id>/react")
     def group_react(group_id):
-        user = _account_user()
-        if user is None:
-            return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         pid = request.form.get("post_id", "")
         study_groups.toggle_reaction(
             group_id, user["id"],
@@ -1754,9 +1775,9 @@ def create_app():
 
     @app.post("/groups/<int:group_id>/add")
     def group_add(group_id):
-        user = _account_user()
-        if user is None:
-            return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         ok, error = study_groups.add_member(
             group_id, user["id"], request.form.get("phone", ""))
         group = study_groups.get_group(group_id)
@@ -1769,9 +1790,9 @@ def create_app():
 
     @app.post("/groups/<int:group_id>/remove")
     def group_remove(group_id):
-        user = _account_user()
-        if user is None:
-            return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         target = request.form.get("user_id", "")
         ok, error = study_groups.remove_member(
             group_id, user["id"],
@@ -1786,9 +1807,9 @@ def create_app():
 
     @app.post("/groups/<int:group_id>/leave")
     def group_leave(group_id):
-        user = _account_user()
-        if user is None:
-            return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         ok, error = study_groups.leave_group(group_id, user["id"])
         if ok:
             return redirect(url_for("groups_view"))
@@ -1799,9 +1820,9 @@ def create_app():
 
     @app.post("/groups/<int:group_id>/close")
     def group_close(group_id):
-        user = _account_user()
-        if user is None:
-            return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         ok, error = study_groups.close_group(group_id, user["id"])
         group = study_groups.get_group(group_id)
         if group is None:
@@ -1812,9 +1833,9 @@ def create_app():
 
     @app.post("/groups/<int:group_id>/report")
     def group_report(group_id):
-        user = _account_user()
-        if user is None:
-            return redirect(url_for("index"))
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
         post_raw = request.form.get("post_id", "")
         ok, error = study_groups.report_post(
             group_id, user["id"],

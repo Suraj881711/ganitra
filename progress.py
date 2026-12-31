@@ -1,7 +1,10 @@
-"""Wave 89: My Progress — aggregation over the data the app
-already stores for the signed-in student, nothing invented.
+"""My Progress — user-scoped aggregation of durable learning records.
 
-Data sources (all pre-existing; this module adds NO storage):
+The module combines saved chat activity, assessment history and persistent
+study sessions maintained by study_tracking.py. It does not infer elapsed
+study time from page loads or fabricate missing history.
+
+Data sources:
 
 - the chats table (chats.py): every saved thread holds the
   student's turns ({"role": "user", "text"}) and Ganitra's
