@@ -569,6 +569,9 @@ def _chat_payload(text):
 
 
 def test_gemini_leg_revoices(monkeypatch):
+    # Exercise the mocked adapter contract in an explicit test-only mode.
+    import ai_provider_policy
+    monkeypatch.setattr(ai_provider_policy, "EXTERNAL_AI_ENABLED", True)
     fx = _fixture("gemini_area_between_curves")
     monkeypatch.setenv("GANITRA_GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(
@@ -583,6 +586,9 @@ def test_gemini_leg_revoices(monkeypatch):
 
 
 def test_groq_leg_revoices(monkeypatch):
+    # Exercise the mocked adapter contract in an explicit test-only mode.
+    import ai_provider_policy
+    monkeypatch.setattr(ai_provider_policy, "EXTERNAL_AI_ENABLED", True)
     fx = _fixture("groq_linear_equation")
     monkeypatch.setenv("GANITRA_GROQ_API_KEY", "test-key")
     monkeypatch.setattr(
@@ -598,6 +604,9 @@ def test_groq_leg_revoices(monkeypatch):
 
 
 def test_openrouter_leg_revoices(monkeypatch):
+    # Exercise the mocked adapter contract in an explicit test-only mode.
+    import ai_provider_policy
+    monkeypatch.setattr(ai_provider_policy, "EXTERNAL_AI_ENABLED", True)
     fx = _fixture("openrouter_latex_identity")
     monkeypatch.setenv("GANITRA_OPENROUTER_API_KEY",
                        "test-key")

@@ -149,6 +149,21 @@ html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden}
       </div>
     {% endif %}
 
+    <form method="post" action="/groups/join" id="gs-join">
+      <div class="lc-section">
+        <h3>Join with invite code</h3>
+        <div class="lc-grid">
+          <div class="lc-field wide">
+            <label for="gs-join-code">Invite Code</label>
+            <input id="gs-join-code" type="text" name="code"
+                   placeholder="Paste group invite code" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" required>
+          </div>
+        </div>
+        <button type="submit" class="lc-submit">Join Group</button>
+      </div>
+    </form>
+
     <form method="post" action="/groups/create" id="gs-create">
       <div class="lc-section">
         <h3>Admin Details</h3>
@@ -160,6 +175,14 @@ html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden}
           <div class="lc-field">
             <label for="lc-admin-username">Username</label>
             <input id="lc-admin-username" type="text" name="admin_username" value="{{ admin_username }}">
+          </div>
+          <div class="lc-field">
+            <label for="lc-admin-class">Class</label>
+            <input id="lc-admin-class" type="text" value="{{ admin_class }}" readonly>
+          </div>
+          <div class="lc-field">
+            <label for="lc-admin-board">Board</label>
+            <input id="lc-admin-board" type="text" value="{{ admin_board }}" readonly>
           </div>
           <div class="lc-field">
             <label for="lc-admin-mobile">Mobile Number</label>

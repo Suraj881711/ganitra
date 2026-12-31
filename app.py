@@ -1549,6 +1549,8 @@ def create_app():
             admin_name=(user["display_name"] if "display_name" in user.keys() and user["display_name"] else user["name"]),
             admin_username=user["name"],
             admin_email=(user["email"] if "email" in user.keys() else ""),
+            admin_class=(user["class_text"] if "class_text" in user.keys() else ""),
+            admin_board=(user["board_text"] if "board_text" in user.keys() else ""),
             error=error, notice=notice, failures=failures or [])
 
     @app.get("/groups")
@@ -1610,6 +1612,11 @@ def create_app():
         return redirect(url_for("group_view", group_id=group["id"]))
 
     def _group_page(user, group, error=None, notice=None):
+        # Defence in depth: every caller (including failed POST actions)
+        # must prove membership before any private group data is loaded.
+        if not study_groups.is_member(group["id"], user["id"]):
+            return _groups_page(
+                user, error=error or _t()["group_err_not_member"])
         members = study_groups.list_members(group["id"])
         viewer_is_admin = group["admin_id"] == user["id"]
         if not viewer_is_admin:
@@ -1644,6 +1651,19 @@ def create_app():
         user = _account_user()
         if user is None:
             return redirect(url_for("index"))
+        group, error = study_groups.join_by_invite(user["id"], code)
+        if group is None:
+            return _groups_page(user, error=error)
+        return redirect(url_for("group_view", group_id=group["id"]))
+
+    @app.post("/groups/join")
+    def groups_join_code():
+        user = _account_user()
+        if user is None:
+            return redirect(url_for("index"))
+        code = str(request.form.get("code", "")).strip()
+        if not code:
+            return _groups_page(user, error="Invite code likho.")
         group, error = study_groups.join_by_invite(user["id"], code)
         if group is None:
             return _groups_page(user, error=error)
