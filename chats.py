@@ -27,6 +27,7 @@ title then becomes that first question (trimmed). Mirrors the
 client-side derivation so list views agree everywhere.
 """
 
+import difflib
 import json
 import os
 import re
@@ -307,6 +308,36 @@ def get_chat(user_id, chat_id):
         conn.close()
 
 
+def _message_signature(message):
+    """Stable message identity for preserving first-seen timestamps."""
+    return json.dumps(
+        {key: value for key, value in message.items()
+         if key != "created_at"},
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        default=str)
+
+
+def _stamp_message_timestamps(messages, previous_messages, now):
+    """Stamp new messages and preserve timestamps for unchanged turns."""
+    new_messages = [dict(message) for message in messages]
+    old_messages = [dict(message) for message in previous_messages]
+    old_signatures = [_message_signature(message)
+                      for message in old_messages]
+    new_signatures = [_message_signature(message)
+                      for message in new_messages]
+    preserved = {}
+    matcher = difflib.SequenceMatcher(
+        a=old_signatures, b=new_signatures, autojunk=False)
+    for old_start, new_start, size in matcher.get_matching_blocks():
+        for offset in range(size):
+            stamp = old_messages[old_start + offset].get("created_at")
+            if isinstance(stamp, int) and stamp > 0:
+                preserved[new_start + offset] = stamp
+    for index, message in enumerate(new_messages):
+        message["created_at"] = preserved.get(index, now)
+    return new_messages
+
+
 def save_chat(user_id, chat_id, messages):
     """Replace a chat's thread (whole-thread save, matching the
     client's debounced save-on-change). Returns the chat dict,
@@ -322,13 +353,23 @@ def save_chat(user_id, chat_id, messages):
     title = _title_for(messages)
     conn = _connect()
     try:
+        row = conn.execute(
+            "SELECT messages_json FROM chats WHERE id = ? AND user_id = ?",
+            (chat_id, user_id)).fetchone()
+        if row is None:
+            return None
+        previous = _parse_messages(row["messages_json"])
+        now = _now()
+        messages = _stamp_message_timestamps(messages, previous, now)
+        payload = json.dumps(messages, ensure_ascii=False)
+        if len(payload.encode("utf-8")) > MAX_MESSAGES_BYTES:
+            return None
         cur = conn.execute(
             "UPDATE chats SET messages_json = ?, title = ?,"
             " user_turns = ?, solved_turns = ?, updated_at = ?"
             " WHERE id = ? AND user_id = ?",
             (payload, title, _user_turns(messages),
-             _solved_turns(messages), _now(),
-             chat_id, user_id))
+             _solved_turns(messages), now, chat_id, user_id))
         conn.commit()
         if cur.rowcount == 0:
             return None

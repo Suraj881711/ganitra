@@ -1423,6 +1423,23 @@ def create_app():
             "chats": record["chats"],
         })
 
+    @app.post("/api/progress/heartbeat")
+    def progress_heartbeat():
+        """Persist active study time for the authenticated account."""
+        uid = session.get("user_id")
+        if not uid:
+            return jsonify({"ok": False, "error": "login-required"}), 401
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "bad-request"}), 400
+        session_key = data.get("session_key")
+        if (not isinstance(session_key, str)
+                or not re.fullmatch(r"[A-Za-z0-9_-]{16,100}", session_key)):
+            return jsonify({"ok": False, "error": "bad-request"}), 400
+        import study_tracking
+        record = study_tracking.heartbeat(uid, session_key)
+        return jsonify({"ok": True, **record})
+
     # ------------------------------------------------- wave 233 errors
     # Localised error pages: Flask's built-in 404/500 pages are
     # English-only, so a Hindi (or Bengali / Marathi / Tamil /
