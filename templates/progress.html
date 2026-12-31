@@ -16,7 +16,8 @@
     {% endif %}
     <p class="muted">{{ t.progress_intro }}</p>
 
-    {% if progress.asked %}
+    {% if progress.asked or test_history %}
+      {% if progress.asked %}
       <div class="parent-grid">
         <section class="report-card">
           <h3>{{ t.progress_asked_label }}</h3>
@@ -70,6 +71,17 @@
         </svg>
         <p class="muted">{{ t.progress_weekly_caption }}</p>
       </section>
+      {% endif %}
+      {% if test_history %}
+        <section class="report-card stars-card" id="progress-test-history">
+          <h3>Recent test attempts</h3>
+          <ul class="report-list">
+            {% for attempt in test_history %}
+              <li>{{ attempt.created_text or "Earlier" }} — {{ attempt.score }} / {{ attempt.total }}{% if attempt.chapter %} · {{ attempt.chapter }}{% endif %}</li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
     {% else %}
       <section class="report-card">
         <h3>{{ t.progress_empty_heading }}</h3>

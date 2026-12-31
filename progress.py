@@ -15,14 +15,11 @@ Data sources (all pre-existing; this module adds NO storage):
 - the users table (accounts.py): the account's created_at
   ("learning since").
 
-Deliberately NOT here (no stored data source exists — see
-ganitra-wave89-notes.md): a full test-score history (only
-the LAST test report exists, in the session — the /progress
-route adds it from there, like the Wave 6 Parent Report),
-per-question timestamps (stored messages carry none, so
-the weekly series groups a chat's questions by the week of
-that chat's last activity), and study minutes (no stored
-data source exists for them).
+Assessment history is stored separately in accounts.user_test_reports
+and joined by the signed-in user id at the route layer. Per-question
+timestamps (stored messages carry none, so the weekly series groups a
+chat's questions by the week of that chat's last activity) and study
+minutes (no stored data source exists for them) remain unavailable.
 
 Every query is scoped by user_id: a student only ever sees
 their own record. A missing chats table (an account that
