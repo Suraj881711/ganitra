@@ -60,6 +60,11 @@ def solve_strict_quadratic(question):
     if sd * sd != d:
         return None
     roots = sorted({Fraction(-b - sd, 2 * a), Fraction(-b + sd, 2 * a)})
+    # Independently substitute every exact root into the original
+    # polynomial before marking this fast-path result verified.
+    if not roots or any(a * root * root + b * root + c != 0
+                        for root in roots):
+        return None
     def fmt(v):
         return str(v.numerator) if v.denominator == 1 else (
             f"{v.numerator}/{v.denominator}")
