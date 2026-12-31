@@ -19,10 +19,13 @@ def app(tmp_path, monkeypatch):
 
 def _signup(app, name, class_num="8"):
     client = app.test_client()
+    username = name.lower().replace(" ", ".")
     response = client.post("/signup", data={
-        "name": name, "class": class_num, "board": "CBSE",
-        "goal": "Doctor", "hobby": "Cricket", "favourite": "Pizza",
+        "name": name, "username": username,
+        "email": f"{username}@example.test",
+        "class": class_num, "board": "CBSE",
         "password": "group-page-auth-test",
+        "confirm": "group-page-auth-test",
     })
     assert response.status_code == 302
     return client
