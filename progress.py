@@ -128,10 +128,10 @@ def _thread_counts(messages):
 
 
 def weekly_series(threads, now=None):
-    """Questions asked per week using each saved question timestamp.
+    """Questions asked per week using per-question timestamps.
 
-    Older messages without a per-message timestamp retain the legacy
-    thread-updated week as a migration fallback.
+    Entirely legacy threads have no per-message timestamps, so their
+    historical questions remain grouped in the thread's updated week.
     """
     now = time.time() if now is None else now
     current_start = _week_start(now)
@@ -139,6 +139,24 @@ def weekly_series(threads, now=None):
               for i in range(_WEEKS_SHOWN - 1, -1, -1)]
     counts = {start: 0 for start in starts}
     for messages, _created, updated in threads:
+        user_messages = [
+            message for message in messages or []
+            if isinstance(message, dict)
+            and message.get("role") == "user"
+            and str(message.get("text") or "").strip()
+        ]
+        has_question_timestamps = any(
+            isinstance(message.get("created_at"), (int, float))
+            and message.get("created_at") > 0
+            for message in user_messages)
+        if not has_question_timestamps:
+            # Backward-compatible aggregation for old chats. Do not
+            # manufacture individual timestamps from updated_at.
+            start = _week_start(updated)
+            if start in counts:
+                counts[start] += _thread_counts(messages)[0]
+            continue
+
         pending_text = None
         for message in messages or []:
             if not isinstance(message, dict):
@@ -152,6 +170,8 @@ def weekly_series(threads, now=None):
                 pending_text = question
                 stamp = message.get("created_at")
                 if not isinstance(stamp, (int, float)) or stamp <= 0:
+                    # A legacy bubble in a mixed thread has no exact date;
+                    # keep it in the old thread-level bucket.
                     stamp = updated
                 start = _week_start(stamp)
                 if start in counts:
