@@ -15,11 +15,10 @@ Data sources (all pre-existing; this module adds NO storage):
 - the users table (accounts.py): the account's created_at
   ("learning since").
 
-Assessment history is stored separately in accounts.user_test_reports
-and joined by the signed-in user id at the route layer. Per-question
-timestamps (stored messages carry none, so the weekly series groups a
-chat's questions by the week of that chat's last activity) and study
-minutes (no stored data source exists for them) remain unavailable.
+Assessment history is stored separately in accounts.user_test_reports.
+New chat messages receive durable per-question timestamps, and active
+study time is accumulated from authenticated, visible-tab heartbeats.
+Legacy chat messages without timestamps remain explicitly undated.
 
 Every query is scoped by user_id: a student only ever sees
 their own record. A missing chats table (an account that
@@ -33,6 +32,7 @@ import time
 from datetime import datetime, timedelta
 
 import accounts
+import study_tracking
 
 # Bot results whose fallback_kind means "the student's own
 # question WAS answered": the taxonomy itself lives in
@@ -128,35 +128,64 @@ def _thread_counts(messages):
 
 
 def weekly_series(threads, now=None):
-    """Questions asked per week for the last _WEEKS_SHOWN
-    weeks (oldest first, current week last). A thread's user
-    turns are grouped into the week of the thread's
-    updated_at — stored messages carry no timestamps of
-    their own (see module docstring). Each entry: {"label",
-    "count", "pct", "current"} where pct is the bar height
-    as a percentage of the busiest week."""
+    """Questions asked per week using per-question timestamps.
+
+    Entirely legacy threads have no per-message timestamps, so their
+    historical questions remain grouped in the thread's updated week.
+    """
     now = time.time() if now is None else now
     current_start = _week_start(now)
     starts = [current_start - timedelta(weeks=i)
               for i in range(_WEEKS_SHOWN - 1, -1, -1)]
     counts = {start: 0 for start in starts}
     for messages, _created, updated in threads:
-        start = _week_start(updated)
-        if start in counts:
-            # Weekly asked bhi wahi definition jo total asked
-            # ki hai (retry duplicate ek hi sawal).
-            counts[start] += _thread_counts(messages)[0]
+        user_messages = [
+            message for message in messages or []
+            if isinstance(message, dict)
+            and message.get("role") == "user"
+            and str(message.get("text") or "").strip()
+        ]
+        has_question_timestamps = any(
+            isinstance(message.get("created_at"), (int, float))
+            and message.get("created_at") > 0
+            for message in user_messages)
+        if not has_question_timestamps:
+            # Backward-compatible aggregation for old chats. Do not
+            # manufacture individual timestamps from updated_at.
+            start = _week_start(updated)
+            if start in counts:
+                counts[start] += _thread_counts(messages)[0]
+            continue
+
+        pending_text = None
+        for message in messages or []:
+            if not isinstance(message, dict):
+                continue
+            role = message.get("role")
+            if role == "user":
+                question = " ".join(
+                    str(message.get("text") or "").split()).casefold()
+                if not question or question == pending_text:
+                    continue
+                pending_text = question
+                stamp = message.get("created_at")
+                if not isinstance(stamp, (int, float)) or stamp <= 0:
+                    # A legacy bubble in a mixed thread has no exact date;
+                    # keep it in the old thread-level bucket.
+                    stamp = updated
+                start = _week_start(stamp)
+                if start in counts:
+                    counts[start] += 1
+            elif role == "bot" and pending_text is not None:
+                if is_answered(message.get("data")):
+                    pending_text = None
     busiest = max(counts.values()) if counts else 0
-    series = []
-    for start in starts:
-        count = counts[start]
-        series.append({
-            "label": start.strftime("%d %b"),
-            "count": count,
-            "pct": round(100 * count / busiest) if busiest else 0,
-            "current": start == current_start,
-        })
-    return series
+    return [{
+        "label": start.strftime("%d %b"),
+        "count": counts[start],
+        "pct": round(100 * counts[start] / busiest) if busiest else 0,
+        "current": start == current_start,
+    } for start in starts]
 
 
 def format_date(ts):
@@ -187,13 +216,36 @@ def collect_progress(user_id, now=None):
         answered += thread_answered
         if thread_asked:
             chats += 1
+    question_history = []
+    for messages, _created, _updated in threads:
+        for message in messages or []:
+            if (not isinstance(message, dict)
+                    or message.get("role") != "user"):
+                continue
+            question = " ".join(str(message.get("text") or "").split())
+            if not question:
+                continue
+            stamp = message.get("created_at")
+            valid_stamp = (isinstance(stamp, (int, float)) and stamp > 0)
+            question_history.append({
+                "question": question[:240],
+                "created_at": int(stamp) if valid_stamp else None,
+                "created_text": (
+                    datetime.fromtimestamp(stamp).strftime(
+                        "%d %b %Y, %I:%M:%S %p")
+                    if valid_stamp else None),
+            })
+    question_history.sort(
+        key=lambda item: item["created_at"] or 0, reverse=True)
+    study = study_tracking.summary(user_id)
     return {
         "asked": asked,
         "answered": answered,
         "chats": chats,
-        # Answered ab sawal-wise paired hai, asked se zyada ho
-        # hi nahi sakta; min() sirf suraksha ke liye hai.
         "answered_pct": (min(100, round(100 * answered / asked))
                          if asked else 0),
         "weeks": weekly_series(threads, now=now),
+        "study_seconds": study["study_seconds"],
+        "study_minutes": study["study_minutes"],
+        "question_history": question_history[:20],
     }

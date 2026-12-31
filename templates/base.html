@@ -1033,5 +1033,43 @@ body.auth-page .auth-error{margin:10px 0}
         });
       }
     </script>
+    {% if session.get("user_id") %}
+    <script id="ganitra-study-heartbeat">
+      /* Count only visible, recently active learning time. The server
+         caps each interval and stores it against the authenticated uid. */
+      (function () {
+        if (!window.fetch || document.visibilityState === "hidden") return;
+        var sessionKey = "tab_" + Date.now().toString(36) + "_"
+          + Math.random().toString(36).slice(2, 18);
+        var lastActivity = Date.now();
+        var lastSent = 0;
+        function activity() { lastActivity = Date.now(); }
+        function ping() {
+          var now = Date.now();
+          if (document.visibilityState === "hidden"
+              || now - lastActivity > 90000
+              || now - lastSent < 30000) return;
+          lastSent = now;
+          fetch("/api/progress/heartbeat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_key: sessionKey })
+          }).catch(function () {});
+        }
+        ["pointerdown", "keydown", "touchstart", "scroll", "input"]
+          .forEach(function (eventName) {
+            document.addEventListener(eventName, activity, { passive: true });
+          });
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) {
+            activity();
+            ping();
+          }
+        });
+        ping();
+        window.setInterval(ping, 60000);
+      })();
+    </script>
+    {% endif %}
   </body>
 </html>

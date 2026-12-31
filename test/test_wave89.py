@@ -9,6 +9,7 @@ student, the session-side pieces (Mistake Notebook weak
 topics, last test report), the print view, the menu entry
 (appended last, approved order untouched) and the login gate.
 """
+import json
 import sqlite3
 import time
 from datetime import datetime, timedelta
@@ -52,9 +53,20 @@ def _seed_chat(db, uid, messages, updated_ts):
     chat = chats.create_chat(uid)
     chats.save_chat(uid, chat["id"], messages)
     conn = sqlite3.connect(db)
-    conn.execute("UPDATE chats SET created_at = ?, updated_at = ?"
-                 " WHERE id = ?", (updated_ts - 60, updated_ts,
-                                   chat["id"]))
+    # This suite verifies the pre-migration record format: historical
+    # messages did not contain per-message timestamps. New-format timestamp
+    # behavior is covered by test_progress_analytics_persistence.py.
+    row = conn.execute(
+        "SELECT messages_json FROM chats WHERE id = ?", (chat["id"],)
+    ).fetchone()
+    legacy_messages = json.loads(row[0])
+    for message in legacy_messages:
+        message.pop("created_at", None)
+    conn.execute(
+        "UPDATE chats SET messages_json = ?, created_at = ?, updated_at = ?"
+        " WHERE id = ?",
+        (json.dumps(legacy_messages, ensure_ascii=False),
+         updated_ts - 60, updated_ts, chat["id"]))
     conn.commit()
     conn.close()
     return chat["id"]

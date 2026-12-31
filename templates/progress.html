@@ -16,7 +16,14 @@
     {% endif %}
     <p class="muted">{{ t.progress_intro }}</p>
 
-    {% if progress.asked or test_history %}
+    {% if progress.asked or test_history or progress.study_minutes %}
+      <div class="parent-grid">
+        <section class="report-card">
+          <h3>Study time</h3>
+          <p class="report-number" id="progress-study-minutes">{{ progress.study_minutes }} min</p>
+          <p class="muted">Active time in visible, recently used Ganitra tabs.</p>
+        </section>
+      </div>
       {% if progress.asked %}
       <div class="parent-grid">
         <section class="report-card">
@@ -71,6 +78,16 @@
         </svg>
         <p class="muted">{{ t.progress_weekly_caption }}</p>
       </section>
+      {% endif %}
+      {% if progress.question_history %}
+        <section class="report-card stars-card" id="progress-question-history">
+          <h3>Recent questions and timestamps</h3>
+          <ul class="report-list">
+            {% for item in progress.question_history %}
+              <li>{{ item.created_text or "Timestamp unavailable (older saved chat)" }} — {{ item.question }}</li>
+            {% endfor %}
+          </ul>
+        </section>
       {% endif %}
       {% if test_history %}
         <section class="report-card stars-card" id="progress-test-history">
