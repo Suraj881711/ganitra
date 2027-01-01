@@ -1735,6 +1735,18 @@ def typing_users(group_id, viewer_id, within_seconds=6):
             "PRIMARY KEY (group_id, user_id))")
         if not _member_in_conn(conn, group_id, viewer_id):
             return []
+        try:
+            rows = conn.execute(
+                "SELECT COALESCE(NULLIF(u.display_name, ''), u.name) "
+                "FROM group_typing t "
+                "JOIN users u ON u.id = t.user_id "
+                "WHERE t.group_id = ? AND t.user_id != ? AND t.typing_at > ? "
+                "ORDER BY t.typing_at",
+                (group_id, viewer_id,
+                 int(time.time()) - within_seconds)).fetchall()
+            return [r[0] for r in rows]
+        except Exception:
+            pass
         rows = conn.execute(
             "SELECT u.name FROM group_typing t "
             "JOIN users u ON u.id = t.user_id "
