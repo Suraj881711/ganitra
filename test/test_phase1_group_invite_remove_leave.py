@@ -130,3 +130,32 @@ def test_leave_form_requires_confirmation(app, group_and_clients):
     assert f'action="/groups/{group_id}/leave"' in html
     assert "onsubmit" in html and "Group chhodna hai" in html
     assert study_groups.is_member(group_id, _uid(member))
+
+def test_members_show_by_name_after_relogin(group_and_clients):
+    """Phase 1 acceptance audit gap: members save/show by name after
+    refresh/re-login. Groq-drafted, Muse-corrected (no client.username
+    attr, no bs4, member <li> also carries admin/phone text)."""
+    group_id, owner, member = group_and_clients
+    member_id = _uid(member)
+    assert member.get("/logout").status_code == 302
+    resp = member.post("/login", data={"name": "group.member",
+                                        "password": "group-page-auth-test"})
+    assert resp.status_code == 302
+    assert _uid(member) == member_id
+    resp = member.get(f"/groups/{group_id}")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "Group Owner" in html and "Group Member" in html
+    assert 'id="gs-msg"' in html
+    names = {m["name"] for m in study_groups.list_members(group_id)}
+    assert names == {"Group Owner", "Group Member"}
+
+def test_group_page_cream_teal_fixed_composer(group_and_clients):
+    """Phase 1 acceptance audit: cream/teal page, fixed composer."""
+    group_id, owner, member = group_and_clients
+    resp = member.get(f"/groups/{group_id}")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True).lower()
+    assert "#f7f4ec" in html  # cream page token (wave 234)
+    assert "#087f78" in html  # teal token
+    assert "body.group-study-page .gs-composer{position:fixed!important" in html
