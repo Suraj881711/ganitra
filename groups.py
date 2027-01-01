@@ -521,7 +521,7 @@ def list_members(group_id):
     conn = _connect()
     try:
         rows = conn.execute(
-            "SELECT u.id, u.name, u.class_text, p.phone "
+            "SELECT u.id, COALESCE(NULLIF(u.display_name, ''), u.name) AS name, u.class_text, p.phone "
             "FROM group_members m JOIN users u ON u.id = m.user_id "
             "LEFT JOIN user_phones p ON p.user_id = u.id "
             "WHERE m.group_id = ? ORDER BY m.joined_at, u.id",
