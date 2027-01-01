@@ -145,6 +145,12 @@ def _connect():
     except Exception:
         pass
     try:
+        conn.execute(
+            "ALTER TABLE study_groups ADD COLUMN ai_muted "
+            "INTEGER NOT NULL DEFAULT 0")
+    except Exception:
+        pass
+    try:
         cur = conn.execute(
             "UPDATE study_groups SET group_type = ? "
             "WHERE group_type IS NULL OR group_type != ?",
@@ -923,6 +929,7 @@ def post_message(group_id, author_id, text, reply_to=None):
                                   and not _NAME_RE.search(text)
                                   and not _contextual_target)
                 else "chat")
+        ai_muted = bool(group["ai_muted"]) if "ai_muted" in group.keys() else False
         post_id = _insert_post(conn, group_id, author_id, kind,
                                text, reply_to if target else None)
         conn.commit()
@@ -933,6 +940,10 @@ def post_message(group_id, author_id, text, reply_to=None):
         conn.close()
 
     ganitra_posts = []
+    if ai_muted:
+        # Phase 1 AI-mute: admin ne Ganitra ko chup rakha hai —
+        # member message save hota hai, Ganitra bilkul nahi bolta.
+        return post, ganitra_posts, None
     if kind == "peer_answer":
         note = _check_peer_answer(group_id, target, text)
         if note:
@@ -1611,3 +1622,137 @@ def done_task(group_id, task_id, user_id):
             return False
         conn.commit(); return True
     finally: conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Phase 1 (31 Dec 2026 order): typing indicator, AI-mute,
+# admin edit (rename) / delete group.
+
+def rename_group(group_id, actor_id, name):
+    """Admin-only group rename. (ok, error)."""
+    name = (name or "").strip()[:MAX_NAME_CHARS]
+    if not name:
+        return False, "Group ka naam likho."
+    conn = _connect()
+    try:
+        group = _group_row(conn, group_id)
+        if group is None:
+            return False, "Group nahi mila."
+        if group["admin_id"] != actor_id:
+            return False, "Sirf group admin hi naam badal sakta hai."
+        conn.execute("UPDATE study_groups SET name = ? WHERE id = ?",
+                     (name, group_id))
+        conn.commit()
+        return True, None
+    finally:
+        conn.close()
+
+
+def set_ai_muted(group_id, actor_id, muted):
+    """Admin-only AI-mute toggle. Muted = Ganitra group me chup."""
+    conn = _connect()
+    try:
+        group = _group_row(conn, group_id)
+        if group is None:
+            return False, "Group nahi mila."
+        if group["admin_id"] != actor_id:
+            return False, "Sirf group admin hi Ganitra ko mute kar sakta hai."
+        conn.execute("UPDATE study_groups SET ai_muted = ? WHERE id = ?",
+                     (1 if muted else 0, group_id))
+        conn.commit()
+        return True, None
+    finally:
+        conn.close()
+
+
+def delete_group(group_id, actor_id):
+    """Admin-only hard delete: group + members + posts + extras."""
+    conn = _connect()
+    try:
+        _ensure_extra(conn)
+        group = _group_row(conn, group_id)
+        if group is None:
+            return False, "Group nahi mila."
+        if group["admin_id"] != actor_id:
+            return False, "Sirf group admin hi group delete kar sakta hai."
+        conn.execute(
+            "DELETE FROM group_reactions WHERE post_id IN "
+            "(SELECT id FROM group_posts WHERE group_id = ?)", (group_id,))
+        conn.execute("DELETE FROM group_reports WHERE group_id = ?", (group_id,))
+        conn.execute("DELETE FROM group_pins WHERE group_id = ?", (group_id,))
+        conn.execute(
+            "DELETE FROM group_poll_votes WHERE poll_id IN "
+            "(SELECT id FROM group_polls WHERE group_id = ?)", (group_id,))
+        conn.execute("DELETE FROM group_polls WHERE group_id = ?", (group_id,))
+        conn.execute("DELETE FROM group_tasks WHERE group_id = ?", (group_id,))
+        conn.execute("DELETE FROM group_presence WHERE group_id = ?", (group_id,))
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS group_typing "
+            "(group_id INTEGER, user_id INTEGER, typing_at INTEGER, "
+            "PRIMARY KEY (group_id, user_id))")
+        conn.execute("DELETE FROM group_typing WHERE group_id = ?", (group_id,))
+        if conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' "
+                "AND name='group_pending_phones'").fetchone():
+            conn.execute(
+                "DELETE FROM group_pending_phones WHERE group_id = ?",
+                (group_id,))
+        conn.execute("DELETE FROM group_posts WHERE group_id = ?", (group_id,))
+        conn.execute("DELETE FROM group_members WHERE group_id = ?", (group_id,))
+        conn.execute("DELETE FROM study_groups WHERE id = ?", (group_id,))
+        conn.commit()
+        return True, None
+    finally:
+        conn.close()
+
+
+def touch_typing(group_id, user_id):
+    """Member typing ping (composer input). Non-member: no-op."""
+    conn = _connect()
+    try:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS group_typing "
+            "(group_id INTEGER, user_id INTEGER, typing_at INTEGER, "
+            "PRIMARY KEY (group_id, user_id))")
+        if not _member_in_conn(conn, group_id, user_id):
+            return False
+        conn.execute(
+            "INSERT OR REPLACE INTO group_typing VALUES (?, ?, ?)",
+            (group_id, user_id, int(time.time())))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def typing_users(group_id, viewer_id, within_seconds=6):
+    """Names of other members typing right now. Member-only."""
+    conn = _connect()
+    try:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS group_typing "
+            "(group_id INTEGER, user_id INTEGER, typing_at INTEGER, "
+            "PRIMARY KEY (group_id, user_id))")
+        if not _member_in_conn(conn, group_id, viewer_id):
+            return []
+        try:
+            rows = conn.execute(
+                "SELECT COALESCE(NULLIF(u.display_name, ''), u.name) "
+                "FROM group_typing t "
+                "JOIN users u ON u.id = t.user_id "
+                "WHERE t.group_id = ? AND t.user_id != ? AND t.typing_at > ? "
+                "ORDER BY t.typing_at",
+                (group_id, viewer_id,
+                 int(time.time()) - within_seconds)).fetchall()
+            return [r[0] for r in rows]
+        except Exception:
+            pass
+        rows = conn.execute(
+            "SELECT u.name FROM group_typing t "
+            "JOIN users u ON u.id = t.user_id "
+            "WHERE t.group_id = ? AND t.user_id != ? AND t.typing_at > ? "
+            "ORDER BY t.typing_at",
+            (group_id, viewer_id, int(time.time()) - within_seconds)).fetchall()
+        return [r[0] for r in rows]
+    finally:
+        conn.close()

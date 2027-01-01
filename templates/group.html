@@ -303,6 +303,19 @@ body.group-study-page .gs-composer label{color:#17243b!important}
       <form method="post" action="/groups/{{ group.id }}/close">
         <button type="submit" class="gs-mini">{{ t.group_ui_close }}</button>
       </form>
+      <form method="post" action="/groups/{{ group.id }}/rename" class="acct-list">
+        <label>Group ka naam badlo
+          <input type="text" name="name" value="{{ group.name }}" maxlength="60" required>
+        </label>
+        <button type="submit" class="acct-mini-btn">Naam save karo</button>
+      </form>
+      <form method="post" action="/groups/{{ group.id }}/ai_mute">
+        <input type="hidden" name="muted" value="{{ 0 if group.ai_muted else 1 }}">
+        <button type="submit" class="gs-mini">{% if group.ai_muted %}Ganitra unmute karo{% else %}Ganitra mute karo{% endif %}</button>
+      </form>
+      <form method="post" action="/groups/{{ group.id }}/delete" onsubmit="return confirm('Group delete karna hai? Saare messages hat jayenge.')">
+        <button type="submit" class="gs-mini">Group delete karo</button>
+      </form>
     {% endif %}
   </details>
   <p style="font-size:.85em;opacity:.8">🟢 {{ online or 1 }} online · {{ members|length }} members</p>
@@ -370,6 +383,7 @@ body.group-study-page .gs-composer label{color:#17243b!important}
     {% endfor %}
   </div>
 
+  <p id="gs-typing" class="gs-mini" role="status" hidden></p>
   {% if not group.closed_at %}
     <form method="post" action="/groups/{{ group.id }}/post" class="acct-list gs-composer">
       <input type="hidden" name="reply_to" id="gs-reply-to" value="">
@@ -612,4 +626,25 @@ body.group-study-page .gs-composer label{color:#17243b!important}
 })();
 </script>
 
+<script>
+(function(){
+  var input=document.getElementById("gs-msg");
+  var line=document.getElementById("gs-typing");
+  if(!line)return;
+  var url="/groups/{{ group.id }}/typing";
+  var last=0;
+  if(input)input.addEventListener("input",function(){
+    var now=Date.now(); if(now-last<2500)return; last=now;
+    fetch(url,{method:"POST"}).catch(function(){});
+  });
+  function poll(){
+    fetch(url).then(function(r){return r.json();}).then(function(d){
+      var names=(d&&d.typing)||[];
+      if(names.length){line.textContent=names.join(", ")+" likh raha hai…";line.hidden=false;}
+      else{line.hidden=true;line.textContent="";}
+    }).catch(function(){});
+  }
+  poll(); setInterval(poll,4000);
+})();
+</script>
 {% endblock %}

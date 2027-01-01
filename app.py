@@ -1831,6 +1831,62 @@ def create_app():
             user, group, error=error,
             notice=_t()["group_notice_closed"] if ok else None)
 
+    @app.post("/groups/<int:group_id>/rename")
+    def group_rename(group_id):
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
+        ok, error = study_groups.rename_group(
+            group_id, user["id"], request.form.get("name", ""))
+        group = study_groups.get_group(group_id)
+        if group is None:
+            return redirect(url_for("groups_view"))
+        return _group_page(user, group, error=error,
+                           notice="Group ka naam badal gaya." if ok else None)
+
+    @app.post("/groups/<int:group_id>/ai_mute")
+    def group_ai_mute(group_id):
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
+        muted = request.form.get("muted") == "1"
+        ok, error = study_groups.set_ai_muted(group_id, user["id"], muted)
+        group = study_groups.get_group(group_id)
+        if group is None:
+            return redirect(url_for("groups_view"))
+        return _group_page(
+            user, group, error=error,
+            notice=("Ganitra mute ho gaya — ab group me chup rahega."
+                    if muted else "Ganitra unmute ho gaya.") if ok else None)
+
+    @app.post("/groups/<int:group_id>/delete")
+    def group_delete(group_id):
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return denied
+        ok, error = study_groups.delete_group(group_id, user["id"])
+        if ok:
+            return redirect(url_for("groups_view"))
+        group = study_groups.get_group(group_id)
+        if group is None:
+            return redirect(url_for("groups_view"))
+        return _group_page(user, group, error=error)
+
+    @app.post("/groups/<int:group_id>/typing")
+    def group_typing(group_id):
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return {"typing": []}, 403
+        study_groups.touch_typing(group_id, user["id"])
+        return {"typing": study_groups.typing_users(group_id, user["id"])}
+
+    @app.get("/groups/<int:group_id>/typing")
+    def group_typing_list(group_id):
+        user, group, denied = _group_action_context(group_id)
+        if denied is not None:
+            return {"typing": []}, 403
+        return {"typing": study_groups.typing_users(group_id, user["id"])}
+
     @app.post("/groups/<int:group_id>/report")
     def group_report(group_id):
         user, group, denied = _group_action_context(group_id)
