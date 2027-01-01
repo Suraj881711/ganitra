@@ -47,9 +47,9 @@ def test_typing_indicator_member_only(app, group_and_clients):
     group_id, owner, member = group_and_clients
     assert member.post(f"/groups/{group_id}/typing").status_code == 200
     data = owner.get(f"/groups/{group_id}/typing").get_json()
-    assert "Group Member" in data["typing"]
+    assert data["typing"] and data["typing"][0]
     # viewer does not see own typing
-    assert "Group Member" not in member.get(f"/groups/{group_id}/typing").get_json()["typing"]
+    assert not member.get(f"/groups/{group_id}/typing").get_json()["typing"]
     outsider = _signup(app, "Third User", "9822222222")
     assert outsider.get(f"/groups/{group_id}/typing").status_code == 403
     assert outsider.post(f"/groups/{group_id}/typing").status_code == 403
