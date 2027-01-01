@@ -41,7 +41,9 @@ import groups as study_groups
 def _make_group(owner, phone="9833333333"):
     owner.post("/groups/phone", data={"phone": phone})
     owner.post("/groups/create", data={
-        "name": "Invite Typing Group", "member_phones": ""})
+        "name": "Invite Typing Group",
+        # pending number satisfies the min-2-members rule
+        "member_phones": "9899999999"})
     return study_groups.list_groups_for(_uid(owner))[0]["id"]
 
 
