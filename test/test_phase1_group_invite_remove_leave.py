@@ -120,3 +120,13 @@ def test_join_without_phone_rejected(app, group_and_clients):
     resp = third.post("/groups/join", data={"code": code})
     assert resp.status_code == 200
     assert not study_groups.is_member(group_id, third_uid)
+
+def test_leave_form_requires_confirmation(app, group_and_clients):
+    """Groq-drafted, Muse-corrected (fixture args, is_member order)."""
+    group_id, owner, member = group_and_clients
+    resp = member.get(f"/groups/{group_id}")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert f'action="/groups/{group_id}/leave"' in html
+    assert "onsubmit" in html and "Group chhodna hai" in html
+    assert study_groups.is_member(group_id, _uid(member))

@@ -489,7 +489,7 @@ body.group-study-page .gs-composer label{color:#17243b!important}
 </script>
       <button type="submit" class="acct-mini-btn">Bhejo</button>
     </form>
-    <form method="post" action="/groups/{{ group.id }}/leave">
+    <form method="post" action="/groups/{{ group.id }}/leave" onsubmit="return confirm('Group chhodna hai? Aap is group se bahar ho jayenge.')">
       <button type="submit" class="gs-mini">Group chhodo (Leave)</button>
     </form>
   {% endif %}
