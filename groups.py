@@ -1535,7 +1535,7 @@ def touch_presence(group_id, user_id):
         if not _member_in_conn(conn, group_id, user_id):
             return 0
         conn.execute("INSERT OR REPLACE INTO group_presence VALUES (?,?,?)",(group_id,user_id,int(time.time()))); conn.commit()
-        return conn.execute("SELECT COUNT(*) FROM group_presence WHERE group_id=? AND seen_at>?",(group_id,int(time.time())-300)).fetchone()[0]
+        return conn.execute("SELECT COUNT(*) FROM group_presence p JOIN group_members m ON m.group_id=p.group_id AND m.user_id=p.user_id WHERE p.group_id=? AND p.seen_at>?",(group_id,int(time.time())-300)).fetchone()[0]
     finally: conn.close()
 
 
