@@ -44,12 +44,12 @@ def _uid(client):
 def test_pending_phone_does_not_auto_join_closed_group(app):
     owner = _signup(app, "Closed Member Owner", "9811111112")
     owner.post("/groups/create", data={
-        "name": "Closed Pending", "member_phones": "9822222223"})
+        "name": "ClosedPendingXYZ", "member_phones": "9822222223"})
     owner.post("/groups/create", data={
-        "name": "Open Pending", "member_phones": "9822222223"})
+        "name": "OpenPendingXYZ", "member_phones": "9822222223"})
     groups = {g["name"]: g["id"]
               for g in study_groups.list_groups_for(_uid(owner))}
-    closed_id, open_id = groups["Closed Pending"], groups["Open Pending"]
+    closed_id, open_id = groups["ClosedPendingXYZ"], groups["OpenPendingXYZ"]
     ok, err = study_groups.close_group(closed_id, _uid(owner))
     assert ok is True and err is None
     friend = _signup(app, "Closed Pending Friend")
@@ -60,7 +60,7 @@ def test_pending_phone_does_not_auto_join_closed_group(app):
         g["id"] for g in study_groups.list_groups_for(_uid(friend))}
     page = friend.get(f"/groups/{closed_id}")
     # Non-member gets own groups list + error, never private data.
-    assert b"Closed Pending" not in page.data
+    assert b"ClosedPendingXYZ" not in page.data
 
 
 def test_closed_group_remove_and_leave_still_allowed(app):
