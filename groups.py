@@ -223,15 +223,24 @@ def set_phone(user_id, raw):
                 "SELECT group_id, added_by FROM group_pending_phones "
                 "WHERE phone = ?", (phone,)).fetchall()
             for r in rows:
-                conn.execute(
-                    "INSERT OR IGNORE INTO group_members "
-                    "(group_id, user_id, added_by, joined_at) "
-                    "VALUES (?, ?, ?, ?)",
-                    (r["group_id"], user_id, r["added_by"],
-                     int(time.time())))
-            conn.execute(
-                "DELETE FROM group_pending_phones WHERE phone = ?",
-                (phone,))
+                already = conn.execute(
+                    "SELECT 1 FROM group_members WHERE group_id = ? "
+                    "AND user_id = ?",
+                    (r["group_id"], user_id)).fetchone()
+                count = conn.execute(
+                    "SELECT COUNT(*) FROM group_members "
+                    "WHERE group_id = ?", (r["group_id"],)).fetchone()[0]
+                if already or count < MAX_MEMBERS:
+                    conn.execute(
+                        "INSERT OR IGNORE INTO group_members "
+                        "(group_id, user_id, added_by, joined_at) "
+                        "VALUES (?, ?, ?, ?)",
+                        (r["group_id"], user_id, r["added_by"],
+                         int(time.time())))
+                    conn.execute(
+                        "DELETE FROM group_pending_phones "
+                        "WHERE phone = ? AND group_id = ?",
+                        (phone, r["group_id"]))
             conn.commit()
         except Exception:
             pass
@@ -314,6 +323,16 @@ def _resolve_numbers(phone_texts):
             continue
         users.append(row)
     return users, failures
+
+
+def _pending_count(conn, group_id):
+    """Reserved seats: invited numbers not yet on Ganitra."""
+    try:
+        return conn.execute(
+            "SELECT COUNT(*) FROM group_pending_phones "
+            "WHERE group_id = ?", (group_id,)).fetchone()[0]
+    except Exception:
+        return 0
 
 
 def create_group(creator_id, name, member_phone_texts, group_type=None):
@@ -403,7 +422,7 @@ def add_member(group_id, actor_id, phone_raw):
         ids = _member_ids(conn, group_id)
         if user["id"] in ids:
             return False, "Ye member pehle se group me hai."
-        if len(ids) >= MAX_MEMBERS:
+        if len(ids) + _pending_count(conn, group_id) >= MAX_MEMBERS:
             return False, (f"Group full hai — zyada se zyada "
                            f"{MAX_MEMBERS} members.")
         conn.execute(
@@ -1476,7 +1495,7 @@ def join_by_invite(user_id, code):
         count = conn.execute(
             "SELECT COUNT(*) FROM group_members WHERE group_id=?",
             (gid,)).fetchone()[0]
-        if count >= MAX_MEMBERS:
+        if count + _pending_count(conn, gid) >= MAX_MEMBERS:
             return None, f"Group full hai ({MAX_MEMBERS} log)."
         conn.execute(
             "INSERT INTO group_members (group_id, user_id, "
