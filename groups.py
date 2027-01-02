@@ -223,6 +223,8 @@ def set_phone(user_id, raw):
                 "SELECT group_id, added_by FROM group_pending_phones "
                 "WHERE phone = ?", (phone,)).fetchall()
             for r in rows:
+                if _is_closed(conn, r["group_id"]):
+                    continue
                 already = conn.execute(
                     "SELECT 1 FROM group_members WHERE group_id = ? "
                     "AND user_id = ?",
