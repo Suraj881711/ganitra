@@ -1426,6 +1426,8 @@ def toggle_reaction(group_id, user_id, post_id, emoji):
         return False, "Tum is group ke member nahi ho."
     conn = _connect()
     try:
+        if _is_closed(conn, group_id):
+            return False, "Group band hai."
         post = conn.execute(
             "SELECT id FROM group_posts WHERE id = ? "
             "AND group_id = ?", (post_id, group_id)).fetchone()
@@ -1746,6 +1748,8 @@ def touch_typing(group_id, user_id):
             "(group_id INTEGER, user_id INTEGER, typing_at INTEGER, "
             "PRIMARY KEY (group_id, user_id))")
         if not _member_in_conn(conn, group_id, user_id):
+            return False
+        if _is_closed(conn, group_id):
             return False
         conn.execute(
             "INSERT OR REPLACE INTO group_typing VALUES (?, ?, ?)",
