@@ -1560,6 +1560,10 @@ def pinned_post(group_id, user_id=None):
     finally: conn.close()
 
 
+def _is_closed(conn, group_id):
+    row = _group_row(conn, group_id)
+    return row is None or bool(row["closed_at"])
+
 def create_poll(group_id, user_id, question, options):
     import json as _j
     opts=[o.strip()[:80] for o in options if isinstance(o,str) and o.strip()][:4]
@@ -1568,6 +1572,8 @@ def create_poll(group_id, user_id, question, options):
     try:
         _ensure_extra(conn)
         if not _member_in_conn(conn, group_id, user_id):
+            return False
+        if _is_closed(conn, group_id):
             return False
         conn.execute("INSERT INTO group_polls(group_id,question,options,created_by,created_at) VALUES (?,?,?,?,?)",(group_id,question.strip()[:200],_j.dumps(opts),user_id,int(time.time()))); conn.commit(); return True
     finally: conn.close()
@@ -1595,6 +1601,8 @@ def vote_poll(group_id, poll_id, user_id, choice):
         _ensure_extra(conn)
         if not _member_in_conn(conn, group_id, user_id):
             return False
+        if _is_closed(conn, group_id):
+            return False
         poll=conn.execute("SELECT options FROM group_polls WHERE id=? AND group_id=?",(poll_id,group_id)).fetchone()
         if poll is None:
             return False
@@ -1616,6 +1624,8 @@ def add_task(group_id, user_id, title):
         _ensure_extra(conn)
         if not _member_in_conn(conn, group_id, user_id):
             return False
+        if _is_closed(conn, group_id):
+            return False
         conn.execute("INSERT INTO group_tasks(group_id,title,created_by,created_at) VALUES (?,?,?,?)",(group_id,title.strip()[:200],user_id,int(time.time()))); conn.commit(); return True
     finally: conn.close()
 
@@ -1635,6 +1645,8 @@ def done_task(group_id, task_id, user_id):
     try:
         _ensure_extra(conn)
         if not _member_in_conn(conn, group_id, user_id):
+            return False
+        if _is_closed(conn, group_id):
             return False
         cur=conn.execute("UPDATE group_tasks SET done_by=? WHERE id=? AND group_id=?",(user_id,task_id,group_id))
         if cur.rowcount != 1:
