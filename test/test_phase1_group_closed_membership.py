@@ -58,7 +58,9 @@ def test_pending_phone_does_not_auto_join_closed_group(app):
     assert not study_groups.is_member(closed_id, _uid(friend))
     assert closed_id not in {
         g["id"] for g in study_groups.list_groups_for(_uid(friend))}
-    assert friend.get(f"/groups/{closed_id}").status_code != 200
+    page = friend.get(f"/groups/{closed_id}")
+    # Non-member gets own groups list + error, never private data.
+    assert b"Closed Pending" not in page.data
 
 
 def test_closed_group_remove_and_leave_still_allowed(app):
